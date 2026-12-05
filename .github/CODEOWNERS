@@ -1,0 +1,7 @@
+# Core auth, database types, and CI are locked to the project owner
+/src/lib/supabase/ @whatilearn706-netizen
+/src/types/database.ts @whatilearn706-netizen
+/src/app/auth/ @whatilearn706-netizen
+/.github/ @whatilearn706-netizen
+/package.json @whatilearn706-netizen
+/AGENTS.md @whatilearn706-netizen
