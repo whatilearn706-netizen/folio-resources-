@@ -6,25 +6,24 @@ export type ArtworkPanelId = 'pro' | 'beginner' | 'intermediate';
 export type ArtworkGlowMode = 'idle' | 'active' | 'soft';
 
 function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
-  const isActive = mode === 'active';
   const shaftClass =
     mode === 'active'
       ? 'animate-beam-pulse opacity-100'
       : mode === 'idle'
-      ? 'opacity-75'
-      : 'opacity-50';
+      ? 'animate-beam-pulse opacity-85'
+      : 'animate-beam-pulse opacity-65';
   const streamClass =
     mode === 'active'
       ? 'animate-packet-flow opacity-95'
       : mode === 'idle'
-      ? 'opacity-55'
-      : 'opacity-30';
+      ? 'animate-packet-flow opacity-80'
+      : 'animate-packet-flow opacity-55';
   const moteGroupClass =
     mode === 'active'
-      ? 'opacity-100 transition-opacity duration-700'
+      ? 'opacity-100 transition-opacity duration-500'
       : mode === 'idle'
-      ? 'opacity-65 transition-opacity duration-700'
-      : 'opacity-35 transition-opacity duration-700';
+      ? 'opacity-85 transition-opacity duration-500'
+      : 'opacity-60 transition-opacity duration-500';
   const monolithHeights = [900, 820, 720, 620];
   const sparkCoords = [
     { x: 240, y: 820, delay: '0s', r: 2.2 },
@@ -246,7 +245,7 @@ function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
             cy={sp.y}
             r={sp.r}
             fill="#FDE68A"
-            className={isActive ? 'animate-spark-rise' : ''}
+            className="animate-spark-rise"
             style={{ animationDelay: sp.delay }}
           />
         ))}
@@ -259,21 +258,20 @@ function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
 }
 
 function BeginnerArtwork({ mode }: { mode: ArtworkGlowMode }) {
-  const isActive = mode === 'active';
   const beamClass =
     mode === 'active'
       ? 'animate-beam-pulse opacity-100'
       : mode === 'idle'
-      ? 'opacity-75'
-      : 'opacity-50';
-  const crystalRadius = mode === 'active' ? 76 : mode === 'idle' ? 60 : 48;
-  const crystalOpacity = mode === 'active' ? 0.22 : mode === 'idle' ? 0.14 : 0.1;
+      ? 'animate-beam-pulse opacity-85'
+      : 'animate-beam-pulse opacity-65';
+  const crystalRadius = mode === 'active' ? 80 : mode === 'idle' ? 68 : 56;
+  const crystalOpacity = mode === 'active' ? 0.26 : mode === 'idle' ? 0.2 : 0.14;
   const sparkGroupClass =
     mode === 'active'
-      ? 'opacity-100 transition-opacity duration-700'
+      ? 'opacity-100 transition-opacity duration-500'
       : mode === 'idle'
-      ? 'opacity-60 transition-opacity duration-700'
-      : 'opacity-30 transition-opacity duration-700';
+      ? 'opacity-85 transition-opacity duration-500'
+      : 'opacity-60 transition-opacity duration-500';
   const stairs = Array.from({ length: 12 });
   const sparks = [
     { x: 355, y: 690, label: '0', delay: '0s' },
@@ -419,7 +417,7 @@ function BeginnerArtwork({ mode }: { mode: ArtworkGlowMode }) {
         {sparks.map((sp, idx) => (
           <g
             key={idx}
-            className={isActive ? 'animate-spark-rise' : ''}
+            className="animate-spark-rise"
             style={{ animationDelay: sp.delay }}
           >
             <circle cx={sp.x} cy={sp.y} r="2.2" fill="#BAE6FD" />
@@ -443,20 +441,19 @@ function BeginnerArtwork({ mode }: { mode: ArtworkGlowMode }) {
 }
 
 function IntermediateArtwork({ mode }: { mode: ArtworkGlowMode }) {
-  const isActive = mode === 'active';
   const pulseClass =
     mode === 'active'
       ? 'animate-packet-flow opacity-95'
       : mode === 'idle'
-      ? 'opacity-45'
-      : 'opacity-20';
-  const nodeGlowOpacity = mode === 'active' ? 0.2 : mode === 'idle' ? 0.12 : 0.07;
+      ? 'animate-packet-flow opacity-80'
+      : 'animate-packet-flow opacity-55';
+  const nodeGlowOpacity = mode === 'active' ? 0.24 : mode === 'idle' ? 0.18 : 0.12;
   const moteClass =
     mode === 'active'
-      ? 'opacity-100 transition-opacity duration-700'
+      ? 'opacity-100 transition-opacity duration-500'
       : mode === 'idle'
-      ? 'opacity-60 transition-opacity duration-700'
-      : 'opacity-30 transition-opacity duration-700';
+      ? 'opacity-85 transition-opacity duration-500'
+      : 'opacity-60 transition-opacity duration-500';
   const shelfRows = [190, 340, 490, 640, 790, 940];
 
   return (
@@ -647,7 +644,7 @@ function IntermediateArtwork({ mode }: { mode: ArtworkGlowMode }) {
             cy={sp.y}
             r="2.1"
             fill="#DDD6FE"
-            className={isActive ? 'animate-spark-rise' : ''}
+            className="animate-spark-rise"
             style={{ animationDelay: sp.delay }}
           />
         ))}
