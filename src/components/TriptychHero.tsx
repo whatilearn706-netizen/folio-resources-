@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { ArtworkPanelId, TriptychArtwork } from '@/components/TriptychArtwork';
@@ -9,7 +8,6 @@ import { ArtworkPanelId, TriptychArtwork } from '@/components/TriptychArtwork';
 interface TriptychPanelConfig {
   id: ArtworkPanelId;
   title: string;
-  href: string;
   accentRgb: string;
   orderClass: string;
 }
@@ -18,21 +16,18 @@ const PANELS: TriptychPanelConfig[] = [
   {
     id: 'pro',
     title: 'Pro',
-    href: '/roadmap#pro',
     accentRgb: '245, 158, 11',
     orderClass: 'order-2 md:order-1',
   },
   {
     id: 'beginner',
     title: 'Beginner',
-    href: '/tracks/beginner',
     accentRgb: '56, 189, 248',
     orderClass: 'order-1 md:order-2',
   },
   {
     id: 'intermediate',
     title: 'Intermediate',
-    href: '/roadmap#intermediate',
     accentRgb: '167, 139, 250',
     orderClass: 'order-3 md:order-3',
   },
@@ -68,7 +63,7 @@ export function TriptychHero() {
   const [hoveredPanel, setHoveredPanel] = useState<ArtworkPanelId | null>(null);
   const [spotPos, setSpotPos] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
 
-  const handlePointerMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handlePointerMove = (e: React.MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
@@ -99,14 +94,15 @@ export function TriptychHero() {
           const isHovered = hoveredPanel === panel.id;
 
           return (
-            <Link
+            <button
               key={panel.id}
-              href={panel.href}
+              type="button"
               onMouseEnter={() => setHoveredPanel(panel.id)}
               onMouseMove={handlePointerMove}
               onFocus={() => setHoveredPanel(panel.id)}
               onBlur={() => setHoveredPanel(null)}
-              className={`group relative min-h-[240px] md:min-h-[100svh] overflow-hidden flex flex-col justify-end items-center text-center px-6 pb-12 sm:pb-16 md:pb-24 border-b md:border-b-0 ${
+              onClick={() => setHoveredPanel(panel.id)}
+              className={`group relative min-h-[240px] md:min-h-[100svh] overflow-hidden flex flex-col justify-end items-center text-center px-6 pb-12 sm:pb-16 md:pb-24 border-b md:border-b-0 cursor-pointer ${
                 idx < PANELS.length - 1 ? 'md:border-r border-white/[0.08]' : ''
               } ${panel.orderClass}`}
             >
@@ -149,7 +145,7 @@ export function TriptychHero() {
                   <ChevronRight className="w-4 h-4" />
                 </span>
               </div>
-            </Link>
+            </button>
           );
         })}
       </div>
