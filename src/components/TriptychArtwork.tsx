@@ -3,8 +3,28 @@
 import React from 'react';
 
 export type ArtworkPanelId = 'pro' | 'beginner' | 'intermediate';
+export type ArtworkGlowMode = 'idle' | 'active' | 'soft';
 
-function ProArtwork({ isActive }: { isActive: boolean }) {
+function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
+  const isActive = mode === 'active';
+  const shaftClass =
+    mode === 'active'
+      ? 'animate-beam-pulse opacity-100'
+      : mode === 'idle'
+      ? 'opacity-75'
+      : 'opacity-50';
+  const streamClass =
+    mode === 'active'
+      ? 'animate-packet-flow opacity-95'
+      : mode === 'idle'
+      ? 'opacity-55'
+      : 'opacity-30';
+  const moteGroupClass =
+    mode === 'active'
+      ? 'opacity-100 transition-opacity duration-700'
+      : mode === 'idle'
+      ? 'opacity-65 transition-opacity duration-700'
+      : 'opacity-35 transition-opacity duration-700';
   const monolithHeights = [900, 820, 720, 620];
   const sparkCoords = [
     { x: 240, y: 820, delay: '0s', r: 2.2 },
@@ -102,7 +122,7 @@ function ProArtwork({ isActive }: { isActive: boolean }) {
       </g>
 
       {/* Volumetric diagonal amber light shafts */}
-      <g className={isActive ? 'animate-beam-pulse' : 'opacity-40'}>
+      <g className={shaftClass}>
         <polygon points="150,0 290,0 520,1040 280,1040" fill="url(#pro-shaft)" />
         <polygon points="440,0 590,0 710,980 490,980" fill="url(#pro-shaft)" opacity="0.65" />
       </g>
@@ -209,7 +229,7 @@ function ProArtwork({ isActive }: { isActive: boolean }) {
         strokeWidth="1.6"
         strokeLinecap="round"
         strokeDasharray="18 42"
-        className={isActive ? 'animate-packet-flow opacity-90' : 'opacity-20'}
+        className={streamClass}
       >
         <path d="M 88 1120 L 290 650 L 384 480" />
         <path d="M 712 1120 L 510 650 L 416 480" />
@@ -218,7 +238,7 @@ function ProArtwork({ isActive }: { isActive: boolean }) {
       </g>
 
       {/* Rising golden motes */}
-      <g className={isActive ? 'opacity-100 transition-opacity duration-700' : 'opacity-25 transition-opacity duration-700'}>
+      <g className={moteGroupClass}>
         {sparkCoords.map((sp, idx) => (
           <circle
             key={idx}
@@ -238,7 +258,22 @@ function ProArtwork({ isActive }: { isActive: boolean }) {
   );
 }
 
-function BeginnerArtwork({ isActive }: { isActive: boolean }) {
+function BeginnerArtwork({ mode }: { mode: ArtworkGlowMode }) {
+  const isActive = mode === 'active';
+  const beamClass =
+    mode === 'active'
+      ? 'animate-beam-pulse opacity-100'
+      : mode === 'idle'
+      ? 'opacity-75'
+      : 'opacity-50';
+  const crystalRadius = mode === 'active' ? 76 : mode === 'idle' ? 60 : 48;
+  const crystalOpacity = mode === 'active' ? 0.22 : mode === 'idle' ? 0.14 : 0.1;
+  const sparkGroupClass =
+    mode === 'active'
+      ? 'opacity-100 transition-opacity duration-700'
+      : mode === 'idle'
+      ? 'opacity-60 transition-opacity duration-700'
+      : 'opacity-30 transition-opacity duration-700';
   const stairs = Array.from({ length: 12 });
   const sparks = [
     { x: 355, y: 690, label: '0', delay: '0s' },
@@ -318,7 +353,7 @@ function BeginnerArtwork({ isActive }: { isActive: boolean }) {
       </g>
 
       {/* Volumetric cerulean skylight beam streaming down center aisle */}
-      <g className={isActive ? 'animate-beam-pulse' : 'opacity-40'}>
+      <g className={beamClass}>
         <polygon points="310,120 490,120 620,1080 180,1080" fill="url(#beg-beam)" />
       </g>
 
@@ -362,9 +397,9 @@ function BeginnerArtwork({ isActive }: { isActive: boolean }) {
         <circle
           cx="0"
           cy="0"
-          r={isActive ? 74 : 44}
+          r={crystalRadius}
           fill="#38BDF8"
-          fillOpacity={isActive ? 0.18 : 0.08}
+          fillOpacity={crystalOpacity}
           className="transition-all duration-700"
         />
         <polygon
@@ -380,7 +415,7 @@ function BeginnerArtwork({ isActive }: { isActive: boolean }) {
       </g>
 
       {/* Rising sparks & faint binary micro-glyphs */}
-      <g className={isActive ? 'opacity-100 transition-opacity duration-700' : 'opacity-20 transition-opacity duration-700'}>
+      <g className={sparkGroupClass}>
         {sparks.map((sp, idx) => (
           <g
             key={idx}
@@ -407,7 +442,21 @@ function BeginnerArtwork({ isActive }: { isActive: boolean }) {
   );
 }
 
-function IntermediateArtwork({ isActive }: { isActive: boolean }) {
+function IntermediateArtwork({ mode }: { mode: ArtworkGlowMode }) {
+  const isActive = mode === 'active';
+  const pulseClass =
+    mode === 'active'
+      ? 'animate-packet-flow opacity-95'
+      : mode === 'idle'
+      ? 'opacity-45'
+      : 'opacity-20';
+  const nodeGlowOpacity = mode === 'active' ? 0.2 : mode === 'idle' ? 0.12 : 0.07;
+  const moteClass =
+    mode === 'active'
+      ? 'opacity-100 transition-opacity duration-700'
+      : mode === 'idle'
+      ? 'opacity-60 transition-opacity duration-700'
+      : 'opacity-30 transition-opacity duration-700';
   const shelfRows = [190, 340, 490, 640, 790, 940];
 
   return (
@@ -533,7 +582,7 @@ function IntermediateArtwork({ isActive }: { isActive: boolean }) {
             strokeWidth="2"
             strokeLinecap="round"
             strokeDasharray="16 38"
-            className={isActive ? 'animate-packet-flow opacity-95' : 'opacity-0'}
+            className={pulseClass}
           >
             <path d="M 0 -55 L -92 18 L -42 95 L 42 95 L 92 18 L 0 -55" />
           </g>
@@ -554,7 +603,7 @@ function IntermediateArtwork({ isActive }: { isActive: boolean }) {
                 cy={node.y}
                 r={node.r + 6}
                 fill={node.color}
-                fillOpacity={isActive ? 0.16 : 0.05}
+                fillOpacity={nodeGlowOpacity}
               />
               <circle
                 cx={node.x}
@@ -585,7 +634,7 @@ function IntermediateArtwork({ isActive }: { isActive: boolean }) {
       </g>
 
       {/* Subtle violet ambient motes */}
-      <g className={isActive ? 'opacity-100 transition-opacity duration-700' : 'opacity-20 transition-opacity duration-700'}>
+      <g className={moteClass}>
         {[
           { x: 260, y: 420, delay: '0.2s' },
           { x: 520, y: 500, delay: '1.5s' },
@@ -611,12 +660,12 @@ function IntermediateArtwork({ isActive }: { isActive: boolean }) {
 
 export function TriptychArtwork({
   panelId,
-  isActive,
+  mode,
 }: {
   panelId: ArtworkPanelId;
-  isActive: boolean;
+  mode: ArtworkGlowMode;
 }) {
-  if (panelId === 'pro') return <ProArtwork isActive={isActive} />;
-  if (panelId === 'beginner') return <BeginnerArtwork isActive={isActive} />;
-  return <IntermediateArtwork isActive={isActive} />;
+  if (panelId === 'pro') return <ProArtwork mode={mode} />;
+  if (panelId === 'beginner') return <BeginnerArtwork mode={mode} />;
+  return <IntermediateArtwork mode={mode} />;
 }

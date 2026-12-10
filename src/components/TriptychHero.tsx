@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
-import { ArtworkPanelId, TriptychArtwork } from '@/components/TriptychArtwork';
+import { ArtworkGlowMode, ArtworkPanelId, TriptychArtwork } from '@/components/TriptychArtwork';
 
 interface TriptychPanelConfig {
   id: ArtworkPanelId;
@@ -91,7 +91,27 @@ export function TriptychHero() {
         className="flex-1 grid grid-cols-1 md:grid-cols-3 min-h-[70vh] md:min-h-[100svh]"
       >
         {PANELS.map((panel, idx) => {
-          const isHovered = hoveredPanel === panel.id;
+          const glowMode: ArtworkGlowMode =
+            hoveredPanel === null
+              ? 'idle'
+              : hoveredPanel === panel.id
+              ? 'active'
+              : 'soft';
+
+          const isActive = glowMode === 'active';
+          const isIdle = glowMode === 'idle';
+
+          const artworkFilterClass = isActive
+            ? 'grayscale-0 brightness-110 contrast-105 scale-[1.03]'
+            : isIdle
+            ? 'grayscale-0 brightness-[0.84] contrast-100 scale-100'
+            : 'grayscale-[20%] brightness-[0.65] contrast-100 scale-100';
+
+          const overlayBackground = isActive
+            ? `radial-gradient(circle 360px at ${spotPos.x}% ${spotPos.y}%, rgba(${panel.accentRgb}, 0.28) 0%, rgba(5,6,8,0) 70%), linear-gradient(180deg, rgba(5,6,8,0.48) 0%, rgba(5,6,8,0.12) 50%, rgba(5,6,8,0.72) 100%)`
+            : isIdle
+            ? `radial-gradient(circle 340px at 50% 52%, rgba(${panel.accentRgb}, 0.16) 0%, rgba(5,6,8,0) 72%), linear-gradient(180deg, rgba(5,6,8,0.56) 0%, rgba(5,6,8,0.2) 50%, rgba(5,6,8,0.78) 100%)`
+            : `radial-gradient(circle 320px at 50% 52%, rgba(${panel.accentRgb}, 0.10) 0%, rgba(5,6,8,0) 72%), linear-gradient(180deg, rgba(5,6,8,0.66) 0%, rgba(5,6,8,0.34) 50%, rgba(5,6,8,0.82) 100%)`;
 
           return (
             <button
@@ -106,30 +126,22 @@ export function TriptychHero() {
                 idx < PANELS.length - 1 ? 'md:border-r border-white/[0.08]' : ''
               } ${panel.orderClass}`}
             >
-              {/* Monochrome-to-Color Crossfade + Gentle Ambient Motion */}
+              {/* Equal-Idle -> Active Spotlight / Soft Sibling Glow */}
               <div
                 aria-hidden="true"
-                className={`absolute inset-0 w-full h-full transition-all duration-700 ease-out will-change-transform ${
-                  isHovered
-                    ? 'grayscale-0 brightness-100 contrast-100 scale-[1.03]'
-                    : 'grayscale brightness-[0.34] contrast-110 scale-100'
-                }`}
+                className={`absolute inset-0 w-full h-full transition-all duration-700 ease-out will-change-transform ${artworkFilterClass}`}
               >
-                <TriptychArtwork panelId={panel.id} isActive={isHovered} />
+                <TriptychArtwork panelId={panel.id} mode={glowMode} />
               </div>
 
-              {/* Atmospheric dark gradient veil + cursor spotlight when hovered */}
+              {/* Atmospheric vignette + radial glow */}
               <div
                 aria-hidden="true"
                 className="absolute inset-0 transition-opacity duration-700"
-                style={{
-                  background: isHovered
-                    ? `radial-gradient(circle 340px at ${spotPos.x}% ${spotPos.y}%, rgba(${panel.accentRgb}, 0.2) 0%, rgba(5,6,8,0) 70%), linear-gradient(180deg, rgba(5,6,8,0.58) 0%, rgba(5,6,8,0.18) 50%, rgba(5,6,8,0.78) 100%)`
-                    : 'linear-gradient(180deg, rgba(5,6,8,0.76) 0%, rgba(5,6,8,0.44) 50%, rgba(5,6,8,0.88) 100%)',
-                }}
+                style={{ background: overlayBackground }}
               />
 
-              {/* Minimal Label + Circular Arrow Button */}
+              {/* Label + Circular Arrow Button */}
               <div className="relative z-10 flex flex-col items-center">
                 <h2 className="font-display-serif text-3xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.9)]">
                   {panel.title}
@@ -137,9 +149,9 @@ export function TriptychHero() {
 
                 <span
                   className={`mt-4 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-500 ease-out ${
-                    isHovered
-                      ? 'bg-white border border-white text-[#050608] shadow-[0_0_20px_rgba(255,255,255,0.35)]'
-                      : 'bg-transparent border border-white/60 text-white/90'
+                    isActive
+                      ? 'bg-white border border-white text-[#050608] shadow-[0_0_20px_rgba(255,255,255,0.4)]'
+                      : 'bg-transparent border border-white/65 text-white/90'
                   }`}
                 >
                   <ChevronRight className="w-4 h-4" />
