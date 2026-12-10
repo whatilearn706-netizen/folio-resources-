@@ -209,23 +209,18 @@ export function AppShell({
               </div>
             </div>
 
-            <div className="pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+            <div className="pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
               <span>© 2026 CodexBase · Built by Kollabrix</span>
-              <div className="flex items-center gap-5">
-                <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-zinc-500">
-                  Scroll to reveal ↓
-                </span>
-                <a
-                  href="#tracks"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="text-zinc-300 hover:text-white font-mono py-1 transition-colors"
-                >
-                  Back to top ↑
-                </a>
-              </div>
+              <a
+                href="#tracks"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="text-zinc-300 hover:text-white font-mono py-1 transition-colors"
+              >
+                Back to top ↑
+              </a>
             </div>
           </div>
         }

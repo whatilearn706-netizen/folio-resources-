@@ -139,6 +139,24 @@ body {
   }
 }
 
+@keyframes footerLogoJump {
+  0% {
+    transform: translate3d(0, 28px, 0) scale(0.97);
+  }
+  38% {
+    transform: translate3d(0, -18px, 0) scale(1.018);
+  }
+  66% {
+    transform: translate3d(0, 7px, 0) scale(0.994);
+  }
+  84% {
+    transform: translate3d(0, -3px, 0) scale(1.003);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 .animate-ken-burns {
   animation: kenBurnsSlow 14s ease-in-out infinite;
 }
@@ -175,6 +193,10 @@ body {
   animation: logoPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.animate-footer-logo-jump {
+  animation: footerLogoJump 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-ken-burns,
   .animate-sheen-sweep,
@@ -184,7 +206,8 @@ body {
   .animate-beam-pulse,
   .animate-mobile-shimmer,
   .animate-aura-breathe,
-  .animate-logo-pop {
+  .animate-logo-pop,
+  .animate-footer-logo-jump {
     animation: none !important;
   }
 }

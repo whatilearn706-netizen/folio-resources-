@@ -4,25 +4,28 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BrandMark } from '@/components/BrandMark';
 
 interface FooterDoorRevealProps {
-  /** The foreground footer page ("CodexBase + description + TRACKS / CATEGORIES / PRACTICE / ECOSYSTEM") mounted on the vertical sliding door. */
+  /** Footer columns + description rendered on the foreground layer over the sticky brand reveal. */
   doorFace: React.ReactNode;
 }
 
 /**
- * Full-viewport (100dvh) vertical one-way door footer reveal.
- * Blends seamlessly into the #050608 canvas with minimal boundary styling:
- *  - At scroll entry (progress = 0), the footer page fills top-to-bottom.
- *  - Scrolling down slides the entire footer panel downward from top to bottom
- *    (translateY 0% -> 100%), uncovering the edge-to-edge monumental
- *    CodexBase / Built by Kollabrix logo spanning across the laptop viewport.
- *  - Scrolling back up slides the door smoothly back up so the footer copy
- *    and links return cleanly into view.
+ * Coddy-style sticky behind-the-footer brand reveal:
+ *  - The foreground footer (description, TRACKS, CATEGORIES, PRACTICE, ECOSYSTEM,
+ *    and copyright bar) scrolls normally on z-20 with solid #050608 fill.
+ *  - Pinned behind it at the bottom (sticky bottom-0 z-0) waits the full-width
+ *    CodexBase / Built by Kollabrix logo.
+ *  - As you scroll down past the footer bar, the bottom curtain smoothly lifts
+ *    top-to-bottom to uncover the edge-to-edge logo, which lands with a gentle
+ *    elastic spring jump and settles cleanly beneath the footer hairline.
+ *  - Scrolling back up glides the footer seamlessly back down over the logo.
  */
 export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
-  const runwayRef = useRef<HTMLElement>(null);
-  const replayTimeoutRef = useRef<number | null>(null);
-  const [doorProgress, setDoorProgress] = useState(0);
-  const [manualOverride, setManualOverride] = useState<number | null>(null);
+  const upperCurtainRef = useRef<HTMLDivElement>(null);
+  const chamberRef = useRef<HTMLDivElement>(null);
+  const armedRef = useRef(true);
+
+  const [revealProgress, setRevealProgress] = useState(0);
+  const [jumpKey, setJumpKey] = useState(0);
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -33,29 +36,31 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
 
     const measure = () => {
       rafId = 0;
-      const runwayEl = runwayRef.current;
-      if (!runwayEl) return;
+      const upperEl = upperCurtainRef.current;
+      const chamberEl = chamberRef.current;
+      if (!upperEl || !chamberEl) return;
 
-      const rect = runwayEl.getBoundingClientRect();
-      const viewportH = window.innerHeight || 800;
-      const scrollable = Math.max(1, runwayEl.offsetHeight - viewportH);
+      const upperRect = upperEl.getBoundingClientRect();
+      const chamberHeight = chamberEl.offsetHeight || 360;
+      const viewportHeight = window.innerHeight || 800;
 
-      // Complete full top-to-bottom opening around 84% of sticky scroll travel
-      const raw = Math.min(1, Math.max(0, -rect.top / (scrollable * 0.84)));
+      // Positive once the bottom edge of the upper footer rises above the viewport bottom
+      const uncoveredPx = Math.max(0, viewportHeight - upperRect.bottom);
+      const progress = Math.min(1, Math.max(0, uncoveredPx / (chamberHeight * 0.92)));
 
-      if (prefersReducedMotion) {
-        setDoorProgress(raw > 0.15 ? 1 : 0);
-      } else {
-        setDoorProgress(raw);
+      setRevealProgress(progress);
+
+      if (!prefersReducedMotion) {
+        if (progress < 0.18) {
+          armedRef.current = true;
+        } else if (progress >= 0.58 && armedRef.current) {
+          armedRef.current = false;
+          setJumpKey((prev) => prev + 1);
+        }
       }
     };
 
     const scheduleMeasure = () => {
-      setManualOverride(null);
-      if (replayTimeoutRef.current !== null) {
-        window.clearTimeout(replayTimeoutRef.current);
-        replayTimeoutRef.current = null;
-      }
       if (!rafId) {
         rafId = window.requestAnimationFrame(measure);
       }
@@ -69,139 +74,73 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
       window.removeEventListener('scroll', scheduleMeasure);
       window.removeEventListener('resize', scheduleMeasure);
       if (rafId) window.cancelAnimationFrame(rafId);
-      if (replayTimeoutRef.current !== null) {
-        window.clearTimeout(replayTimeoutRef.current);
-      }
     };
   }, []);
 
-  const effectiveProgress = manualOverride !== null ? manualOverride : doorProgress;
-  const isOpening = effectiveProgress > 0.01;
-  const isFullyOpen = effectiveProgress >= 0.96;
-  const logoOpacity = 0.15 + effectiveProgress * 0.85;
-  const logoScale = 0.95 + effectiveProgress * 0.05;
-
-  const handleBackToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Tapping/clicking when open cycles the vertical door closed -> open again
-  const handleReplayCycle = () => {
-    if (replayTimeoutRef.current !== null) {
-      window.clearTimeout(replayTimeoutRef.current);
-      replayTimeoutRef.current = null;
-    }
-
-    if (effectiveProgress > 0.5) {
-      setManualOverride(0);
-      replayTimeoutRef.current = window.setTimeout(() => {
-        setManualOverride(1);
-        replayTimeoutRef.current = window.setTimeout(() => {
-          setManualOverride(null);
-          replayTimeoutRef.current = null;
-        }, 950);
-      }, 850);
-    }
-  };
+  const riseOffsetPx = Math.round((1 - revealProgress) * 26);
 
   return (
-    <footer
-      ref={runwayRef}
-      className="relative z-10 h-[185dvh] border-t border-white/[0.06] bg-[#050608]"
-    >
-      {/* Full-viewport sticky reveal stage: blends seamlessly with #050608 */}
-      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#050608]">
-        {/* ================= BACK STAGE (z-10): EDGE-TO-EDGE MONUMENTAL LOGO ================= */}
+    <footer className="relative z-10 bg-[#050608]">
+      {/* Foreground footer curtain (z-20): scrolls smoothly up/down over the logo chamber */}
+      <div
+        ref={upperCurtainRef}
+        className="relative z-20 border-t border-b border-white/[0.06] bg-[#050608] pt-12 pb-8 sm:pt-14 sm:pb-10 px-5 sm:px-8"
+      >
+        {doorFace}
+      </div>
+
+      {/* Behind-footer sticky edge-to-edge logo stage (z-0) */}
+      <div
+        ref={chamberRef}
+        data-door-panel="true"
+        onClick={() => setJumpKey((prev) => prev + 1)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setJumpKey((prev) => prev + 1);
+          }
+        }}
+        aria-label="CodexBase Built by Kollabrix — scroll to reveal or activate for spring jump"
+        className="sticky bottom-0 z-0 h-[210px] sm:h-[310px] md:h-[380px] w-full bg-[#050608] overflow-hidden flex items-center justify-center px-4 sm:px-8 lg:px-10 select-none cursor-pointer focus:outline-none"
+      >
+        {/* Ultra-subtle blended ambient glow behind logo */}
         <div
-          onClick={handleReplayCycle}
-          className="relative z-10 h-full w-full flex flex-col justify-between bg-[#050608] select-none cursor-pointer"
-        >
-          {/* Ultra-soft blended ambient glow behind logo (zero hard box borders or grids) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 85% 58% at 50% 50%, rgba(56,189,248,0.08) 0%, rgba(14,165,233,0.025) 48%, rgba(5,6,8,0) 78%)',
-              opacity: effectiveProgress,
-              transition: 'opacity 300ms ease-out',
-            }}
-          />
-
-          {/* Top balance spacer */}
-          <div className="h-10 shrink-0" aria-hidden="true" />
-
-          {/* Monumental Full-Width Logo spanning from left boundary to right boundary */}
-          <div className="relative z-10 flex-1 w-full flex items-center justify-center px-4 sm:px-8 lg:px-10">
-            <div
-              className="w-full flex items-center justify-center gap-[3.5vw]"
-              style={{
-                opacity: logoOpacity,
-                transform: `scale(${logoScale})`,
-                transition: 'opacity 260ms ease-out, transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
-            >
-              <BrandMark className="w-[16vw] h-[16vw] min-w-[56px] min-h-[56px] shrink-0" />
-
-              <div className="flex flex-col leading-none min-w-0">
-                <span className="text-[14.6vw] leading-[0.88] font-bold tracking-[-0.035em] text-white whitespace-nowrap">
-                  CodexBase
-                </span>
-                <span className="mt-[1.4vw] text-[3.4vw] sm:text-[3.25vw] font-mono tracking-[0.26em] text-zinc-400 whitespace-nowrap">
-                  Built by Kollabrix
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Minimal blended bottom utility line */}
-          <div className="relative z-20 px-5 sm:px-8 py-5 flex items-center justify-between text-xs text-zinc-500 shrink-0">
-            <span>© 2026 CodexBase · Built by Kollabrix</span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleBackToTop();
-              }}
-              className="text-zinc-400 hover:text-white font-mono py-1 transition-colors"
-            >
-              Back to top ↑
-            </button>
-          </div>
-        </div>
-
-        {/* ============ FOREGROUND VERTICAL ONE-WAY SLIDING DOOR (z-20) ============ */}
-        {/* Slides downward from top to bottom (translateY 0% -> 100%) and glides back up on upward scroll */}
-        <div
-          data-door-panel="true"
-          className={`absolute inset-0 z-20 flex flex-col bg-[#050608] will-change-transform ${
-            isFullyOpen ? 'pointer-events-none' : 'pointer-events-auto'
-          }`}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
           style={{
-            transform: `translate3d(0, ${effectiveProgress * 100}%, 0)`,
-            transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+            background:
+              'radial-gradient(ellipse 85% 65% at 50% 55%, rgba(56,189,248,0.08) 0%, rgba(14,165,233,0.025) 48%, rgba(5,6,8,0) 78%)',
+            opacity: revealProgress,
+            transition: 'opacity 260ms ease-out',
+          }}
+        />
+
+        {/* Smooth scroll rise + elastic spring jump wrapper */}
+        <div
+          className="relative z-10 w-full transition-transform duration-300 ease-out"
+          style={{
+            opacity: 0.25 + revealProgress * 0.75,
+            transform: `translate3d(0, ${riseOffsetPx}px, 0)`,
           }}
         >
-          {/* Minimal blended top curtain lip (subtle gradient & hairline so it blends naturally with #050608) */}
           <div
-            aria-hidden="true"
-            className={`pointer-events-none w-full shrink-0 transition-opacity duration-300 ${
-              isOpening ? 'opacity-100' : 'opacity-0'
+            key={jumpKey}
+            className={`w-full flex items-center justify-center gap-[3.5vw] ${
+              jumpKey > 0 ? 'animate-footer-logo-jump' : ''
             }`}
           >
-            <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-white/[0.12] to-transparent" />
-            <div
-              className="h-8 w-full -mt-8"
-              style={{
-                background:
-                  'linear-gradient(to bottom, rgba(5,6,8,0) 0%, rgba(5,6,8,0.88) 70%, rgba(5,6,8,1) 100%)',
-              }}
-            />
-          </div>
+            <BrandMark className="w-[16vw] h-[16vw] min-w-[56px] min-h-[56px] shrink-0" />
 
-          {/* The Footer Page Content ("This is a page") */}
-          <div className="flex-1 h-full flex flex-col justify-between py-7 sm:py-14 px-5 sm:px-8 overflow-y-auto no-scrollbar">
-            {doorFace}
+            <div className="flex flex-col leading-none min-w-0">
+              <span className="text-[14.6vw] leading-[0.88] font-bold tracking-[-0.035em] text-white whitespace-nowrap">
+                CodexBase
+              </span>
+              <span className="mt-[1.4vw] text-[3.4vw] sm:text-[3.25vw] font-mono tracking-[0.26em] text-zinc-400 whitespace-nowrap">
+                Built by Kollabrix
+              </span>
+            </div>
           </div>
         </div>
       </div>
