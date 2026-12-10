@@ -30,7 +30,13 @@ const NAV_ITEMS = [
   },
 ];
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  overlayHeader = false,
+}: {
+  children: React.ReactNode;
+  overlayHeader?: boolean;
+}) {
   const pathname = usePathname();
   const { progress, hydrated } = useLearnerProgress();
 
@@ -48,7 +54,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }}
       />
 
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#050608]/85 backdrop-blur-md">
+      <header
+        className={
+          overlayHeader
+            ? 'fixed top-0 inset-x-0 z-30 bg-gradient-to-b from-[#050608]/85 via-[#050608]/45 to-transparent border-b border-transparent'
+            : 'sticky top-0 z-30 border-b border-white/[0.08] bg-[#050608]/85 backdrop-blur-md'
+        }
+      >
         <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <BrandMark className="w-7 h-7" />
