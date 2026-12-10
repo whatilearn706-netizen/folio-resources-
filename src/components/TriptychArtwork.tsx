@@ -217,19 +217,20 @@ function ProArtwork({ isActive }: { isActive: boolean }) {
         <path d="M 575 1180 L 450 720 L 406 520" />
       </g>
 
-      {/* Rising golden motes on hover */}
-      {isActive &&
-        sparkCoords.map((sp, idx) => (
+      {/* Rising golden motes */}
+      <g className={isActive ? 'opacity-100 transition-opacity duration-700' : 'opacity-25 transition-opacity duration-700'}>
+        {sparkCoords.map((sp, idx) => (
           <circle
             key={idx}
             cx={sp.x}
             cy={sp.y}
             r={sp.r}
             fill="#FDE68A"
-            className="animate-spark-rise"
+            className={isActive ? 'animate-spark-rise' : ''}
             style={{ animationDelay: sp.delay }}
           />
         ))}
+      </g>
 
       {/* Film grain overlay */}
       <rect width="800" height="1200" filter="url(#pro-grain)" opacity="0.9" />
@@ -378,12 +379,12 @@ function BeginnerArtwork({ isActive }: { isActive: boolean }) {
         <circle cx="0" cy="0" r="6" fill="#E0F2FE" />
       </g>
 
-      {/* Rising sparks & faint binary micro-glyphs when active */}
-      {isActive &&
-        sparks.map((sp, idx) => (
+      {/* Rising sparks & faint binary micro-glyphs */}
+      <g className={isActive ? 'opacity-100 transition-opacity duration-700' : 'opacity-20 transition-opacity duration-700'}>
+        {sparks.map((sp, idx) => (
           <g
             key={idx}
-            className="animate-spark-rise"
+            className={isActive ? 'animate-spark-rise' : ''}
             style={{ animationDelay: sp.delay }}
           >
             <circle cx={sp.x} cy={sp.y} r="2.2" fill="#BAE6FD" />
@@ -399,6 +400,7 @@ function BeginnerArtwork({ isActive }: { isActive: boolean }) {
             </text>
           </g>
         ))}
+      </g>
 
       <rect width="800" height="1200" filter="url(#beg-grain)" opacity="0.9" />
     </svg>
@@ -582,9 +584,9 @@ function IntermediateArtwork({ isActive }: { isActive: boolean }) {
         ))}
       </g>
 
-      {/* Subtle violet ambient motes when active */}
-      {isActive &&
-        [
+      {/* Subtle violet ambient motes */}
+      <g className={isActive ? 'opacity-100 transition-opacity duration-700' : 'opacity-20 transition-opacity duration-700'}>
+        {[
           { x: 260, y: 420, delay: '0.2s' },
           { x: 520, y: 500, delay: '1.5s' },
           { x: 350, y: 740, delay: '2.4s' },
@@ -596,10 +598,11 @@ function IntermediateArtwork({ isActive }: { isActive: boolean }) {
             cy={sp.y}
             r="2.1"
             fill="#DDD6FE"
-            className="animate-spark-rise"
+            className={isActive ? 'animate-spark-rise' : ''}
             style={{ animationDelay: sp.delay }}
           />
         ))}
+      </g>
 
       <rect width="800" height="1200" filter="url(#int-grain)" opacity="0.9" />
     </svg>

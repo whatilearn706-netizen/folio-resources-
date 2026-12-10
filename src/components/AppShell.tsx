@@ -57,12 +57,12 @@ export function AppShell({
       <header
         className={
           overlayHeader
-            ? 'fixed top-0 inset-x-0 z-30 bg-gradient-to-b from-[#050608]/85 via-[#050608]/45 to-transparent border-b border-transparent'
+            ? 'fixed top-0 inset-x-0 z-30 bg-transparent border-b border-transparent pointer-events-none'
             : 'sticky top-0 z-30 border-b border-white/[0.08] bg-[#050608]/85 backdrop-blur-md'
         }
       >
         <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
+          <Link href="/" className="pointer-events-auto flex items-center gap-2.5 shrink-0">
             <BrandMark className="w-7 h-7" />
             <span className="text-base sm:text-lg font-bold tracking-tight text-white">
               CodexBase
@@ -72,28 +72,30 @@ export function AppShell({
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
-            {NAV_ITEMS.map((item) => {
-              const active = item.match(pathname);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    active
-                      ? 'bg-white/[0.1] text-white border border-white/[0.12]'
-                      : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04] border border-transparent'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
+          {!overlayHeader && (
+            <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+              {NAV_ITEMS.map((item) => {
+                const active = item.match(pathname);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                      active
+                        ? 'bg-white/[0.1] text-white border border-white/[0.12]'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04] border border-transparent'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="pointer-events-auto flex items-center gap-2.5 shrink-0">
             <Link
               href="/tracks/beginner"
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0B0D12] border border-white/[0.1] hover:border-sky-400/40 transition-colors text-xs"
