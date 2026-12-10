@@ -10,20 +10,20 @@ function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
     mode === 'active'
       ? 'animate-beam-pulse opacity-100'
       : mode === 'idle'
-      ? 'animate-beam-pulse opacity-85'
-      : 'animate-beam-pulse opacity-65';
+      ? 'animate-beam-pulse opacity-95'
+      : 'animate-beam-pulse opacity-75';
   const streamClass =
     mode === 'active'
-      ? 'animate-packet-flow opacity-95'
+      ? 'animate-packet-flow opacity-100'
       : mode === 'idle'
-      ? 'animate-packet-flow opacity-80'
-      : 'animate-packet-flow opacity-55';
+      ? 'animate-packet-flow opacity-90'
+      : 'animate-packet-flow opacity-70';
   const moteGroupClass =
     mode === 'active'
       ? 'opacity-100 transition-opacity duration-500'
       : mode === 'idle'
-      ? 'opacity-85 transition-opacity duration-500'
-      : 'opacity-60 transition-opacity duration-500';
+      ? 'opacity-95 transition-opacity duration-500'
+      : 'opacity-75 transition-opacity duration-500';
   const monolithHeights = [900, 820, 720, 620];
   const sparkCoords = [
     { x: 240, y: 820, delay: '0s', r: 2.2 },
@@ -262,16 +262,16 @@ function BeginnerArtwork({ mode }: { mode: ArtworkGlowMode }) {
     mode === 'active'
       ? 'animate-beam-pulse opacity-100'
       : mode === 'idle'
-      ? 'animate-beam-pulse opacity-85'
-      : 'animate-beam-pulse opacity-65';
-  const crystalRadius = mode === 'active' ? 80 : mode === 'idle' ? 68 : 56;
-  const crystalOpacity = mode === 'active' ? 0.26 : mode === 'idle' ? 0.2 : 0.14;
+      ? 'animate-beam-pulse opacity-95'
+      : 'animate-beam-pulse opacity-75';
+  const crystalRadius = mode === 'active' ? 88 : mode === 'idle' ? 78 : 64;
+  const crystalOpacity = mode === 'active' ? 0.34 : mode === 'idle' ? 0.28 : 0.2;
   const sparkGroupClass =
     mode === 'active'
       ? 'opacity-100 transition-opacity duration-500'
       : mode === 'idle'
-      ? 'opacity-85 transition-opacity duration-500'
-      : 'opacity-60 transition-opacity duration-500';
+      ? 'opacity-95 transition-opacity duration-500'
+      : 'opacity-75 transition-opacity duration-500';
   const stairs = Array.from({ length: 12 });
   const sparks = [
     { x: 355, y: 690, label: '0', delay: '0s' },
@@ -443,17 +443,17 @@ function BeginnerArtwork({ mode }: { mode: ArtworkGlowMode }) {
 function IntermediateArtwork({ mode }: { mode: ArtworkGlowMode }) {
   const pulseClass =
     mode === 'active'
-      ? 'animate-packet-flow opacity-95'
+      ? 'animate-packet-flow opacity-100'
       : mode === 'idle'
-      ? 'animate-packet-flow opacity-80'
-      : 'animate-packet-flow opacity-55';
-  const nodeGlowOpacity = mode === 'active' ? 0.24 : mode === 'idle' ? 0.18 : 0.12;
+      ? 'animate-packet-flow opacity-90'
+      : 'animate-packet-flow opacity-70';
+  const nodeGlowOpacity = mode === 'active' ? 0.32 : mode === 'idle' ? 0.25 : 0.18;
   const moteClass =
     mode === 'active'
       ? 'opacity-100 transition-opacity duration-500'
       : mode === 'idle'
-      ? 'opacity-85 transition-opacity duration-500'
-      : 'opacity-60 transition-opacity duration-500';
+      ? 'opacity-95 transition-opacity duration-500'
+      : 'opacity-75 transition-opacity duration-500';
   const shelfRows = [190, 340, 490, 640, 790, 940];
 
   return (

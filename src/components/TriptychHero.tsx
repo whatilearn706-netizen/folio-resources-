@@ -94,16 +94,16 @@ export function TriptychHero() {
           const isIdle = glowMode === 'idle';
 
           const artworkFilterClass = isActive
-            ? 'grayscale-0 brightness-105 contrast-100 scale-[1.03]'
+            ? 'grayscale-0 brightness-[1.22] contrast-105 scale-[1.03]'
             : isIdle
-            ? 'grayscale-0 brightness-[0.84] contrast-100 scale-100'
-            : 'grayscale-[25%] brightness-[0.6] contrast-100 scale-100';
+            ? 'grayscale-0 brightness-[1.08] contrast-105 scale-100'
+            : 'grayscale-0 brightness-[0.88] contrast-100 scale-100';
 
           const overlayBackground = isActive
-            ? `radial-gradient(circle 340px at 50% 52%, rgba(${panel.accentRgb}, 0.24) 0%, rgba(5,6,8,0) 70%), linear-gradient(180deg, rgba(5,6,8,0.52) 0%, rgba(5,6,8,0.16) 50%, rgba(5,6,8,0.74) 100%)`
+            ? `radial-gradient(ellipse 85% 75% at 50% 50%, rgba(${panel.accentRgb}, 0.42) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.34) 0%, rgba(5,6,8,0.06) 50%, rgba(5,6,8,0.60) 100%)`
             : isIdle
-            ? `radial-gradient(circle 320px at 50% 52%, rgba(${panel.accentRgb}, 0.14) 0%, rgba(5,6,8,0) 72%), linear-gradient(180deg, rgba(5,6,8,0.58) 0%, rgba(5,6,8,0.22) 50%, rgba(5,6,8,0.78) 100%)`
-            : `radial-gradient(circle 300px at 50% 52%, rgba(${panel.accentRgb}, 0.08) 0%, rgba(5,6,8,0) 72%), linear-gradient(180deg, rgba(5,6,8,0.68) 0%, rgba(5,6,8,0.36) 50%, rgba(5,6,8,0.84) 100%)`;
+            ? `radial-gradient(ellipse 80% 72% at 50% 50%, rgba(${panel.accentRgb}, 0.30) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.40) 0%, rgba(5,6,8,0.10) 50%, rgba(5,6,8,0.64) 100%)`
+            : `radial-gradient(ellipse 75% 68% at 50% 50%, rgba(${panel.accentRgb}, 0.20) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.48) 0%, rgba(5,6,8,0.18) 50%, rgba(5,6,8,0.70) 100%)`;
 
           return (
             <button

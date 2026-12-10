@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Code2, Flame, Layers } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { TechLogo, TechLogoId } from '@/components/TechLogos';
 import { TriptychHero } from '@/components/TriptychHero';
@@ -8,7 +9,8 @@ import { TriptychHero } from '@/components/TriptychHero';
 type CategoryGroup = 'all' | 'languages' | 'web' | 'databases' | 'backend';
 
 interface CategoryItem {
-  id: TechLogoId;
+  id: string;
+  logos: TechLogoId[];
   name: string;
   subtitle: string;
   summary: string;
@@ -27,6 +29,7 @@ const FILTERS: Array<{ id: CategoryGroup; label: string }> = [
 const CATEGORIES: CategoryItem[] = [
   {
     id: 'java',
+    logos: ['java'],
     name: 'Java',
     subtitle: 'OOP, Backend & DSA',
     summary:
@@ -36,6 +39,7 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'web-dev',
+    logos: ['web-dev'],
     name: 'Web Dev',
     subtitle: 'HTML, CSS, HTTP & Full-Stack',
     summary:
@@ -45,8 +49,9 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'javascript',
+    logos: ['javascript'],
     name: 'JavaScript',
-    subtitle: 'Logic, DOM & Live Browser Apps',
+    subtitle: 'Logic, DOM & Browser Apps',
     summary:
       'Interactive web logic, variables, loops, functions, objects, and full-stack applications.',
     group: 'languages',
@@ -54,6 +59,7 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'python',
+    logos: ['python'],
     name: 'Python',
     subtitle: 'Automation, APIs & AI',
     summary:
@@ -63,6 +69,7 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'cpp',
+    logos: ['cpp'],
     name: 'C++',
     subtitle: 'Performance, STL & Algorithms',
     summary:
@@ -72,6 +79,7 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'c',
+    logos: ['c'],
     name: 'C',
     subtitle: 'Memory, Pointers & Systems',
     summary:
@@ -80,25 +88,18 @@ const CATEGORIES: CategoryItem[] = [
     glowRgb: '121, 134, 203',
   },
   {
-    id: 'sql',
-    name: 'SQL',
-    subtitle: 'Queries, Joins & Schemas',
+    id: 'sql-mysql',
+    logos: ['sql', 'mysql'],
+    name: 'SQL & MySQL',
+    subtitle: 'Queries, Joins & Relational DB',
     summary:
-      'Design normalized relational tables and write fast queries, joins, and transactions.',
+      'Design normalized relational tables, write fast SQL queries, and optimize MySQL indexes.',
     group: 'databases',
     glowRgb: '56, 189, 248',
   },
   {
-    id: 'mysql',
-    name: 'MySQL',
-    subtitle: 'Production Relational DB',
-    summary:
-      'Indexing, query optimization, schema migrations, and reliable production storage.',
-    group: 'databases',
-    glowRgb: '0, 151, 178',
-  },
-  {
     id: 'nodejs',
+    logos: ['nodejs'],
     name: 'Node.js',
     subtitle: 'Backend Runtime & APIs',
     summary:
@@ -108,12 +109,46 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'react',
+    logos: ['react'],
     name: 'React',
     subtitle: 'Components, State & Modern UI',
     summary:
       'Think in reusable components and clean state transitions for modern web and mobile apps.',
     group: 'web',
     glowRgb: '97, 218, 251',
+  },
+];
+
+const PRACTICE_ITEMS = [
+  {
+    id: 'challenges',
+    title: 'Coding Challenges',
+    subtitle: 'Logic & Problem Solving',
+    summary:
+      'Solve step-by-step problems across Java, Python, C++, C, and JavaScript to build real fluency.',
+    glowRgb: '56, 189, 248',
+    iconColor: '#38BDF8',
+    icon: Code2,
+  },
+  {
+    id: 'drills',
+    title: 'Topic Drills',
+    subtitle: 'Syntax, Loops & SQL Queries',
+    summary:
+      'Sharpen core fundamentals with focused drills on arrays, recursion, pointers, and MySQL joins.',
+    glowRgb: '245, 158, 11',
+    iconColor: '#F59E0B',
+    icon: Flame,
+  },
+  {
+    id: 'projects',
+    title: 'Mini Projects',
+    subtitle: 'Web, API & Full-Stack Builds',
+    summary:
+      'Apply React, Node.js, and databases together to turn concepts into working software.',
+    glowRgb: '167, 139, 250',
+    iconColor: '#A78BFA',
+    icon: Layers,
   },
 ];
 
@@ -131,86 +166,151 @@ export function TrackHubClient() {
 
       <div
         id="categories"
-        className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28 space-y-12"
+        className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28 space-y-24"
       >
-        <section className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            Categories
-          </h2>
+        {/* CATEGORIES (3x3) */}
+        <section className="space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+              Categories
+            </h2>
+
+            <div
+              role="tablist"
+              aria-label="Filter categories"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {FILTERS.map((filter) => {
+                const selected = activeFilter === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveFilter(filter.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                      selected
+                        ? 'bg-white text-[#050608] font-semibold'
+                        : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08]'
+                    }`}
+                  >
+                    {filter.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <div
-            role="tablist"
-            aria-label="Filter categories"
-            className="flex flex-wrap items-center gap-2"
+            aria-label="Course Categories"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"
           >
-            {FILTERS.map((filter) => {
-              const selected = activeFilter === filter.id;
-              return (
-                <button
-                  key={filter.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActiveFilter(filter.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                    selected
-                      ? 'bg-white text-[#050608] font-semibold'
-                      : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08]'
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              );
-            })}
+            {visibleCategories.map((category) => (
+              <div
+                key={category.id}
+                className="group relative overflow-hidden rounded-2xl bg-[#0B0D12]/90 hover:bg-[#0F131C] border border-white/[0.08] hover:border-white/[0.2] p-6 sm:p-7 transition-all duration-300"
+              >
+                {/* Subtle brand backlight aura on hover */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-12 -left-12 w-52 h-52 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-3xl"
+                  style={{ backgroundColor: `rgba(${category.glowRgb}, 0.16)` }}
+                />
+
+                {/* Subtle top hairline brand highlight */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  style={{
+                    background: `linear-gradient(90deg, transparent, rgba(${category.glowRgb}, 0.7), transparent)`,
+                  }}
+                />
+
+                <div className="relative z-10 space-y-5">
+                  <div className="inline-flex items-center gap-3 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5">
+                    {category.logos.map((logoId) => (
+                      <TechLogo
+                        key={logoId}
+                        id={logoId}
+                        className={category.logos.length > 1 ? 'w-14 h-14' : 'w-16 h-16'}
+                      />
+                    ))}
+                  </div>
+
+                  <div>
+                    <h3 className="text-2xl font-bold tracking-tight text-white">
+                      {category.name}
+                    </h3>
+                    <p className="text-xs sm:text-sm font-mono text-zinc-400 mt-1">
+                      {category.subtitle}
+                    </p>
+                  </div>
+
+                  <p className="text-sm text-zinc-300 leading-relaxed">
+                    {category.summary}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
-        <section
-          aria-label="Course Categories"
-          className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8"
-        >
-          {visibleCategories.map((category) => (
-            <div
-              key={category.id}
-              className="group relative overflow-hidden rounded-2xl bg-[#0B0D12]/90 hover:bg-[#0F131C] border border-white/[0.08] hover:border-white/[0.2] p-7 sm:p-9 transition-all duration-300"
-            >
-              {/* Subtle brand backlight aura on hover */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-12 -left-12 w-56 h-56 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-3xl"
-                style={{ backgroundColor: `rgba(${category.glowRgb}, 0.16)` }}
-              />
+        {/* PRACTICE SECTION */}
+        <section id="practice" className="space-y-10">
+          <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+            Practice
+          </h2>
 
-              {/* Subtle top hairline brand highlight */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                style={{
-                  background: `linear-gradient(90deg, transparent, rgba(${category.glowRgb}, 0.7), transparent)`,
-                }}
-              />
+          <div
+            aria-label="Practice Modes"
+            className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7"
+          >
+            {PRACTICE_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.id}
+                  className="group relative overflow-hidden rounded-2xl bg-[#0B0D12]/90 hover:bg-[#0F131C] border border-white/[0.08] hover:border-white/[0.2] p-6 sm:p-7 transition-all duration-300"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-12 -left-12 w-52 h-52 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-3xl"
+                    style={{ backgroundColor: `rgba(${item.glowRgb}, 0.16)` }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    style={{
+                      background: `linear-gradient(90deg, transparent, rgba(${item.glowRgb}, 0.7), transparent)`,
+                    }}
+                  />
 
-              <div className="relative z-10 space-y-5">
-                {/* Free-standing larger high-craft logo (no box around it) */}
-                <div className="inline-block transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5">
-                  <TechLogo id={category.id} className="w-16 h-16" />
+                  <div className="relative z-10 space-y-5">
+                    <div
+                      className="inline-block transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5"
+                      style={{ color: item.iconColor }}
+                    >
+                      <Icon className="w-12 h-12" />
+                    </div>
+
+                    <div>
+                      <h3 className="text-2xl font-bold tracking-tight text-white">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm font-mono text-zinc-400 mt-1">
+                        {item.subtitle}
+                      </p>
+                    </div>
+
+                    <p className="text-sm text-zinc-300 leading-relaxed">
+                      {item.summary}
+                    </p>
+                  </div>
                 </div>
-
-                <div>
-                  <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                    {category.name}
-                  </h3>
-                  <p className="text-sm font-mono text-zinc-400 mt-1">
-                    {category.subtitle}
-                  </p>
-                </div>
-
-                <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
-                  {category.summary}
-                </p>
-              </div>
-            </div>
-          ))}
+              );
+            })}
+          </div>
         </section>
       </div>
     </AppShell>
