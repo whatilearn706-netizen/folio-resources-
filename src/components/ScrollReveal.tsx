@@ -32,7 +32,7 @@ export function ScrollReveal({
     }
 
     const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.94) {
+    if (rect.top < window.innerHeight * 0.72) {
       setVisible(true);
       return;
     }
@@ -40,7 +40,7 @@ export function ScrollReveal({
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.92) {
             setVisible(true);
             observer.disconnect();
             break;
@@ -48,8 +48,8 @@ export function ScrollReveal({
         }
       },
       {
-        threshold: 0.1,
-        rootMargin: '0px 0px -36px 0px',
+        threshold: 0.06,
+        rootMargin: '0px 0px -16px 0px',
       }
     );
 
@@ -63,7 +63,9 @@ export function ScrollReveal({
       className={`transition-[opacity,transform,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform] ${className}`}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0) scale(1)' : `translate3d(0, ${distancePx}px, 0) scale(0.98)`,
+        transform: visible
+          ? 'translate3d(0, 0, 0) scale(1)'
+          : `translate3d(0, ${distancePx}px, 0) scale(0.97)`,
         filter: visible ? 'blur(0px)' : 'blur(4px)',
         transitionDelay: `${visible ? delayMs : 0}ms`,
       }}

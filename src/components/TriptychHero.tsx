@@ -162,6 +162,13 @@ export function TriptychHero() {
                 className="md:hidden absolute inset-0 bg-gradient-to-r from-[#050608]/90 via-[#050608]/45 to-transparent"
               />
 
+              {/* Mobile-only continuous gentle ambient light sweep */}
+              <div
+                aria-hidden="true"
+                className="md:hidden pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/15 to-transparent animate-mobile-shimmer"
+                style={{ animationDelay: `${idx * 1.1}s` }}
+              />
+
               {/* Label + Circular Arrow Button */}
               <div
                 className="relative z-10 w-full md:w-auto flex flex-row md:flex-col items-center justify-between md:justify-center gap-4 md:gap-0 md:will-change-transform md:[transform:translate3d(0,var(--label-shift,0px),0)]"

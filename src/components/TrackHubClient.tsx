@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Code2, Flame, Layers } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ChevronRight, Code2, Flame, Layers } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { TechLogo, TechLogoId } from '@/components/TechLogos';
@@ -18,6 +18,19 @@ interface CategoryItem {
   group: Exclude<CategoryGroup, 'all'>;
   glowRgb: string;
 }
+
+const LOGO_LABELS: Record<TechLogoId, string> = {
+  java: 'Java',
+  'web-dev': 'HTML5 · Web Dev',
+  javascript: 'JavaScript',
+  python: 'Python',
+  cpp: 'C++',
+  c: 'C',
+  sql: 'SQL',
+  mysql: 'MySQL',
+  nodejs: 'Node.js',
+  react: 'React',
+};
 
 const FILTERS: Array<{ id: CategoryGroup; label: string }> = [
   { id: 'all', label: 'All' },
@@ -155,11 +168,24 @@ const PRACTICE_ITEMS = [
 
 export function TrackHubClient() {
   const [activeFilter, setActiveFilter] = useState<CategoryGroup>('all');
+  const [activeLogoKey, setActiveLogoKey] = useState<string | null>(null);
+  const filterTrackRef = useRef<HTMLDivElement | null>(null);
 
   const visibleCategories =
     activeFilter === 'all'
       ? CATEGORIES
       : CATEGORIES.filter((cat) => cat.group === activeFilter);
+
+  const handleScrollFiltersRight = () => {
+    const el = filterTrackRef.current;
+    if (!el) return;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+    if (atEnd) {
+      el.scrollTo({ left: 0, behavior: 'smooth' });
+    } else {
+      el.scrollBy({ left: 150, behavior: 'smooth' });
+    }
+  };
 
   return (
     <AppShell overlayHeader>
@@ -177,29 +203,42 @@ export function TrackHubClient() {
                 Categories
               </h2>
 
-              <div
-                role="group"
-                aria-label="Filter categories"
-                className="flex flex-wrap items-center gap-2"
-              >
-                {FILTERS.map((filter) => {
-                  const selected = activeFilter === filter.id;
-                  return (
-                    <button
-                      key={filter.id}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setActiveFilter(filter.id)}
-                      className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                        selected
-                          ? 'bg-white text-[#050608] font-semibold'
-                          : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08]'
-                      }`}
-                    >
-                      {filter.label}
-                    </button>
-                  );
-                })}
+              {/* Single-line horizontal filter bar with right arrow on mobile */}
+              <div className="flex items-center gap-2 min-w-0 max-w-full">
+                <div
+                  ref={filterTrackRef}
+                  role="group"
+                  aria-label="Filter categories"
+                  className="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth"
+                >
+                  {FILTERS.map((filter) => {
+                    const selected = activeFilter === filter.id;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setActiveFilter(filter.id)}
+                        className={`shrink-0 whitespace-nowrap min-h-[40px] px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                          selected
+                            ? 'bg-white text-[#050608] font-semibold'
+                            : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08]'
+                        }`}
+                      >
+                        {filter.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleScrollFiltersRight}
+                  aria-label="Scroll to more categories"
+                  className="md:hidden shrink-0 w-10 h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.14] text-zinc-200 flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
           </ScrollReveal>
@@ -232,15 +271,56 @@ export function TrackHubClient() {
                     }}
                   />
 
-                  <div className="relative z-10 space-y-5">
-                    <div className="inline-flex items-center gap-3 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5">
-                      {category.logos.map((logoId) => (
-                        <TechLogo
-                          key={logoId}
-                          id={logoId}
-                          className={category.logos.length > 1 ? 'w-14 h-14' : 'w-16 h-16'}
-                        />
-                      ))}
+                  <div className="relative z-10 space-y-5 pt-4">
+                    <div className="inline-flex items-center gap-4">
+                      {category.logos.map((logoId, logoIdx) => {
+                        const logoKey = `${category.id}-${logoId}`;
+                        const logoLabel = LOGO_LABELS[logoId];
+                        const isLogoSelected = activeLogoKey === logoKey;
+
+                        return (
+                          <React.Fragment key={logoId}>
+                            {logoIdx > 0 && (
+                              <span
+                                aria-hidden="true"
+                                className="h-11 w-px bg-white/30"
+                              />
+                            )}
+                            <button
+                              type="button"
+                              aria-label={logoLabel}
+                              title={logoLabel}
+                              onMouseEnter={() => setActiveLogoKey(logoKey)}
+                              onMouseLeave={() => setActiveLogoKey(null)}
+                              onFocus={() => setActiveLogoKey(logoKey)}
+                              onBlur={() => setActiveLogoKey(null)}
+                              onClick={() =>
+                                setActiveLogoKey((prev) =>
+                                  prev === logoKey ? null : logoKey
+                                )
+                              }
+                              className="group/logo relative inline-flex items-center justify-center cursor-pointer focus:outline-none transition-transform duration-300 hover:scale-110 hover:-translate-y-0.5"
+                            >
+                              <span
+                                role="tooltip"
+                                className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#141923] border border-white/20 text-[11px] font-mono text-white whitespace-nowrap shadow-lg transition-all duration-200 ${
+                                  isLogoSelected
+                                    ? 'opacity-100 translate-y-0'
+                                    : 'opacity-0 translate-y-1 group-hover/logo:opacity-100 group-hover/logo:translate-y-0 group-focus/logo:opacity-100 group-focus/logo:translate-y-0'
+                                }`}
+                              >
+                                {logoLabel}
+                              </span>
+                              <TechLogo
+                                id={logoId}
+                                className={
+                                  category.logos.length > 1 ? 'w-14 h-14' : 'w-16 h-16'
+                                }
+                              />
+                            </button>
+                          </React.Fragment>
+                        );
+                      })}
                     </div>
 
                     <div>

@@ -11,6 +11,15 @@ body {
   color: #f4f4f5;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .font-display-serif {
   font-family: var(--font-serif-display), Georgia, 'Times New Roman', serif;
 }
@@ -86,6 +95,20 @@ body {
   }
 }
 
+@keyframes mobileShimmer {
+  0% {
+    transform: translateX(-120%) skewX(-16deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.22;
+  }
+  100% {
+    transform: translateX(220%) skewX(-16deg);
+    opacity: 0;
+  }
+}
+
 .animate-ken-burns {
   animation: kenBurnsSlow 14s ease-in-out infinite;
 }
@@ -110,13 +133,18 @@ body {
   animation: beamPulse 5s ease-in-out infinite;
 }
 
+.animate-mobile-shimmer {
+  animation: mobileShimmer 5.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-ken-burns,
   .animate-sheen-sweep,
   .animate-pulse-float,
   .animate-packet-flow,
   .animate-spark-rise,
-  .animate-beam-pulse {
+  .animate-beam-pulse,
+  .animate-mobile-shimmer {
     animation: none !important;
   }
 }
