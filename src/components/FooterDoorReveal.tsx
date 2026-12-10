@@ -4,18 +4,24 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BrandMark } from '@/components/BrandMark';
 
 interface FooterDoorRevealProps {
-  upperCurtainRef: React.RefObject<HTMLDivElement | null>;
+  /** The foreground footer page ("CodexBase + description + TRACKS / CATEGORIES / PRACTICE / ECOSYSTEM") mounted on the horizontal sliding door itself. */
+  doorFace: React.ReactNode;
 }
 
 /**
- * Sticky end-of-page reveal chamber layered behind the upper footer columns.
- * As the user scrolls past TRACKS, CATEGORIES, PRACTICE, and ECOSYSTEM, the
- * automatic horizontal one-way grocery-style sliding door glides open from
- * left to right to reveal the monumental CodexBase / Built by Kollabrix logo.
- * Scrolling back up smoothly slides the door shut again as the footer copy returns.
+ * Full-viewport (100dvh) horizontal one-way grocery-door footer reveal.
+ * Spanning from the top hairline of the footer all the way to the bottom of
+ * the viewport:
+ *  - At scroll entry (progress = 0), the door is closed and shows the footer page
+ *    (brand description + TRACKS / CATEGORIES / PRACTICE / ECOSYSTEM).
+ *  - Scrolling further down glides that entire footer door horizontally to the
+ *    right along an overhead aluminum rail, uncovering the monumental
+ *    CodexBase / Built by Kollabrix logo behind it.
+ *  - Scrolling back up slides the door smoothly shut so the footer description
+ *    and columns return cleanly in full view.
  */
-export function FooterDoorReveal({ upperCurtainRef }: FooterDoorRevealProps) {
-  const chamberRef = useRef<HTMLDivElement>(null);
+export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
+  const runwayRef = useRef<HTMLElement>(null);
   const replayTimeoutRef = useRef<number | null>(null);
   const [doorProgress, setDoorProgress] = useState(0);
   const [manualOverride, setManualOverride] = useState<number | null>(null);
@@ -29,28 +35,24 @@ export function FooterDoorReveal({ upperCurtainRef }: FooterDoorRevealProps) {
 
     const measure = () => {
       rafId = 0;
-      const upperEl = upperCurtainRef.current;
-      const chamberEl = chamberRef.current;
-      if (!upperEl || !chamberEl) return;
+      const runwayEl = runwayRef.current;
+      if (!runwayEl) return;
 
-      const upperRect = upperEl.getBoundingClientRect();
-      const chamberHeight = chamberEl.offsetHeight || 340;
-      const viewportHeight = window.innerHeight;
+      const rect = runwayEl.getBoundingClientRect();
+      const viewportH = window.innerHeight || 800;
+      const scrollable = Math.max(1, runwayEl.offsetHeight - viewportH);
 
-      // Positive once the bottom edge of the upper footer rises above the viewport bottom
-      const uncoveredPx = Math.max(0, viewportHeight - upperRect.bottom);
-      // Complete full opening slightly before 100% uncover so the logo settles cleanly
-      const progress = Math.min(1, Math.max(0, uncoveredPx / (chamberHeight * 0.82)));
+      // Reach 100% open at ~84% of sticky travel so the opened logo sits cleanly at the bottom
+      const raw = Math.min(1, Math.max(0, -rect.top / (scrollable * 0.84)));
 
       if (prefersReducedMotion) {
-        setDoorProgress(progress > 0.05 ? 1 : 0);
+        setDoorProgress(raw > 0.15 ? 1 : 0);
       } else {
-        setDoorProgress(progress);
+        setDoorProgress(raw);
       }
     };
 
     const scheduleMeasure = () => {
-      // Any scroll cancels a temporary click replay so scroll direction stays authoritative
       setManualOverride(null);
       if (replayTimeoutRef.current !== null) {
         window.clearTimeout(replayTimeoutRef.current);
@@ -73,21 +75,26 @@ export function FooterDoorReveal({ upperCurtainRef }: FooterDoorRevealProps) {
         window.clearTimeout(replayTimeoutRef.current);
       }
     };
-  }, [upperCurtainRef]);
+  }, []);
 
   const effectiveProgress = manualOverride !== null ? manualOverride : doorProgress;
-  const sensorActive = effectiveProgress > 0.06;
-  const logoOpacity = 0.18 + effectiveProgress * 0.82;
-  const logoScale = 0.94 + effectiveProgress * 0.06;
+  const isOpening = effectiveProgress > 0.01;
+  const isFullyOpen = effectiveProgress >= 0.96;
+  const logoOpacity = 0.2 + effectiveProgress * 0.8;
+  const logoScale = 0.92 + effectiveProgress * 0.08;
 
-  // Clicking/tapping the open chamber lets visitors replay the horizontal close -> open cycle in place
+  const handleBackToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Optional tap/click on the opened interior wall replays the horizontal close -> open door cycle
   const handleReplayCycle = () => {
     if (replayTimeoutRef.current !== null) {
       window.clearTimeout(replayTimeoutRef.current);
       replayTimeoutRef.current = null;
     }
 
-    if (effectiveProgress > 0.4) {
+    if (effectiveProgress > 0.5) {
       setManualOverride(0);
       replayTimeoutRef.current = window.setTimeout(() => {
         setManualOverride(1);
@@ -96,178 +103,162 @@ export function FooterDoorReveal({ upperCurtainRef }: FooterDoorRevealProps) {
           replayTimeoutRef.current = null;
         }, 950);
       }, 850);
-    } else {
-      setManualOverride(1);
-      replayTimeoutRef.current = window.setTimeout(() => {
-        setManualOverride(null);
-        replayTimeoutRef.current = null;
-      }, 950);
     }
   };
 
   return (
-    <div
-      ref={chamberRef}
-      onClick={handleReplayCycle}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleReplayCycle();
-        }
-      }}
-      aria-label="CodexBase Built by Kollabrix showcase doorway — scroll or activate to slide the horizontal door"
-      className="sticky bottom-0 z-10 h-[270px] sm:h-[340px] md:h-[380px] w-full overflow-x-clip bg-[#030406] select-none cursor-pointer group focus:outline-none"
+    <footer
+      ref={runwayRef}
+      className="relative z-10 h-[185dvh] border-t border-white/[0.08] bg-[#050608]"
     >
-      {/* Interior backdrop: subtle depth grid & ambient cyan aura behind the logo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            'radial-gradient(ellipse 65% 70% at 50% 52%, rgba(56,189,248,0.16) 0%, rgba(14,165,233,0.05) 45%, rgba(3,4,6,0) 78%), linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px)',
-          backgroundSize: '100% 100%, 56px 56px, 56px 56px',
-          opacity: 0.35 + effectiveProgress * 0.65,
-          transition: 'opacity 320ms ease-out',
-        }}
-      />
-
-      {/* Overhead Grocery-Style Sliding Door Track & Motion Sensor Header */}
-      <div className="relative z-30 h-8 sm:h-10 w-full border-b border-white/15 bg-gradient-to-b from-[#161922] via-[#0e1118] to-[#080a0f] flex items-center justify-between px-4 sm:px-8">
-        <div className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
-          <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
-            Track Rail
-          </span>
-        </div>
-
-        {/* Center Automatic Door Sensor Module */}
-        <div className="flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-black/70 border border-white/10 shadow-inner">
-          <span
-            className={`h-2 w-2 rounded-full transition-all duration-300 ${
-              sensorActive
-                ? 'bg-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.95)]'
-                : 'bg-zinc-600'
-            }`}
+      {/* Full-viewport sticky chamber: from top hairline of footer down to end of viewport */}
+      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#030406]">
+        {/* ================= BACK STAGE (z-10): MONUMENTAL CODEXBASE LOGO ================= */}
+        <div
+          onClick={handleReplayCycle}
+          className="relative z-10 h-full w-full flex flex-col justify-between select-none cursor-pointer"
+        >
+          {/* Interior backdrop: radial sky-blue glow + subtle architectural grid */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                'radial-gradient(ellipse 68% 62% at 50% 50%, rgba(56,189,248,0.18) 0%, rgba(14,165,233,0.05) 45%, rgba(3,4,6,0) 78%), linear-gradient(to right, rgba(255,255,255,0.024) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.024) 1px, transparent 1px)',
+              backgroundSize: '100% 100%, 64px 64px, 64px 64px',
+              opacity: 0.35 + effectiveProgress * 0.65,
+              transition: 'opacity 280ms ease-out',
+            }}
           />
-          <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-400">
-            {sensorActive ? 'Open' : 'Closed'}
-          </span>
-        </div>
 
-        <div className="flex items-center gap-2">
-          <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
-            {Math.round(effectiveProgress * 100)}%
-          </span>
-          <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
-        </div>
+          {/* Overhead Aluminum Grocery-Door Track Rail & Sensor Header */}
+          <div className="relative z-20 h-9 sm:h-11 w-full border-b border-white/15 bg-gradient-to-b from-[#171b24] via-[#0e1118] to-[#080a0f] flex items-center justify-between px-4 sm:px-8 shrink-0">
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
+              <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
+                Overhead Rail
+              </span>
+            </div>
 
-        {/* Soft downward sensor beam inside doorway */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full w-48 sm:w-80 h-16 transition-opacity duration-300"
-          style={{
-            background:
-              'radial-gradient(ellipse at 50% 0%, rgba(56,189,248,0.22) 0%, rgba(56,189,248,0) 75%)',
-            opacity: sensorActive ? 0.9 : 0.12,
-          }}
-        />
-      </div>
+            <div className="flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-black/70 border border-white/10">
+              <span
+                className={`h-2 w-2 rounded-full transition-all duration-300 ${
+                  isOpening
+                    ? 'bg-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.95)]'
+                    : 'bg-zinc-600'
+                }`}
+              />
+              <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-300">
+                {isOpening ? 'Open' : 'Closed'}
+              </span>
+            </div>
 
-      {/* Doorway Interior Stage + Monumental Logo (matching uploaded CodexBase / Built by Kollabrix mark) */}
-      <div className="relative h-[calc(100%-2rem)] sm:h-[calc(100%-2.5rem)] w-full flex items-center justify-center overflow-hidden">
-        {/* Side Door Frame Jambs */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-2 sm:w-3.5 bg-gradient-to-r from-[#171a24] to-transparent border-r border-white/10 z-20"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-2 sm:w-3.5 bg-gradient-to-l from-[#171a24] to-transparent border-l border-white/10 z-20"
-        />
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400">
+                {Math.round(effectiveProgress * 100)}%
+              </span>
+              <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
+            </div>
 
-        {/* Monumental Logo */}
-        <div
-          className="relative z-10 flex items-center justify-center gap-5 sm:gap-9 md:gap-11 px-6"
-          style={{
-            opacity: logoOpacity,
-            transform: `scale(${logoScale})`,
-            transition: 'opacity 260ms ease-out, transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-        >
-          <BrandMark className="w-16 h-16 sm:w-28 sm:h-28 md:w-32 md:h-32 shrink-0 drop-shadow-[0_0_28px_rgba(56,189,248,0.28)]" />
-
-          <div className="flex flex-col leading-none">
-            <span className="text-4xl sm:text-6xl md:text-[5.25rem] font-bold tracking-tight text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.9)]">
-              CodexBase
-            </span>
-            <span className="mt-2 sm:mt-3.5 text-sm sm:text-xl md:text-2xl font-mono tracking-[0.22em] text-zinc-400">
-              Built by Kollabrix
-            </span>
-          </div>
-        </div>
-
-        {/* BIG HORIZONTAL ONE-WAY SLIDING GROCERY-STYLE DOOR PANEL */}
-        <div
-          aria-hidden="true"
-          data-door-panel="true"
-          className="pointer-events-none absolute inset-0 z-20 will-change-transform flex items-center"
-          style={{
-            transform: `translate3d(${effectiveProgress * 100}%, 0, 0)`,
-            transition: 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
-            background:
-              'linear-gradient(135deg, rgba(13,17,25,0.97) 0%, rgba(7,9,14,0.98) 52%, rgba(12,16,24,0.97) 100%)',
-            backdropFilter: 'blur(10px)',
-          }}
-        >
-          {/* Left Leading Aluminum Stile & Sky-Blue Edge Laser Seal */}
-          <div className="h-full w-3.5 sm:w-5 bg-gradient-to-r from-[#262b38] via-[#181c26] to-[#0d1017] border-r border-white/15 relative shrink-0 flex items-center justify-center">
-            <span className="absolute inset-y-4 left-0 w-[2px] bg-gradient-to-b from-sky-400/20 via-sky-400/90 to-sky-400/20 shadow-[0_0_12px_rgba(56,189,248,0.65)]" />
-          </div>
-
-          {/* Vertical Metallic Push/Pull Storefront Door Handle Bar */}
-          <div className="ml-4 sm:ml-7 h-24 sm:h-32 w-1.5 sm:w-2 rounded-full bg-gradient-to-b from-zinc-300 via-zinc-500 to-zinc-700 shadow-[0_0_18px_rgba(0,0,0,0.9)] ring-1 ring-white/25 shrink-0" />
-
-          {/* Storefront Horizontal Mid-Rail Glass Mullion & Architectural Stripes */}
-          <div className="flex-1 h-full relative overflow-hidden flex flex-col justify-center">
-            {/* Diagonal smoked-glass light sheen */}
+            {/* Downward sky-blue sensor cone */}
             <div
-              className="absolute inset-y-0 left-1/4 w-48 -skew-x-12 opacity-60"
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full w-64 sm:w-96 h-24 transition-opacity duration-300"
               style={{
                 background:
-                  'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.045) 50%, transparent 100%)',
+                  'radial-gradient(ellipse at 50% 0%, rgba(56,189,248,0.22) 0%, rgba(56,189,248,0) 75%)',
+                opacity: isOpening ? 0.9 : 0.1,
               }}
             />
-            <div
-              className="absolute inset-y-0 right-1/4 w-32 -skew-x-12 opacity-40"
-              style={{
-                background:
-                  'linear-gradient(90deg, transparent 0%, rgba(56,189,248,0.05) 50%, transparent 100%)',
-              }}
-            />
+          </div>
 
-            {/* Classic glass door safety horizontal bar */}
-            <div className="w-full border-y border-white/[0.09] bg-white/[0.025] py-2 sm:py-2.5 px-6 sm:px-10 flex items-center justify-between">
-              <span className="font-mono text-[10px] sm:text-xs tracking-[0.28em] uppercase text-zinc-500">
-                CodexBase · Entrance
-              </span>
-              <span className="font-mono text-[10px] tracking-[0.24em] uppercase text-sky-400/70 hidden sm:inline">
-                Scroll to Open →
-              </span>
+          {/* Center Monumental Logo & Name Stage */}
+          <div className="relative z-10 flex-1 flex items-center justify-center px-6">
+            <div
+              className="flex items-center justify-center gap-5 sm:gap-9 md:gap-12"
+              style={{
+                opacity: logoOpacity,
+                transform: `scale(${logoScale})`,
+                transition: 'opacity 240ms ease-out, transform 300ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            >
+              <BrandMark className="w-16 h-16 sm:w-28 sm:h-28 md:w-36 md:h-36 shrink-0 drop-shadow-[0_0_32px_rgba(56,189,248,0.3)]" />
+
+              <div className="flex flex-col leading-none">
+                <span className="text-4xl sm:text-6xl md:text-[5.75rem] font-bold tracking-tight text-white drop-shadow-[0_8px_36px_rgba(0,0,0,0.95)]">
+                  CodexBase
+                </span>
+                <span className="mt-2 sm:mt-3.5 text-sm sm:text-xl md:text-2xl font-mono tracking-[0.22em] text-zinc-400">
+                  Built by Kollabrix
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* Right Trailing Door Frame Edge */}
-          <div className="h-full w-3 sm:w-4 bg-gradient-to-l from-[#1b1f2a] to-transparent border-l border-white/10 shrink-0" />
+          {/* Floor Threshold Sill inside opened doorway */}
+          <div className="relative z-20 border-t border-white/15 bg-gradient-to-t from-[#090c12] to-[#050608]/90 px-5 sm:px-8 py-4 flex items-center justify-between text-xs text-zinc-400 shrink-0">
+            <span>© 2026 CodexBase · Built by Kollabrix</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleBackToTop();
+              }}
+              className="text-zinc-300 hover:text-white font-mono py-1 transition-colors"
+            >
+              Back to top ↑
+            </button>
+          </div>
+
+          {/* Side doorway frame jambs */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-2 sm:w-3 bg-gradient-to-r from-[#171a24] to-transparent border-r border-white/10 z-20"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-2 sm:w-3 bg-gradient-to-l from-[#171a24] to-transparent border-l border-white/10 z-20"
+          />
         </div>
 
-        {/* Floor Threshold Metal Sill */}
+        {/* ============ FOREGROUND HORIZONTAL ONE-WAY SLIDING DOOR (z-20) ============ */}
+        {/* Carries the complete "This is a page" footer (description + columns) across the full viewport height */}
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-[#131720] via-[#272e3f] to-[#131720] border-t border-white/15 z-30"
-        />
+          data-door-panel="true"
+          className={`absolute inset-0 z-20 flex bg-[#050608] will-change-transform shadow-[-24px_0_70px_rgba(0,0,0,0.95)] ${
+            isFullyOpen ? 'pointer-events-none' : 'pointer-events-auto'
+          }`}
+          style={{
+            transform: `translate3d(${effectiveProgress * 100}%, 0, 0)`,
+            transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          {/* Left Leading Sliding-Door Metallic Stile + Sky-Blue Sensor Gasket */}
+          <div
+            aria-hidden="true"
+            className={`relative h-full shrink-0 transition-all duration-300 flex items-center ${
+              isOpening ? 'w-3 sm:w-5' : 'w-0 overflow-hidden'
+            } bg-gradient-to-r from-[#282e3c] via-[#171b25] to-[#0a0c12] border-r border-white/15`}
+          >
+            <span className="absolute inset-y-6 left-0 w-[2px] bg-gradient-to-b from-sky-400/20 via-sky-400 to-sky-400/20 shadow-[0_0_14px_rgba(56,189,248,0.85)]" />
+          </div>
+
+          {/* Vertical Storefront Push/Pull Bar visible along leading edge while sliding */}
+          <div
+            aria-hidden="true"
+            className={`hidden sm:flex items-center shrink-0 transition-opacity duration-300 ${
+              isOpening ? 'opacity-100 pl-3' : 'opacity-0 w-0 overflow-hidden'
+            }`}
+          >
+            <div className="h-36 w-1.5 rounded-full bg-gradient-to-b from-zinc-300 via-zinc-500 to-zinc-700 ring-1 ring-white/25 shadow-[0_0_20px_rgba(0,0,0,0.9)]" />
+          </div>
+
+          {/* The Footer Page Content ("This is a page") */}
+          <div className="flex-1 h-full flex flex-col justify-between py-7 sm:py-14 px-5 sm:px-8 overflow-y-auto no-scrollbar">
+            {doorFace}
+          </div>
+        </div>
       </div>
-    </div>
+    </footer>
   );
 }

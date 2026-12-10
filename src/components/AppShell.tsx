@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
@@ -38,8 +38,6 @@ export function AppShell({
   children: React.ReactNode;
   overlayHeader?: boolean;
 }) {
-  const upperCurtainRef = useRef<HTMLDivElement>(null);
-
   const focusCategory = (id: string) => {
     window.dispatchEvent(
       new CustomEvent('codexbase-focus-category', { detail: { id } })
@@ -94,16 +92,12 @@ export function AppShell({
 
       <main className="relative z-10 flex-1 w-full">{children}</main>
 
-      <footer className="relative z-10">
-        {/* Upper curtain (z-20): sits in front of the door chamber so scrolling up brings description & links cleanly back into focus */}
-        <div
-          ref={upperCurtainRef}
-          className="relative z-20 border-t border-white/[0.08] bg-[#050608] pt-14 pb-10 px-5 sm:px-8 shadow-[0_24px_64px_rgba(0,0,0,0.96)]"
-        >
-          <div className="max-w-6xl mx-auto space-y-12">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+      <FooterDoorReveal
+        doorFace={
+          <div className="max-w-6xl mx-auto w-full flex-1 flex flex-col justify-between gap-8 sm:gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-10 pt-2 sm:pt-4">
               {/* Brand summary */}
-              <div className="md:col-span-4 space-y-4">
+              <div className="md:col-span-4 space-y-3 sm:space-y-4">
                 <Link href="/" className="inline-flex items-center gap-3">
                   <BrandMark className="w-8 h-8" />
                   <div className="flex flex-col leading-tight">
@@ -122,12 +116,12 @@ export function AppShell({
               </div>
 
               {/* Structured columns */}
-              <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
-                <div className="space-y-4">
+              <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8">
+                <div className="space-y-3 sm:space-y-4">
                   <h3 className="text-xs font-mono font-semibold tracking-[0.18em] text-white uppercase">
                     TRACKS
                   </h3>
-                  <ul className="space-y-2.5">
+                  <ul className="space-y-2">
                     {TRACK_LINKS.map((item) => (
                       <li key={item.id}>
                         <a
@@ -145,11 +139,11 @@ export function AppShell({
                   </ul>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4 col-span-2 sm:col-span-1">
                   <h3 className="text-xs font-mono font-semibold tracking-[0.18em] text-white uppercase">
                     CATEGORIES
                   </h3>
-                  <ul className="grid grid-cols-1 gap-2">
+                  <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-1.5 sm:gap-2">
                     {CATEGORY_LINKS.map((item) => (
                       <li key={item.id}>
                         <a
@@ -167,11 +161,11 @@ export function AppShell({
                   </ul>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   <h3 className="text-xs font-mono font-semibold tracking-[0.18em] text-white uppercase">
                     PRACTICE
                   </h3>
-                  <ul className="space-y-2.5">
+                  <ul className="space-y-2">
                     {PRACTICE_LINKS.map((item) => (
                       <li key={item.id}>
                         <a
@@ -189,11 +183,11 @@ export function AppShell({
                   </ul>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   <h3 className="text-xs font-mono font-semibold tracking-[0.18em] text-white uppercase">
                     ECOSYSTEM
                   </h3>
-                  <ul className="space-y-2.5">
+                  <ul className="space-y-2">
                     <li>
                       <a
                         href="https://kollabrix.in"
@@ -215,25 +209,27 @@ export function AppShell({
               </div>
             </div>
 
-            <div className="pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+            <div className="pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
               <span>© 2026 CodexBase · Built by Kollabrix</span>
-              <a
-                href="#tracks"
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="text-zinc-300 hover:text-white font-mono py-1.5 transition-colors"
-              >
-                Back to top ↑
-              </a>
+              <div className="flex items-center gap-5">
+                <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-zinc-500">
+                  Scroll to reveal ↓
+                </span>
+                <a
+                  href="#tracks"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="text-zinc-300 hover:text-white font-mono py-1 transition-colors"
+                >
+                  Back to top ↑
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-
-        {/* Sticky end-of-page reveal chamber behind TRACKS, CATEGORIES, PRACTICE & ECOSYSTEM */}
-        <FooterDoorReveal upperCurtainRef={upperCurtainRef} />
-      </footer>
+        }
+      />
     </div>
   );
 }
