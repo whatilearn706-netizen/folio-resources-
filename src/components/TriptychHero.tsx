@@ -42,8 +42,9 @@ export function TriptychHero() {
   const [selectedPanel, setSelectedPanel] = useState<ArtworkPanelId | null>(null);
   const [scrollY, setScrollY] = useState(0);
   const resetTimerRef = useRef<number | null>(null);
+  const ignoreHoverUntilRef = useRef<number>(0);
 
-  const triggerSelectedPanel = (id: ArtworkPanelId) => {
+  const triggerSelectedPanel = (id: ArtworkPanelId, durationMs = 1200) => {
     setSelectedPanel(id);
     if (resetTimerRef.current !== null) {
       window.clearTimeout(resetTimerRef.current);
@@ -51,7 +52,7 @@ export function TriptychHero() {
     resetTimerRef.current = window.setTimeout(() => {
       setSelectedPanel(null);
       resetTimerRef.current = null;
-    }, 1000);
+    }, durationMs);
   };
 
   useEffect(() => {
@@ -81,9 +82,20 @@ export function TriptychHero() {
       const custom = event as CustomEvent<{ id?: ArtworkPanelId }>;
       const id = custom.detail?.id;
       if (!id) return;
-      triggerSelectedPanel(id);
-      const section = document.getElementById('tracks');
-      section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      // Protect selected track from stationary cursor hover events while smooth scrolling upward
+      ignoreHoverUntilRef.current = Date.now() + 1000;
+      setHoveredPanel(null);
+      triggerSelectedPanel(id, 2600);
+
+      const isMobile = window.innerWidth < 768;
+      if (isMobile) {
+        const panelEl = document.getElementById(`track-${id}`);
+        panelEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        const section = document.getElementById('tracks');
+        section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     };
 
     window.addEventListener('codexbase-focus-track', onFocusTrack);
@@ -139,6 +151,7 @@ export function TriptychHero() {
           Desktop: Strictly Equal-Thirds 3-Column Triptych (Pro | Beginner | Intermediate) */}
       <div
         onMouseLeave={() => {
+          if (Date.now() < ignoreHoverUntilRef.current) return;
           setHoveredPanel(null);
           setSelectedPanel(null);
           if (resetTimerRef.current !== null) {
@@ -158,34 +171,39 @@ export function TriptychHero() {
 
           const isActive = glowMode === 'active';
           const isIdle = glowMode === 'idle';
+          const isDimmed = glowMode === 'soft';
 
           const artworkFilterClass = isActive
-            ? 'grayscale-0 brightness-[1.26] contrast-105 scale-[1.05]'
+            ? 'grayscale-0 brightness-[1.32] contrast-110 scale-[1.06]'
             : isIdle
-            ? 'grayscale-0 brightness-[1.08] contrast-105 scale-100'
-            : 'grayscale-0 brightness-[0.86] contrast-100 scale-[0.985]';
+            ? 'grayscale-0 brightness-[1.1] contrast-105 scale-100'
+            : 'grayscale-[0.25] brightness-[0.38] contrast-95 saturate-[0.72] scale-[0.985]';
 
           const overlayBackground = isActive
-            ? `radial-gradient(ellipse 85% 75% at 50% 50%, rgba(${panel.accentRgb}, 0.44) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.30) 0%, rgba(5,6,8,0.04) 50%, rgba(5,6,8,0.58) 100%)`
+            ? `radial-gradient(ellipse 85% 75% at 50% 50%, rgba(${panel.accentRgb}, 0.48) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.26) 0%, rgba(5,6,8,0.02) 50%, rgba(5,6,8,0.54) 100%)`
             : isIdle
-            ? `radial-gradient(ellipse 80% 72% at 50% 50%, rgba(${panel.accentRgb}, 0.30) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.40) 0%, rgba(5,6,8,0.10) 50%, rgba(5,6,8,0.64) 100%)`
-            : `radial-gradient(ellipse 75% 68% at 50% 50%, rgba(${panel.accentRgb}, 0.20) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.48) 0%, rgba(5,6,8,0.18) 50%, rgba(5,6,8,0.70) 100%)`;
+            ? `radial-gradient(ellipse 80% 72% at 50% 50%, rgba(${panel.accentRgb}, 0.28) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.40) 0%, rgba(5,6,8,0.10) 50%, rgba(5,6,8,0.64) 100%)`
+            : `radial-gradient(ellipse 75% 68% at 50% 50%, rgba(${panel.accentRgb}, 0.06) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.64) 0%, rgba(5,6,8,0.46) 50%, rgba(5,6,8,0.84) 100%)`;
 
           return (
             <button
               key={panel.id}
+              id={`track-${panel.id}`}
               type="button"
               aria-pressed={selectedPanel === panel.id}
-              onMouseEnter={() => setHoveredPanel(panel.id)}
+              onMouseEnter={() => {
+                if (Date.now() < ignoreHoverUntilRef.current) return;
+                setHoveredPanel(panel.id);
+              }}
               onFocus={() => setHoveredPanel(panel.id)}
               onBlur={() => setHoveredPanel(null)}
-              onClick={() => triggerSelectedPanel(panel.id)}
+              onClick={() => triggerSelectedPanel(panel.id, 1400)}
               className={`group relative overflow-hidden rounded-2xl md:rounded-none min-h-[148px] sm:min-h-[164px] md:min-h-[100svh] px-6 py-6 md:px-6 md:pb-24 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 idx < PANELS.length - 1 ? 'md:border-r md:border-white/[0.08]' : ''
               } ${
                 isActive
-                  ? 'z-10 scale-[1.02] md:scale-[1.015] border-white/35 md:border-white/20 shadow-[0_14px_40px_rgba(0,0,0,0.8)] md:shadow-[-18px_0_48px_rgba(0,0,0,0.85),18px_0_48px_rgba(0,0,0,0.85)]'
-                  : 'z-0 scale-100 border-white/[0.12] md:border-0'
+                  ? 'z-20 scale-[1.03] md:scale-[1.022] border-white/45 md:border-white/25 shadow-[0_18px_50px_rgba(0,0,0,0.9)] md:shadow-[-22px_0_56px_rgba(0,0,0,0.92),22px_0_56px_rgba(0,0,0,0.92)]'
+                  : 'z-0 scale-100 border-white/[0.08] md:border-0'
               } cursor-pointer ${panel.orderClass}`}
             >
               {/* Continuous Animated Artwork */}
@@ -204,12 +222,25 @@ export function TriptychHero() {
                 style={{ background: overlayBackground }}
               />
 
-              {/* Continuous breathing accent aura orb (runs on mobile & desktop) */}
+              {/* Highlight top accent hairline when popped out */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-56 h-56 md:w-72 md:h-72 rounded-full blur-3xl animate-aura-breathe"
+                className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] z-20 transition-opacity duration-500 ${
+                  isActive ? 'opacity-100' : 'opacity-0'
+                }`}
                 style={{
-                  backgroundColor: `rgba(${panel.accentRgb}, ${isActive ? 0.36 : 0.22})`,
+                  background: `linear-gradient(90deg, transparent, rgba(${panel.accentRgb}, 0.95), transparent)`,
+                }}
+              />
+
+              {/* Continuous breathing accent aura orb */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-56 h-56 md:w-72 md:h-72 rounded-full blur-3xl animate-aura-breathe transition-opacity duration-500"
+                style={{
+                  backgroundColor: `rgba(${panel.accentRgb}, ${
+                    isActive ? 0.42 : isIdle ? 0.22 : 0.06
+                  })`,
                   animationDelay: `${idx * 1.1}s`,
                 }}
               />
@@ -229,7 +260,9 @@ export function TriptychHero() {
 
               {/* Label + Circular Arrow Button */}
               <div
-                className="relative z-10 w-full md:w-auto flex flex-row md:flex-col items-center justify-between md:justify-center gap-4 md:gap-0 md:will-change-transform md:[transform:translate3d(0,var(--label-shift,0px),0)]"
+                className={`relative z-10 w-full md:w-auto flex flex-row md:flex-col items-center justify-between md:justify-center gap-4 md:gap-0 transition-opacity duration-500 md:will-change-transform md:[transform:translate3d(0,var(--label-shift,0px),0)] ${
+                  isDimmed ? 'opacity-50' : 'opacity-100'
+                }`}
                 style={
                   {
                     '--label-shift': scrollY > 0 ? `-${labelShift}px` : '0px',
@@ -238,7 +271,7 @@ export function TriptychHero() {
               >
                 <div
                   className={`flex items-center gap-3 md:block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isActive ? 'md:-translate-y-1.5 md:scale-[1.05]' : ''
+                    isActive ? 'md:-translate-y-2 md:scale-[1.06]' : ''
                   }`}
                 >
                   <span
@@ -254,7 +287,7 @@ export function TriptychHero() {
                 <span
                   className={`md:mt-4 w-11 h-11 md:w-8 md:h-8 rounded-full flex items-center justify-center shrink-0 transition-all duration-500 ease-out ${
                     isActive
-                      ? 'bg-white border border-white text-[#050608] scale-110 shadow-[0_0_24px_rgba(255,255,255,0.45)]'
+                      ? 'bg-white border border-white text-[#050608] scale-110 shadow-[0_0_24px_rgba(255,255,255,0.5)]'
                       : 'bg-white/[0.06] md:bg-transparent border border-white/65 text-white/95'
                   }`}
                 >

@@ -215,13 +215,6 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
     };
   }, [closeShowcase, footerNudgePx, isAtPageBottom, openShowcase]);
 
-  const handleBackToTop = () => {
-    closeShowcase();
-    window.setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 60);
-  };
-
   return (
     <>
       <footer
@@ -341,15 +334,8 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
         </div>
 
         {/* Minimal bottom bar */}
-        <div className="relative z-20 px-5 sm:px-8 pb-6 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-zinc-500 shrink-0">
+        <div className="relative z-20 px-5 sm:px-8 pb-6 flex items-center justify-between gap-2.5 text-xs text-zinc-500 shrink-0">
           <span>© 2026 CodexBase · Built by Kollabrix</span>
-          <button
-            type="button"
-            onClick={handleBackToTop}
-            className="text-zinc-300 hover:text-white font-mono py-1 whitespace-nowrap transition-colors"
-          >
-            Back to top ↑
-          </button>
         </div>
       </div>
     </>

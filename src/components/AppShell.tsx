@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { FooterDoorReveal } from '@/components/FooterDoorReveal';
@@ -56,6 +55,16 @@ export function AppShell({
     );
   };
 
+  const refreshHome = (e: React.MouseEvent) => {
+    e.preventDefault();
+    window.scrollTo(0, 0);
+    if (window.location.pathname === '/') {
+      window.location.reload();
+    } else {
+      window.location.assign('/');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#050608] text-zinc-100 flex flex-col relative selection:bg-sky-500/30">
       <ScrollProgressBar />
@@ -76,7 +85,12 @@ export function AppShell({
         }
       >
         <div className="w-full px-5 sm:px-8 py-3.5 flex items-center justify-between gap-4">
-          <Link href="/" className="pointer-events-auto flex items-center gap-3 shrink-0">
+          <a
+            href="/"
+            onClick={refreshHome}
+            aria-label="CodexBase — Refresh page"
+            className="pointer-events-auto flex items-center gap-3 shrink-0 cursor-pointer transition-opacity hover:opacity-90 active:scale-[0.98]"
+          >
             <BrandMark className="w-7 h-7" />
             <div className="flex flex-col leading-tight">
               <span className="text-base sm:text-lg font-bold tracking-tight text-white">
@@ -86,7 +100,7 @@ export function AppShell({
                 Built by Kollabrix
               </span>
             </div>
-          </Link>
+          </a>
         </div>
       </header>
 
@@ -98,7 +112,12 @@ export function AppShell({
             <div className="grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-10 pt-2 sm:pt-4">
               {/* Brand summary */}
               <div className="md:col-span-4 space-y-3 sm:space-y-4">
-                <Link href="/" className="inline-flex items-center gap-3">
+                <a
+                  href="/"
+                  onClick={refreshHome}
+                  aria-label="CodexBase — Refresh page"
+                  className="inline-flex items-center gap-3 cursor-pointer transition-opacity hover:opacity-90"
+                >
                   <BrandMark className="w-8 h-8" />
                   <div className="flex flex-col leading-tight">
                     <span className="text-lg font-bold tracking-tight text-white">
@@ -108,7 +127,7 @@ export function AppShell({
                       Built by Kollabrix
                     </span>
                   </div>
-                </Link>
+                </a>
 
                 <p className="text-sm text-zinc-400 leading-relaxed max-w-xs">
                   Master software engineering from your very first line of code to production-grade craft — interactive tracks, core languages, and hands-on practice built to scale with you.
@@ -209,18 +228,8 @@ export function AppShell({
               </div>
             </div>
 
-            <div className="pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+            <div className="pt-8 border-t border-white/[0.06] flex items-center justify-between gap-3 text-xs text-zinc-400">
               <span>© 2026 CodexBase · Built by Kollabrix</span>
-              <a
-                href="#tracks"
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="text-zinc-300 hover:text-white font-mono py-1 transition-colors"
-              >
-                Back to top ↑
-              </a>
             </div>
           </div>
         }
