@@ -26,12 +26,12 @@ function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
       : 'opacity-75 transition-opacity duration-500';
   const monolithHeights = [900, 820, 720, 620];
   const sparkCoords = [
-    { x: 240, y: 820, delay: '0s', r: 2.2 },
-    { x: 380, y: 740, delay: '1.1s', r: 1.8 },
-    { x: 430, y: 860, delay: '2.2s', r: 2.5 },
-    { x: 560, y: 770, delay: '0.7s', r: 2.0 },
-    { x: 310, y: 650, delay: '1.8s', r: 1.7 },
-    { x: 490, y: 690, delay: '2.8s', r: 2.1 },
+    { x: 240, y: 620, delay: '0s', r: 2.8 },
+    { x: 380, y: 560, delay: '0.9s', r: 2.4 },
+    { x: 430, y: 650, delay: '1.8s', r: 3.0 },
+    { x: 560, y: 590, delay: '0.5s', r: 2.6 },
+    { x: 310, y: 510, delay: '1.4s', r: 2.2 },
+    { x: 490, y: 540, delay: '2.2s', r: 2.8 },
   ];
 
   return (
@@ -213,9 +213,9 @@ function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
       <g
         fill="none"
         stroke="#FDE68A"
-        strokeWidth="1.6"
+        strokeWidth="2.4"
         strokeLinecap="round"
-        strokeDasharray="18 42"
+        strokeDasharray="22 38"
         className={streamClass}
       >
         <path d="M 88 1120 L 290 650 L 384 480" />
@@ -259,10 +259,10 @@ function BeginnerArtwork({ mode }: { mode: ArtworkGlowMode }) {
       : 'opacity-75 transition-opacity duration-500';
   const stairs = Array.from({ length: 12 });
   const sparks = [
-    { x: 355, y: 690, label: '0', delay: '0s' },
-    { x: 448, y: 660, label: '1', delay: '1.4s' },
-    { x: 382, y: 590, label: '1', delay: '2.5s' },
-    { x: 422, y: 540, label: '0', delay: '0.8s' },
+    { x: 355, y: 620, label: '0', delay: '0s' },
+    { x: 448, y: 590, label: '1', delay: '1.1s' },
+    { x: 382, y: 540, label: '1', delay: '2.0s' },
+    { x: 422, y: 500, label: '0', delay: '0.6s' },
   ];
 
   return (
@@ -535,9 +535,9 @@ function IntermediateArtwork({ mode }: { mode: ArtworkGlowMode }) {
           <g
             fill="none"
             stroke="#DDD6FE"
-            strokeWidth="2"
+            strokeWidth="2.8"
             strokeLinecap="round"
-            strokeDasharray="16 38"
+            strokeDasharray="20 40"
             className={pulseClass}
           >
             <path d="M 0 -55 L -92 18 L -42 95 L 42 95 L 92 18 L 0 -55" />

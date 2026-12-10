@@ -101,11 +101,23 @@ body {
     opacity: 0;
   }
   40% {
-    opacity: 0.22;
+    opacity: 0.34;
   }
   100% {
     transform: translateX(220%) skewX(-16deg);
     opacity: 0;
+  }
+}
+
+@keyframes auraBreathe {
+  0%,
+  100% {
+    transform: scale(0.92) translate3d(0, 0, 0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.16) translate3d(-4%, -3%, 0);
+    opacity: 0.95;
   }
 }
 
@@ -122,19 +134,23 @@ body {
 }
 
 .animate-packet-flow {
-  animation: packetFlow 3.5s linear infinite;
+  animation: packetFlow 2.6s linear infinite;
 }
 
 .animate-spark-rise {
-  animation: sparkRise 6s ease-in-out infinite;
+  animation: sparkRise 4.5s ease-in-out infinite;
 }
 
 .animate-beam-pulse {
-  animation: beamPulse 5s ease-in-out infinite;
+  animation: beamPulse 3.6s ease-in-out infinite;
 }
 
 .animate-mobile-shimmer {
-  animation: mobileShimmer 5.5s ease-in-out infinite;
+  animation: mobileShimmer 4.2s ease-in-out infinite;
+}
+
+.animate-aura-breathe {
+  animation: auraBreathe 4.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -144,7 +160,8 @@ body {
   .animate-packet-flow,
   .animate-spark-rise,
   .animate-beam-pulse,
-  .animate-mobile-shimmer {
+  .animate-mobile-shimmer,
+  .animate-aura-breathe {
     animation: none !important;
   }
 }

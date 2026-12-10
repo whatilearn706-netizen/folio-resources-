@@ -70,6 +70,7 @@ export function TriptychHero() {
 
   return (
     <section
+      id="tracks"
       aria-label="Choose your engineering track"
       className="relative w-full md:min-h-[100svh] bg-[#050608] overflow-hidden flex flex-col"
     >
@@ -144,7 +145,8 @@ export function TriptychHero() {
               {/* Continuous Animated Artwork */}
               <div
                 aria-hidden="true"
-                className={`absolute inset-0 w-full h-full transition-all duration-700 ease-out will-change-transform ${artworkFilterClass}`}
+                className={`absolute inset-0 w-full h-full animate-ken-burns transition-all duration-700 ease-out ${artworkFilterClass}`}
+                style={{ animationDelay: `${idx * -4.5}s` }}
               >
                 <TriptychArtwork panelId={panel.id} mode={glowMode} />
               </div>
@@ -156,17 +158,27 @@ export function TriptychHero() {
                 style={{ background: overlayBackground }}
               />
 
+              {/* Continuous breathing accent aura orb (runs on mobile & desktop) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-10 md:right-auto md:left-1/2 md:-translate-x-1/2 top-1/2 -translate-y-1/2 w-56 h-56 md:w-72 md:h-72 rounded-full blur-3xl animate-aura-breathe"
+                style={{
+                  backgroundColor: `rgba(${panel.accentRgb}, ${isActive ? 0.34 : 0.22})`,
+                  animationDelay: `${idx * 1.1}s`,
+                }}
+              />
+
               {/* Mobile-only left-to-right scrim so title never collides with centered SVG lines */}
               <div
                 aria-hidden="true"
                 className="md:hidden absolute inset-0 bg-gradient-to-r from-[#050608]/90 via-[#050608]/45 to-transparent"
               />
 
-              {/* Mobile-only continuous gentle ambient light sweep */}
+              {/* Continuous gentle light sweep across mobile cards */}
               <div
                 aria-hidden="true"
-                className="md:hidden pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/15 to-transparent animate-mobile-shimmer"
-                style={{ animationDelay: `${idx * 1.1}s` }}
+                className="md:hidden pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-mobile-shimmer"
+                style={{ animationDelay: `${idx * 1.2}s` }}
               />
 
               {/* Label + Circular Arrow Button */}
