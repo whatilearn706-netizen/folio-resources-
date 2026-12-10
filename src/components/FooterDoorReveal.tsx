@@ -13,14 +13,13 @@ type DriftStyle = React.CSSProperties & {
 };
 
 /**
- * True End-of-Scrollbar Footer Showcase:
- *  - Scrollbar terminates naturally right at the normal footer.
+ * Single-Shot End-of-Scrollbar Ambient Showcase:
+ *  - Scrollbar ends naturally right at the normal footer.
  *  - Scrolling down past the bottom opens the calm full-viewport #050608
- *    CodexBase / Built by Kollabrix stage.
- *  - The simple, fluid entrance (soft float down + gentle cushion + SVG mark
- *    alignment) plays ONCE per page load; subsequent opens show the settled
- *    ambient state until the page is refreshed.
- *  - Gentle endless ambient lighting breathes softly behind the logo.
+ *    CodexBase / Built by Kollabrix logo showcase ONCE per visit.
+ *  - Once closed (by scrolling upward or jumping back to top), neither scrolling
+ *    up nor scrolling back down shows the showcase again until the user
+ *    revisits or refreshes the page.
  */
 export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
   const [isLogoOpen, setIsLogoOpen] = useState(false);
@@ -29,7 +28,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
   const [footerNudgePx, setFooterNudgePx] = useState(0);
 
   const isOpenRef = useRef(false);
-  const hasPlayedIntroRef = useRef(false);
+  const hasConsumedRef = useRef(false);
   const entranceTimerRef = useRef<number | null>(null);
   const pullAccumRef = useRef(0);
   const upAccumRef = useRef(0);
@@ -48,26 +47,27 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
 
   const openShowcase = useCallback(() => {
     const now = Date.now();
-    if (isOpenRef.current || now - lastToggleAtRef.current < 420) return;
+    // Strictly one reveal per page load/visit — requires refresh/revisit once consumed
+    if (isOpenRef.current || hasConsumedRef.current || now - lastToggleAtRef.current < 420) {
+      return;
+    }
+
+    hasConsumedRef.current = true;
     lastToggleAtRef.current = now;
     pullAccumRef.current = 0;
     upAccumRef.current = 0;
     setFooterNudgePx(0);
     setHasOpenedOnce(true);
     setIsLogoOpen(true);
+    setIsEntranceActive(true);
 
-    // Play the entrance animation strictly ONCE per page load (refresh to replay)
-    if (!hasPlayedIntroRef.current) {
-      hasPlayedIntroRef.current = true;
-      setIsEntranceActive(true);
-      if (entranceTimerRef.current !== null) {
-        window.clearTimeout(entranceTimerRef.current);
-      }
-      entranceTimerRef.current = window.setTimeout(() => {
-        setIsEntranceActive(false);
-        entranceTimerRef.current = null;
-      }, 1250);
+    if (entranceTimerRef.current !== null) {
+      window.clearTimeout(entranceTimerRef.current);
     }
+    entranceTimerRef.current = window.setTimeout(() => {
+      setIsEntranceActive(false);
+      entranceTimerRef.current = null;
+    }, 1250);
   }, []);
 
   const closeShowcase = useCallback(() => {
@@ -92,13 +92,6 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
     };
   }, []);
 
-  // Listen to custom button trigger from AppShell bottom bar
-  useEffect(() => {
-    const onOpenEvent = () => openShowcase();
-    window.addEventListener('codexbase-open-end-logo', onOpenEvent);
-    return () => window.removeEventListener('codexbase-open-end-logo', onOpenEvent);
-  }, [openShowcase]);
-
   // Lock background page scroll while showcase is open
   useEffect(() => {
     if (!isLogoOpen) return;
@@ -109,7 +102,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
     };
   }, [isLogoOpen]);
 
-  // Overscroll past bottom opens showcase; scrolling up closes cleanly back to footer
+  // First-time overscroll past bottom opens showcase; scrolling up closes and locks until refresh
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       const now = Date.now();
@@ -129,7 +122,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
         return;
       }
 
-      if (isAtPageBottom() && e.deltaY > 0) {
+      if (!hasConsumedRef.current && isAtPageBottom() && e.deltaY > 0) {
         e.preventDefault();
         if (now - lastToggleAtRef.current < 420) return;
 
@@ -172,7 +165,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
         return;
       }
 
-      if (isAtPageBottom() && deltaSwipeUp > 8) {
+      if (!hasConsumedRef.current && isAtPageBottom() && deltaSwipeUp > 8) {
         if (e.cancelable) e.preventDefault();
         setFooterNudgePx(Math.min(10, Math.round(deltaSwipeUp * 0.25)));
         if (deltaSwipeUp >= 30) {
@@ -197,6 +190,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
       }
 
       if (
+        !hasConsumedRef.current &&
         isAtPageBottom() &&
         (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ')
       ) {
@@ -239,7 +233,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
         {doorFace}
       </footer>
 
-      {/* Full-Viewport Calm Ambient Showcase Overlay */}
+      {/* Full-Viewport Calm Ambient Showcase Overlay (One-shot per visit/refresh) */}
       <div
         data-end-showcase={isLogoOpen ? 'open' : 'closed'}
         data-entrance={isEntranceActive ? 'playing' : 'settled'}
@@ -278,7 +272,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
           </button>
         </div>
 
-        {/* Center Brand Stage: Simple once-per-refresh float entrance + continuous ambient glow */}
+        {/* Center Brand Stage: Calm one-shot entrance + continuous ambient glow */}
         <div className="relative z-10 flex-1 w-full flex items-center justify-center px-4 sm:px-8 lg:px-10 select-none overflow-hidden">
           {hasOpenedOnce && (
             <div
@@ -286,7 +280,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
                 isEntranceActive ? 'animate-ambient-entrance' : ''
               }`}
             >
-              {/* BrandMark with gentle ambient cyan halo & smooth first-open alignment */}
+              {/* BrandMark with gentle ambient cyan halo */}
               <div className="shrink-0 animate-ambient-halo">
                 <svg
                   viewBox="0 0 36 36"
@@ -346,25 +340,16 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
           )}
         </div>
 
-        {/* Minimal bottom controls */}
+        {/* Minimal bottom bar */}
         <div className="relative z-20 px-5 sm:px-8 pb-6 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-zinc-500 shrink-0">
           <span>© 2026 CodexBase · Built by Kollabrix</span>
-          <div className="flex items-center gap-5 shrink-0">
-            <button
-              type="button"
-              onClick={closeShowcase}
-              className="text-zinc-400 hover:text-white font-mono py-1 whitespace-nowrap transition-colors"
-            >
-              Back to footer
-            </button>
-            <button
-              type="button"
-              onClick={handleBackToTop}
-              className="text-zinc-300 hover:text-white font-mono py-1 whitespace-nowrap transition-colors"
-            >
-              Back to top ↑
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleBackToTop}
+            className="text-zinc-300 hover:text-white font-mono py-1 whitespace-nowrap transition-colors"
+          >
+            Back to top ↑
+          </button>
         </div>
       </div>
     </>
