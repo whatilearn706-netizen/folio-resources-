@@ -3,10 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Flame, Home, Map, Terminal } from 'lucide-react';
+import { BookOpen, Home, Map, Terminal } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
-import { BEGINNER_LESSONS } from '@/data/curriculum';
-import { useLearnerProgress } from '@/lib/progress';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Overview', icon: Home, match: (p: string) => p === '/' },
@@ -38,10 +36,6 @@ export function AppShell({
   overlayHeader?: boolean;
 }) {
   const pathname = usePathname();
-  const { progress, hydrated } = useLearnerProgress();
-
-  const completedCount = progress.completedLessons.length;
-  const totalLessons = BEGINNER_LESSONS.length;
 
   return (
     <div className="min-h-screen bg-[#050608] text-zinc-100 flex flex-col relative selection:bg-sky-500/30">
@@ -57,19 +51,21 @@ export function AppShell({
       <header
         className={
           overlayHeader
-            ? 'fixed top-0 inset-x-0 z-30 bg-transparent border-b border-transparent pointer-events-none'
-            : 'sticky top-0 z-30 border-b border-white/[0.08] bg-[#050608]/85 backdrop-blur-md'
+            ? 'absolute top-0 inset-x-0 z-30 bg-transparent border-b border-transparent pointer-events-none'
+            : 'sticky top-0 z-30 border-b border-white/[0.08] bg-[#050608]/90 backdrop-blur-md'
         }
       >
-        <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="pointer-events-auto flex items-center gap-2.5 shrink-0">
+        <div className="w-full px-5 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+          <Link href="/" className="pointer-events-auto flex items-center gap-3 shrink-0">
             <BrandMark className="w-7 h-7" />
-            <span className="text-base sm:text-lg font-bold tracking-tight text-white">
-              CodexBase
-            </span>
-            <span className="hidden lg:inline-flex px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.09] text-[10px] font-mono text-zinc-400">
-              Built by Kollabrix
-            </span>
+            <div className="flex flex-col leading-tight">
+              <span className="text-base sm:text-lg font-bold tracking-tight text-white">
+                CodexBase
+              </span>
+              <span className="text-[10px] font-mono tracking-wide text-zinc-400">
+                Built by Kollabrix
+              </span>
+            </div>
           </Link>
 
           {!overlayHeader && (
@@ -94,20 +90,6 @@ export function AppShell({
               })}
             </nav>
           )}
-
-          <div className="pointer-events-auto flex items-center gap-2.5 shrink-0">
-            <Link
-              href="/tracks/beginner"
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0B0D12] border border-white/[0.1] hover:border-sky-400/40 transition-colors text-xs"
-            >
-              <Flame className="w-3.5 h-3.5 text-sky-400" />
-              <span className="font-mono text-zinc-200">
-                {hydrated ? `${completedCount}/${totalLessons}` : `0/${totalLessons}`}
-              </span>
-              <span className="text-zinc-500">·</span>
-              <span className="font-mono text-sky-300">{hydrated ? progress.xp : 0} XP</span>
-            </Link>
-          </div>
         </div>
       </header>
 
