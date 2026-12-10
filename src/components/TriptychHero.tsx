@@ -152,6 +152,18 @@ export function TriptychHero() {
           );
         })}
       </div>
+
+      {/* Minimal editorial scroll cue */}
+      <a
+        href="#categories"
+        aria-label="Scroll to Categories"
+        className="hidden md:flex flex-col items-center gap-1.5 absolute bottom-4 left-1/2 -translate-x-1/2 z-20 opacity-65 hover:opacity-100 transition-opacity"
+      >
+        <span className="text-[10px] font-mono tracking-[0.22em] uppercase text-zinc-300">
+          Categories
+        </span>
+        <span className="w-px h-5 bg-gradient-to-b from-white/70 to-transparent" />
+      </a>
     </section>
   );
 }
