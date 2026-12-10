@@ -6,34 +6,28 @@ import { ArrowUpRight } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 
-const FOOTER_COLUMNS = [
-  {
-    heading: 'TRACKS',
-    links: [
-      { label: 'Beginner', href: '#tracks' },
-      { label: 'Intermediate', href: '#tracks' },
-      { label: 'Pro', href: '#tracks' },
-      { label: 'From Scratch to Skills', href: '#tracks' },
-    ],
-  },
-  {
-    heading: 'CATEGORIES',
-    links: [
-      { label: 'Java & Python', href: '#categories' },
-      { label: 'Web Dev & React', href: '#categories' },
-      { label: 'JavaScript & Node.js', href: '#categories' },
-      { label: 'C & C++', href: '#categories' },
-      { label: 'SQL & MySQL', href: '#categories' },
-    ],
-  },
-  {
-    heading: 'PRACTICE',
-    links: [
-      { label: 'Coding Challenges', href: '#practice' },
-      { label: 'Topic Drills', href: '#practice' },
-      { label: 'Mini Projects', href: '#practice' },
-    ],
-  },
+const TRACK_LINKS = [
+  { id: 'beginner' as const, label: 'Beginner' },
+  { id: 'intermediate' as const, label: 'Intermediate' },
+  { id: 'pro' as const, label: 'Pro' },
+];
+
+const CATEGORY_LINKS = [
+  { id: 'java', label: 'Java' },
+  { id: 'web-dev', label: 'Web Dev' },
+  { id: 'javascript', label: 'JavaScript' },
+  { id: 'python', label: 'Python' },
+  { id: 'cpp', label: 'C++' },
+  { id: 'c', label: 'C' },
+  { id: 'sql-mysql', label: 'SQL & MySQL' },
+  { id: 'nodejs', label: 'Node.js' },
+  { id: 'react', label: 'React' },
+];
+
+const PRACTICE_LINKS = [
+  { label: 'Coding Challenges', href: '#practice' },
+  { label: 'Topic Drills', href: '#practice' },
+  { label: 'Mini Projects', href: '#practice' },
 ];
 
 export function AppShell({
@@ -43,6 +37,18 @@ export function AppShell({
   children: React.ReactNode;
   overlayHeader?: boolean;
 }) {
+  const focusCategory = (id: string) => {
+    window.dispatchEvent(
+      new CustomEvent('codexbase-focus-category', { detail: { id } })
+    );
+  };
+
+  const focusTrack = (id: 'beginner' | 'intermediate' | 'pro') => {
+    window.dispatchEvent(
+      new CustomEvent('codexbase-focus-track', { detail: { id } })
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#050608] text-zinc-100 flex flex-col relative selection:bg-sky-500/30">
       <ScrollProgressBar />
@@ -82,7 +88,7 @@ export function AppShell({
       <footer className="relative z-10 border-t border-white/[0.08] bg-[#050608] pt-14 pb-10 px-5 sm:px-8">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-            {/* Brand summary */}
+            {/* Brand summary (clean, without pill badge) */}
             <div className="md:col-span-4 space-y-4">
               <Link href="/" className="inline-flex items-center gap-3">
                 <BrandMark className="w-8 h-8" />
@@ -99,36 +105,80 @@ export function AppShell({
               <p className="text-sm text-zinc-400 leading-relaxed max-w-xs">
                 From Scratch to Skills — structured engineering tracks and core computer science built for web and mobile.
               </p>
-
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] font-mono text-zinc-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
-                <span>Beginner · Intermediate · Pro</span>
-              </div>
             </div>
 
-            {/* Structured navigation columns */}
+            {/* Structured columns */}
             <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
-              {FOOTER_COLUMNS.map((col) => (
-                <div key={col.heading} className="space-y-4">
-                  <h3 className="text-xs font-mono font-semibold tracking-[0.18em] text-white uppercase">
-                    {col.heading}
-                  </h3>
-                  <ul className="space-y-2.5">
-                    {col.links.map((item) => (
-                      <li key={item.label}>
-                        <a
-                          href={item.href}
-                          className="text-sm text-zinc-400 hover:text-white transition-colors inline-block py-0.5"
-                        >
-                          {item.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              <div className="space-y-4">
+                <h3 className="text-xs font-mono font-semibold tracking-[0.18em] text-white uppercase">
+                  TRACKS
+                </h3>
+                <ul className="space-y-2.5">
+                  {TRACK_LINKS.map((item) => (
+                    <li key={item.id}>
+                      <a
+                        href="#tracks"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          focusTrack(item.id);
+                        }}
+                        className="text-sm text-zinc-400 hover:text-white transition-colors inline-block py-0.5"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                  <li>
+                    <a
+                      href="#tracks"
+                      className="text-sm text-zinc-400 hover:text-white transition-colors inline-block py-0.5"
+                    >
+                      From Scratch to Skills
+                    </a>
+                  </li>
+                </ul>
+              </div>
 
-              {/* Ecosystem & Studio column */}
+              <div className="space-y-4">
+                <h3 className="text-xs font-mono font-semibold tracking-[0.18em] text-white uppercase">
+                  CATEGORIES
+                </h3>
+                <ul className="grid grid-cols-1 gap-2">
+                  {CATEGORY_LINKS.map((item) => (
+                    <li key={item.id}>
+                      <a
+                        href={`#cat-${item.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          focusCategory(item.id);
+                        }}
+                        className="text-sm text-zinc-400 hover:text-white transition-colors inline-block py-0.5"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="space-y-4">
+                <h3 className="text-xs font-mono font-semibold tracking-[0.18em] text-white uppercase">
+                  PRACTICE
+                </h3>
+                <ul className="space-y-2.5">
+                  {PRACTICE_LINKS.map((item) => (
+                    <li key={item.label}>
+                      <a
+                        href={item.href}
+                        className="text-sm text-zinc-400 hover:text-white transition-colors inline-block py-0.5"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
               <div className="space-y-4">
                 <h3 className="text-xs font-mono font-semibold tracking-[0.18em] text-white uppercase">
                   ECOSYSTEM
@@ -146,15 +196,7 @@ export function AppShell({
                     </a>
                   </li>
                   <li>
-                    <a
-                      href="#tracks"
-                      className="text-sm text-zinc-400 hover:text-white transition-colors inline-block py-0.5"
-                    >
-                      Web Platform
-                    </a>
-                  </li>
-                  <li>
-                    <span className="text-sm text-zinc-400 inline-block py-0.5">
+                    <span className="text-sm text-zinc-500 inline-block py-0.5">
                       Mobile App · Next
                     </span>
                   </li>
@@ -167,7 +209,7 @@ export function AppShell({
             <span>© 2026 CodexBase · Built by Kollabrix</span>
             <a
               href="#tracks"
-              className="text-zinc-300 hover:text-white font-mono transition-colors"
+              className="text-zinc-300 hover:text-white font-mono py-1.5 transition-colors"
             >
               Back to top ↑
             </a>

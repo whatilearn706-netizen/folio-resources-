@@ -47,9 +47,9 @@ function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
           <stop offset="48%" stopColor="#120F0A" />
           <stop offset="100%" stopColor="#050608" />
         </linearGradient>
-        <radialGradient id="pro-vault-glow" cx="50%" cy="46%" r="55%">
-          <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.48" />
-          <stop offset="35%" stopColor="#F59E0B" stopOpacity="0.22" />
+        <radialGradient id="pro-vault-glow" cx="50%" cy="50%" r="54%">
+          <stop offset="0%" stopColor="#FEF3C7" stopOpacity="0.58" />
+          <stop offset="32%" stopColor="#F59E0B" stopOpacity="0.28" />
           <stop offset="100%" stopColor="#050608" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="pro-shaft" x1="0" y1="0" x2="0.4" y2="1">
@@ -68,44 +68,48 @@ function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
       <rect width="800" height="1200" fill="url(#pro-bg)" />
       <rect width="800" height="1200" fill="url(#pro-vault-glow)" />
 
-      {/* Perspective floor converging lines */}
-      <g stroke="#F59E0B" strokeOpacity="0.16" strokeWidth="1">
-        <line x1="400" y1="540" x2="20" y2="1200" />
-        <line x1="400" y1="540" x2="170" y2="1200" />
-        <line x1="400" y1="540" x2="310" y2="1200" />
-        <line x1="400" y1="540" x2="490" y2="1200" />
-        <line x1="400" y1="540" x2="630" y2="1200" />
-        <line x1="400" y1="540" x2="780" y2="1200" />
-        <line x1="120" y1="780" x2="680" y2="780" strokeOpacity="0.1" />
-        <line x1="60" y1="900" x2="740" y2="900" strokeOpacity="0.12" />
-        <line x1="0" y1="1040" x2="800" y2="1040" strokeOpacity="0.14" />
+      {/* Perspective floor converging toward the centered Pro vault door */}
+      <g stroke="#F59E0B" strokeOpacity="0.2" strokeWidth="1.2">
+        <line x1="400" y1="680" x2="20" y2="1200" />
+        <line x1="400" y1="680" x2="170" y2="1200" />
+        <line x1="400" y1="680" x2="310" y2="1200" />
+        <line x1="400" y1="680" x2="490" y2="1200" />
+        <line x1="400" y1="680" x2="630" y2="1200" />
+        <line x1="400" y1="680" x2="780" y2="1200" />
+        <line x1="120" y1="810" x2="680" y2="810" strokeOpacity="0.12" />
+        <line x1="60" y1="930" x2="740" y2="930" strokeOpacity="0.14" />
+        <line x1="0" y1="1060" x2="800" y2="1060" strokeOpacity="0.16" />
       </g>
 
-      {/* Distant central core portal */}
+      {/* Centered Pro Vault Door — Centre of Attraction on mobile & desktop */}
       <g>
+        <circle cx="400" cy="580" r="118" fill="#F59E0B" fillOpacity="0.18" />
         <rect
-          x="338"
-          y="290"
-          width="124"
-          height="265"
-          rx="4"
-          fill="#0C0A08"
-          stroke="#F59E0B"
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
-        />
-        <rect
-          x="356"
-          y="314"
-          width="88"
-          height="220"
-          fill="#1A130A"
+          x="332"
+          y="462"
+          width="136"
+          height="236"
+          rx="10"
+          fill="#0D0A06"
           stroke="#FDE68A"
-          strokeOpacity="0.28"
-          strokeWidth="0.9"
+          strokeOpacity="0.72"
+          strokeWidth="2.2"
         />
-        <circle cx="400" cy="420" r="24" fill="#FDE68A" fillOpacity="0.32" />
-        <circle cx="400" cy="420" r="8" fill="#FEF3C7" fillOpacity="0.9" />
+        <rect
+          x="348"
+          y="478"
+          width="104"
+          height="204"
+          rx="6"
+          fill="#1B1308"
+          stroke="#F59E0B"
+          strokeOpacity="0.55"
+          strokeWidth="1.5"
+        />
+        <line x1="400" y1="478" x2="400" y2="682" stroke="#FDE68A" strokeOpacity="0.4" strokeWidth="1.4" />
+        <circle cx="400" cy="580" r="32" fill="#FDE68A" fillOpacity="0.34" />
+        <circle cx="400" cy="580" r="16" fill="#F59E0B" fillOpacity="0.7" />
+        <circle cx="400" cy="580" r="7" fill="#FEF3C7" />
       </g>
 
       {/* Volumetric diagonal amber light shafts */}
@@ -218,10 +222,10 @@ function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
         strokeDasharray="22 38"
         className={streamClass}
       >
-        <path d="M 88 1120 L 290 650 L 384 480" />
-        <path d="M 712 1120 L 510 650 L 416 480" />
-        <path d="M 225 1180 L 350 720 L 394 520" />
-        <path d="M 575 1180 L 450 720 L 406 520" />
+        <path d="M 88 1120 L 290 730 L 382 610" />
+        <path d="M 712 1120 L 510 730 L 418 610" />
+        <path d="M 225 1180 L 350 780 L 392 640" />
+        <path d="M 575 1180 L 450 780 L 408 640" />
       </g>
 
       {/* Rising golden motes */}

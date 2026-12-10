@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Code2, Flame, Layers } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { ScrollReveal } from '@/components/ScrollReveal';
@@ -169,7 +169,53 @@ const PRACTICE_ITEMS = [
 export function TrackHubClient() {
   const [activeFilter, setActiveFilter] = useState<CategoryGroup>('all');
   const [activeLogoKey, setActiveLogoKey] = useState<string | null>(null);
+  const [poppingCategory, setPoppingCategory] = useState<{
+    id: string;
+    nonce: number;
+  } | null>(null);
   const filterTrackRef = useRef<HTMLDivElement | null>(null);
+  const popTimerRef = useRef<number | null>(null);
+
+  const triggerCategoryPop = (categoryId: string, scrollIntoCenter: boolean) => {
+    setActiveFilter('all');
+    setPoppingCategory((prev) => ({
+      id: categoryId,
+      nonce: (prev?.nonce ?? 0) + 1,
+    }));
+
+    if (popTimerRef.current !== null) {
+      window.clearTimeout(popTimerRef.current);
+    }
+    popTimerRef.current = window.setTimeout(() => {
+      setPoppingCategory(null);
+    }, 1800);
+
+    if (scrollIntoCenter) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const el = document.getElementById(`cat-${categoryId}`);
+          el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }
+  };
+
+  useEffect(() => {
+    const onFocusCategory = (event: Event) => {
+      const custom = event as CustomEvent<{ id?: string }>;
+      const id = custom.detail?.id;
+      if (!id) return;
+      triggerCategoryPop(id, true);
+    };
+
+    window.addEventListener('codexbase-focus-category', onFocusCategory);
+    return () => {
+      window.removeEventListener('codexbase-focus-category', onFocusCategory);
+      if (popTimerRef.current !== null) {
+        window.clearTimeout(popTimerRef.current);
+      }
+    };
+  }, []);
 
   const visibleCategories =
     activeFilter === 'all'
@@ -247,98 +293,129 @@ export function TrackHubClient() {
             aria-label="Course Categories"
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"
           >
-            {visibleCategories.map((category, idx) => (
-              <ScrollReveal
-                key={`${activeFilter}-${category.id}`}
-                delayMs={(idx % 3) * 85}
-                distancePx={30}
-                className="h-full"
-              >
-                <div className="group relative h-full overflow-hidden rounded-2xl bg-[#0B0D12]/90 hover:bg-[#0F131C] border border-white/[0.08] hover:border-white/[0.2] p-6 sm:p-7 transition-all duration-300">
-                  {/* Subtle brand backlight aura on hover */}
+            {visibleCategories.map((category, idx) => {
+              const isPopped = poppingCategory?.id === category.id;
+
+              return (
+                <ScrollReveal
+                  key={`${activeFilter}-${category.id}`}
+                  delayMs={(idx % 3) * 85}
+                  distancePx={30}
+                  className="h-full"
+                >
                   <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-12 -left-12 w-52 h-52 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-3xl"
-                    style={{ backgroundColor: `rgba(${category.glowRgb}, 0.16)` }}
-                  />
+                    id={`cat-${category.id}`}
+                    onClick={() => triggerCategoryPop(category.id, false)}
+                    className={`group relative h-full overflow-hidden rounded-2xl border p-6 sm:p-7 transition-all duration-500 cursor-pointer ${
+                      isPopped
+                        ? 'bg-[#121824] border-white/40 scale-[1.02] shadow-[0_0_40px_rgba(56,189,248,0.16)]'
+                        : 'bg-[#0B0D12]/90 hover:bg-[#0F131C] border-white/[0.08] hover:border-white/[0.2]'
+                    }`}
+                  >
+                    {/* Subtle brand backlight aura on hover or active click */}
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute -top-12 -left-12 w-56 h-56 rounded-full transition-opacity duration-500 blur-3xl ${
+                        isPopped ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                      }`}
+                      style={{
+                        backgroundColor: `rgba(${category.glowRgb}, ${
+                          isPopped ? 0.34 : 0.16
+                        })`,
+                      }}
+                    />
 
-                  {/* Subtle top hairline brand highlight */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                    style={{
-                      background: `linear-gradient(90deg, transparent, rgba(${category.glowRgb}, 0.7), transparent)`,
-                    }}
-                  />
+                    {/* Subtle top hairline brand highlight */}
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-x-0 top-0 h-px transition-opacity duration-500 ${
+                        isPopped ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                      }`}
+                      style={{
+                        background: `linear-gradient(90deg, transparent, rgba(${category.glowRgb}, 0.85), transparent)`,
+                      }}
+                    />
 
-                  <div className="relative z-10 space-y-5 pt-4">
-                    <div className="inline-flex items-center gap-4">
-                      {category.logos.map((logoId, logoIdx) => {
-                        const logoKey = `${category.id}-${logoId}`;
-                        const logoLabel = LOGO_LABELS[logoId];
-                        const isLogoSelected = activeLogoKey === logoKey;
+                    <div className="relative z-10 space-y-5 pt-4">
+                      <div className="inline-flex items-center gap-4">
+                        {category.logos.map((logoId, logoIdx) => {
+                          const logoKey = `${category.id}-${logoId}`;
+                          const logoLabel = LOGO_LABELS[logoId];
+                          const isLogoSelected = activeLogoKey === logoKey;
 
-                        return (
-                          <React.Fragment key={logoId}>
-                            {logoIdx > 0 && (
-                              <span
-                                aria-hidden="true"
-                                className="h-11 w-px bg-white/30"
-                              />
-                            )}
-                            <button
-                              type="button"
-                              aria-label={logoLabel}
-                              title={logoLabel}
-                              onMouseEnter={() => setActiveLogoKey(logoKey)}
-                              onMouseLeave={() => setActiveLogoKey(null)}
-                              onFocus={() => setActiveLogoKey(logoKey)}
-                              onBlur={() => setActiveLogoKey(null)}
-                              onClick={() =>
-                                setActiveLogoKey((prev) =>
-                                  prev === logoKey ? null : logoKey
-                                )
-                              }
-                              className="group/logo relative inline-flex items-center justify-center cursor-pointer focus:outline-none transition-transform duration-300 hover:scale-110 hover:-translate-y-0.5"
-                            >
-                              <span
-                                role="tooltip"
-                                className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#141923] border border-white/20 text-[11px] font-mono text-white whitespace-nowrap shadow-lg transition-all duration-200 ${
-                                  isLogoSelected
-                                    ? 'opacity-100 translate-y-0'
-                                    : 'opacity-0 translate-y-1 group-hover/logo:opacity-100 group-hover/logo:translate-y-0 group-focus/logo:opacity-100 group-focus/logo:translate-y-0'
+                          return (
+                            <React.Fragment key={logoId}>
+                              {logoIdx > 0 && (
+                                <span
+                                  aria-hidden="true"
+                                  className="h-11 w-px bg-white/30"
+                                />
+                              )}
+                              <button
+                                key={
+                                  isPopped
+                                    ? `${logoId}-${poppingCategory.nonce}`
+                                    : logoId
+                                }
+                                type="button"
+                                aria-label={logoLabel}
+                                title={logoLabel}
+                                onMouseEnter={() => setActiveLogoKey(logoKey)}
+                                onMouseLeave={() => setActiveLogoKey(null)}
+                                onFocus={() => setActiveLogoKey(logoKey)}
+                                onBlur={() => setActiveLogoKey(null)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActiveLogoKey((prev) =>
+                                    prev === logoKey ? null : logoKey
+                                  );
+                                  triggerCategoryPop(category.id, false);
+                                }}
+                                className={`group/logo relative inline-flex items-center justify-center cursor-pointer focus:outline-none transition-transform duration-300 hover:scale-110 hover:-translate-y-0.5 ${
+                                  isPopped ? 'animate-logo-pop' : ''
                                 }`}
                               >
-                                {logoLabel}
-                              </span>
-                              <TechLogo
-                                id={logoId}
-                                className={
-                                  category.logos.length > 1 ? 'w-14 h-14' : 'w-16 h-16'
-                                }
-                              />
-                            </button>
-                          </React.Fragment>
-                        );
-                      })}
-                    </div>
+                                <span
+                                  role="tooltip"
+                                  className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#141923] border border-white/20 text-[11px] font-mono text-white whitespace-nowrap shadow-lg transition-all duration-200 ${
+                                    isLogoSelected
+                                      ? 'opacity-100 translate-y-0'
+                                      : 'opacity-0 translate-y-1 group-hover/logo:opacity-100 group-hover/logo:translate-y-0 group-focus/logo:opacity-100 group-focus/logo:translate-y-0'
+                                  }`}
+                                >
+                                  {logoLabel}
+                                </span>
+                                <TechLogo
+                                  id={logoId}
+                                  className={
+                                    category.logos.length > 1
+                                      ? 'w-14 h-14'
+                                      : 'w-16 h-16'
+                                  }
+                                />
+                              </button>
+                            </React.Fragment>
+                          );
+                        })}
+                      </div>
 
-                    <div>
-                      <h3 className="text-2xl font-bold tracking-tight text-white">
-                        {category.name}
-                      </h3>
-                      <p className="text-xs sm:text-sm font-mono text-zinc-400 mt-1">
-                        {category.subtitle}
+                      <div>
+                        <h3 className="text-2xl font-bold tracking-tight text-white">
+                          {category.name}
+                        </h3>
+                        <p className="text-xs sm:text-sm font-mono text-zinc-400 mt-1">
+                          {category.subtitle}
+                        </p>
+                      </div>
+
+                      <p className="text-sm text-zinc-300 leading-relaxed">
+                        {category.summary}
                       </p>
                     </div>
-
-                    <p className="text-sm text-zinc-300 leading-relaxed">
-                      {category.summary}
-                    </p>
                   </div>
-                </div>
-              </ScrollReveal>
-            ))}
+                </ScrollReveal>
+              );
+            })}
           </div>
         </section>
 

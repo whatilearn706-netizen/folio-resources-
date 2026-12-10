@@ -39,6 +39,7 @@ const PANELS: TriptychPanelConfig[] = [
 
 export function TriptychHero() {
   const [hoveredPanel, setHoveredPanel] = useState<ArtworkPanelId | null>(null);
+  const [selectedPanel, setSelectedPanel] = useState<ArtworkPanelId | null>(null);
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
@@ -63,6 +64,22 @@ export function TriptychHero() {
     };
   }, []);
 
+  useEffect(() => {
+    const onFocusTrack = (event: Event) => {
+      const custom = event as CustomEvent<{ id?: ArtworkPanelId }>;
+      const id = custom.detail?.id;
+      if (!id) return;
+      setSelectedPanel(id);
+      const section = document.getElementById('tracks');
+      section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.addEventListener('codexbase-focus-track', onFocusTrack);
+    return () => window.removeEventListener('codexbase-focus-track', onFocusTrack);
+  }, []);
+
+  const activeTarget = hoveredPanel ?? selectedPanel;
+
   const titleShift = scrollY * 0.16;
   const titleOpacity = Math.max(0, 1 - scrollY / 380);
   const cueOpacity = Math.max(0, 0.7 - scrollY / 140);
@@ -76,7 +93,7 @@ export function TriptychHero() {
     >
       {/* Single H1 Header: stacked cleanly on mobile, floating upper-center on desktop */}
       <div
-        className="pt-20 pb-6 px-5 md:p-0 md:pointer-events-none md:absolute md:inset-x-0 md:top-[14%] z-20 md:px-6 md:will-change-transform md:[transform:translate3d(0,var(--title-shift,0px),0)] md:[opacity:var(--title-opacity,1)]"
+        className="pt-20 pb-6 px-5 md:p-0 md:pointer-events-none md:absolute md:inset-x-0 md:top-[14%] z-30 md:px-6 md:will-change-transform md:[transform:translate3d(0,var(--title-shift,0px),0)] md:[opacity:var(--title-opacity,1)]"
         style={
           {
             '--title-shift': scrollY > 0 ? `-${titleShift}px` : '0px',
@@ -109,9 +126,9 @@ export function TriptychHero() {
       >
         {PANELS.map((panel, idx) => {
           const glowMode: ArtworkGlowMode =
-            hoveredPanel === null
+            activeTarget === null
               ? 'idle'
-              : hoveredPanel === panel.id
+              : activeTarget === panel.id
               ? 'active'
               : 'soft';
 
@@ -119,13 +136,13 @@ export function TriptychHero() {
           const isIdle = glowMode === 'idle';
 
           const artworkFilterClass = isActive
-            ? 'grayscale-0 brightness-[1.22] contrast-105 scale-[1.03]'
+            ? 'grayscale-0 brightness-[1.26] contrast-105 scale-[1.05]'
             : isIdle
             ? 'grayscale-0 brightness-[1.08] contrast-105 scale-100'
-            : 'grayscale-0 brightness-[0.88] contrast-100 scale-100';
+            : 'grayscale-0 brightness-[0.86] contrast-100 scale-[0.985]';
 
           const overlayBackground = isActive
-            ? `radial-gradient(ellipse 85% 75% at 50% 50%, rgba(${panel.accentRgb}, 0.42) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.34) 0%, rgba(5,6,8,0.06) 50%, rgba(5,6,8,0.60) 100%)`
+            ? `radial-gradient(ellipse 85% 75% at 50% 50%, rgba(${panel.accentRgb}, 0.44) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.30) 0%, rgba(5,6,8,0.04) 50%, rgba(5,6,8,0.58) 100%)`
             : isIdle
             ? `radial-gradient(ellipse 80% 72% at 50% 50%, rgba(${panel.accentRgb}, 0.30) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.40) 0%, rgba(5,6,8,0.10) 50%, rgba(5,6,8,0.64) 100%)`
             : `radial-gradient(ellipse 75% 68% at 50% 50%, rgba(${panel.accentRgb}, 0.20) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.48) 0%, rgba(5,6,8,0.18) 50%, rgba(5,6,8,0.70) 100%)`;
@@ -134,12 +151,19 @@ export function TriptychHero() {
             <button
               key={panel.id}
               type="button"
+              aria-pressed={selectedPanel === panel.id}
               onMouseEnter={() => setHoveredPanel(panel.id)}
               onFocus={() => setHoveredPanel(panel.id)}
               onBlur={() => setHoveredPanel(null)}
-              onClick={() => setHoveredPanel(panel.id)}
-              className={`group relative overflow-hidden rounded-2xl md:rounded-none min-h-[144px] sm:min-h-[164px] md:min-h-[100svh] px-6 py-6 md:px-6 md:pb-24 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border border-white/[0.12] md:border-0 ${
+              onClick={() =>
+                setSelectedPanel((prev) => (prev === panel.id ? null : panel.id))
+              }
+              className={`group relative overflow-hidden rounded-2xl md:rounded-none min-h-[148px] sm:min-h-[164px] md:min-h-[100svh] px-6 py-6 md:px-6 md:pb-24 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 idx < PANELS.length - 1 ? 'md:border-r md:border-white/[0.08]' : ''
+              } ${
+                isActive
+                  ? 'z-10 scale-[1.02] md:scale-[1.015] border-white/35 md:border-white/20 shadow-[0_14px_40px_rgba(0,0,0,0.8)] md:shadow-[-18px_0_48px_rgba(0,0,0,0.85),18px_0_48px_rgba(0,0,0,0.85)]'
+                  : 'z-0 scale-100 border-white/[0.12] md:border-0'
               } cursor-pointer ${panel.orderClass}`}
             >
               {/* Continuous Animated Artwork */}
@@ -161,17 +185,17 @@ export function TriptychHero() {
               {/* Continuous breathing accent aura orb (runs on mobile & desktop) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-10 md:right-auto md:left-1/2 md:-translate-x-1/2 top-1/2 -translate-y-1/2 w-56 h-56 md:w-72 md:h-72 rounded-full blur-3xl animate-aura-breathe"
+                className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-56 h-56 md:w-72 md:h-72 rounded-full blur-3xl animate-aura-breathe"
                 style={{
-                  backgroundColor: `rgba(${panel.accentRgb}, ${isActive ? 0.34 : 0.22})`,
+                  backgroundColor: `rgba(${panel.accentRgb}, ${isActive ? 0.36 : 0.22})`,
                   animationDelay: `${idx * 1.1}s`,
                 }}
               />
 
-              {/* Mobile-only left-to-right scrim so title never collides with centered SVG lines */}
+              {/* Mobile-only left-focused scrim leaving center open so Pro Door & focal art shine */}
               <div
                 aria-hidden="true"
-                className="md:hidden absolute inset-0 bg-gradient-to-r from-[#050608]/90 via-[#050608]/45 to-transparent"
+                className="md:hidden absolute inset-0 bg-gradient-to-r from-[#050608]/88 via-[#050608]/12 to-[#050608]/35"
               />
 
               {/* Continuous gentle light sweep across mobile cards */}
@@ -190,7 +214,11 @@ export function TriptychHero() {
                   } as React.CSSProperties
                 }
               >
-                <div className="flex items-center gap-3 md:block">
+                <div
+                  className={`flex items-center gap-3 md:block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isActive ? 'md:-translate-y-1.5 md:scale-[1.05]' : ''
+                  }`}
+                >
                   <span
                     aria-hidden="true"
                     className="md:hidden w-1 h-8 rounded-full shrink-0"
@@ -204,7 +232,7 @@ export function TriptychHero() {
                 <span
                   className={`md:mt-4 w-11 h-11 md:w-8 md:h-8 rounded-full flex items-center justify-center shrink-0 transition-all duration-500 ease-out ${
                     isActive
-                      ? 'bg-white border border-white text-[#050608] shadow-[0_0_20px_rgba(255,255,255,0.4)]'
+                      ? 'bg-white border border-white text-[#050608] scale-110 shadow-[0_0_24px_rgba(255,255,255,0.45)]'
                       : 'bg-white/[0.06] md:bg-transparent border border-white/65 text-white/95'
                   }`}
                 >
