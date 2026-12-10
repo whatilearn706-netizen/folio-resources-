@@ -72,7 +72,7 @@ export function BeginnerRoadmapClient() {
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
-                  Class 6 Mode
+                  Simple Mode
                 </button>
                 <button
                   type="button"

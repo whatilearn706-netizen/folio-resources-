@@ -194,7 +194,7 @@ export function LessonPlayerClient({ lessonSlug }: { lessonSlug: string }) {
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
-                  Class 6 Simple
+                  Simple Mode
                 </button>
                 <button
                   type="button"

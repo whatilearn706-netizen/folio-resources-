@@ -6,11 +6,11 @@ export const TRACKS: Track[] = [
     name: 'Beginner',
     badge: 'LIVE NOW',
     status: 'live',
-    audience: 'Class 6+ & Zero-Experience Starters',
+    audience: 'Zero-Experience Starters',
     yearsCovered: 'CS Year 1 Foundations',
     tagline: 'From "What is coding?" to building & testing your first real logic engine.',
     description:
-      'Every concept starts with an everyday analogy a Class 6 student can picture instantly, paired with an optional "Under the Hood" CS toggle so you learn real software engineering terms from day one.',
+      'Every concept starts with an intuitive everyday analogy anyone can picture instantly, paired with an optional "Under the Hood" CS toggle so you learn real software engineering terms from day one.',
     accentHex: '#38BDF8',
     capstoneTitle: 'Smart Student XP & Grade Engine',
     outcomes: [

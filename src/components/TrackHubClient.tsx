@@ -4,238 +4,351 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  BookOpen,
-  Code2,
-  Cpu,
-  GraduationCap,
+  Braces,
+  CheckCircle2,
+  Coffee,
+  Globe,
   Layers,
-  Smartphone,
-  Sparkles,
   Terminal,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { TriptychHero } from '@/components/TriptychHero';
-import { BEGINNER_LESSONS, DepthMode, getBeginnerLessonBySlug } from '@/data/curriculum';
+import { BEGINNER_LESSONS, getBeginnerLessonBySlug } from '@/data/curriculum';
 import { useLearnerProgress } from '@/lib/progress';
 
-const DUAL_LENS_EXAMPLES = [
+type CategoryId = 'java' | 'web-dev' | 'javascript' | 'python';
+
+interface CategoryItem {
+  id: CategoryId;
+  name: string;
+  subtitle: string;
+  statusLabel: string;
+  accentHex: string;
+  summary: string;
+  usedFor: string;
+  filename: string;
+  code: string;
+  stages: {
+    beginner: string;
+    intermediate: string;
+    pro: string;
+  };
+  primaryCta: { label: string; href: string };
+  secondaryCta: { label: string; href: string };
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const CATEGORIES: CategoryItem[] = [
   {
-    id: 'variables',
-    label: 'Variables & Memory',
-    simple:
-      'Think of a variable as a labeled lunchbox in your computer’s desk drawer. `let score = 0` puts 0 inside a box named "score" so you can update it whenever the player earns points.',
-    engineer:
-      'A `let` declaration allocates a mutable block-scoped binding. Updating `score = score + 10` evaluates the right-hand expression and rebinds the identifier to the new IEEE-754 number value.',
-    code: `const hero = "Riya";\nlet score = 0;\nscore = score + 10;`,
+    id: 'java',
+    name: 'Java',
+    subtitle: 'OOP, Backend & DSA',
+    statusLabel: 'Roadmap + Core Logic',
+    accentHex: '#F59E0B',
+    summary:
+      'Learn strict types, object-oriented design, data structures, and scalable backend services built on the JVM.',
+    usedFor: 'Enterprise backends, Android apps, banking systems & DSA interviews',
+    filename: 'GradeEngine.java',
+    code: `public class GradeEngine {
+  public static String evaluate(int score) {
+    if (score >= 90) return "A";
+    if (score >= 50) return "Pass";
+    return "Needs Practice";
+  }
+
+  public static void main(String[] args) {
+    System.out.println(evaluate(92));
+  }
+}`,
+    stages: {
+      beginner: 'Variables, loops, methods & strict types',
+      intermediate: 'Classes, OOP, Collections, Spring APIs & SQL',
+      pro: 'JVM concurrency, microservices & system design',
+    },
+    primaryCta: { label: 'Start Core Logic Track', href: '/tracks/beginner' },
+    secondaryCta: { label: 'Explore Full Roadmap', href: '/roadmap' },
+    icon: Coffee,
   },
   {
-    id: 'loops',
-    label: 'Loops & O(n) Scale',
-    simple:
-      'Instead of copy-pasting the same line 1,000 times, a `for` loop tells the computer: "Repeat these steps for every item in the list until you reach the end."',
-    engineer:
-      'A `for` loop iterates deterministically across an indexed sequence (`0` to `n - 1`). Performing constant work per element yields `O(n)` linear time complexity.',
-    code: `for (let i = 0; i < scores.length; i++) {\n  total += scores[i];\n}`,
+    id: 'web-dev',
+    name: 'Web Dev',
+    subtitle: 'HTML, CSS, HTTP & Full-Stack',
+    statusLabel: 'Live in Beginner',
+    accentHex: '#38BDF8',
+    summary:
+      'Master how browsers, servers, HTTP APIs, responsive layouts, and component state come together into real websites and apps.',
+    usedFor: 'Interactive websites, SaaS dashboards, APIs & cross-platform web apps',
+    filename: 'LessonStatus.tsx',
+    code: `export function LessonStatus({ done }: { done: boolean }) {
+  return (
+    <div className="rounded-xl border p-4">
+      <h3>HTTP & Client-Server</h3>
+      <span>{done ? "Completed" : "In Progress"}</span>
+    </div>
+  );
+}`,
+    stages: {
+      beginner: 'HTTP flow, HTML/CSS/JS trio & UI state',
+      intermediate: 'React, Next.js, TypeScript, REST APIs & auth',
+      pro: 'CDN caching, SSR/edge performance & CI/CD',
+    },
+    primaryCta: { label: 'Learn Web Basics Now', href: '/tracks/beginner/internet-http-basics' },
+    secondaryCta: { label: 'View Beginner Track', href: '/tracks/beginner' },
+    icon: Globe,
+  },
+  {
+    id: 'javascript',
+    name: 'JavaScript',
+    subtitle: 'Logic, DOM & Live Sandbox',
+    statusLabel: 'Live Sandbox + 15 Lessons',
+    accentHex: '#34D399',
+    summary:
+      'Write real logic directly in the browser—from variables and conditionals to functions, arrays, objects, and tested builds.',
+    usedFor: 'Frontend interactivity, Node.js backends, full-stack TypeScript & mobile apps',
+    filename: 'gradeEngine.js',
+    code: `function countPassing(scores) {
+  let passed = 0;
+  for (let i = 0; i < scores.length; i++) {
+    if (scores[i] >= 50) {
+      passed = passed + 1;
+    }
+  }
+  return passed;
+}
+
+console.log(countPassing([45, 78, 92, 50]));`,
+    stages: {
+      beginner: 'Variables, loops, functions, arrays & debugging',
+      intermediate: 'Async/await, closures, TypeScript & unit testing',
+      pro: 'Event loop internals, profiling & full-stack architecture',
+    },
+    primaryCta: { label: 'Start Coding JavaScript', href: '/tracks/beginner/first-real-code' },
+    secondaryCta: { label: 'Open JS Playground', href: '/playground' },
+    icon: Braces,
+  },
+  {
+    id: 'python',
+    name: 'Python',
+    subtitle: 'Automation, APIs & AI',
+    statusLabel: 'Roadmap + Core Logic',
+    accentHex: '#A78BFA',
+    summary:
+      'Clean, readable syntax for problem solving, backend services, data pipelines, and machine learning foundations.',
+    usedFor: 'AI/ML systems, backend APIs (FastAPI/Django), automation & data science',
+    filename: 'grade_engine.py',
+    code: `def count_passing(scores: list[int]) -> int:
+    passed = 0
+    for score in scores:
+        if score >= 50:
+            passed += 1
+    return passed
+
+print(count_passing([45, 78, 92, 50]))`,
+    stages: {
+      beginner: 'Clean syntax, loops, functions, lists & dicts',
+      intermediate: 'OOP, FastAPI backends, SQL & automated pytest',
+      pro: 'Async workers, ML pipelines & distributed backends',
+    },
+    primaryCta: { label: 'Start Core Logic Track', href: '/tracks/beginner' },
+    secondaryCta: { label: 'Explore Full Roadmap', href: '/roadmap' },
+    icon: Terminal,
   },
 ];
 
 export function TrackHubClient() {
   const { progress, hydrated } = useLearnerProgress();
-  const [previewMode, setPreviewMode] = useState<DepthMode>('simple');
-  const [previewTopicId, setPreviewTopicId] = useState<string>(DUAL_LENS_EXAMPLES[0].id);
+  const [selectedId, setSelectedId] = useState<CategoryId>('javascript');
 
-  const activeExample =
-    DUAL_LENS_EXAMPLES.find((e) => e.id === previewTopicId) ?? DUAL_LENS_EXAMPLES[0];
+  const activeCategory =
+    CATEGORIES.find((cat) => cat.id === selectedId) ?? CATEGORIES[2];
 
   const completedCount = progress.completedLessons.length;
   const totalBeginner = BEGINNER_LESSONS.length;
-
   const resumeLesson =
     progress.lastLessonSlug ? getBeginnerLessonBySlug(progress.lastLessonSlug) : null;
   const nextUnfinished =
     BEGINNER_LESSONS.find((l) => !progress.completedLessons.includes(l.id)) ??
     BEGINNER_LESSONS[0];
-  const primaryHref =
-    hydrated && resumeLesson
-      ? `/tracks/beginner/${resumeLesson.slug}`
-      : hydrated && completedCount > 0
-      ? `/tracks/beginner/${nextUnfinished.slug}`
-      : '/tracks/beginner';
-  const primaryLabel =
-    hydrated && completedCount > 0
-      ? `Continue: ${resumeLesson ? resumeLesson.title : nextUnfinished.title}`
-      : 'Start Beginner Track (Free)';
 
   return (
     <AppShell overlayHeader>
       <TriptychHero />
 
       <div
-        id="explore-below"
-        className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-14"
+        id="categories"
+        className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 space-y-10"
       >
-        {/* QUICK ACTION + DUAL-LENS PREVIEW */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/25 text-[11px] font-mono tracking-wide text-sky-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
-              <span>CLASS 6 ACCESSIBLE · 4-YEAR CS RIGOR</span>
+        {hydrated && completedCount > 0 && (
+          <div className="rounded-2xl bg-[#0B0D12] border border-sky-400/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs font-mono text-sky-400">
+                CONTINUE WHERE YOU LEFT OFF · {completedCount}/{totalBeginner} LESSONS ·{' '}
+                {progress.xp} XP
+              </div>
+              <div className="text-sm sm:text-base font-semibold text-white">
+                {resumeLesson ? resumeLesson.title : nextUnfinished.title}
+              </div>
+            </div>
+            <Link
+              href={`/tracks/beginner/${
+                resumeLesson ? resumeLesson.slug : nextUnfinished.slug
+              }`}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-[#050608] text-xs font-semibold shrink-0 self-start sm:self-auto transition-colors"
+            >
+              <span>Resume Lesson</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        )}
+
+        {/* CATEGORIES HEADER */}
+        <section className="space-y-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.1] text-[11px] font-mono tracking-wider text-zinc-300">
+            <Layers className="w-3.5 h-3.5 text-sky-400" />
+            <span>CATEGORIES</span>
+          </div>
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
+            Pick a language or track to explore.
+          </h2>
+          <p className="text-sm sm:text-base text-zinc-400 max-w-2xl">
+            Every category follows the same Beginner → Intermediate → Pro progression so you build practical engineering skills step by step.
+          </p>
+        </section>
+
+        {/* 4 CATEGORY CARDS: JAVA, WEB DEV, JAVASCRIPT, PYTHON */}
+        <section
+          aria-label="Course Categories"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        >
+          {CATEGORIES.map((category) => {
+            const Icon = category.icon;
+            const isSelected = category.id === selectedId;
+
+            return (
+              <button
+                key={category.id}
+                type="button"
+                onClick={() => setSelectedId(category.id)}
+                className={`text-left rounded-2xl p-5 border transition-all flex flex-col justify-between gap-4 cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#0F131C] border-white/30 shadow-[0_0_30px_rgba(56,189,248,0.08)]'
+                    : 'bg-[#0B0D12] border-white/[0.08] hover:border-white/[0.2]'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="w-9 h-9 rounded-xl flex items-center justify-center border"
+                      style={{
+                        color: category.accentHex,
+                        borderColor: `${category.accentHex}44`,
+                        backgroundColor: `${category.accentHex}16`,
+                      }}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </span>
+
+                    <span
+                      className="px-2 py-0.5 rounded-full text-[10px] font-mono border"
+                      style={{
+                        color: category.accentHex,
+                        borderColor: `${category.accentHex}38`,
+                        backgroundColor: `${category.accentHex}12`,
+                      }}
+                    >
+                      {category.statusLabel}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-lg font-bold text-white">{category.name}</h3>
+                    <p className="text-xs font-mono text-zinc-400 mt-0.5">
+                      {category.subtitle}
+                    </p>
+                  </div>
+
+                  <p className="text-xs text-zinc-300 leading-relaxed">
+                    {category.summary}
+                  </p>
+                </div>
+
+                <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between text-xs font-medium">
+                  <span style={{ color: isSelected ? category.accentHex : '#a1a1aa' }}>
+                    {isSelected ? 'Selected' : 'Inspect path'}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />
+                </div>
+              </button>
+            );
+          })}
+        </section>
+
+        {/* SELECTED CATEGORY DETAIL PANEL */}
+        <section className="rounded-2xl bg-[#0B0D12] border border-white/[0.1] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 space-y-5">
+            <div className="space-y-1.5">
+              <div
+                className="text-xs font-mono uppercase tracking-wider"
+                style={{ color: activeCategory.accentHex }}
+              >
+                {activeCategory.name} · {activeCategory.subtitle}
+              </div>
+              <h3 className="text-xl sm:text-2xl font-bold text-white">
+                Where {activeCategory.name} takes you
+              </h3>
+              <p className="text-xs sm:text-sm text-zinc-400">
+                <strong className="text-zinc-200">Built for:</strong> {activeCategory.usedFor}
+              </p>
             </div>
 
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
-              Simple enough for Class 6. Deep enough for real engineering.
-            </h2>
-
-            <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
-              Begin with everyday analogies, experiment in visual binary/RAM/HTTP labs, and test real JavaScript in the browser. Flip the toggle on the right to see how every lesson scales from beginner intuition to CS theory.
-            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="p-3.5 rounded-xl bg-[#050608] border border-white/[0.08] space-y-1">
+                <div className="text-[10px] font-mono text-sky-400">1. BEGINNER</div>
+                <p className="text-xs text-zinc-200 leading-relaxed">
+                  {activeCategory.stages.beginner}
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#050608] border border-white/[0.08] space-y-1">
+                <div className="text-[10px] font-mono text-violet-400">2. INTERMEDIATE</div>
+                <p className="text-xs text-zinc-200 leading-relaxed">
+                  {activeCategory.stages.intermediate}
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#050608] border border-white/[0.08] space-y-1">
+                <div className="text-[10px] font-mono text-amber-400">3. PRO</div>
+                <p className="text-xs text-zinc-200 leading-relaxed">
+                  {activeCategory.stages.pro}
+                </p>
+              </div>
+            </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
-                href={primaryHref}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-[#050608] text-sm font-semibold transition-colors"
+                href={activeCategory.primaryCta.href}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[#050608] text-xs sm:text-sm font-semibold transition-opacity hover:opacity-90"
+                style={{ backgroundColor: activeCategory.accentHex }}
               >
-                <span>{primaryLabel}</span>
+                <span>{activeCategory.primaryCta.label}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/playground"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0B0D12] hover:bg-white/[0.06] border border-white/[0.12] text-zinc-200 text-sm font-medium transition-colors"
+                href={activeCategory.secondaryCta.href}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] text-zinc-200 text-xs sm:text-sm font-medium transition-colors"
               >
-                <Terminal className="w-4 h-4 text-sky-400" />
-                <span>Open JS Playground</span>
+                <CheckCircle2 className="w-4 h-4 text-zinc-400" />
+                <span>{activeCategory.secondaryCta.label}</span>
               </Link>
             </div>
-
-            {hydrated && completedCount > 0 && (
-              <div className="p-3.5 rounded-xl bg-[#0B0D12] border border-sky-400/30 flex items-center justify-between text-xs font-mono">
-                <span className="text-zinc-300">
-                  Beginner progress: {completedCount}/{totalBeginner} lessons
-                </span>
-                <span className="text-sky-300">{progress.xp} XP earned</span>
-              </div>
-            )}
           </div>
 
-          <div className="lg:col-span-6 rounded-2xl bg-[#0B0D12] border border-white/[0.1] p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-[11px] font-mono text-sky-400">
-                THE CODEXBASE TWIST · DUAL-LENS
-              </span>
-              <div className="inline-flex rounded-lg bg-[#050608] border border-white/[0.08] p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setPreviewMode('simple')}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
-                    previewMode === 'simple'
-                      ? 'bg-sky-400 text-[#050608] font-semibold'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Class 6 Mode
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewMode('engineer')}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
-                    previewMode === 'engineer'
-                      ? 'bg-sky-400 text-[#050608] font-semibold'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Under the Hood (CS)
-                </button>
-              </div>
+          <div className="lg:col-span-5 rounded-xl bg-[#050608] border border-white/[0.09] overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-white/[0.08] flex items-center justify-between text-[11px] font-mono text-zinc-400">
+              <span>{activeCategory.filename}</span>
+              <span style={{ color: activeCategory.accentHex }}>{activeCategory.name}</span>
             </div>
-
-            <div className="flex gap-2">
-              {DUAL_LENS_EXAMPLES.map((ex) => (
-                <button
-                  key={ex.id}
-                  type="button"
-                  onClick={() => setPreviewTopicId(ex.id)}
-                  className={`px-3 py-1 rounded-lg text-xs border transition-colors ${
-                    ex.id === previewTopicId
-                      ? 'bg-white/[0.08] border-white/[0.2] text-white'
-                      : 'bg-transparent border-white/[0.06] text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  {ex.label}
-                </button>
-              ))}
-            </div>
-
-            <p className="text-sm text-zinc-200 leading-relaxed min-h-[84px]">
-              {previewMode === 'simple' ? activeExample.simple : activeExample.engineer}
-            </p>
-
-            <pre className="p-3.5 rounded-xl bg-[#050608] border border-white/[0.08] font-mono text-xs text-sky-200 overflow-x-auto">
-              {activeExample.code}
+            <pre className="p-4 font-mono text-xs text-zinc-200 overflow-x-auto leading-relaxed">
+              {activeCategory.code}
             </pre>
-          </div>
-        </section>
-
-        {/* PRACTICAL PRINCIPLES */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 rounded-2xl bg-[#0B0D12] border border-white/[0.08] space-y-2">
-            <BookOpen className="w-5 h-5 text-sky-400" />
-            <h3 className="text-sm font-semibold text-white">Simple First, Never Fake</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Every lesson begins with a picture a 6th grader understands, then unlocks real CS terminology underneath.
-            </p>
-          </div>
-          <div className="p-5 rounded-2xl bg-[#0B0D12] border border-white/[0.08] space-y-2">
-            <Code2 className="w-5 h-5 text-emerald-400" />
-            <h3 className="text-sm font-semibold text-white">Real Code &amp; Auto-Tests</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Write real JavaScript in an isolated browser sandbox and verify solutions against automated test cases.
-            </p>
-          </div>
-          <div className="p-5 rounded-2xl bg-[#0B0D12] border border-white/[0.08] space-y-2">
-            <Cpu className="w-5 h-5 text-violet-400" />
-            <h3 className="text-sm font-semibold text-white">Visual Machine Labs</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Flip binary switches, step through RAM memory boxes line-by-line, and trace HTTP client-server requests.
-            </p>
-          </div>
-          <div className="p-5 rounded-2xl bg-[#0B0D12] border border-white/[0.08] space-y-2">
-            <Smartphone className="w-5 h-5 text-amber-400" />
-            <h3 className="text-sm font-semibold text-white">Website Now, App Next</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Curriculum lives in a clean JSON-ready schema so the upcoming mobile app reuses every lesson seamlessly.
-            </p>
-          </div>
-        </section>
-
-        {/* BOTTOM CTA */}
-        <section className="rounded-2xl bg-[#0B0D12] border border-white/[0.1] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-sky-400">
-              <GraduationCap className="w-4 h-4" />
-              <span>CAPSTONE READY</span>
-            </div>
-            <h2 className="text-xl font-bold text-white">
-              Finish Beginner by building a tested Student XP &amp; Grade Engine.
-            </h2>
-            <p className="text-xs sm:text-sm text-zinc-400">
-              No accounts or setup required locally. Your lesson progress, solved challenges, and XP save automatically in your browser.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
-            <Link
-              href="/tracks/beginner/what-is-coding"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] text-xs sm:text-sm font-semibold transition-colors"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>Start Lesson 1</span>
-            </Link>
-            <Link
-              href="/tracks/beginner"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] text-zinc-200 text-xs sm:text-sm font-medium transition-colors"
-            >
-              <Layers className="w-4 h-4" />
-              <span>View All 5 Modules</span>
-            </Link>
           </div>
         </section>
       </div>
