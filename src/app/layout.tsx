@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'CodexBase — Built by Kollabrix',
-  description: 'Structured CS roadmaps, interactive study planners, boilerplate starter kits, and verified student developer perks.',
+  title: 'CodexBase — Beginner to Pro Software Engineering',
+  description:
+    'A practical 3-tier Software Engineering academy (Beginner, Intermediate, Pro) built so a Class 6 student can start from zero and grow to market-ready skills.',
 };
 
 export default function RootLayout({
