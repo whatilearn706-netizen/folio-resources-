@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { ArtworkGlowMode, ArtworkPanelId, TriptychArtwork } from '@/components/TriptychArtwork';
@@ -61,6 +61,34 @@ function HeroCenterCopy({ compact = false }: { compact?: boolean }) {
 
 export function TriptychHero() {
   const [hoveredPanel, setHoveredPanel] = useState<ArtworkPanelId | null>(null);
+  const [scrollY, setScrollY] = useState(0);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    let rafId: number | null = null;
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        setScrollY(Math.min(500, window.scrollY));
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const titleShift = scrollY * 0.16;
+  const titleOpacity = Math.max(0, 1 - scrollY / 380);
+  const cueOpacity = Math.max(0, 0.7 - scrollY / 140);
+  const labelShift = scrollY * 0.08;
 
   return (
     <section
@@ -72,8 +100,14 @@ export function TriptychHero() {
         <HeroCenterCopy compact />
       </div>
 
-      {/* Desktop floating upper-center title */}
-      <div className="hidden md:block pointer-events-none absolute inset-x-0 top-[14%] z-20 px-6">
+      {/* Desktop floating upper-center title with smooth scroll parallax */}
+      <div
+        className="hidden md:block pointer-events-none absolute inset-x-0 top-[14%] z-20 px-6 will-change-transform"
+        style={{
+          transform: `translate3d(0, -${titleShift}px, 0)`,
+          opacity: titleOpacity,
+        }}
+      >
         <HeroCenterCopy />
       </div>
 
@@ -133,7 +167,10 @@ export function TriptychHero() {
               />
 
               {/* Label + Circular Arrow Button */}
-              <div className="relative z-10 flex flex-col items-center">
+              <div
+                className="relative z-10 flex flex-col items-center will-change-transform"
+                style={{ transform: `translate3d(0, -${labelShift}px, 0)` }}
+              >
                 <h2 className="font-display-serif text-3xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.9)]">
                   {panel.title}
                 </h2>
@@ -157,7 +194,8 @@ export function TriptychHero() {
       <a
         href="#categories"
         aria-label="Scroll to Categories"
-        className="hidden md:flex flex-col items-center gap-1.5 absolute bottom-4 left-1/2 -translate-x-1/2 z-20 opacity-65 hover:opacity-100 transition-opacity"
+        className="hidden md:flex flex-col items-center gap-1.5 absolute bottom-4 left-1/2 -translate-x-1/2 z-20 transition-opacity hover:!opacity-100"
+        style={{ opacity: cueOpacity }}
       >
         <span className="text-[10px] font-mono tracking-[0.22em] uppercase text-zinc-300">
           Categories

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Code2, Flame, Layers } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import { ScrollReveal } from '@/components/ScrollReveal';
 import { TechLogo, TechLogoId } from '@/components/TechLogos';
 import { TriptychHero } from '@/components/TriptychHero';
 
@@ -170,144 +171,156 @@ export function TrackHubClient() {
       >
         {/* CATEGORIES (3x3) */}
         <section className="space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-              Categories
-            </h2>
+          <ScrollReveal>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+                Categories
+              </h2>
 
-            <div
-              role="tablist"
-              aria-label="Filter categories"
-              className="flex flex-wrap items-center gap-2"
-            >
-              {FILTERS.map((filter) => {
-                const selected = activeFilter === filter.id;
-                return (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setActiveFilter(filter.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                      selected
-                        ? 'bg-white text-[#050608] font-semibold'
-                        : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08]'
-                    }`}
-                  >
-                    {filter.label}
-                  </button>
-                );
-              })}
+              <div
+                role="tablist"
+                aria-label="Filter categories"
+                className="flex flex-wrap items-center gap-2"
+              >
+                {FILTERS.map((filter) => {
+                  const selected = activeFilter === filter.id;
+                  return (
+                    <button
+                      key={filter.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setActiveFilter(filter.id)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                        selected
+                          ? 'bg-white text-[#050608] font-semibold'
+                          : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08]'
+                      }`}
+                    >
+                      {filter.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
 
           <div
             aria-label="Course Categories"
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"
           >
-            {visibleCategories.map((category) => (
-              <div
-                key={category.id}
-                className="group relative overflow-hidden rounded-2xl bg-[#0B0D12]/90 hover:bg-[#0F131C] border border-white/[0.08] hover:border-white/[0.2] p-6 sm:p-7 transition-all duration-300"
+            {visibleCategories.map((category, idx) => (
+              <ScrollReveal
+                key={`${activeFilter}-${category.id}`}
+                delayMs={(idx % 3) * 85}
+                distancePx={30}
+                className="h-full"
               >
-                {/* Subtle brand backlight aura on hover */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-12 -left-12 w-52 h-52 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-3xl"
-                  style={{ backgroundColor: `rgba(${category.glowRgb}, 0.16)` }}
-                />
+                <div className="group relative h-full overflow-hidden rounded-2xl bg-[#0B0D12]/90 hover:bg-[#0F131C] border border-white/[0.08] hover:border-white/[0.2] p-6 sm:p-7 transition-all duration-300">
+                  {/* Subtle brand backlight aura on hover */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-12 -left-12 w-52 h-52 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-3xl"
+                    style={{ backgroundColor: `rgba(${category.glowRgb}, 0.16)` }}
+                  />
 
-                {/* Subtle top hairline brand highlight */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                  style={{
-                    background: `linear-gradient(90deg, transparent, rgba(${category.glowRgb}, 0.7), transparent)`,
-                  }}
-                />
+                  {/* Subtle top hairline brand highlight */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    style={{
+                      background: `linear-gradient(90deg, transparent, rgba(${category.glowRgb}, 0.7), transparent)`,
+                    }}
+                  />
 
-                <div className="relative z-10 space-y-5">
-                  <div className="inline-flex items-center gap-3 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5">
-                    {category.logos.map((logoId) => (
-                      <TechLogo
-                        key={logoId}
-                        id={logoId}
-                        className={category.logos.length > 1 ? 'w-14 h-14' : 'w-16 h-16'}
-                      />
-                    ))}
-                  </div>
+                  <div className="relative z-10 space-y-5">
+                    <div className="inline-flex items-center gap-3 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5">
+                      {category.logos.map((logoId) => (
+                        <TechLogo
+                          key={logoId}
+                          id={logoId}
+                          className={category.logos.length > 1 ? 'w-14 h-14' : 'w-16 h-16'}
+                        />
+                      ))}
+                    </div>
 
-                  <div>
-                    <h3 className="text-2xl font-bold tracking-tight text-white">
-                      {category.name}
-                    </h3>
-                    <p className="text-xs sm:text-sm font-mono text-zinc-400 mt-1">
-                      {category.subtitle}
+                    <div>
+                      <h3 className="text-2xl font-bold tracking-tight text-white">
+                        {category.name}
+                      </h3>
+                      <p className="text-xs sm:text-sm font-mono text-zinc-400 mt-1">
+                        {category.subtitle}
+                      </p>
+                    </div>
+
+                    <p className="text-sm text-zinc-300 leading-relaxed">
+                      {category.summary}
                     </p>
                   </div>
-
-                  <p className="text-sm text-zinc-300 leading-relaxed">
-                    {category.summary}
-                  </p>
                 </div>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         </section>
 
         {/* PRACTICE SECTION */}
         <section id="practice" className="space-y-10">
-          <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            Practice
-          </h2>
+          <ScrollReveal>
+            <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+              Practice
+            </h2>
+          </ScrollReveal>
 
           <div
             aria-label="Practice Modes"
             className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7"
           >
-            {PRACTICE_ITEMS.map((item) => {
+            {PRACTICE_ITEMS.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
+                <ScrollReveal
                   key={item.id}
-                  className="group relative overflow-hidden rounded-2xl bg-[#0B0D12]/90 hover:bg-[#0F131C] border border-white/[0.08] hover:border-white/[0.2] p-6 sm:p-7 transition-all duration-300"
+                  delayMs={idx * 95}
+                  distancePx={30}
+                  className="h-full"
                 >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-12 -left-12 w-52 h-52 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-3xl"
-                    style={{ backgroundColor: `rgba(${item.glowRgb}, 0.16)` }}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                    style={{
-                      background: `linear-gradient(90deg, transparent, rgba(${item.glowRgb}, 0.7), transparent)`,
-                    }}
-                  />
-
-                  <div className="relative z-10 space-y-5">
+                  <div className="group relative h-full overflow-hidden rounded-2xl bg-[#0B0D12]/90 hover:bg-[#0F131C] border border-white/[0.08] hover:border-white/[0.2] p-6 sm:p-7 transition-all duration-300">
                     <div
-                      className="inline-block transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5"
-                      style={{ color: item.iconColor }}
-                    >
-                      <Icon className="w-12 h-12" />
-                    </div>
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-12 -left-12 w-52 h-52 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-3xl"
+                      style={{ backgroundColor: `rgba(${item.glowRgb}, 0.16)` }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      style={{
+                        background: `linear-gradient(90deg, transparent, rgba(${item.glowRgb}, 0.7), transparent)`,
+                      }}
+                    />
 
-                    <div>
-                      <h3 className="text-2xl font-bold tracking-tight text-white">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm font-mono text-zinc-400 mt-1">
-                        {item.subtitle}
+                    <div className="relative z-10 space-y-5">
+                      <div
+                        className="inline-block transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5"
+                        style={{ color: item.iconColor }}
+                      >
+                        <Icon className="w-12 h-12" />
+                      </div>
+
+                      <div>
+                        <h3 className="text-2xl font-bold tracking-tight text-white">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm font-mono text-zinc-400 mt-1">
+                          {item.subtitle}
+                        </p>
+                      </div>
+
+                      <p className="text-sm text-zinc-300 leading-relaxed">
+                        {item.summary}
                       </p>
                     </div>
-
-                    <p className="text-sm text-zinc-300 leading-relaxed">
-                      {item.summary}
-                    </p>
                   </div>
-                </div>
+                </ScrollReveal>
               );
             })}
           </div>

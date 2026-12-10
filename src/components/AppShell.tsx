@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { BrandMark } from '@/components/BrandMark';
+import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 
 export function AppShell({
   children,
@@ -13,6 +14,7 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-screen bg-[#050608] text-zinc-100 flex flex-col relative selection:bg-sky-500/30">
+      <ScrollProgressBar />
       <div
         aria-hidden="true"
         className="pointer-events-none fixed -top-32 inset-x-0 h-[440px] z-0"
