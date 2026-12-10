@@ -8,6 +8,7 @@ import { ArtworkGlowMode, ArtworkPanelId, TriptychArtwork } from '@/components/T
 interface TriptychPanelConfig {
   id: ArtworkPanelId;
   title: string;
+  accentHex: string;
   accentRgb: string;
   orderClass: string;
 }
@@ -16,48 +17,25 @@ const PANELS: TriptychPanelConfig[] = [
   {
     id: 'pro',
     title: 'Pro',
+    accentHex: '#F59E0B',
     accentRgb: '245, 158, 11',
-    orderClass: 'order-2 md:order-1',
+    orderClass: 'order-3 md:order-1',
   },
   {
     id: 'beginner',
     title: 'Beginner',
+    accentHex: '#38BDF8',
     accentRgb: '56, 189, 248',
     orderClass: 'order-1 md:order-2',
   },
   {
     id: 'intermediate',
     title: 'Intermediate',
+    accentHex: '#A78BFA',
     accentRgb: '167, 139, 250',
-    orderClass: 'order-3 md:order-3',
+    orderClass: 'order-2 md:order-3',
   },
 ];
-
-function HeroCenterCopy({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className="mx-auto max-w-4xl text-center">
-      <h1
-        className={`font-display-serif font-normal text-white tracking-tight drop-shadow-[0_6px_32px_rgba(0,0,0,0.95)] ${
-          compact
-            ? 'text-4xl leading-[1.04]'
-            : 'text-5xl sm:text-6xl lg:text-[76px] leading-[0.98]'
-        }`}
-      >
-        From Scratch to Skills
-      </h1>
-
-      <div className="flex items-center justify-center gap-3.5 my-4 sm:my-5">
-        <span className="w-20 sm:w-28 h-px bg-white/45" />
-        <BrandMark className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-[0_0_16px_rgba(255,255,255,0.45)]" />
-        <span className="w-20 sm:w-28 h-px bg-white/45" />
-      </div>
-
-      <p className="text-xs sm:text-sm text-zinc-200/90 max-w-sm mx-auto leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
-        Choose a path to start building real engineering skills.
-      </p>
-    </div>
-  );
-}
 
 export function TriptychHero() {
   const [hoveredPanel, setHoveredPanel] = useState<ArtworkPanelId | null>(null);
@@ -93,28 +71,40 @@ export function TriptychHero() {
   return (
     <section
       aria-label="Choose your engineering track"
-      className="relative w-full min-h-[100svh] bg-[#050608] overflow-hidden flex flex-col"
+      className="relative w-full md:min-h-[100svh] bg-[#050608] overflow-hidden flex flex-col"
     >
-      {/* Mobile header above stacked panels (clears top-left logo) */}
-      <div className="md:hidden pt-24 pb-6 px-5 bg-[#050608] border-b border-white/[0.08]">
-        <HeroCenterCopy compact />
-      </div>
-
-      {/* Desktop floating upper-center title with smooth scroll parallax */}
+      {/* Single H1 Header: stacked cleanly on mobile, floating upper-center on desktop */}
       <div
-        className="hidden md:block pointer-events-none absolute inset-x-0 top-[14%] z-20 px-6 will-change-transform"
-        style={{
-          transform: `translate3d(0, -${titleShift}px, 0)`,
-          opacity: titleOpacity,
-        }}
+        className="pt-20 pb-6 px-5 md:p-0 md:pointer-events-none md:absolute md:inset-x-0 md:top-[14%] z-20 md:px-6 md:will-change-transform md:[transform:translate3d(0,var(--title-shift,0px),0)] md:[opacity:var(--title-opacity,1)]"
+        style={
+          {
+            '--title-shift': scrollY > 0 ? `-${titleShift}px` : '0px',
+            '--title-opacity': scrollY > 0 ? String(titleOpacity) : '1',
+          } as React.CSSProperties
+        }
       >
-        <HeroCenterCopy />
+        <div className="mx-auto max-w-4xl text-center">
+          <h1 className="font-display-serif font-normal text-white tracking-tight drop-shadow-[0_6px_32px_rgba(0,0,0,0.95)] text-4xl sm:text-6xl lg:text-[76px] leading-[1.02] md:leading-[0.98]">
+            From Scratch to Skills
+          </h1>
+
+          <div className="flex items-center justify-center gap-3.5 my-4 sm:my-5">
+            <span className="w-16 sm:w-28 h-px bg-white/45" />
+            <BrandMark className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-[0_0_16px_rgba(255,255,255,0.45)]" />
+            <span className="w-16 sm:w-28 h-px bg-white/45" />
+          </div>
+
+          <p className="text-xs sm:text-sm text-zinc-200/90 max-w-sm mx-auto leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+            Choose a path to start building real engineering skills.
+          </p>
+        </div>
       </div>
 
-      {/* Strictly Equal-Thirds 3-Column Grid */}
+      {/* Mobile: Spaced App-Ready Cards (Beginner -> Intermediate -> Pro)
+          Desktop: Strictly Equal-Thirds 3-Column Triptych (Pro | Beginner | Intermediate) */}
       <div
         onMouseLeave={() => setHoveredPanel(null)}
-        className="flex-1 grid grid-cols-1 md:grid-cols-3 min-h-[70vh] md:min-h-[100svh]"
+        className="px-4 pb-8 gap-3.5 md:p-0 md:gap-0 flex-1 grid grid-cols-1 md:grid-cols-3 md:min-h-[100svh]"
       >
         {PANELS.map((panel, idx) => {
           const glowMode: ArtworkGlowMode =
@@ -147,9 +137,9 @@ export function TriptychHero() {
               onFocus={() => setHoveredPanel(panel.id)}
               onBlur={() => setHoveredPanel(null)}
               onClick={() => setHoveredPanel(panel.id)}
-              className={`group relative min-h-[240px] md:min-h-[100svh] overflow-hidden flex flex-col justify-end items-center text-center px-6 pb-12 sm:pb-16 md:pb-24 border-b md:border-b-0 cursor-pointer ${
-                idx < PANELS.length - 1 ? 'md:border-r border-white/[0.08]' : ''
-              } ${panel.orderClass}`}
+              className={`group relative overflow-hidden rounded-2xl md:rounded-none min-h-[144px] sm:min-h-[164px] md:min-h-[100svh] px-6 py-6 md:px-6 md:pb-24 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border border-white/[0.12] md:border-0 ${
+                idx < PANELS.length - 1 ? 'md:border-r md:border-white/[0.08]' : ''
+              } cursor-pointer ${panel.orderClass}`}
             >
               {/* Continuous Animated Artwork */}
               <div
@@ -166,23 +156,40 @@ export function TriptychHero() {
                 style={{ background: overlayBackground }}
               />
 
+              {/* Mobile-only left-to-right scrim so title never collides with centered SVG lines */}
+              <div
+                aria-hidden="true"
+                className="md:hidden absolute inset-0 bg-gradient-to-r from-[#050608]/90 via-[#050608]/45 to-transparent"
+              />
+
               {/* Label + Circular Arrow Button */}
               <div
-                className="relative z-10 flex flex-col items-center will-change-transform"
-                style={{ transform: `translate3d(0, -${labelShift}px, 0)` }}
+                className="relative z-10 w-full md:w-auto flex flex-row md:flex-col items-center justify-between md:justify-center gap-4 md:gap-0 md:will-change-transform md:[transform:translate3d(0,var(--label-shift,0px),0)]"
+                style={
+                  {
+                    '--label-shift': scrollY > 0 ? `-${labelShift}px` : '0px',
+                  } as React.CSSProperties
+                }
               >
-                <h2 className="font-display-serif text-3xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.9)]">
-                  {panel.title}
-                </h2>
+                <div className="flex items-center gap-3 md:block">
+                  <span
+                    aria-hidden="true"
+                    className="md:hidden w-1 h-8 rounded-full shrink-0"
+                    style={{ backgroundColor: panel.accentHex }}
+                  />
+                  <h2 className="font-display-serif text-3xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.9)]">
+                    {panel.title}
+                  </h2>
+                </div>
 
                 <span
-                  className={`mt-4 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-500 ease-out ${
+                  className={`md:mt-4 w-11 h-11 md:w-8 md:h-8 rounded-full flex items-center justify-center shrink-0 transition-all duration-500 ease-out ${
                     isActive
                       ? 'bg-white border border-white text-[#050608] shadow-[0_0_20px_rgba(255,255,255,0.4)]'
-                      : 'bg-transparent border border-white/65 text-white/90'
+                      : 'bg-white/[0.06] md:bg-transparent border border-white/65 text-white/95'
                   }`}
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-5 h-5 md:w-4 md:h-4" />
                 </span>
               </div>
             </button>
@@ -190,7 +197,7 @@ export function TriptychHero() {
         })}
       </div>
 
-      {/* Minimal editorial scroll cue */}
+      {/* Minimal editorial scroll cue (desktop) */}
       <a
         href="#categories"
         aria-label="Scroll to Categories"

@@ -49,7 +49,7 @@ export function AppShell({
       <main className="relative z-10 flex-1 w-full">{children}</main>
 
       <footer className="relative z-10 border-t border-white/[0.07] py-6 px-5 sm:px-8">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
           <span>CodexBase · Built by Kollabrix</span>
           <span>Beginner · Intermediate · Pro</span>
         </div>

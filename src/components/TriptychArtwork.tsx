@@ -62,18 +62,6 @@ function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
           <stop offset="60%" stopColor="#0E0D0C" />
           <stop offset="100%" stopColor="#050608" />
         </linearGradient>
-        <filter id="pro-grain" x="0%" y="0%" width="100%" height="100%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.75"
-            numOctaves="2"
-            stitchTiles="stitch"
-          />
-          <feColorMatrix type="saturate" values="0" />
-          <feComponentTransfer>
-            <feFuncA type="table" tableValues="0 0.05" />
-          </feComponentTransfer>
-        </filter>
       </defs>
 
       {/* Deep hall background */}
@@ -250,9 +238,6 @@ function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
           />
         ))}
       </g>
-
-      {/* Film grain overlay */}
-      <rect width="800" height="1200" filter="url(#pro-grain)" opacity="0.9" />
     </svg>
   );
 }
@@ -303,18 +288,6 @@ function BeginnerArtwork({ mode }: { mode: ArtworkGlowMode }) {
           <stop offset="55%" stopColor="#38BDF8" stopOpacity="0.12" />
           <stop offset="100%" stopColor="#050608" stopOpacity="0" />
         </linearGradient>
-        <filter id="beg-grain" x="0%" y="0%" width="100%" height="100%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.72"
-            numOctaves="2"
-            stitchTiles="stitch"
-          />
-          <feColorMatrix type="saturate" values="0" />
-          <feComponentTransfer>
-            <feFuncA type="table" tableValues="0 0.05" />
-          </feComponentTransfer>
-        </filter>
       </defs>
 
       <rect width="800" height="1200" fill="url(#beg-bg)" />
@@ -434,8 +407,6 @@ function BeginnerArtwork({ mode }: { mode: ArtworkGlowMode }) {
           </g>
         ))}
       </g>
-
-      <rect width="800" height="1200" filter="url(#beg-grain)" opacity="0.9" />
     </svg>
   );
 }
@@ -475,18 +446,6 @@ function IntermediateArtwork({ mode }: { mode: ArtworkGlowMode }) {
           <stop offset="75%" stopColor="#D4A373" stopOpacity="0.08" />
           <stop offset="100%" stopColor="#050608" stopOpacity="0" />
         </radialGradient>
-        <filter id="int-grain" x="0%" y="0%" width="100%" height="100%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.74"
-            numOctaves="2"
-            stitchTiles="stitch"
-          />
-          <feColorMatrix type="saturate" values="0" />
-          <feComponentTransfer>
-            <feFuncA type="table" tableValues="0 0.05" />
-          </feComponentTransfer>
-        </filter>
       </defs>
 
       <rect width="800" height="1200" fill="url(#int-bg)" />
@@ -649,8 +608,6 @@ function IntermediateArtwork({ mode }: { mode: ArtworkGlowMode }) {
           />
         ))}
       </g>
-
-      <rect width="800" height="1200" filter="url(#int-grain)" opacity="0.9" />
     </svg>
   );
 }

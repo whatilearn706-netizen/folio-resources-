@@ -178,7 +178,7 @@ export function TrackHubClient() {
               </h2>
 
               <div
-                role="tablist"
+                role="group"
                 aria-label="Filter categories"
                 className="flex flex-wrap items-center gap-2"
               >
@@ -188,10 +188,9 @@ export function TrackHubClient() {
                     <button
                       key={filter.id}
                       type="button"
-                      role="tab"
-                      aria-selected={selected}
+                      aria-pressed={selected}
                       onClick={() => setActiveFilter(filter.id)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                      className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
                         selected
                           ? 'bg-white text-[#050608] font-semibold'
                           : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08]'
