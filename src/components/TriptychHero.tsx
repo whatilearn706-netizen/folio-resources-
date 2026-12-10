@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { ArtworkGlowMode, ArtworkPanelId, TriptychArtwork } from '@/components/TriptychArtwork';
@@ -41,6 +41,18 @@ export function TriptychHero() {
   const [hoveredPanel, setHoveredPanel] = useState<ArtworkPanelId | null>(null);
   const [selectedPanel, setSelectedPanel] = useState<ArtworkPanelId | null>(null);
   const [scrollY, setScrollY] = useState(0);
+  const resetTimerRef = useRef<number | null>(null);
+
+  const triggerSelectedPanel = (id: ArtworkPanelId) => {
+    setSelectedPanel(id);
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      setSelectedPanel(null);
+      resetTimerRef.current = null;
+    }, 1000);
+  };
 
   useEffect(() => {
     const prefersReduced =
@@ -69,13 +81,18 @@ export function TriptychHero() {
       const custom = event as CustomEvent<{ id?: ArtworkPanelId }>;
       const id = custom.detail?.id;
       if (!id) return;
-      setSelectedPanel(id);
+      triggerSelectedPanel(id);
       const section = document.getElementById('tracks');
       section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     window.addEventListener('codexbase-focus-track', onFocusTrack);
-    return () => window.removeEventListener('codexbase-focus-track', onFocusTrack);
+    return () => {
+      window.removeEventListener('codexbase-focus-track', onFocusTrack);
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
   }, []);
 
   const activeTarget = hoveredPanel ?? selectedPanel;
@@ -121,7 +138,14 @@ export function TriptychHero() {
       {/* Mobile: Spaced App-Ready Cards (Beginner -> Intermediate -> Pro)
           Desktop: Strictly Equal-Thirds 3-Column Triptych (Pro | Beginner | Intermediate) */}
       <div
-        onMouseLeave={() => setHoveredPanel(null)}
+        onMouseLeave={() => {
+          setHoveredPanel(null);
+          setSelectedPanel(null);
+          if (resetTimerRef.current !== null) {
+            window.clearTimeout(resetTimerRef.current);
+            resetTimerRef.current = null;
+          }
+        }}
         className="px-4 pb-8 gap-3.5 md:p-0 md:gap-0 flex-1 grid grid-cols-1 md:grid-cols-3 md:min-h-[100svh]"
       >
         {PANELS.map((panel, idx) => {
@@ -155,9 +179,7 @@ export function TriptychHero() {
               onMouseEnter={() => setHoveredPanel(panel.id)}
               onFocus={() => setHoveredPanel(panel.id)}
               onBlur={() => setHoveredPanel(null)}
-              onClick={() =>
-                setSelectedPanel((prev) => (prev === panel.id ? null : panel.id))
-              }
+              onClick={() => triggerSelectedPanel(panel.id)}
               className={`group relative overflow-hidden rounded-2xl md:rounded-none min-h-[148px] sm:min-h-[164px] md:min-h-[100svh] px-6 py-6 md:px-6 md:pb-24 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 idx < PANELS.length - 1 ? 'md:border-r md:border-white/[0.08]' : ''
               } ${

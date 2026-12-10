@@ -173,8 +173,13 @@ export function TrackHubClient() {
     id: string;
     nonce: number;
   } | null>(null);
+  const [poppingPractice, setPoppingPractice] = useState<{
+    id: string;
+    nonce: number;
+  } | null>(null);
   const filterTrackRef = useRef<HTMLDivElement | null>(null);
   const popTimerRef = useRef<number | null>(null);
+  const practicePopTimerRef = useRef<number | null>(null);
 
   const triggerCategoryPop = (categoryId: string, scrollIntoCenter: boolean) => {
     setActiveFilter('all');
@@ -200,6 +205,29 @@ export function TrackHubClient() {
     }
   };
 
+  const triggerPracticePop = (practiceId: string, scrollIntoCenter: boolean) => {
+    setPoppingPractice((prev) => ({
+      id: practiceId,
+      nonce: (prev?.nonce ?? 0) + 1,
+    }));
+
+    if (practicePopTimerRef.current !== null) {
+      window.clearTimeout(practicePopTimerRef.current);
+    }
+    practicePopTimerRef.current = window.setTimeout(() => {
+      setPoppingPractice(null);
+    }, 1800);
+
+    if (scrollIntoCenter) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const el = document.getElementById(`practice-${practiceId}`);
+          el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }
+  };
+
   useEffect(() => {
     const onFocusCategory = (event: Event) => {
       const custom = event as CustomEvent<{ id?: string }>;
@@ -208,11 +236,23 @@ export function TrackHubClient() {
       triggerCategoryPop(id, true);
     };
 
+    const onFocusPractice = (event: Event) => {
+      const custom = event as CustomEvent<{ id?: string }>;
+      const id = custom.detail?.id;
+      if (!id) return;
+      triggerPracticePop(id, true);
+    };
+
     window.addEventListener('codexbase-focus-category', onFocusCategory);
+    window.addEventListener('codexbase-focus-practice', onFocusPractice);
     return () => {
       window.removeEventListener('codexbase-focus-category', onFocusCategory);
+      window.removeEventListener('codexbase-focus-practice', onFocusPractice);
       if (popTimerRef.current !== null) {
         window.clearTimeout(popTimerRef.current);
+      }
+      if (practicePopTimerRef.current !== null) {
+        window.clearTimeout(practicePopTimerRef.current);
       }
     };
   }, []);
@@ -433,6 +473,8 @@ export function TrackHubClient() {
           >
             {PRACTICE_ITEMS.map((item, idx) => {
               const Icon = item.icon;
+              const isPopped = poppingPractice?.id === item.id;
+
               return (
                 <ScrollReveal
                   key={item.id}
@@ -440,23 +482,46 @@ export function TrackHubClient() {
                   distancePx={30}
                   className="h-full"
                 >
-                  <div className="group relative h-full overflow-hidden rounded-2xl bg-[#0B0D12]/90 hover:bg-[#0F131C] border border-white/[0.08] hover:border-white/[0.2] p-6 sm:p-7 transition-all duration-300">
+                  <div
+                    id={`practice-${item.id}`}
+                    onClick={() => triggerPracticePop(item.id, false)}
+                    className={`group relative h-full overflow-hidden rounded-2xl border p-6 sm:p-7 transition-all duration-500 cursor-pointer ${
+                      isPopped
+                        ? 'bg-[#121824] border-white/40 scale-[1.02] shadow-[0_0_40px_rgba(56,189,248,0.16)]'
+                        : 'bg-[#0B0D12]/90 hover:bg-[#0F131C] border-white/[0.08] hover:border-white/[0.2]'
+                    }`}
+                  >
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -top-12 -left-12 w-52 h-52 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-3xl"
-                      style={{ backgroundColor: `rgba(${item.glowRgb}, 0.16)` }}
+                      className={`pointer-events-none absolute -top-12 -left-12 w-56 h-56 rounded-full transition-opacity duration-500 blur-3xl ${
+                        isPopped ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                      }`}
+                      style={{
+                        backgroundColor: `rgba(${item.glowRgb}, ${
+                          isPopped ? 0.34 : 0.16
+                        })`,
+                      }}
                     />
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      className={`pointer-events-none absolute inset-x-0 top-0 h-px transition-opacity duration-500 ${
+                        isPopped ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                      }`}
                       style={{
-                        background: `linear-gradient(90deg, transparent, rgba(${item.glowRgb}, 0.7), transparent)`,
+                        background: `linear-gradient(90deg, transparent, rgba(${item.glowRgb}, 0.85), transparent)`,
                       }}
                     />
 
-                    <div className="relative z-10 space-y-5">
+                    <div className="relative z-10 space-y-5 pt-2">
                       <div
-                        className="inline-block transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5"
+                        key={
+                          isPopped
+                            ? `${item.id}-${poppingPractice.nonce}`
+                            : item.id
+                        }
+                        className={`inline-block transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5 ${
+                          isPopped ? 'animate-logo-pop' : ''
+                        }`}
                         style={{ color: item.iconColor }}
                       >
                         <Icon className="w-12 h-12" />

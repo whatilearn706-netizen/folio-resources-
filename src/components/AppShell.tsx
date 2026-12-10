@@ -25,9 +25,9 @@ const CATEGORY_LINKS = [
 ];
 
 const PRACTICE_LINKS = [
-  { label: 'Coding Challenges', href: '#practice' },
-  { label: 'Topic Drills', href: '#practice' },
-  { label: 'Mini Projects', href: '#practice' },
+  { id: 'challenges', label: 'Coding Challenges' },
+  { id: 'drills', label: 'Topic Drills' },
+  { id: 'projects', label: 'Mini Projects' },
 ];
 
 export function AppShell({
@@ -46,6 +46,12 @@ export function AppShell({
   const focusTrack = (id: 'beginner' | 'intermediate' | 'pro') => {
     window.dispatchEvent(
       new CustomEvent('codexbase-focus-track', { detail: { id } })
+    );
+  };
+
+  const focusPractice = (id: string) => {
+    window.dispatchEvent(
+      new CustomEvent('codexbase-focus-practice', { detail: { id } })
     );
   };
 
@@ -88,7 +94,7 @@ export function AppShell({
       <footer className="relative z-10 border-t border-white/[0.08] bg-[#050608] pt-14 pb-10 px-5 sm:px-8">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-            {/* Brand summary (clean, without pill badge) */}
+            {/* Brand summary */}
             <div className="md:col-span-4 space-y-4">
               <Link href="/" className="inline-flex items-center gap-3">
                 <BrandMark className="w-8 h-8" />
@@ -103,7 +109,7 @@ export function AppShell({
               </Link>
 
               <p className="text-sm text-zinc-400 leading-relaxed max-w-xs">
-                From Scratch to Skills — structured engineering tracks and core computer science built for web and mobile.
+                Master software engineering from your very first line of code to production-grade craft — interactive tracks, core languages, and hands-on practice built to scale with you.
               </p>
             </div>
 
@@ -128,14 +134,6 @@ export function AppShell({
                       </a>
                     </li>
                   ))}
-                  <li>
-                    <a
-                      href="#tracks"
-                      className="text-sm text-zinc-400 hover:text-white transition-colors inline-block py-0.5"
-                    >
-                      From Scratch to Skills
-                    </a>
-                  </li>
                 </ul>
               </div>
 
@@ -167,9 +165,13 @@ export function AppShell({
                 </h3>
                 <ul className="space-y-2.5">
                   {PRACTICE_LINKS.map((item) => (
-                    <li key={item.label}>
+                    <li key={item.id}>
                       <a
-                        href={item.href}
+                        href={`#practice-${item.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          focusPractice(item.id);
+                        }}
                         className="text-sm text-zinc-400 hover:text-white transition-colors inline-block py-0.5"
                       >
                         {item.label}
