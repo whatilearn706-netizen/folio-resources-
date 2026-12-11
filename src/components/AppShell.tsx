@@ -4,6 +4,7 @@ import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { FooterDoorReveal } from '@/components/FooterDoorReveal';
+import { HeaderAuthMenu } from '@/components/HeaderAuthMenu';
 import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 
 const TRACK_LINKS = [
@@ -101,6 +102,8 @@ export function AppShell({
               </span>
             </div>
           </a>
+
+          <HeaderAuthMenu />
         </div>
       </header>
 
