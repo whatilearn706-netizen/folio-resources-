@@ -284,7 +284,7 @@ export function TrackHubClient() {
         {/* CATEGORIES (3x3) */}
         <section className="space-y-10">
           <ScrollReveal distancePx={36}>
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
                 Categories
               </h2>
@@ -440,7 +440,7 @@ export function TrackHubClient() {
                       </div>
 
                       <div>
-                        <h3 className="text-2xl font-bold tracking-tight text-white">
+                        <h3 className="text-xl lg:text-2xl font-bold tracking-tight text-white">
                           {category.name}
                         </h3>
                         <p className="text-xs sm:text-sm font-mono text-zinc-400 mt-1">
@@ -528,7 +528,7 @@ export function TrackHubClient() {
                       </div>
 
                       <div>
-                        <h3 className="text-2xl font-bold tracking-tight text-white">
+                        <h3 className="text-xl lg:text-2xl font-bold tracking-tight text-white">
                           {item.title}
                         </h3>
                         <p className="text-xs sm:text-sm font-mono text-zinc-400 mt-1">

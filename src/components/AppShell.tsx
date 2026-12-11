@@ -88,7 +88,7 @@ export function AppShell({
           <a
             href="/"
             onClick={refreshHome}
-            aria-label="CodexBase — Refresh page"
+            title="Refresh CodexBase"
             className="pointer-events-auto flex items-center gap-3 shrink-0 cursor-pointer transition-opacity hover:opacity-90 active:scale-[0.98]"
           >
             <BrandMark className="w-7 h-7" />
@@ -115,7 +115,7 @@ export function AppShell({
                 <a
                   href="/"
                   onClick={refreshHome}
-                  aria-label="CodexBase — Refresh page"
+                  title="Refresh CodexBase"
                   className="inline-flex items-center gap-3 cursor-pointer transition-opacity hover:opacity-90"
                 >
                   <BrandMark className="w-8 h-8" />
@@ -219,7 +219,7 @@ export function AppShell({
                       </a>
                     </li>
                     <li>
-                      <span className="text-sm text-zinc-500 inline-block py-0.5">
+                      <span className="text-sm text-zinc-400 inline-block py-0.5">
                         Mobile App · Next
                       </span>
                     </li>

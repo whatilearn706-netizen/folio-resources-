@@ -133,7 +133,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
         }
       } else if (e.deltaY < 0) {
         pullAccumRef.current = 0;
-        if (footerNudgePx !== 0) setFooterNudgePx(0);
+        setFooterNudgePx((prev) => (prev === 0 ? prev : 0));
       }
     };
 
@@ -205,7 +205,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
       window.removeEventListener('keydown', onKeyDown);
       if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
     };
-  }, [closeShowcase, footerNudgePx, isAtPageBottom, openShowcase]);
+  }, [closeShowcase, isAtPageBottom, openShowcase]);
 
   return (
     <footer
@@ -303,7 +303,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
         </div>
 
         {/* Subtle baseline copyright matching footer rhythm */}
-        <div className="relative z-20 max-w-6xl w-full mx-auto px-5 sm:px-8 pb-6 sm:pb-8 flex items-center justify-between text-xs text-zinc-500 shrink-0">
+        <div className="relative z-20 max-w-6xl w-full mx-auto px-5 sm:px-8 pb-6 sm:pb-8 flex items-center justify-between text-xs text-zinc-400 shrink-0">
           <span>© 2026 CodexBase · Built by Kollabrix</span>
         </div>
       </div>

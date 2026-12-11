@@ -13,11 +13,11 @@ export function ScrollProgressBar() {
       const doc = document.documentElement;
       const maxScroll = doc.scrollHeight - window.innerHeight;
       if (maxScroll <= 0) {
-        setProgress(0);
+        setProgress((prev) => (prev === 0 ? prev : 0));
         return;
       }
-      const next = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      setProgress(next);
+      const next = Math.round(Math.min(1, Math.max(0, window.scrollY / maxScroll)) * 500) / 500;
+      setProgress((prev) => (prev === next ? prev : next));
     };
 
     const onScroll = () => {

@@ -66,7 +66,8 @@ export function TriptychHero() {
       if (rafId !== null) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = null;
-        setScrollY(Math.min(500, window.scrollY));
+        const clamped = Math.min(500, Math.round(window.scrollY));
+        setScrollY((prev) => (prev === clamped ? prev : clamped));
       });
     };
 
@@ -198,7 +199,7 @@ export function TriptychHero() {
               onFocus={() => setHoveredPanel(panel.id)}
               onBlur={() => setHoveredPanel(null)}
               onClick={() => triggerSelectedPanel(panel.id, 1400)}
-              className={`group relative overflow-hidden rounded-2xl md:rounded-none min-h-[148px] sm:min-h-[164px] md:min-h-[100svh] px-6 py-6 md:px-6 md:pb-24 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`group relative overflow-hidden rounded-2xl md:rounded-none min-h-[148px] sm:min-h-[164px] md:min-h-[100svh] px-6 py-6 md:px-3 lg:px-6 md:pb-20 lg:pb-24 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 idx < PANELS.length - 1 ? 'md:border-r md:border-white/[0.08]' : ''
               } ${
                 isActive
@@ -279,7 +280,7 @@ export function TriptychHero() {
                     className="md:hidden w-1 h-8 rounded-full shrink-0"
                     style={{ backgroundColor: panel.accentHex }}
                   />
-                  <h2 className="font-display-serif text-3xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.9)]">
+                  <h2 className="font-display-serif text-3xl sm:text-4xl md:text-3xl lg:text-[42px] font-normal tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.9)]">
                     {panel.title}
                   </h2>
                 </div>
