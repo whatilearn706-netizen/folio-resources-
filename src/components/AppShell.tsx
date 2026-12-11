@@ -9,7 +9,7 @@ import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 const TRACK_LINKS = [
   { id: 'beginner' as const, label: 'Beginner' },
   { id: 'intermediate' as const, label: 'Intermediate' },
-  { id: 'pro' as const, label: 'Pro' },
+  { id: 'pro' as const, label: 'Mastery' },
 ];
 
 const CATEGORY_LINKS = [

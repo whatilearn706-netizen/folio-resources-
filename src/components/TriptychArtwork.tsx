@@ -11,19 +11,19 @@ function ProArtwork({ mode }: { mode: ArtworkGlowMode }) {
       ? 'animate-beam-pulse opacity-100'
       : mode === 'idle'
       ? 'animate-beam-pulse opacity-95'
-      : 'animate-beam-pulse opacity-75';
+      : 'animate-beam-pulse opacity-85';
   const streamClass =
     mode === 'active'
       ? 'animate-packet-flow opacity-100'
       : mode === 'idle'
       ? 'animate-packet-flow opacity-90'
-      : 'animate-packet-flow opacity-70';
+      : 'animate-packet-flow opacity-80';
   const moteGroupClass =
     mode === 'active'
       ? 'opacity-100 transition-opacity duration-500'
       : mode === 'idle'
       ? 'opacity-95 transition-opacity duration-500'
-      : 'opacity-75 transition-opacity duration-500';
+      : 'opacity-85 transition-opacity duration-500';
   const monolithHeights = [900, 820, 720, 620];
   const sparkCoords = [
     { x: 240, y: 620, delay: '0s', r: 2.8 },
@@ -252,15 +252,15 @@ function BeginnerArtwork({ mode }: { mode: ArtworkGlowMode }) {
       ? 'animate-beam-pulse opacity-100'
       : mode === 'idle'
       ? 'animate-beam-pulse opacity-95'
-      : 'animate-beam-pulse opacity-75';
-  const crystalRadius = mode === 'active' ? 88 : mode === 'idle' ? 78 : 64;
-  const crystalOpacity = mode === 'active' ? 0.34 : mode === 'idle' ? 0.28 : 0.2;
+      : 'animate-beam-pulse opacity-85';
+  const crystalRadius = mode === 'active' ? 88 : mode === 'idle' ? 78 : 70;
+  const crystalOpacity = mode === 'active' ? 0.34 : mode === 'idle' ? 0.28 : 0.24;
   const sparkGroupClass =
     mode === 'active'
       ? 'opacity-100 transition-opacity duration-500'
       : mode === 'idle'
       ? 'opacity-95 transition-opacity duration-500'
-      : 'opacity-75 transition-opacity duration-500';
+      : 'opacity-85 transition-opacity duration-500';
   const stairs = Array.from({ length: 12 });
   const sparks = [
     { x: 355, y: 620, label: '0', delay: '0s' },
@@ -302,17 +302,6 @@ function BeginnerArtwork({ mode }: { mode: ArtworkGlowMode }) {
         <path d="M 60 660 L 60 320 A 340 310 0 0 1 740 320 L 740 660" />
         <path d="M 140 680 L 140 360 A 260 240 0 0 1 660 360 L 660 680" />
         <path d="M 225 700 L 225 405 A 175 165 0 0 1 575 405 L 575 700" />
-      </g>
-
-      {/* Upper stained-glass geometric rose/lancet windows */}
-      <g fill="#0A1322" stroke="#7DD3FC" strokeOpacity="0.35" strokeWidth="1.2">
-        {[230, 315, 400, 485, 570].map((cx, i) => (
-          <g key={i}>
-            <path d={`M ${cx - 26} 340 L ${cx - 26} 215 A 26 26 0 0 1 ${cx + 26} 215 L ${cx + 26} 340 Z`} />
-            <line x1={cx} y1="190" x2={cx} y2="340" strokeOpacity="0.22" />
-            <line x1={cx - 26} y1="265" x2={cx + 26} y2="265" strokeOpacity="0.22" />
-          </g>
-        ))}
       </g>
 
       {/* Second-tier gallery arcade arches (echoing Hintze Hall symmetry) */}
@@ -421,14 +410,14 @@ function IntermediateArtwork({ mode }: { mode: ArtworkGlowMode }) {
       ? 'animate-packet-flow opacity-100'
       : mode === 'idle'
       ? 'animate-packet-flow opacity-90'
-      : 'animate-packet-flow opacity-70';
-  const nodeGlowOpacity = mode === 'active' ? 0.32 : mode === 'idle' ? 0.25 : 0.18;
+      : 'animate-packet-flow opacity-80';
+  const nodeGlowOpacity = mode === 'active' ? 0.32 : mode === 'idle' ? 0.25 : 0.22;
   const moteClass =
     mode === 'active'
       ? 'opacity-100 transition-opacity duration-500'
       : mode === 'idle'
       ? 'opacity-95 transition-opacity duration-500'
-      : 'opacity-75 transition-opacity duration-500';
+      : 'opacity-85 transition-opacity duration-500';
   const shelfRows = [190, 340, 490, 640, 790, 940];
 
   return (

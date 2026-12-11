@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { BrandMark } from '@/components/BrandMark';
 import { ArtworkGlowMode, ArtworkPanelId, TriptychArtwork } from '@/components/TriptychArtwork';
 
 interface TriptychPanelConfig {
@@ -16,7 +15,7 @@ interface TriptychPanelConfig {
 const PANELS: TriptychPanelConfig[] = [
   {
     id: 'pro',
-    title: 'Pro',
+    title: 'Mastery',
     accentHex: '#F59E0B',
     accentRgb: '245, 158, 11',
     orderClass: 'order-3 md:order-1',
@@ -112,7 +111,6 @@ export function TriptychHero() {
 
   const titleShift = scrollY * 0.16;
   const titleOpacity = Math.max(0, 1 - scrollY / 380);
-  const cueOpacity = Math.max(0, 0.7 - scrollY / 140);
   const labelShift = scrollY * 0.08;
 
   return (
@@ -123,7 +121,7 @@ export function TriptychHero() {
     >
       {/* Single H1 Header: stacked cleanly on mobile, floating upper-center on desktop */}
       <div
-        className="pt-20 pb-6 px-5 md:p-0 md:pointer-events-none md:absolute md:inset-x-0 md:top-[14%] z-30 md:px-6 md:will-change-transform md:[transform:translate3d(0,var(--title-shift,0px),0)] md:[opacity:var(--title-opacity,1)]"
+        className="pt-20 pb-6 px-5 md:p-0 md:pointer-events-none md:absolute md:inset-x-0 md:top-[16%] z-30 md:px-6 md:will-change-transform md:[transform:translate3d(0,var(--title-shift,0px),0)] md:[opacity:var(--title-opacity,1)]"
         style={
           {
             '--title-shift': scrollY > 0 ? `-${titleShift}px` : '0px',
@@ -135,16 +133,6 @@ export function TriptychHero() {
           <h1 className="font-display-serif font-normal text-white tracking-tight drop-shadow-[0_6px_32px_rgba(0,0,0,0.95)] text-4xl sm:text-6xl lg:text-[76px] leading-[1.02] md:leading-[0.98]">
             From Scratch to Skills
           </h1>
-
-          <div className="flex items-center justify-center gap-3.5 my-4 sm:my-5">
-            <span className="w-16 sm:w-28 h-px bg-white/45" />
-            <BrandMark className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-[0_0_16px_rgba(255,255,255,0.45)]" />
-            <span className="w-16 sm:w-28 h-px bg-white/45" />
-          </div>
-
-          <p className="text-xs sm:text-sm text-zinc-200/90 max-w-sm mx-auto leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
-            Choose a path to start building real engineering skills.
-          </p>
         </div>
       </div>
 
@@ -175,16 +163,16 @@ export function TriptychHero() {
           const isDimmed = glowMode === 'soft';
 
           const artworkFilterClass = isActive
-            ? 'grayscale-0 brightness-[1.32] contrast-110 scale-[1.06]'
+            ? 'grayscale-0 brightness-[1.34] contrast-110 scale-[1.06]'
             : isIdle
-            ? 'grayscale-0 brightness-[1.1] contrast-105 scale-100'
-            : 'grayscale-[0.25] brightness-[0.38] contrast-95 saturate-[0.72] scale-[0.985]';
+            ? 'grayscale-0 brightness-[1.12] contrast-105 scale-100'
+            : 'grayscale-0 brightness-[0.76] contrast-105 saturate-[0.95] scale-[0.992]';
 
           const overlayBackground = isActive
-            ? `radial-gradient(ellipse 85% 75% at 50% 50%, rgba(${panel.accentRgb}, 0.48) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.26) 0%, rgba(5,6,8,0.02) 50%, rgba(5,6,8,0.54) 100%)`
+            ? `radial-gradient(ellipse 85% 75% at 50% 50%, rgba(${panel.accentRgb}, 0.48) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.24) 0%, rgba(5,6,8,0.02) 50%, rgba(5,6,8,0.52) 100%)`
             : isIdle
-            ? `radial-gradient(ellipse 80% 72% at 50% 50%, rgba(${panel.accentRgb}, 0.28) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.40) 0%, rgba(5,6,8,0.10) 50%, rgba(5,6,8,0.64) 100%)`
-            : `radial-gradient(ellipse 75% 68% at 50% 50%, rgba(${panel.accentRgb}, 0.06) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.64) 0%, rgba(5,6,8,0.46) 50%, rgba(5,6,8,0.84) 100%)`;
+            ? `radial-gradient(ellipse 80% 72% at 50% 50%, rgba(${panel.accentRgb}, 0.30) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.38) 0%, rgba(5,6,8,0.08) 50%, rgba(5,6,8,0.62) 100%)`
+            : `radial-gradient(ellipse 78% 70% at 50% 50%, rgba(${panel.accentRgb}, 0.20) 0%, rgba(5,6,8,0) 74%), linear-gradient(180deg, rgba(5,6,8,0.46) 0%, rgba(5,6,8,0.22) 50%, rgba(5,6,8,0.68) 100%)`;
 
           return (
             <button
@@ -240,7 +228,7 @@ export function TriptychHero() {
                 className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-56 h-56 md:w-72 md:h-72 rounded-full blur-3xl animate-aura-breathe transition-opacity duration-500"
                 style={{
                   backgroundColor: `rgba(${panel.accentRgb}, ${
-                    isActive ? 0.42 : isIdle ? 0.22 : 0.06
+                    isActive ? 0.44 : isIdle ? 0.24 : 0.18
                   })`,
                   animationDelay: `${idx * 1.1}s`,
                 }}
@@ -262,7 +250,7 @@ export function TriptychHero() {
               {/* Label + Circular Arrow Button */}
               <div
                 className={`relative z-10 w-full md:w-auto flex flex-row md:flex-col items-center justify-between md:justify-center gap-4 md:gap-0 transition-opacity duration-500 md:will-change-transform md:[transform:translate3d(0,var(--label-shift,0px),0)] ${
-                  isDimmed ? 'opacity-50' : 'opacity-100'
+                  isDimmed ? 'opacity-80' : 'opacity-100'
                 }`}
                 style={
                   {
@@ -299,19 +287,6 @@ export function TriptychHero() {
           );
         })}
       </div>
-
-      {/* Minimal editorial scroll cue (desktop) */}
-      <a
-        href="#categories"
-        aria-label="Scroll to Categories"
-        className="hidden md:flex flex-col items-center gap-1.5 absolute bottom-4 left-1/2 -translate-x-1/2 z-20 transition-opacity hover:!opacity-100"
-        style={{ opacity: cueOpacity }}
-      >
-        <span className="text-[10px] font-mono tracking-[0.22em] uppercase text-zinc-300">
-          Categories
-        </span>
-        <span className="w-px h-5 bg-gradient-to-b from-white/70 to-transparent" />
-      </a>
     </section>
   );
 }

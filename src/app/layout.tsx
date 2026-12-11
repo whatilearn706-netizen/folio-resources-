@@ -23,13 +23,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'CodexBase — Beginner to Pro Software Engineering',
+  title: 'CodexBase — Beginner to Mastery Software Engineering',
   description:
-    'A practical 3-tier Software Engineering academy (Beginner, Intermediate, Pro) built so anyone can start from zero and grow to market-ready skills.',
+    'A practical 3-tier Software Engineering academy (Beginner, Intermediate, Mastery) built so anyone can start from zero and grow to market-ready skills.',
   openGraph: {
     title: 'CodexBase — From Scratch to Skills',
     description:
-      'Explore Beginner, Intermediate, and Pro engineering tracks, core languages, and hands-on practice.',
+      'Explore Beginner, Intermediate, and Mastery engineering tracks, core languages, and hands-on practice.',
     type: 'website',
   },
 };
