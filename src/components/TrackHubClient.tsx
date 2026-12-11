@@ -283,7 +283,7 @@ export function TrackHubClient() {
       >
         {/* CATEGORIES (3x3) */}
         <section className="space-y-10">
-          <ScrollReveal>
+          <ScrollReveal distancePx={36}>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
                 Categories
@@ -339,8 +339,8 @@ export function TrackHubClient() {
               return (
                 <ScrollReveal
                   key={`${activeFilter}-${category.id}`}
-                  delayMs={(idx % 3) * 85}
-                  distancePx={30}
+                  delayMs={(idx % 3) * 140}
+                  distancePx={48}
                   className="h-full"
                 >
                   <div
@@ -461,7 +461,7 @@ export function TrackHubClient() {
 
         {/* PRACTICE SECTION */}
         <section id="practice" className="space-y-10">
-          <ScrollReveal>
+          <ScrollReveal distancePx={36}>
             <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
               Practice
             </h2>
@@ -478,8 +478,8 @@ export function TrackHubClient() {
               return (
                 <ScrollReveal
                   key={item.id}
-                  delayMs={idx * 95}
-                  distancePx={30}
+                  delayMs={idx * 155}
+                  distancePx={48}
                   className="h-full"
                 >
                   <div
