@@ -1058,8 +1058,8 @@ export function BeginnerHubClient() {
           aria-label="Learning Studio Workspace"
           className="flex-1 min-w-0 min-h-0 lg:h-full bg-[#060609] lg:border lg:border-white/[0.09] lg:rounded-2xl flex flex-col relative overflow-hidden lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
         >
-          {/* Minimal Back-Only Control (Desktop lg+) */}
-          <div className="hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-1 items-center z-20">
+          {/* Top Bar Above Foundation Banner: Back (Left) | Pill Workflow Tabs (Center) | Search Icon (Right) */}
+          <div className="hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-2 items-center justify-between gap-4 z-30">
             <button
               type="button"
               onClick={handleNavBack}
@@ -1074,6 +1074,140 @@ export function BeginnerHubClient() {
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
+
+            {!isDashboardActive && selectedLanguage ? (
+              <nav
+                aria-label="Learning workflow sections"
+                className="flex-1 flex items-center justify-center gap-2 flex-wrap"
+              >
+                {SEQUENTIAL_STEPS.map((step) => {
+                  const Icon = step.icon;
+                  const active = highlightedHeaderTab === step.id;
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => handleSwitchSection(step.id)}
+                      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] border transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-white/[0.14] border-white/25 text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+                          : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-[#D4D8DF] hover:text-white font-medium'
+                      }`}
+                    >
+                      <Icon
+                        className={`w-3.5 h-3.5 ${
+                          active ? 'text-white' : 'text-[#B5BBC6]'
+                        }`}
+                      />
+                      <span>{step.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            ) : (
+              <div className="flex-1" />
+            )}
+
+            <div ref={searchBoxRef} className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setSearchFocused((p) => !p)}
+                title="Search chapters, notes"
+                aria-label="Search chapters and study notes"
+                aria-expanded={searchFocused}
+                className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                  searchFocused
+                    ? 'bg-white/[0.14] border-white/30 text-white'
+                    : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.1] text-[#D4D8DF] hover:text-white'
+                }`}
+              >
+                <Search className="w-4 h-4" />
+              </button>
+
+              {searchFocused && (
+                <div className="absolute right-0 top-full mt-2 w-80 max-w-[90vw] rounded-2xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] p-2 z-50">
+                  <div className="relative flex items-center">
+                    <Search className="w-4 h-4 text-[#8A909A] absolute left-3 pointer-events-none" />
+                    <input
+                      type="text"
+                      autoFocus
+                      value={globalSearch}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          setGlobalSearch('');
+                          setSearchFocused(false);
+                        }
+                      }}
+                      onChange={(e) => setGlobalSearch(e.target.value)}
+                      placeholder="Search chapters, notes..."
+                      aria-label="Search chapters and study notes"
+                      className="w-full h-9 rounded-xl bg-[#13131A] border border-white/[0.12] focus:border-white/35 pl-9 pr-8 text-xs font-medium text-white placeholder:text-[#7A808B] focus:outline-none"
+                    />
+                    {globalSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setGlobalSearch('')}
+                        aria-label="Clear search"
+                        className="absolute right-2.5 text-[#8A909A] hover:text-white cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {globalSearch.trim().length > 0 && (
+                    <div className="mt-2 max-h-72 overflow-y-auto no-scrollbar">
+                      {searchResults.length === 0 ? (
+                        <p className="px-3 py-4 text-xs text-[#8A909A] text-center">
+                          No chapters or notes matched &ldquo;{globalSearch}&rdquo;
+                        </p>
+                      ) : (
+                        <div className="divide-y divide-white/[0.06]">
+                          {searchResults.map((mod) => {
+                            const trackMeta = getCourseTrackMeta(mod.language);
+                            return (
+                              <button
+                                key={mod.id}
+                                type="button"
+                                onClick={() => {
+                                  handleSelectLanguage(
+                                    mod.language,
+                                    'chapters',
+                                    mod.id
+                                  );
+                                  setSearchFocused(false);
+                                  setGlobalSearch('');
+                                }}
+                                className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.06] flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <TechLogo
+                                    id={trackMeta.logo}
+                                    className="w-6 h-6 shrink-0"
+                                  />
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-semibold text-white truncate">
+                                      {mod.indexLabel}. {mod.title}
+                                    </p>
+                                    <p className="text-[11px] text-[#8A909A] truncate">
+                                      {trackMeta.name} · {mod.subTopics.length}{' '}
+                                      lessons
+                                    </p>
+                                  </div>
+                                </div>
+                                <span className="text-[11px] font-medium text-[#8A909A] tabular-nums shrink-0">
+                                  {mod.estimatedMinutes}m
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Full-Width Independent Scrollable Raven Workspace Content */}
@@ -1086,6 +1220,33 @@ export function BeginnerHubClient() {
             }}
           >
             <div className="w-full space-y-6">
+              {!isDashboardActive && selectedLanguage && (
+                <nav
+                  aria-label="Learning workflow sections"
+                  className="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+                >
+                  {SEQUENTIAL_STEPS.map((step) => {
+                    const Icon = step.icon;
+                    const active = highlightedHeaderTab === step.id;
+                    return (
+                      <button
+                        key={step.id}
+                        type="button"
+                        onClick={() => handleSwitchSection(step.id)}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                          active
+                            ? 'bg-white/[0.14] border-white/25 text-white font-semibold'
+                            : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-[#D4D8DF] hover:text-white font-medium'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                        <span>{step.label}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              )}
+
               {showFoundationHero && activeMeta && activeCompanionModule && (
                 <BeginnerFoundationHero
                   meta={activeMeta}
