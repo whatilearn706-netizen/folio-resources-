@@ -4,7 +4,7 @@ import { BrandMark } from '@/components/BrandMark';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#050608] text-zinc-100 flex flex-col items-center justify-center px-6 text-center">
+    <div className="min-h-screen bg-[#040406] text-zinc-100 flex flex-col items-center justify-center px-6 text-center">
       <div className="max-w-md space-y-6">
         <Link href="/" className="inline-flex items-center gap-3">
           <BrandMark className="w-8 h-8" />
@@ -17,7 +17,7 @@ export default function NotFound() {
         </Link>
 
         <div className="space-y-2">
-          <p className="text-xs font-mono uppercase tracking-[0.22em] text-sky-400">404</p>
+          <p className="text-xs font-mono uppercase tracking-[0.22em] text-[#C8CCD4]">404</p>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
             Page not found
           </h1>
@@ -28,7 +28,7 @@ export default function NotFound() {
 
         <Link
           href="/"
-          className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-white text-[#050608] text-sm font-semibold hover:bg-zinc-200 transition-colors"
+          className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-white text-[#040406] text-sm font-semibold hover:bg-zinc-200 transition-colors"
         >
           Return to CodexBase
         </Link>

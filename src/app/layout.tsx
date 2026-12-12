@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Playfair_Display } from 'next/font/google';
+import { JetBrains_Mono, Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
   variable: '--font-sans',
+});
+
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-mono',
 });
 
 const playfairDisplay = Playfair_Display({
@@ -19,7 +27,7 @@ const playfairDisplay = Playfair_Display({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#050608',
+  themeColor: '#040406',
 };
 
 export const metadata: Metadata = {
@@ -42,9 +50,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${inter.variable} ${playfairDisplay.variable}`}
+      className={`dark ${plusJakarta.variable} ${jetBrainsMono.variable} ${playfairDisplay.variable}`}
     >
-      <body className="min-h-screen bg-[#050608] font-sans text-zinc-100 antialiased selection:bg-white/20 selection:text-white">
+      <body className="m-0 p-0 w-full min-h-[100dvh] overflow-x-clip bg-[#040406] font-sans text-[#F5F6F8] antialiased selection:bg-white/20 selection:text-white">
         {children}
       </body>
     </html>

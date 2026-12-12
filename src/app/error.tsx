@@ -15,7 +15,7 @@ export default function GlobalSegmentError({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#050608] text-zinc-100 flex flex-col items-center justify-center px-6 text-center">
+    <div className="min-h-screen bg-[#040406] text-zinc-100 flex flex-col items-center justify-center px-6 text-center">
       <div className="max-w-md space-y-6">
         <div className="inline-flex items-center gap-3">
           <BrandMark className="w-8 h-8" />
@@ -38,7 +38,7 @@ export default function GlobalSegmentError({
           <button
             type="button"
             onClick={() => reset()}
-            className="px-5 py-2.5 rounded-full bg-white text-[#050608] text-sm font-semibold hover:bg-zinc-200 transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-white text-[#040406] text-sm font-semibold hover:bg-zinc-200 transition-colors cursor-pointer"
           >
             Try Again
           </button>

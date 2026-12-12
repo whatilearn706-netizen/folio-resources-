@@ -1,0 +1,1527 @@
+'use client';
+
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import {
+  ArrowLeft,
+  BookOpen,
+  CalendarClock,
+  ChevronDown,
+  Code2,
+  FileText,
+  LayoutGrid,
+  Menu,
+  PanelRight,
+  PlayCircle,
+  Search,
+  Terminal,
+  X,
+} from 'lucide-react';
+import { AppShell } from '@/components/AppShell';
+import { BrandMark } from '@/components/BrandMark';
+import { HeaderAuthMenu } from '@/components/HeaderAuthMenu';
+import { TechLogo } from '@/components/TechLogos';
+import { BeginnerChaptersSequence } from '@/components/beginner/BeginnerChaptersSequence';
+import { BeginnerFoundationHero } from '@/components/beginner/BeginnerFoundationHero';
+import {
+  BeginnerCompilerStudio,
+  IncomingCompilerDraft,
+} from '@/components/beginner/BeginnerCompilerStudio';
+import { BeginnerGrowthPlanner } from '@/components/beginner/BeginnerGrowthPlanner';
+import { BeginnerNotesView } from '@/components/beginner/BeginnerNotesView';
+import { BeginnerPracticeHub } from '@/components/beginner/BeginnerPracticeHub';
+import { BeginnerRightCompanion } from '@/components/beginner/BeginnerRightCompanion';
+import { BeginnerVideosView } from '@/components/beginner/BeginnerVideosView';
+import {
+  LanguageEntrySection,
+  LanguagePickerStage,
+} from '@/components/beginner/LanguagePickerStage';
+import {
+  COURSE_TRACKS,
+  type CourseLanguageId,
+  type CourseModule,
+  getAllProblemsForLanguage,
+  getCourseModules,
+  getCourseTrackMeta,
+  normalizeCourseLanguageId,
+} from '@/data/beginnerCurriculum';
+import { useBeginnerStore } from '@/hooks/useBeginnerStore';
+
+function parseSectionParam(raw: string | null): LanguageEntrySection {
+  if (
+    raw === 'chapters' ||
+    raw === 'videos' ||
+    raw === 'notes' ||
+    raw === 'compiler' ||
+    raw === 'practice' ||
+    raw === 'planner'
+  ) {
+    return raw;
+  }
+  return 'chapters';
+}
+
+const SEQUENTIAL_STEPS: Array<{
+  id: LanguageEntrySection;
+  step: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'chapters', step: '01', label: 'Chapters', icon: BookOpen },
+  { id: 'videos', step: '02', label: 'Videos', icon: PlayCircle },
+  { id: 'notes', step: '03', label: 'Notes', icon: FileText },
+  { id: 'practice', step: '04', label: 'Practice', icon: Code2 },
+  { id: 'compiler', step: '05', label: 'Compiler', icon: Terminal },
+];
+
+interface StudioNavSnapshot {
+  language: CourseLanguageId | null;
+  section: LanguageEntrySection;
+  moduleId: string;
+  fullViewModuleId: string | null;
+}
+
+function sameSnapshot(a: StudioNavSnapshot, b: StudioNavSnapshot): boolean {
+  return (
+    a.language === b.language &&
+    a.section === b.section &&
+    a.moduleId === b.moduleId &&
+    a.fullViewModuleId === b.fullViewModuleId
+  );
+}
+
+function syncBrowserUrl(url: string) {
+  if (typeof window === 'undefined') return;
+  window.history.replaceState(null, '', url);
+}
+
+export function BeginnerHubClient() {
+  const searchParams = useSearchParams();
+  const rawLangParam = searchParams.get('lang');
+  const langParam = normalizeCourseLanguageId(rawLangParam);
+  const sectionParam = parseSectionParam(searchParams.get('section'));
+
+  const store = useBeginnerStore();
+  const { state, currentStreak } = store;
+
+  const [selectedLanguage, setSelectedLanguage] =
+    useState<CourseLanguageId | null>(langParam);
+  const [activeSection, setActiveSection] =
+    useState<LanguageEntrySection>(sectionParam);
+  const [selectedModuleId, setSelectedModuleId] = useState<string>('');
+  const [selectedSubTopicId, setSelectedSubTopicId] = useState<string>('');
+  const [fullViewModuleId, setFullViewModuleId] = useState<string | null>(null);
+  const [selectedProblemId, setSelectedProblemId] = useState<string | null>(
+    null
+  );
+  const [incomingDraft, setIncomingDraft] =
+    useState<IncomingCompilerDraft | null>(null);
+
+  const [navStack, setNavStack] = useState<StudioNavSnapshot[]>(() => {
+    const initialSnap: StudioNavSnapshot = {
+      language: langParam,
+      section: sectionParam,
+      moduleId: '',
+      fullViewModuleId: null,
+    };
+    if (langParam) {
+      return [
+        {
+          language: null,
+          section: 'chapters',
+          moduleId: '',
+          fullViewModuleId: null,
+        },
+        initialSnap,
+      ];
+    }
+    return [initialSnap];
+  });
+
+  const [globalSearch, setGlobalSearch] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [languagesExpanded, setLanguagesExpanded] = useState(true);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [rightPanelOpen, setRightPanelOpen] = useState(true);
+  const [mobileCompanionOpen, setMobileCompanionOpen] = useState(false);
+  const [reviewedSubTopics, setReviewedSubTopics] = useState<string[]>([]);
+  const [hoveredRailTooltip, setHoveredRailTooltip] = useState<{
+    label: string;
+    meta?: string;
+    top: number;
+  } | null>(null);
+
+  const searchBoxRef = useRef<HTMLDivElement | null>(null);
+  const mainScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const showRailTooltip = (
+    e: React.MouseEvent<HTMLElement> | React.FocusEvent<HTMLElement>,
+    label: string,
+    meta?: string
+  ) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setHoveredRailTooltip({
+      label,
+      meta,
+      top: rect.top + rect.height / 2,
+    });
+  };
+
+  const hideRailTooltip = () => setHoveredRailTooltip(null);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem('codexbase_reviewed_subtopics');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setReviewedSubTopics(parsed.filter((x) => typeof x === 'string'));
+        }
+      }
+    } catch {
+      // Ignore storage read issues silently
+    }
+  }, []);
+
+  const handleToggleSubTopicReviewed = (subTopicId: string) => {
+    setReviewedSubTopics((prev) => {
+      const exists = prev.includes(subTopicId);
+      const next = exists
+        ? prev.filter((id) => id !== subTopicId)
+        : [...prev, subTopicId];
+      try {
+        window.localStorage.setItem(
+          'codexbase_reviewed_subtopics',
+          JSON.stringify(next)
+        );
+      } catch {
+        // Ignore storage write issues silently
+      }
+      return next;
+    });
+  };
+
+  const handleMarkSubTopicsReviewed = (subTopicIds: string[]) => {
+    setReviewedSubTopics((prev) => {
+      const merged = Array.from(new Set([...prev, ...subTopicIds]));
+      try {
+        window.localStorage.setItem(
+          'codexbase_reviewed_subtopics',
+          JSON.stringify(merged)
+        );
+      } catch {
+        // Ignore storage write issues silently
+      }
+      return merged;
+    });
+  };
+
+  useEffect(() => {
+    if (!selectedLanguage) return;
+    const mods = getCourseModules(selectedLanguage);
+    const probs =
+      selectedLanguage === 'java' || selectedLanguage === 'python'
+        ? getAllProblemsForLanguage(selectedLanguage)
+        : [];
+    setSelectedModuleId((prev) =>
+      mods.some((m) => m.id === prev) ? prev : mods[0]?.id || ''
+    );
+    setSelectedSubTopicId((prev) => {
+      const targetMod = mods.find((m) => m.id === selectedModuleId) || mods[0];
+      return targetMod?.subTopics.some((s) => s.id === prev)
+        ? prev
+        : targetMod?.subTopics[0]?.id || '';
+    });
+    setSelectedProblemId((prev) =>
+      prev && probs.some((p) => p.id === prev) ? prev : probs[0]?.id || null
+    );
+    setFullViewModuleId((prev) =>
+      prev && mods.some((m) => m.id === prev) ? prev : null
+    );
+  }, [selectedLanguage, selectedModuleId]);
+
+  useEffect(() => {
+    if (!selectedModuleId) return;
+    const targetMod = getCourseModules(selectedLanguage || 'python').find(
+      (m) => m.id === selectedModuleId
+    );
+    if (
+      targetMod &&
+      !targetMod.subTopics.some((s) => s.id === selectedSubTopicId)
+    ) {
+      setSelectedSubTopicId(targetMod.subTopics[0]?.id || '');
+    }
+  }, [selectedModuleId, selectedLanguage, selectedSubTopicId]);
+
+  // Close search dropdown on outside click
+  useEffect(() => {
+    if (!searchFocused) return;
+    const handlePointer = (e: MouseEvent) => {
+      if (
+        searchBoxRef.current &&
+        !searchBoxRef.current.contains(e.target as Node)
+      ) {
+        setSearchFocused(false);
+      }
+    };
+    window.addEventListener('mousedown', handlePointer);
+    return () => window.removeEventListener('mousedown', handlePointer);
+  }, [searchFocused]);
+
+  const companionLang: CourseLanguageId = selectedLanguage || 'python';
+  const companionModules = useMemo(
+    () => getCourseModules(companionLang),
+    [companionLang]
+  );
+  const activeCompanionModule: CourseModule = useMemo(
+    () =>
+      companionModules.find((m) => m.id === selectedModuleId) ||
+      companionModules[0],
+    [companionModules, selectedModuleId]
+  );
+
+  // Instant search across all 9 course tracks, chapters, lessons & notes
+  const searchResults = useMemo(() => {
+    const q = globalSearch.trim().toLowerCase();
+    if (!q) return [];
+    const allMods = COURSE_TRACKS.flatMap((t) => getCourseModules(t.id));
+    return allMods
+      .filter((m) => {
+        const trackMeta = getCourseTrackMeta(m.language);
+        return (
+          m.title.toLowerCase().includes(q) ||
+          trackMeta.name.toLowerCase().includes(q) ||
+          m.subTopics.some((s) => s.title.toLowerCase().includes(q)) ||
+          m.notes.some(
+            (n) =>
+              n.heading.toLowerCase().includes(q) ||
+              n.explanation.toLowerCase().includes(q)
+          )
+        );
+      })
+      .slice(0, 7);
+  }, [globalSearch]);
+
+  // Overall mastery strength for bottom of sidebar (Orqenly profile strength meter)
+  const overallStrength = useMemo(() => {
+    const allMods = COURSE_TRACKS.flatMap((t) => getCourseModules(t.id));
+    const totalCheckpoints = allMods.reduce(
+      (sum, m) => sum + m.videoCheckpoints.length,
+      0
+    );
+    const doneCheckpoints = allMods.reduce(
+      (sum, m) =>
+        sum +
+        m.videoCheckpoints.filter((cp) =>
+          state.completedCheckpoints.includes(cp.id)
+        ).length,
+      0
+    );
+    const allProblems = [
+      ...getAllProblemsForLanguage('python'),
+      ...getAllProblemsForLanguage('java'),
+    ];
+    const doneProblems = allProblems.filter((p) =>
+      state.solvedProblems.includes(p.id)
+    ).length;
+    const total = totalCheckpoints + allProblems.length;
+    const done = doneCheckpoints + doneProblems;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    return { done, total, pct };
+  }, [state.completedCheckpoints, state.solvedProblems]);
+
+  // Per-track chapter completion counts for subtle sidebar metadata
+  const trackProgressMap = useMemo(() => {
+    const map: Record<string, { done: number; total: number }> = {};
+    COURSE_TRACKS.forEach((t) => {
+      const mods = getCourseModules(t.id);
+      const done = mods.filter((m) =>
+        m.videoCheckpoints.every((cp) =>
+          state.completedCheckpoints.includes(cp.id)
+        )
+      ).length;
+      map[t.id] = { done, total: mods.length };
+    });
+    return map;
+  }, [state.completedCheckpoints]);
+
+  const pushNavSnapshot = useCallback((next: StudioNavSnapshot) => {
+    setNavStack((prev) => {
+      const current = prev[prev.length - 1];
+      if (current && sameSnapshot(current, next)) {
+        return prev;
+      }
+      return [...prev, next].slice(-30);
+    });
+  }, []);
+
+  const applyNavSnapshot = useCallback((snap: StudioNavSnapshot) => {
+    setSelectedLanguage(snap.language);
+    setActiveSection(snap.section);
+    setSelectedModuleId(snap.moduleId);
+    if (snap.moduleId) {
+      const mods = getCourseModules(snap.language || 'python');
+      const targetMod = mods.find((m) => m.id === snap.moduleId);
+      if (targetMod) {
+        setSelectedSubTopicId(targetMod.subTopics[0]?.id || '');
+      }
+    }
+    setFullViewModuleId(snap.fullViewModuleId);
+    mainScrollRef.current?.scrollTo({ top: 0 });
+    if (snap.language) {
+      syncBrowserUrl(`/beginner?lang=${snap.language}&section=${snap.section}`);
+    } else {
+      syncBrowserUrl('/beginner');
+    }
+  }, []);
+
+  const canGoBack = navStack.length > 1;
+
+  const handleNavBack = () => {
+    if (navStack.length <= 1) return;
+    const target = navStack[navStack.length - 2];
+    if (!target) return;
+    setNavStack((prev) => prev.slice(0, -1));
+    applyNavSnapshot(target);
+  };
+
+  const handleSelectLanguage = (
+    lang: CourseLanguageId,
+    section: LanguageEntrySection = 'chapters',
+    moduleId?: string,
+    fullViewId: string | null = null
+  ) => {
+    const mods = getCourseModules(lang);
+    const probs =
+      lang === 'java' || lang === 'python'
+        ? getAllProblemsForLanguage(lang)
+        : [];
+    const targetModId = moduleId || mods[0]?.id || '';
+    const targetMod = mods.find((m) => m.id === targetModId) || mods[0];
+    setSelectedLanguage(lang);
+    setActiveSection(section);
+    setSelectedModuleId(targetModId);
+    setSelectedSubTopicId(targetMod?.subTopics[0]?.id || '');
+    setFullViewModuleId(fullViewId);
+    setSelectedProblemId(probs[0]?.id || null);
+    setMobileNavOpen(false);
+    mainScrollRef.current?.scrollTo({ top: 0 });
+    pushNavSnapshot({
+      language: lang,
+      section,
+      moduleId: targetModId,
+      fullViewModuleId: fullViewId,
+    });
+    syncBrowserUrl(`/beginner?lang=${lang}&section=${section}`);
+  };
+
+  const handleSelectModule = (moduleId: string) => {
+    setSelectedModuleId(moduleId);
+    const targetMod = companionModules.find((m) => m.id === moduleId);
+    if (targetMod) {
+      setSelectedSubTopicId(targetMod.subTopics[0]?.id || '');
+    }
+    pushNavSnapshot({
+      language: selectedLanguage,
+      section: activeSection,
+      moduleId,
+      fullViewModuleId: null,
+    });
+  };
+
+  const handleOpenFullChapter = (moduleId: string) => {
+    setSelectedModuleId(moduleId);
+    const targetMod = companionModules.find((m) => m.id === moduleId);
+    if (targetMod) {
+      setSelectedSubTopicId(targetMod.subTopics[0]?.id || '');
+    }
+    setFullViewModuleId(moduleId);
+    mainScrollRef.current?.scrollTo({ top: 0 });
+    pushNavSnapshot({
+      language: selectedLanguage,
+      section: 'chapters',
+      moduleId,
+      fullViewModuleId: moduleId,
+    });
+  };
+
+  const handleCloseFullChapter = () => {
+    setFullViewModuleId(null);
+    mainScrollRef.current?.scrollTo({ top: 0 });
+    pushNavSnapshot({
+      language: selectedLanguage,
+      section: 'chapters',
+      moduleId: selectedModuleId,
+      fullViewModuleId: null,
+    });
+  };
+
+  const handleBackToOverview = () => {
+    setSelectedLanguage(null);
+    setFullViewModuleId(null);
+    setMobileNavOpen(false);
+    mainScrollRef.current?.scrollTo({ top: 0 });
+    pushNavSnapshot({
+      language: null,
+      section: activeSection,
+      moduleId: '',
+      fullViewModuleId: null,
+    });
+    syncBrowserUrl('/beginner');
+  };
+
+  const handleSwitchSection = (section: LanguageEntrySection) => {
+    const targetLang = selectedLanguage || 'python';
+    setMobileNavOpen(false);
+    if (!selectedLanguage) {
+      handleSelectLanguage(targetLang, section);
+      return;
+    }
+    setFullViewModuleId(null);
+    setActiveSection(section);
+    mainScrollRef.current?.scrollTo({ top: 0 });
+    pushNavSnapshot({
+      language: selectedLanguage,
+      section,
+      moduleId: selectedModuleId,
+      fullViewModuleId: null,
+    });
+    syncBrowserUrl(`/beginner?lang=${targetLang}&section=${section}`);
+  };
+
+  const handleOpenCompilerWithStarter = (
+    code: string,
+    title: string,
+    topicId: string
+  ) => {
+    setIncomingDraft({ code, title, topicId, nonce: Date.now() });
+    handleSwitchSection('compiler');
+  };
+
+  const handleOpenPracticeProblem = (problemId: string) => {
+    setSelectedProblemId(problemId);
+    handleSwitchSection('practice');
+  };
+
+  const handleOpenVideosForModule = (moduleId: string) => {
+    setSelectedModuleId(moduleId);
+    const targetMod = companionModules.find((m) => m.id === moduleId);
+    if (targetMod) {
+      setSelectedSubTopicId(targetMod.subTopics[0]?.id || '');
+    }
+    setFullViewModuleId(null);
+    setActiveSection('videos');
+    mainScrollRef.current?.scrollTo({ top: 0 });
+    const targetLang = selectedLanguage || 'python';
+    pushNavSnapshot({
+      language: targetLang,
+      section: 'videos',
+      moduleId,
+      fullViewModuleId: null,
+    });
+    syncBrowserUrl(`/beginner?lang=${targetLang}&section=videos`);
+  };
+
+  const handleOpenNotesForModule = (moduleId: string) => {
+    setSelectedModuleId(moduleId);
+    const targetMod = companionModules.find((m) => m.id === moduleId);
+    if (targetMod) {
+      setSelectedSubTopicId(targetMod.subTopics[0]?.id || '');
+    }
+    setFullViewModuleId(null);
+    setActiveSection('notes');
+    mainScrollRef.current?.scrollTo({ top: 0 });
+    const targetLang = selectedLanguage || 'python';
+    pushNavSnapshot({
+      language: targetLang,
+      section: 'notes',
+      moduleId,
+      fullViewModuleId: null,
+    });
+    syncBrowserUrl(`/beginner?lang=${targetLang}&section=notes`);
+  };
+
+  const handleOpenChapterFromPlanner = (topicId: string) => {
+    setSelectedModuleId(topicId);
+    const targetMod = companionModules.find((m) => m.id === topicId);
+    if (targetMod) {
+      setSelectedSubTopicId(targetMod.subTopics[0]?.id || '');
+    }
+    setFullViewModuleId(null);
+    setActiveSection('chapters');
+    mainScrollRef.current?.scrollTo({ top: 0 });
+    const targetLang = selectedLanguage || 'python';
+    pushNavSnapshot({
+      language: targetLang,
+      section: 'chapters',
+      moduleId: topicId,
+      fullViewModuleId: null,
+    });
+    syncBrowserUrl(`/beginner?lang=${targetLang}&section=chapters`);
+  };
+
+  const activeMeta = selectedLanguage
+    ? getCourseTrackMeta(selectedLanguage)
+    : null;
+
+  const langSnippetsCount =
+    selectedLanguage === 'java' || selectedLanguage === 'python'
+      ? state.savedSnippets.filter((s) => s.language === selectedLanguage).length
+      : 0;
+
+  const trackHeroStats = useMemo(() => {
+    const mods = companionModules;
+    const totalNotes = mods.reduce((s, m) => s + m.notes.length, 0);
+    const totalLabs = mods.reduce((s, m) => s + m.problems.length, 0);
+    return {
+      totalChapters: mods.length,
+      totalNotes,
+      totalLabs,
+    };
+  }, [companionModules]);
+
+  const showFoundationHero =
+    Boolean(selectedLanguage && activeMeta) &&
+    activeSection !== 'planner' &&
+    !fullViewModuleId;
+
+  const isDashboardActive =
+    Boolean(selectedLanguage) && activeSection === 'planner';
+
+  const highlightedHeaderTab: LanguageEntrySection | null =
+    selectedLanguage && activeSection !== 'planner' ? activeSection : null;
+
+  // Touch-friendly slide-over sidebar content for mobile/tablet (< lg)
+  const renderMobileDrawerContent = () => (
+    <div className="flex flex-col h-full bg-[#050507] text-[#F5F6F8]">
+      {/* Brand + Close */}
+      <div className="h-14 px-5 flex items-center justify-between gap-2 shrink-0">
+        <Link
+          href="/"
+          title="CodexBase Homepage"
+          aria-label="CodexBase Homepage"
+          className="flex items-center gap-2.5 min-w-0 group"
+        >
+          <BrandMark className="w-7 h-7 shrink-0" />
+          <span className="text-[17px] font-bold tracking-tight text-white truncate">
+            CodexBase
+          </span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(false)}
+          aria-label="Close navigation menu"
+          className="w-8 h-8 rounded-lg hover:bg-white/[0.08] text-[#8A909A] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Mobile Search */}
+      <div className="px-4 pb-3 border-b border-white/[0.08] relative shrink-0">
+        <div className="relative flex items-center">
+          <Search className="w-4 h-4 text-[#8A909A] absolute left-3 pointer-events-none" />
+          <input
+            type="text"
+            value={globalSearch}
+            onFocus={() => setSearchFocused(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                setGlobalSearch('');
+                setSearchFocused(false);
+              }
+            }}
+            onChange={(e) => {
+              setGlobalSearch(e.target.value);
+              setSearchFocused(true);
+            }}
+            placeholder="Search chapters, notes..."
+            aria-label="Search chapters and study notes"
+            className="w-full h-9 rounded-full bg-[#0C0C10] hover:bg-[#13131A] focus:bg-[#13131A] border border-white/[0.1] focus:border-white/35 pl-9 pr-8 text-xs font-medium text-white placeholder:text-[#7A808B] focus:outline-none transition-colors"
+          />
+          {globalSearch && (
+            <button
+              type="button"
+              onClick={() => {
+                setGlobalSearch('');
+                setSearchFocused(false);
+              }}
+              aria-label="Clear search"
+              className="absolute right-2.5 text-[#8A909A] hover:text-white cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {searchFocused && globalSearch.trim().length > 0 && (
+          <div className="absolute left-3 right-3 top-full mt-1.5 rounded-xl bg-[#0B0B0F] border border-white/[0.12] shadow-2xl p-1.5 z-50 max-h-72 overflow-y-auto no-scrollbar">
+            {searchResults.length === 0 ? (
+              <p className="px-3 py-4 text-xs text-[#8A909A] text-center">
+                No chapters or notes matched &ldquo;{globalSearch}&rdquo;
+              </p>
+            ) : (
+              <div className="divide-y divide-white/[0.06]">
+                {searchResults.map((mod) => {
+                  const trackMeta = getCourseTrackMeta(mod.language);
+                  return (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      onClick={() => {
+                        handleSelectLanguage(mod.language, 'chapters', mod.id);
+                        setSearchFocused(false);
+                        setGlobalSearch('');
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white/[0.06] flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <TechLogo
+                          id={trackMeta.logo}
+                          className="w-6 h-6 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-white truncate">
+                            {mod.indexLabel}. {mod.title}
+                          </p>
+                          <p className="text-[11px] text-[#8A909A] truncate">
+                            {trackMeta.name} · {mod.subTopics.length} lessons
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-medium text-[#8A909A] tabular-nums shrink-0">
+                        {mod.estimatedMinutes}m
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* All + Languages List */}
+      <div className="flex-1 overflow-y-auto no-scrollbar py-3 space-y-4">
+        <nav aria-label="Studio overview navigation" className="px-3 space-y-1">
+          <button
+            type="button"
+            onClick={handleBackToOverview}
+            aria-current={!selectedLanguage ? 'page' : undefined}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] border transition-colors cursor-pointer ${
+              !selectedLanguage
+                ? 'font-semibold text-white bg-[#13131A] border-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                : 'font-medium text-[#8A909A] hover:text-white hover:bg-[#0D0D12] border-transparent'
+            }`}
+          >
+            <LayoutGrid
+              className={`w-[18px] h-[18px] shrink-0 ${
+                !selectedLanguage ? 'text-white' : 'text-[#8A909A]'
+              }`}
+            />
+            <span className="truncate">All Tracks</span>
+          </button>
+        </nav>
+
+        <div className="mx-4 border-t border-white/[0.07]" />
+
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => setLanguagesExpanded((prev) => !prev)}
+            aria-expanded={languagesExpanded}
+            className="w-full px-5 py-1.5 flex items-center justify-between text-xs font-semibold text-[#8A909A] hover:text-white transition-colors cursor-pointer"
+          >
+            <span>Languages</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                languagesExpanded ? '' : '-rotate-90'
+              }`}
+            />
+          </button>
+
+          {languagesExpanded && (
+            <nav
+              aria-label="Select programming language"
+              className="px-3 space-y-1"
+            >
+              {COURSE_TRACKS.map((item) => {
+                const isSelected =
+                  selectedLanguage === item.id && !isDashboardActive;
+                const progress = trackProgressMap[item.id];
+                const allDone =
+                  progress &&
+                  progress.total > 0 &&
+                  progress.done === progress.total;
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      handleSelectLanguage(
+                        item.id,
+                        activeSection === 'planner' ? 'chapters' : activeSection
+                      )
+                    }
+                    aria-current={isSelected ? 'page' : undefined}
+                    className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-[13.5px] border transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'font-semibold text-white bg-[#13131A] border-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                        : 'font-medium text-[#8A909A] hover:text-white hover:bg-[#0D0D12] border-transparent'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span className="w-5 h-5 shrink-0 flex items-center justify-center">
+                        <TechLogo id={item.logo} className="w-5 h-5" />
+                      </span>
+                      <span className="truncate">{item.name}</span>
+                    </span>
+                    {progress && (
+                      <span
+                        className={`text-[11px] tabular-nums shrink-0 ${
+                          allDone || isSelected
+                            ? 'font-semibold text-white'
+                            : 'text-[#6A707A]'
+                        }`}
+                      >
+                        {progress.done}/{progress.total}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Pinned Planner + Mastery + Profile */}
+      <div className="shrink-0 px-3 pt-3 pb-4 border-t border-white/[0.07] space-y-3 bg-[#050507]">
+        <button
+          type="button"
+          onClick={() => handleSwitchSection('planner')}
+          aria-current={isDashboardActive ? 'page' : undefined}
+          className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13.5px] border transition-colors cursor-pointer ${
+            isDashboardActive
+              ? 'font-semibold text-white bg-[#13131A] border-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+              : 'font-medium text-[#8A909A] hover:text-white hover:bg-[#0D0D12] border-transparent'
+          }`}
+        >
+          <span className="flex items-center gap-3 min-w-0">
+            <CalendarClock
+              className={`w-[18px] h-[18px] shrink-0 ${
+                isDashboardActive ? 'text-white' : 'text-[#8A909A]'
+              }`}
+            />
+            <span className="truncate">Planner</span>
+          </span>
+          <span className="text-[11px] font-semibold text-[#D4D8DF] tabular-nums shrink-0">
+            {currentStreak}d
+          </span>
+        </button>
+
+        <div className="px-1.5 space-y-1.5">
+          <div className="flex items-center justify-between text-xs tabular-nums">
+            <span className="font-semibold text-white">Study mastery</span>
+            <span className="font-medium text-[#8A909A]">
+              {overallStrength.done}/{overallStrength.total}
+            </span>
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#C8CCD4] to-white transition-all duration-500"
+              style={{
+                width: `${Math.max(
+                  overallStrength.pct,
+                  overallStrength.done > 0 ? 6 : 0
+                )}%`,
+              }}
+            />
+          </div>
+        </div>
+
+        <HeaderAuthMenu variant="sidebar-dark" />
+      </div>
+    </div>
+  );
+
+  return (
+    <AppShell overlayHeader={false} hideHeader hideFooter>
+      <div className="min-h-[100dvh] lg:h-[100dvh] lg:w-screen lg:overflow-hidden w-full bg-[#000000] text-[#F5F6F8] flex flex-col lg:flex-row lg:p-2 lg:gap-2 relative selection:bg-white/20 selection:text-white antialiased">
+        {/* MOBILE / TABLET TOP BAR (< lg) */}
+        <header className="lg:hidden sticky top-0 z-30 h-14 px-4 bg-[#040406]/95 backdrop-blur-md border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open navigation menu"
+              className="w-9 h-9 rounded-lg hover:bg-white/[0.08] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            {canGoBack && (
+              <button
+                type="button"
+                onClick={handleNavBack}
+                aria-label="Go back"
+                className="w-8 h-8 rounded-full bg-[#0C0C10] border border-white/[0.12] text-white flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
+
+            <Link
+              href="/"
+              className="flex items-center gap-2 min-w-0 shrink-0"
+            >
+              <BrandMark className="w-7 h-7 shrink-0" />
+              <span className="text-[15px] font-bold tracking-tight text-white truncate">
+                CodexBase
+              </span>
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileCompanionOpen((p) => !p)}
+              aria-label="Toggle companion panel"
+              className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                mobileCompanionOpen
+                  ? 'bg-white/[0.12] border-white/35 text-white'
+                  : 'bg-[#0C0C10] border-white/[0.1] text-[#8A909A] hover:text-white'
+              }`}
+            >
+              <PanelRight className="w-4 h-4" />
+            </button>
+            <HeaderAuthMenu variant="avatar-dark" />
+          </div>
+        </header>
+
+        {/* COLUMN 1: SLIM VERTICAL RAVEN ICON RAIL (Desktop lg+) */}
+        <aside
+          aria-label="CodexBase Learning Studio Navigation"
+          className="hidden lg:flex lg:w-[72px] shrink-0 bg-[#08080C] border border-white/[0.09] rounded-2xl h-full flex-col items-center justify-between py-3 px-2 select-none z-30 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] overflow-hidden"
+        >
+          {/* Top Brand Mark */}
+          <div className="shrink-0 flex flex-col items-center gap-2.5 w-full">
+            <Link
+              href="/"
+              aria-label="CodexBase Homepage"
+              onMouseEnter={(e) => showRailTooltip(e, 'CodexBase', 'Home')}
+              onMouseLeave={hideRailTooltip}
+              onFocus={(e) => showRailTooltip(e, 'CodexBase', 'Home')}
+              onBlur={hideRailTooltip}
+              className="w-11 h-11 rounded-2xl flex items-center justify-center hover:bg-[#111116] border border-transparent hover:border-white/[0.12] transition-colors"
+            >
+              <BrandMark className="w-7 h-7" />
+            </Link>
+            <div className="w-7 h-px bg-white/[0.08]" />
+          </div>
+
+          {/* Center Vertical Stack: All + Every Programming Language */}
+          <nav
+            aria-label="All tracks and programming languages"
+            onScroll={hideRailTooltip}
+            className="flex-1 min-h-0 w-full overflow-y-auto no-scrollbar py-2.5 flex flex-col items-center gap-1.5"
+          >
+            {/* All (Overview) */}
+            <button
+              type="button"
+              onClick={handleBackToOverview}
+              onMouseEnter={(e) =>
+                showRailTooltip(
+                  e,
+                  'All Tracks',
+                  `${overallStrength.done}/${overallStrength.total}`
+                )
+              }
+              onMouseLeave={hideRailTooltip}
+              onFocus={(e) =>
+                showRailTooltip(
+                  e,
+                  'All Tracks',
+                  `${overallStrength.done}/${overallStrength.total}`
+                )
+              }
+              onBlur={hideRailTooltip}
+              aria-label="All Tracks"
+              aria-current={!selectedLanguage ? 'page' : undefined}
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-all duration-150 cursor-pointer shrink-0 ${
+                !selectedLanguage
+                  ? 'bg-[#14141B] border-white/55 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_22px_rgba(0,0,0,0.65)]'
+                  : 'bg-transparent border-transparent text-[#8A909A] hover:text-white hover:bg-[#0E0E13] hover:border-white/[0.12]'
+              }`}
+            >
+              <LayoutGrid className="w-5 h-5 text-current" />
+            </button>
+
+            <div className="w-5 h-px bg-white/[0.08] my-1 shrink-0" />
+
+            {/* Programming Language Tracks (Python, Java, HTML, CSS, JS, SQL, React, C++, C) */}
+            {COURSE_TRACKS.map((item) => {
+              const isSelected =
+                selectedLanguage === item.id && !isDashboardActive;
+              const progress = trackProgressMap[item.id];
+              const progressLabel = progress
+                ? `${progress.done}/${progress.total}`
+                : undefined;
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() =>
+                    handleSelectLanguage(
+                      item.id,
+                      activeSection === 'planner' ? 'chapters' : activeSection
+                    )
+                  }
+                  onMouseEnter={(e) =>
+                    showRailTooltip(e, item.name, progressLabel)
+                  }
+                  onMouseLeave={hideRailTooltip}
+                  onFocus={(e) => showRailTooltip(e, item.name, progressLabel)}
+                  onBlur={hideRailTooltip}
+                  aria-label={item.name}
+                  aria-current={isSelected ? 'page' : undefined}
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-all duration-150 cursor-pointer shrink-0 ${
+                    isSelected
+                      ? 'bg-[#14141B] border-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_22px_rgba(0,0,0,0.65)]'
+                      : 'bg-transparent border-transparent opacity-80 hover:opacity-100 hover:bg-[#0E0E13] hover:border-white/[0.12]'
+                  }`}
+                >
+                  <TechLogo id={item.logo} className="w-[22px] h-[22px]" />
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Bottom-Pinned Planner Button */}
+          <div className="shrink-0 pt-2.5 border-t border-white/[0.08] w-full flex flex-col items-center">
+            <button
+              type="button"
+              onClick={() => handleSwitchSection('planner')}
+              onMouseEnter={(e) =>
+                showRailTooltip(e, 'Planner & Growth', `${currentStreak}d`)
+              }
+              onMouseLeave={hideRailTooltip}
+              onFocus={(e) =>
+                showRailTooltip(e, 'Planner & Growth', `${currentStreak}d`)
+              }
+              onBlur={hideRailTooltip}
+              aria-label="Growth and Planner"
+              aria-current={isDashboardActive ? 'page' : undefined}
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-all duration-150 cursor-pointer shrink-0 ${
+                isDashboardActive
+                  ? 'bg-[#14141B] border-white/55 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_22px_rgba(0,0,0,0.65)]'
+                  : 'bg-transparent border-transparent text-[#8A909A] hover:text-white hover:bg-[#0E0E13] hover:border-white/[0.12]'
+              }`}
+            >
+              <CalendarClock className="w-5 h-5" />
+            </button>
+          </div>
+        </aside>
+
+        {/* Floating Tooltip for Slim Left Icon Rail (unclipped by scroll container) */}
+        {hoveredRailTooltip && (
+          <div
+            role="tooltip"
+            style={{ top: hoveredRailTooltip.top }}
+            className="hidden lg:flex fixed left-[88px] -translate-y-1/2 z-50 pointer-events-none items-center gap-2 rounded-xl bg-[#0D0D12] border border-white/[0.14] px-3 py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.08)] whitespace-nowrap"
+          >
+            <span className="text-xs font-semibold text-white">
+              {hoveredRailTooltip.label}
+            </span>
+            {hoveredRailTooltip.meta && (
+              <span className="text-[11px] font-mono font-medium text-[#C8CCD4] tabular-nums">
+                {hoveredRailTooltip.meta}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* COLUMN 2: FLUID CENTRAL GLOSSY RAVEN WORKSPACE PANEL */}
+        <section
+          aria-label="Learning Studio Workspace"
+          className="flex-1 min-w-0 min-h-0 lg:h-full bg-[#060609] lg:border lg:border-white/[0.09] lg:rounded-2xl flex flex-col relative overflow-hidden lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
+        >
+          {/* Compact Raven Top Bar: Left Go Back + Title | Right Pill Search + Companion Toggle + Avatar */}
+          <div className="shrink-0 h-16 px-4 sm:px-6 lg:px-7 border-b border-white/[0.08] bg-[#07070B]/95 backdrop-blur-md flex items-center justify-between gap-3 sm:gap-5 z-20">
+            {/* Left Cluster: Circular Go Back Button + Clean Page / Track Heading */}
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={handleNavBack}
+                disabled={!canGoBack}
+                title={canGoBack ? 'Go back' : 'No previous view'}
+                aria-label="Go back"
+                className={`hidden lg:inline-flex w-9 h-9 rounded-full border items-center justify-center transition-colors shrink-0 ${
+                  canGoBack
+                    ? 'bg-[#0C0C11] border-white/[0.12] text-[#D4D8DF] hover:text-white hover:bg-[#15151C] hover:border-white/25 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                    : 'bg-[#08080B] border-white/[0.06] text-[#3E434D] cursor-not-allowed'
+                }`}
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+
+              <h1 className="text-lg sm:text-[21px] font-bold tracking-tight text-white truncate">
+                {isDashboardActive
+                  ? 'Growth & Planner'
+                  : activeMeta
+                    ? activeMeta.name
+                    : 'Dashboard'}
+              </h1>
+            </div>
+
+            {/* Right Cluster: Pill Search Bar + Circular Companion Toggle + Circular Avatar */}
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+              <div
+                ref={searchBoxRef}
+                className="hidden sm:block relative w-56 md:w-64 lg:w-72"
+              >
+                <div className="relative flex items-center">
+                  <input
+                    type="text"
+                    value={globalSearch}
+                    onFocus={() => setSearchFocused(true)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        setGlobalSearch('');
+                        setSearchFocused(false);
+                      }
+                    }}
+                    onChange={(e) => {
+                      setGlobalSearch(e.target.value);
+                      setSearchFocused(true);
+                    }}
+                    placeholder="Search chapters, notes..."
+                    aria-label="Search chapters and study notes"
+                    className="w-full h-10 rounded-full bg-[#0C0C11] hover:bg-[#13131A] focus:bg-[#13131A] border border-white/[0.1] focus:border-white/35 pl-4 pr-10 text-xs sm:text-[13px] font-medium text-white placeholder:text-[#7A808B] focus:outline-none transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+                  />
+                  {globalSearch ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGlobalSearch('');
+                        setSearchFocused(false);
+                      }}
+                      aria-label="Clear search"
+                      className="absolute right-3.5 text-[#8A909A] hover:text-white cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <Search className="w-4 h-4 text-[#8A909A] absolute right-3.5 pointer-events-none" />
+                  )}
+                </div>
+
+                {/* Instant Search Results Popover */}
+                {searchFocused && globalSearch.trim().length > 0 && (
+                  <div className="absolute right-0 top-full mt-2 w-80 max-w-[90vw] rounded-2xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] p-1.5 z-50 max-h-80 overflow-y-auto no-scrollbar">
+                    {searchResults.length === 0 ? (
+                      <p className="px-3 py-4 text-xs text-[#8A909A] text-center">
+                        No chapters or notes matched &ldquo;{globalSearch}&rdquo;
+                      </p>
+                    ) : (
+                      <div className="divide-y divide-white/[0.06]">
+                        {searchResults.map((mod) => {
+                          const trackMeta = getCourseTrackMeta(mod.language);
+                          return (
+                            <button
+                              key={mod.id}
+                              type="button"
+                              onClick={() => {
+                                handleSelectLanguage(
+                                  mod.language,
+                                  'chapters',
+                                  mod.id
+                                );
+                                setSearchFocused(false);
+                                setGlobalSearch('');
+                              }}
+                              className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.06] flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <TechLogo
+                                  id={trackMeta.logo}
+                                  className="w-6 h-6 shrink-0"
+                                />
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold text-white truncate">
+                                    {mod.indexLabel}. {mod.title}
+                                  </p>
+                                  <p className="text-[11px] text-[#8A909A] truncate">
+                                    {trackMeta.name} · {mod.subTopics.length}{' '}
+                                    lessons
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="text-[11px] font-medium text-[#8A909A] tabular-nums shrink-0">
+                                {mod.estimatedMinutes}m
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (
+                    typeof window !== 'undefined' &&
+                    window.innerWidth < 1024
+                  ) {
+                    setMobileCompanionOpen((p) => !p);
+                  } else {
+                    setRightPanelOpen((p) => !p);
+                  }
+                }}
+                title="Toggle right companion panel"
+                aria-label="Toggle right companion panel"
+                aria-pressed={rightPanelOpen || mobileCompanionOpen}
+                className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                  rightPanelOpen || mobileCompanionOpen
+                    ? 'bg-white/[0.12] border-white/35 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+                    : 'bg-[#0C0C11] border-white/[0.1] text-[#8A909A] hover:text-white hover:bg-[#15151C] hover:border-white/25'
+                }`}
+              >
+                <PanelRight className="w-4 h-4" />
+              </button>
+
+              <div className="hidden lg:block shrink-0">
+                <HeaderAuthMenu variant="avatar-dark" />
+              </div>
+            </div>
+          </div>
+
+          {/* Full-Width Horizontal Workflow Tabs Strip */}
+          {!isDashboardActive && (
+            <div className="shrink-0 px-4 sm:px-6 lg:px-7 border-b border-white/[0.08] bg-[#060609]">
+              <nav
+                aria-label="Learning workflow sections"
+                className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar w-full"
+              >
+                {SEQUENTIAL_STEPS.map((step) => {
+                  const Icon = step.icon;
+                  const active = highlightedHeaderTab === step.id;
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => handleSwitchSection(step.id)}
+                      className={`relative shrink-0 py-3 inline-flex items-center gap-2 text-xs sm:text-[13.5px] transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'font-semibold text-white'
+                          : 'font-medium text-[#8A909A] hover:text-white'
+                      }`}
+                    >
+                      <Icon
+                        className={`w-3.5 h-3.5 ${
+                          active ? 'text-white' : 'text-[#8A909A]'
+                        }`}
+                      />
+                      <span>{step.label}</span>
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.45)]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          )}
+
+          {/* Full-Width Independent Scrollable Raven Workspace Content */}
+          <div
+            ref={mainScrollRef}
+            className="flex-1 min-w-0 min-h-0 lg:overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-7 py-5 sm:py-6 bg-[#050508]"
+            style={{
+              backgroundImage:
+                'radial-gradient(ellipse 75% 320px at 50% 0%, rgba(255,255,255,0.038) 0%, rgba(5,5,8,0) 70%)',
+            }}
+          >
+            <div className="w-full">
+              {!selectedLanguage || !activeMeta ? (
+                <LanguagePickerStage
+                  completedCheckpoints={state.completedCheckpoints}
+                  solvedProblems={state.solvedProblems}
+                  onSelectLanguage={handleSelectLanguage}
+                />
+              ) : (
+                <>
+                  {showFoundationHero && activeCompanionModule && (
+                    <BeginnerFoundationHero
+                      meta={activeMeta}
+                      starterCode={activeCompanionModule.starterCode}
+                      activeModuleId={activeCompanionModule.id}
+                      activeModuleIndex={activeCompanionModule.indexLabel}
+                      activeModuleTitle={activeCompanionModule.title}
+                      totalChapters={trackHeroStats.totalChapters}
+                      completedChapters={
+                        trackProgressMap[selectedLanguage]?.done ?? 0
+                      }
+                      totalNotes={trackHeroStats.totalNotes}
+                      totalLabs={trackHeroStats.totalLabs}
+                      onOpenCompiler={handleOpenCompilerWithStarter}
+                      onWatchVideo={handleOpenVideosForModule}
+                      onOpenChapter={handleOpenFullChapter}
+                    />
+                  )}
+
+                  {/* Active Section Stage */}
+                  <div className={showFoundationHero ? 'mt-8' : ''}>
+                    {activeSection === 'chapters' ? (
+                      <BeginnerChaptersSequence
+                        language={selectedLanguage}
+                        selectedModuleId={selectedModuleId}
+                        selectedSubTopicId={selectedSubTopicId}
+                        reviewedSubTopics={reviewedSubTopics}
+                        fullViewModuleId={fullViewModuleId}
+                        onSelectModule={handleSelectModule}
+                        onSelectSubTopic={(subId) => {
+                          setSelectedSubTopicId(subId);
+                          setRightPanelOpen(true);
+                        }}
+                        onOpenFullChapter={handleOpenFullChapter}
+                        onCloseFullChapter={handleCloseFullChapter}
+                        completedCheckpoints={state.completedCheckpoints}
+                        solvedProblems={state.solvedProblems}
+                        onCompleteCheckpoint={store.markCheckpointComplete}
+                        onOpenVideos={handleOpenVideosForModule}
+                        onOpenCompiler={handleOpenCompilerWithStarter}
+                        onOpenProblem={handleOpenPracticeProblem}
+                      />
+                    ) : activeSection === 'videos' ? (
+                      <BeginnerVideosView
+                        language={selectedLanguage}
+                        selectedModuleId={selectedModuleId}
+                        onSelectLanguage={(lang) =>
+                          handleSelectLanguage(lang, 'videos')
+                        }
+                        onSelectModule={setSelectedModuleId}
+                        completedCheckpoints={state.completedCheckpoints}
+                        onCompleteCheckpoint={store.markCheckpointComplete}
+                        onOpenNotes={handleOpenNotesForModule}
+                      />
+                    ) : activeSection === 'notes' ? (
+                      <BeginnerNotesView
+                        language={selectedLanguage}
+                        selectedModuleId={selectedModuleId}
+                        onSelectModule={setSelectedModuleId}
+                        onTryInCompiler={handleOpenCompilerWithStarter}
+                      />
+                    ) : activeSection === 'compiler' ? (
+                      <BeginnerCompilerStudio
+                        language={selectedLanguage}
+                        snippets={state.savedSnippets}
+                        incomingDraft={incomingDraft}
+                        onSaveSnippet={store.saveSnippet}
+                        onDeleteSnippet={store.deleteSnippet}
+                        onRunRecorded={() => store.bumpTodayActivity(1)}
+                      />
+                    ) : activeSection === 'practice' ? (
+                      <BeginnerPracticeHub
+                        language={selectedLanguage}
+                        selectedProblemId={selectedProblemId}
+                        onSelectProblem={setSelectedProblemId}
+                        solvedProblems={state.solvedProblems}
+                        solvedExternal={state.solvedExternal}
+                        completedCheckpoints={state.completedCheckpoints}
+                        onProblemSolved={store.markProblemSolved}
+                        onToggleExternalSolved={store.toggleExternalSolved}
+                        onCompleteCheckpoint={store.markCheckpointComplete}
+                        onSelectLanguage={(lang) =>
+                          handleSelectLanguage(lang, 'practice')
+                        }
+                      />
+                    ) : (
+                      <BeginnerGrowthPlanner
+                        language={
+                          selectedLanguage === 'java' ||
+                          selectedLanguage === 'python'
+                            ? selectedLanguage
+                            : 'python'
+                        }
+                        currentStreak={currentStreak}
+                        dailyStudyTime={state.dailyStudyTime}
+                        completedCheckpoints={state.completedCheckpoints}
+                        solvedProblems={state.solvedProblems}
+                        savedFilesCount={langSnippetsCount}
+                        activityByDate={state.activityByDate}
+                        plannerItems={state.plannerItems}
+                        onChangeDailyStudyTime={store.setDailyStudyTime}
+                        onAddPlannerItem={store.addPlannerItem}
+                        onUpdatePlannerItem={store.updatePlannerItem}
+                        onTogglePlannerItem={store.togglePlannerItem}
+                        onDeletePlannerItem={store.deletePlannerItem}
+                        onGenerateSpacedRecall={store.generateSpacedRecall}
+                        onOpenTopic={handleOpenChapterFromPlanner}
+                      />
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* COLUMN 3: PROPORTIONAL RIGHT GLOSSY RAVEN COMPANION PANEL (Desktop lg+) */}
+        {rightPanelOpen && (
+          <aside
+            aria-label={
+              !selectedLanguage
+                ? 'Planner and growth panel'
+                : 'Chapter sub-topics and concept study panel'
+            }
+            className="hidden lg:flex lg:flex-col w-[clamp(290px,23vw,400px)] shrink-0 h-full bg-[#08080C] border border-white/[0.09] rounded-2xl overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
+          >
+            <BeginnerRightCompanion
+              mode={!selectedLanguage ? 'planner-growth' : 'chapter'}
+              language={companionLang}
+              activeModule={activeCompanionModule}
+              selectedSubTopicId={selectedSubTopicId}
+              reviewedSubTopics={reviewedSubTopics}
+              onSelectSubTopic={setSelectedSubTopicId}
+              onToggleSubTopicReviewed={handleToggleSubTopicReviewed}
+              onMarkSubTopicsReviewed={handleMarkSubTopicsReviewed}
+              onOpenFullChapter={(modId) => {
+                if (!selectedLanguage) {
+                  handleSelectLanguage(
+                    companionLang,
+                    'chapters',
+                    modId,
+                    modId
+                  );
+                } else {
+                  handleOpenFullChapter(modId);
+                  setActiveSection('chapters');
+                }
+              }}
+              completedCheckpoints={state.completedCheckpoints}
+              onCompleteCheckpoint={store.markCheckpointComplete}
+              currentStreak={currentStreak}
+              dailyStudyTime={state.dailyStudyTime}
+              solvedProblems={state.solvedProblems}
+              activityByDate={state.activityByDate}
+              plannerItems={state.plannerItems}
+              onTogglePlannerItem={store.togglePlannerItem}
+              onAddPlannerItem={store.addPlannerItem}
+              onOpenPlannerSection={(lang) =>
+                handleSelectLanguage(lang || 'python', 'planner')
+              }
+            />
+          </aside>
+        )}
+
+        {/* MOBILE / TABLET SLIDE-OVER LEFT NAVIGATION DRAWER (< lg) */}
+        {mobileNavOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Studio navigation drawer"
+            className="lg:hidden fixed inset-0 z-50 flex"
+          >
+            <div
+              onClick={() => setMobileNavOpen(false)}
+              className="absolute inset-0 bg-black/75 backdrop-blur-xs"
+            />
+            <div className="relative z-10 w-[272px] max-w-[85vw] h-full border-r border-white/[0.1] shadow-2xl overflow-hidden">
+              {renderMobileDrawerContent()}
+            </div>
+          </div>
+        )}
+
+        {/* TABLET / MOBILE SLIDE-OVER RIGHT COMPANION DRAWER (< lg) */}
+        {mobileCompanionOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              !selectedLanguage
+                ? 'Planner and growth panel'
+                : 'Chapter sub-topics and concept study panel'
+            }
+            className="lg:hidden fixed inset-0 z-50 flex justify-end"
+          >
+            <div
+              onClick={() => setMobileCompanionOpen(false)}
+              className="absolute inset-0 bg-black/75 backdrop-blur-xs"
+            />
+            <div className="relative z-10 w-full max-w-[360px] h-full bg-[#08080C] border-l border-white/[0.1] shadow-2xl overflow-hidden flex flex-col">
+              <div className="h-12 px-4 border-b border-white/[0.08] flex items-center justify-between shrink-0 bg-[#08080C]">
+                <span className="text-xs font-semibold text-white">
+                  {!selectedLanguage ? 'Planner & Growth' : 'Chapter Outline'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileCompanionOpen(false)}
+                  aria-label="Close panel"
+                  className="w-7 h-7 rounded-lg hover:bg-white/[0.08] text-[#8A909A] hover:text-white flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-hidden">
+                <BeginnerRightCompanion
+                  mode={!selectedLanguage ? 'planner-growth' : 'chapter'}
+                  language={companionLang}
+                  activeModule={activeCompanionModule}
+                  selectedSubTopicId={selectedSubTopicId}
+                  reviewedSubTopics={reviewedSubTopics}
+                  onSelectSubTopic={setSelectedSubTopicId}
+                  onToggleSubTopicReviewed={handleToggleSubTopicReviewed}
+                  onMarkSubTopicsReviewed={handleMarkSubTopicsReviewed}
+                  onOpenFullChapter={(modId) => {
+                    setMobileCompanionOpen(false);
+                    if (!selectedLanguage) {
+                      handleSelectLanguage(
+                        companionLang,
+                        'chapters',
+                        modId,
+                        modId
+                      );
+                    } else {
+                      handleOpenFullChapter(modId);
+                      setActiveSection('chapters');
+                    }
+                  }}
+                  completedCheckpoints={state.completedCheckpoints}
+                  onCompleteCheckpoint={store.markCheckpointComplete}
+                  currentStreak={currentStreak}
+                  dailyStudyTime={state.dailyStudyTime}
+                  solvedProblems={state.solvedProblems}
+                  activityByDate={state.activityByDate}
+                  plannerItems={state.plannerItems}
+                  onTogglePlannerItem={store.togglePlannerItem}
+                  onAddPlannerItem={store.addPlannerItem}
+                  onOpenPlannerSection={(lang) => {
+                    setMobileCompanionOpen(false);
+                    handleSelectLanguage(lang || 'python', 'planner');
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}

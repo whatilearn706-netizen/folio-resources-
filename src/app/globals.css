@@ -2,13 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: #050608;
-  color: #f4f4f5;
+  background-color: #040406;
+  background-image: radial-gradient(
+    ellipse 85% 420px at 50% -10%,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(255, 255, 255, 0.012) 42%,
+    rgba(4, 4, 6, 0) 75%
+  );
+  color: #f5f6f8;
+}
+
+.raven-surface {
+  background-color: #0b0b0f;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 .no-scrollbar {
@@ -188,10 +208,10 @@ body {
 @keyframes ambientMarkHalo {
   0%,
   100% {
-    filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.14));
+    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.14));
   }
   50% {
-    filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.34));
+    filter: drop-shadow(0 0 26px rgba(255, 255, 255, 0.28));
   }
 }
 
@@ -243,8 +263,33 @@ body {
   animation: ambientBreatheGlow 8.5s ease-in-out infinite;
 }
 
+@keyframes equalizerBar {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
 .animate-ambient-halo {
   animation: ambientMarkHalo 7s ease-in-out infinite;
+}
+
+.animate-eq-1 {
+  transform-origin: bottom;
+  animation: equalizerBar 0.85s ease-in-out infinite;
+}
+
+.animate-eq-2 {
+  transform-origin: bottom;
+  animation: equalizerBar 0.65s ease-in-out 0.15s infinite;
+}
+
+.animate-eq-3 {
+  transform-origin: bottom;
+  animation: equalizerBar 0.95s ease-in-out 0.3s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -260,7 +305,10 @@ body {
   .animate-ambient-entrance,
   .animate-ambient-mark-drift,
   .animate-ambient-breathe,
-  .animate-ambient-halo {
+  .animate-ambient-halo,
+  .animate-eq-1,
+  .animate-eq-2,
+  .animate-eq-3 {
     animation: none !important;
   }
 }

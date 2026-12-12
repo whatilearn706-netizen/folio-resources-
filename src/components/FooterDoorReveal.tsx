@@ -211,16 +211,16 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
     <footer
       data-end-showcase={isLogoOpen ? 'open' : 'closed'}
       data-entrance={isEntranceActive ? 'playing' : 'settled'}
-      className="relative z-10 overflow-hidden border-t border-white/[0.06] bg-[#050608]"
+      className="relative z-10 overflow-hidden border-t border-white/[0.08] bg-[#040406]"
     >
       {/* Back Layer inside Footer Space ONLY: Ambient Brand Showcase */}
       <div
         aria-hidden={!isLogoOpen}
-        className={`absolute inset-0 z-10 flex flex-col justify-between bg-[#050608] transition-opacity duration-500 ease-out select-none ${
+        className={`absolute inset-0 z-10 flex flex-col justify-between bg-[#040406] transition-opacity duration-500 ease-out select-none ${
           isLogoOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
-        {/* Soft breathing ambient aurora glow */}
+        {/* Soft breathing ambient gloss */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -229,16 +229,16 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
             className="absolute inset-0 animate-ambient-breathe"
             style={{
               background:
-                'radial-gradient(ellipse 75% 65% at 50% 50%, rgba(56,189,248,0.11) 0%, rgba(99,102,241,0.04) 44%, rgba(5,6,8,0) 78%)',
+                'radial-gradient(ellipse 75% 65% at 50% 50%, rgba(255,255,255,0.09) 0%, rgba(190,196,208,0.03) 44%, rgba(4,4,6,0) 78%)',
             }}
           />
         </div>
 
         {/* Centered Logo Lockup scoped cleanly to the footer box dimensions */}
-        <div className="relative z-10 flex-1 w-full flex items-center justify-center px-5 sm:px-8">
+        <div className="relative z-10 flex-1 w-full flex items-center justify-center px-5 sm:px-8 lg:px-10 xl:px-12">
           {hasOpenedOnce && (
             <div
-              className={`max-w-6xl w-full flex items-center justify-center gap-[2.8vw] sm:gap-9 ${
+              className={`w-full flex items-center justify-center gap-[2.8vw] sm:gap-9 ${
                 isEntranceActive ? 'animate-ambient-entrance' : ''
               }`}
             >
@@ -303,7 +303,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
         </div>
 
         {/* Subtle baseline copyright matching footer rhythm */}
-        <div className="relative z-20 max-w-6xl w-full mx-auto px-5 sm:px-8 pb-6 sm:pb-8 flex items-center justify-between text-xs text-zinc-400 shrink-0">
+        <div className="relative z-20 w-full px-5 sm:px-8 lg:px-10 xl:px-12 pb-6 sm:pb-8 flex items-center justify-between text-xs text-zinc-400 shrink-0">
           <span>© 2026 CodexBase · Built by Kollabrix</span>
         </div>
       </div>
@@ -311,7 +311,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
       {/* Front Curtain Layer (z-20): Footer content slides smoothly TOP -> BOTTOM inside this footer box */}
       <div
         data-door-curtain={isLogoOpen ? 'down' : 'up'}
-        className={`relative z-20 bg-[#050608] pt-12 pb-8 sm:pt-14 sm:pb-10 px-5 sm:px-8 will-change-transform transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative z-20 bg-[#040406] pt-12 pb-8 sm:pt-14 sm:pb-10 px-5 sm:px-8 lg:px-10 xl:px-12 will-change-transform transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isLogoOpen ? 'pointer-events-none' : 'pointer-events-auto'
         }`}
         style={{

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { FooterDoorReveal } from '@/components/FooterDoorReveal';
@@ -34,23 +35,49 @@ const PRACTICE_LINKS = [
 export function AppShell({
   children,
   overlayHeader = false,
+  hideHeader = false,
+  hideFooter = false,
 }: {
   children: React.ReactNode;
   overlayHeader?: boolean;
+  hideHeader?: boolean;
+  hideFooter?: boolean;
 }) {
+  const router = useRouter();
+
   const focusCategory = (id: string) => {
+    if (window.location.pathname !== '/') {
+      if (id === 'java' || id === 'python') {
+        router.push(`/beginner?lang=${id}`);
+      } else {
+        router.push(`/#cat-${id}`);
+      }
+      return;
+    }
     window.dispatchEvent(
       new CustomEvent('codexbase-focus-category', { detail: { id } })
     );
   };
 
   const focusTrack = (id: 'beginner' | 'intermediate' | 'pro') => {
+    if (id === 'beginner') {
+      router.push('/beginner');
+      return;
+    }
+    if (window.location.pathname !== '/') {
+      router.push('/#tracks');
+      return;
+    }
     window.dispatchEvent(
       new CustomEvent('codexbase-focus-track', { detail: { id } })
     );
   };
 
   const focusPractice = (id: string) => {
+    if (window.location.pathname !== '/') {
+      router.push(`/#practice-${id}`);
+      return;
+    }
     window.dispatchEvent(
       new CustomEvent('codexbase-focus-practice', { detail: { id } })
     );
@@ -67,51 +94,56 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen bg-[#050608] text-zinc-100 flex flex-col relative selection:bg-sky-500/30">
-      <ScrollProgressBar />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -top-32 inset-x-0 h-[440px] z-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 75% 280px at 50% 0%, rgba(56,189,248,0.14) 0%, rgba(167,139,250,0.05) 45%, rgba(5,6,8,0) 78%)',
-        }}
-      />
+    <div className="min-h-[100dvh] w-full bg-[#040406] text-[#F5F6F8] flex flex-col relative selection:bg-white/20">
+      {!hideHeader && (
+        <>
+          <ScrollProgressBar />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed -top-32 inset-x-0 h-[440px] z-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 75% 280px at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(190,196,208,0.035) 45%, rgba(4,4,6,0) 78%)',
+            }}
+          />
 
-      <header
-        className={
-          overlayHeader
-            ? 'absolute top-0 inset-x-0 z-30 bg-transparent border-b border-transparent pointer-events-none'
-            : 'sticky top-0 z-30 border-b border-white/[0.08] bg-[#050608]/90 backdrop-blur-md'
-        }
-      >
-        <div className="w-full px-5 sm:px-8 py-3.5 flex items-center justify-between gap-4">
-          <a
-            href="/"
-            onClick={refreshHome}
-            title="Refresh CodexBase"
-            className="pointer-events-auto flex items-center gap-3 shrink-0 cursor-pointer transition-opacity hover:opacity-90 active:scale-[0.98]"
+          <header
+            className={
+              overlayHeader
+                ? 'absolute top-0 inset-x-0 z-30 bg-transparent border-b border-transparent pointer-events-none'
+                : 'sticky top-0 z-30 border-b border-white/[0.08] bg-[#040406]/90 backdrop-blur-md'
+            }
           >
-            <BrandMark className="w-7 h-7" />
-            <div className="flex flex-col leading-tight">
-              <span className="text-base sm:text-lg font-bold tracking-tight text-white">
-                CodexBase
-              </span>
-              <span className="text-[10px] font-mono tracking-wide text-zinc-400">
-                Built by Kollabrix
-              </span>
-            </div>
-          </a>
+            <div className="w-full px-5 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+              <a
+                href="/"
+                onClick={refreshHome}
+                title="Refresh CodexBase"
+                className="pointer-events-auto flex items-center gap-3.5 shrink-0 cursor-pointer transition-opacity hover:opacity-90 active:scale-[0.98]"
+              >
+                <BrandMark className="w-8 h-8" />
+                <div className="flex flex-col leading-tight">
+                  <span className="text-base sm:text-lg font-bold tracking-tight text-white">
+                    CodexBase
+                  </span>
+                  <span className="text-[10px] font-mono tracking-wide text-zinc-400">
+                    Built by Kollabrix
+                  </span>
+                </div>
+              </a>
 
-          <HeaderAuthMenu />
-        </div>
-      </header>
+              <HeaderAuthMenu />
+            </div>
+          </header>
+        </>
+      )}
 
       <main className="relative z-10 flex-1 w-full">{children}</main>
 
-      <FooterDoorReveal
+      {!hideFooter && (
+        <FooterDoorReveal
         doorFace={
-          <div className="max-w-6xl mx-auto w-full flex-1 flex flex-col justify-between gap-8 sm:gap-12">
+          <div className="w-full flex-1 flex flex-col justify-between gap-8 sm:gap-12">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-10 pt-2 sm:pt-4">
               {/* Brand summary */}
               <div className="md:col-span-4 space-y-3 sm:space-y-4">
@@ -119,9 +151,9 @@ export function AppShell({
                   href="/"
                   onClick={refreshHome}
                   title="Refresh CodexBase"
-                  className="inline-flex items-center gap-3 cursor-pointer transition-opacity hover:opacity-90"
+                  className="inline-flex items-center gap-3.5 cursor-pointer transition-opacity hover:opacity-90"
                 >
-                  <BrandMark className="w-8 h-8" />
+                  <BrandMark className="w-9 h-9" />
                   <div className="flex flex-col leading-tight">
                     <span className="text-lg font-bold tracking-tight text-white">
                       CodexBase
@@ -236,7 +268,8 @@ export function AppShell({
             </div>
           </div>
         }
-      />
+        />
+      )}
     </div>
   );
 }

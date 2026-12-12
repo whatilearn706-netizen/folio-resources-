@@ -41,7 +41,7 @@ export function ScrollProgressBar() {
       className="pointer-events-none fixed top-0 inset-x-0 h-[2px] z-50 bg-transparent"
     >
       <div
-        className="h-full origin-left bg-gradient-to-r from-amber-400 via-sky-400 to-violet-400 transition-opacity duration-300"
+        className="h-full origin-left bg-gradient-to-r from-[#7E8590] via-[#D4D8DF] to-[#FFFFFF] transition-opacity duration-300"
         style={{
           transform: `scaleX(${progress})`,
           opacity: progress > 0.01 ? 0.9 : 0,

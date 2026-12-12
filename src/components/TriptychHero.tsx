@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import { ArtworkGlowMode, ArtworkPanelId, TriptychArtwork } from '@/components/TriptychArtwork';
 
@@ -37,6 +38,7 @@ const PANELS: TriptychPanelConfig[] = [
 ];
 
 export function TriptychHero() {
+  const router = useRouter();
   const [hoveredPanel, setHoveredPanel] = useState<ArtworkPanelId | null>(null);
   const [selectedPanel, setSelectedPanel] = useState<ArtworkPanelId | null>(null);
   const [scrollY, setScrollY] = useState(0);
@@ -117,7 +119,7 @@ export function TriptychHero() {
     <section
       id="tracks"
       aria-label="Choose your engineering track"
-      className="relative w-full md:min-h-[100svh] bg-[#050608] overflow-hidden flex flex-col"
+      className="relative w-full md:min-h-[100svh] bg-[#040406] overflow-hidden flex flex-col"
     >
       {/* Single H1 Header: stacked cleanly on mobile, floating upper-center on desktop */}
       <div
@@ -186,7 +188,12 @@ export function TriptychHero() {
               }}
               onFocus={() => setHoveredPanel(panel.id)}
               onBlur={() => setHoveredPanel(null)}
-              onClick={() => triggerSelectedPanel(panel.id, 1400)}
+              onClick={() => {
+                triggerSelectedPanel(panel.id, 1400);
+                if (panel.id === 'beginner') {
+                  router.push('/beginner');
+                }
+              }}
               className={`group relative overflow-hidden rounded-2xl md:rounded-none min-h-[148px] sm:min-h-[164px] md:min-h-[100svh] px-6 py-6 md:px-3 lg:px-6 md:pb-20 lg:pb-24 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 idx < PANELS.length - 1 ? 'md:border-r md:border-white/[0.08]' : ''
               } ${

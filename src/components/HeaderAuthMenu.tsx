@@ -2,7 +2,14 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { ChevronDown, Loader2, LogOut, X } from 'lucide-react';
+import {
+  ChevronDown,
+  Loader2,
+  LogIn,
+  LogOut,
+  MoreVertical,
+  X,
+} from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { supabase } from '@/lib/supabase/client';
 import { isSupabaseConfigured } from '@/lib/supabase/isConfigured';
@@ -30,41 +37,92 @@ function GoogleGlyph() {
   );
 }
 
+let cachedAuthResolved = false;
+let cachedAuthUser: User | null = null;
+
+interface HeaderAuthMenuProps {
+  variant?:
+    | 'dark'
+    | 'sidebar-dark'
+    | 'compact-dark'
+    | 'avatar-dark'
+    | 'sidebar-light'
+    | 'light';
+}
+
 /**
- * Top-right authentication trigger & modal linked to Supabase Google OAuth
- * via `/auth/callback`. Degrades gracefully if offline or not yet configured.
+ * Authentication trigger & modal linked to Supabase Google OAuth
+ * via `/auth/callback`. Styled in deep forest-charcoal & refined emerald across the site.
  */
-export function HeaderAuthMenu() {
-  const [user, setUser] = useState<User | null>(null);
+export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
+  const configured = isSupabaseConfigured();
+  const [user, setUser] = useState<User | null>(() =>
+    configured ? cachedAuthUser : null
+  );
+  const [isAuthResolved, setIsAuthResolved] = useState<boolean>(
+    () => !configured || cachedAuthResolved
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const configured = isSupabaseConfigured();
+  const isSidebar = variant === 'sidebar-dark' || variant === 'sidebar-light';
+  const isCompact = variant === 'compact-dark' || variant === 'light';
+  const isAvatar = variant === 'avatar-dark';
 
   useEffect(() => {
-    if (!configured) return;
+    if (!configured) {
+      setIsAuthResolved(true);
+      return;
+    }
 
     let mounted = true;
+
     supabase.auth
-      .getUser()
+      .getSession()
       .then(({ data }) => {
-        if (mounted) {
-          setUser(data.user ?? null);
+        if (!mounted) return;
+        const sessionUser = data.session?.user ?? null;
+        if (sessionUser) {
+          cachedAuthUser = sessionUser;
+          cachedAuthResolved = true;
+          setUser(sessionUser);
+          setIsModalOpen(false);
+          setIsAuthResolved(true);
         }
+        return supabase.auth.getUser();
+      })
+      .then((res) => {
+        if (!mounted || !res) return;
+        const verifiedUser = res.data.user ?? null;
+        cachedAuthUser = verifiedUser;
+        cachedAuthResolved = true;
+        setUser(verifiedUser);
+        if (verifiedUser) {
+          setIsModalOpen(false);
+        }
+        setIsAuthResolved(true);
       })
       .catch(() => {
-        // Keep clean signed-out UI on transient auth fetch errors
+        if (mounted) {
+          setIsAuthResolved(true);
+        }
       });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (mounted) {
-        setUser(session?.user ?? null);
+      if (!mounted) return;
+      const nextUser = session?.user ?? null;
+      cachedAuthUser = nextUser;
+      cachedAuthResolved = true;
+      setUser(nextUser);
+      if (nextUser) {
+        setIsModalOpen(false);
       }
+      setIsAuthResolved(true);
     });
 
     return () => {
@@ -130,7 +188,9 @@ export function HeaderAuthMenu() {
       });
 
       if (error) {
-        setAuthError(error.message || 'Unable to start Google sign-in. Please try again.');
+        setAuthError(
+          error.message || 'Unable to start Google sign-in. Please try again.'
+        );
         setIsLoading(false);
       }
     } catch {
@@ -143,6 +203,8 @@ export function HeaderAuthMenu() {
     setIsMenuOpen(false);
     try {
       await supabase.auth.signOut();
+      cachedAuthUser = null;
+      cachedAuthResolved = true;
       setUser(null);
     } catch {
       // Ignore signout errors silently
@@ -155,35 +217,105 @@ export function HeaderAuthMenu() {
     user?.email?.split('@')[0] ||
     'Account';
 
+  const handleSubtitle = user?.email
+    ? `@${user.email.split('@')[0]}`
+    : 'Synced learner';
+
   const avatarInitial = displayName.trim().charAt(0).toUpperCase() || 'C';
 
   return (
     <>
       {user ? (
-        <div ref={menuRef} className="pointer-events-auto relative shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
-            aria-expanded={isMenuOpen}
-            aria-haspopup="menu"
-            className="inline-flex items-center gap-2 rounded-full bg-[#0B0D12]/85 hover:bg-[#131823] border border-white/20 px-3 py-1.5 text-xs sm:text-sm font-medium text-white backdrop-blur-md transition-all cursor-pointer"
-          >
-            <span className="w-6 h-6 rounded-full bg-sky-400/20 border border-sky-400/50 text-sky-200 text-xs font-semibold flex items-center justify-center">
-              {avatarInitial}
-            </span>
-            <span className="max-w-[110px] sm:max-w-[160px] truncate">{displayName}</span>
-            <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
-          </button>
+        <div
+          ref={menuRef}
+          className={`pointer-events-auto relative ${
+            isSidebar ? 'w-full' : 'shrink-0'
+          }`}
+        >
+          {isSidebar ? (
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-expanded={isMenuOpen}
+              aria-haspopup="menu"
+              className="w-full flex items-center justify-between gap-2.5 rounded-xl px-2 py-2 hover:bg-white/[0.06] transition-colors cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-9 h-9 rounded-full bg-white text-[#040406] text-xs font-bold flex items-center justify-center shrink-0">
+                  {avatarInitial}
+                </span>
+                <div className="min-w-0 leading-tight">
+                  <p className="text-[13px] font-semibold text-white truncate">
+                    {displayName}
+                  </p>
+                  <p className="text-[11px] text-[#8A909A] truncate mt-0.5">
+                    {handleSubtitle}
+                  </p>
+                </div>
+              </div>
+              <MoreVertical className="w-4 h-4 text-[#8A909A] shrink-0" />
+            </button>
+          ) : isAvatar ? (
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-expanded={isMenuOpen}
+              aria-haspopup="menu"
+              aria-label={`Account menu for ${displayName}`}
+              className="inline-flex items-center gap-1.5 rounded-full p-1 pr-2 hover:bg-white/[0.07] transition-colors cursor-pointer"
+            >
+              <span className="w-8 h-8 rounded-full bg-white text-[#040406] text-xs font-bold flex items-center justify-center ring-1 ring-white/35">
+                {avatarInitial}
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#8A909A]" />
+            </button>
+          ) : isCompact ? (
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-expanded={isMenuOpen}
+              aria-haspopup="menu"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0C0C11] hover:bg-[#15151C] border border-white/[0.12] px-2.5 py-1.5 text-xs font-medium text-white transition-colors cursor-pointer"
+            >
+              <span className="w-6 h-6 rounded-full bg-white text-[#040406] text-xs font-bold flex items-center justify-center">
+                {avatarInitial}
+              </span>
+              <span className="max-w-[110px] truncate">{displayName}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#8A909A]" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-expanded={isMenuOpen}
+              aria-haspopup="menu"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0C0C11] hover:bg-[#15151C] border border-white/[0.12] px-3 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer"
+            >
+              <span className="w-6 h-6 rounded-full bg-white text-[#040406] text-xs font-bold flex items-center justify-center">
+                {avatarInitial}
+              </span>
+              <span className="max-w-[110px] sm:max-w-[160px] truncate">
+                {displayName}
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#8A909A]" />
+            </button>
+          )}
 
           {isMenuOpen && (
             <div
               role="menu"
-              className="absolute right-0 mt-2 w-60 rounded-2xl border border-white/15 bg-[#0B0E15]/95 backdrop-blur-xl p-3 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 space-y-2.5"
+              className={`absolute ${
+                isSidebar
+                  ? 'left-0 bottom-full mb-2 w-full'
+                  : 'right-0 mt-2 w-60'
+              } rounded-xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] p-2 z-50 space-y-1.5`}
             >
-              <div className="px-2 py-1 border-b border-white/[0.08]">
-                <p className="text-xs font-semibold text-white truncate">{displayName}</p>
+              <div className="px-2.5 py-1.5 border-b border-white/[0.08]">
+                <p className="text-xs font-semibold truncate text-white">
+                  {displayName}
+                </p>
                 {user.email && (
-                  <p className="text-[11px] font-mono text-zinc-400 truncate mt-0.5">
+                  <p className="text-[11px] font-mono truncate mt-0.5 text-[#8A909A]">
                     {user.email}
                   </p>
                 )}
@@ -192,29 +324,81 @@ export function HeaderAuthMenu() {
                 type="button"
                 role="menuitem"
                 onClick={handleSignOut}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#D4D8DF] hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-3.5 h-3.5 text-[#8A909A]" />
                 <span>Sign out</span>
               </button>
             </div>
           )}
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            setAuthError(null);
-            setIsModalOpen(true);
-          }}
-          className="pointer-events-auto inline-flex items-center justify-center rounded-full bg-[#0B0D12]/80 hover:bg-[#141925] border border-white/20 hover:border-white/40 px-4 sm:px-5 py-2 text-xs sm:text-sm font-medium text-white backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.45)] transition-all cursor-pointer shrink-0"
-        >
-          Login
-        </button>
-      )}
+      ) : isAuthResolved ? (
+        isSidebar ? (
+          <button
+            type="button"
+            onClick={() => {
+              setAuthError(null);
+              setIsModalOpen(true);
+            }}
+            className="pointer-events-auto w-full flex items-center justify-between gap-2.5 rounded-xl bg-[#0C0C11] hover:bg-[#14141B] border border-white/[0.1] px-3 py-2.5 text-left transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-full bg-white/[0.08] border border-white/[0.16] text-white flex items-center justify-center shrink-0">
+                <LogIn className="w-4 h-4" />
+              </span>
+              <div className="min-w-0 leading-tight">
+                <p className="text-xs font-semibold text-white truncate">
+                  Sign in to sync
+                </p>
+                <p className="text-[11px] text-[#8A909A] truncate mt-0.5">
+                  Save progress &amp; streaks
+                </p>
+              </div>
+            </div>
+          </button>
+        ) : isAvatar ? (
+          <button
+            type="button"
+            onClick={() => {
+              setAuthError(null);
+              setIsModalOpen(true);
+            }}
+            title="Sign in to sync progress"
+            aria-label="Sign in"
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full p-1 pr-2 hover:bg-white/[0.07] transition-colors cursor-pointer shrink-0"
+          >
+            <span className="w-8 h-8 rounded-full bg-[#0C0C11] border border-white/[0.14] text-white flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+              <LogIn className="w-3.5 h-3.5 text-white" />
+            </span>
+            <ChevronDown className="w-3.5 h-3.5 text-[#8A909A]" />
+          </button>
+        ) : isCompact ? (
+          <button
+            type="button"
+            onClick={() => {
+              setAuthError(null);
+              setIsModalOpen(true);
+            }}
+            className="pointer-events-auto inline-flex items-center justify-center rounded-xl bg-white hover:bg-[#E4E7EC] px-3.5 py-1.5 text-xs font-semibold text-[#040406] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            Login
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setAuthError(null);
+              setIsModalOpen(true);
+            }}
+            className="pointer-events-auto inline-flex items-center justify-center rounded-full bg-white hover:bg-[#E4E7EC] px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-[#040406] transition-colors cursor-pointer shrink-0"
+          >
+            Login
+          </button>
+        )
+      ) : null}
 
-      {/* Login Modal */}
-      {isModalOpen && (
+      {/* Dark Login Modal */}
+      {!user && isModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
@@ -233,15 +417,15 @@ export function HeaderAuthMenu() {
           />
 
           {/* Modal Card */}
-          <div className="relative z-10 w-full max-w-sm rounded-3xl border border-white/[0.14] bg-[#0B0E15] p-6 sm:p-7 shadow-[0_24px_70px_rgba(0,0,0,0.9)] space-y-6">
+          <div className="relative z-10 w-full max-w-sm rounded-2xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-6">
             <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <BrandMark className="w-8 h-8 shrink-0" />
+              <div className="flex items-center gap-3.5">
+                <BrandMark className="w-9 h-9 shrink-0" />
                 <div className="flex flex-col leading-tight">
                   <span className="text-base font-bold tracking-tight text-white">
                     CodexBase
                   </span>
-                  <span className="text-[10px] font-mono tracking-wide text-zinc-400">
+                  <span className="text-[10px] font-mono tracking-wide text-[#8A909A]">
                     Built by Kollabrix
                   </span>
                 </div>
@@ -254,7 +438,7 @@ export function HeaderAuthMenu() {
                   setIsModalOpen(false);
                   setAuthError(null);
                 }}
-                className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[#14141B] hover:bg-[#1C1C25] border border-white/[0.1] text-[#8A909A] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -267,15 +451,16 @@ export function HeaderAuthMenu() {
               >
                 Welcome to CodexBase
               </h2>
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                Sign in with Google to save your track progress and continue seamlessly across web and mobile.
+              <p className="text-sm leading-relaxed text-[#8A909A]">
+                Sign in with Google to save your track progress and continue
+                seamlessly across web and mobile.
               </p>
             </div>
 
             {authError && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200 leading-relaxed"
+                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200 leading-relaxed"
               >
                 {authError}
               </div>
@@ -285,7 +470,7 @@ export function HeaderAuthMenu() {
               type="button"
               disabled={isLoading}
               onClick={handleGoogleSignIn}
-              className="w-full min-h-[46px] rounded-full bg-white hover:bg-zinc-100 disabled:opacity-70 text-[#050608] font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 shadow-[0_8px_28px_rgba(255,255,255,0.12)] transition-all cursor-pointer"
+              className="w-full min-h-[46px] rounded-xl bg-white hover:bg-[#E4E7EC] disabled:opacity-70 text-[#040406] font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-[0_8px_22px_rgba(255,255,255,0.12)]"
             >
               {isLoading ? (
                 <>
@@ -300,7 +485,7 @@ export function HeaderAuthMenu() {
               )}
             </button>
 
-            <p className="text-center text-[11px] font-mono text-zinc-400">
+            <p className="text-center text-[11px] font-mono text-[#8A909A]">
               Secured by Kollabrix Auth
             </p>
           </div>
