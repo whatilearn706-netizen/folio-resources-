@@ -1056,198 +1056,23 @@ export function BeginnerHubClient() {
           aria-label="Learning Studio Workspace"
           className="flex-1 min-w-0 min-h-0 lg:h-full bg-[#060609] lg:border lg:border-white/[0.09] lg:rounded-2xl flex flex-col relative overflow-hidden lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
         >
-          {/* Compact Raven Top Bar: Left Go Back + Title | Right Pill Search + Companion Toggle + Avatar */}
-          <div className="shrink-0 h-16 px-4 sm:px-6 lg:px-7 border-b border-white/[0.08] bg-[#07070B]/95 backdrop-blur-md flex items-center justify-between gap-3 sm:gap-5 z-20">
-            {/* Left Cluster: Circular Go Back Button + Clean Page / Track Heading */}
-            <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={handleNavBack}
-                disabled={!canGoBack}
-                title={canGoBack ? 'Go back' : 'No previous view'}
-                aria-label="Go back"
-                className={`hidden lg:inline-flex w-9 h-9 rounded-full border items-center justify-center transition-colors shrink-0 ${
-                  canGoBack
-                    ? 'bg-[#0C0C11] border-white/[0.12] text-[#D4D8DF] hover:text-white hover:bg-[#15151C] hover:border-white/25 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
-                    : 'bg-[#08080B] border-white/[0.06] text-[#3E434D] cursor-not-allowed'
-                }`}
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-
-              <h1 className="text-lg sm:text-[21px] font-bold tracking-tight text-white truncate">
-                {isDashboardActive
-                  ? 'Growth & Planner'
-                  : activeMeta
-                    ? activeMeta.name
-                    : 'Dashboard'}
-              </h1>
-            </div>
-
-            {/* Right Cluster: Pill Search Bar + Circular Companion Toggle + Circular Avatar */}
-            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-              <div
-                ref={searchBoxRef}
-                className="hidden sm:block relative w-56 md:w-64 lg:w-72"
-              >
-                <div className="relative flex items-center">
-                  <input
-                    type="text"
-                    value={globalSearch}
-                    onFocus={() => setSearchFocused(true)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape') {
-                        setGlobalSearch('');
-                        setSearchFocused(false);
-                      }
-                    }}
-                    onChange={(e) => {
-                      setGlobalSearch(e.target.value);
-                      setSearchFocused(true);
-                    }}
-                    placeholder="Search chapters, notes..."
-                    aria-label="Search chapters and study notes"
-                    className="w-full h-10 rounded-full bg-[#0C0C11] hover:bg-[#13131A] focus:bg-[#13131A] border border-white/[0.1] focus:border-white/35 pl-4 pr-10 text-xs sm:text-[13px] font-medium text-white placeholder:text-[#7A808B] focus:outline-none transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
-                  />
-                  {globalSearch ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setGlobalSearch('');
-                        setSearchFocused(false);
-                      }}
-                      aria-label="Clear search"
-                      className="absolute right-3.5 text-[#8A909A] hover:text-white cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <Search className="w-4 h-4 text-[#8A909A] absolute right-3.5 pointer-events-none" />
-                  )}
-                </div>
-
-                {/* Instant Search Results Popover */}
-                {searchFocused && globalSearch.trim().length > 0 && (
-                  <div className="absolute right-0 top-full mt-2 w-80 max-w-[90vw] rounded-2xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] p-1.5 z-50 max-h-80 overflow-y-auto no-scrollbar">
-                    {searchResults.length === 0 ? (
-                      <p className="px-3 py-4 text-xs text-[#8A909A] text-center">
-                        No chapters or notes matched &ldquo;{globalSearch}&rdquo;
-                      </p>
-                    ) : (
-                      <div className="divide-y divide-white/[0.06]">
-                        {searchResults.map((mod) => {
-                          const trackMeta = getCourseTrackMeta(mod.language);
-                          return (
-                            <button
-                              key={mod.id}
-                              type="button"
-                              onClick={() => {
-                                handleSelectLanguage(
-                                  mod.language,
-                                  'chapters',
-                                  mod.id
-                                );
-                                setSearchFocused(false);
-                                setGlobalSearch('');
-                              }}
-                              className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.06] flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <TechLogo
-                                  id={trackMeta.logo}
-                                  className="w-6 h-6 shrink-0"
-                                />
-                                <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-white truncate">
-                                    {mod.indexLabel}. {mod.title}
-                                  </p>
-                                  <p className="text-[11px] text-[#8A909A] truncate">
-                                    {trackMeta.name} · {mod.subTopics.length}{' '}
-                                    lessons
-                                  </p>
-                                </div>
-                              </div>
-                              <span className="text-[11px] font-medium text-[#8A909A] tabular-nums shrink-0">
-                                {mod.estimatedMinutes}m
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (
-                    typeof window !== 'undefined' &&
-                    window.innerWidth < 1024
-                  ) {
-                    setMobileCompanionOpen((p) => !p);
-                  } else {
-                    setRightPanelOpen((p) => !p);
-                  }
-                }}
-                title="Toggle right companion panel"
-                aria-label="Toggle right companion panel"
-                aria-pressed={rightPanelOpen || mobileCompanionOpen}
-                className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
-                  rightPanelOpen || mobileCompanionOpen
-                    ? 'bg-white/[0.12] border-white/35 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
-                    : 'bg-[#0C0C11] border-white/[0.1] text-[#8A909A] hover:text-white hover:bg-[#15151C] hover:border-white/25'
-                }`}
-              >
-                <PanelRight className="w-4 h-4" />
-              </button>
-
-              <div className="hidden lg:block shrink-0">
-                <HeaderAuthMenu variant="avatar-dark" />
-              </div>
-            </div>
+          {/* Minimal Back-Only Control (Desktop lg+) */}
+          <div className="hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-1 items-center z-20">
+            <button
+              type="button"
+              onClick={handleNavBack}
+              disabled={!canGoBack}
+              title={canGoBack ? 'Go back' : 'No previous view'}
+              aria-label="Go back"
+              className={`inline-flex w-9 h-9 rounded-full border items-center justify-center transition-colors shrink-0 ${
+                canGoBack
+                  ? 'bg-[#0C0C11] border-white/[0.12] text-[#D4D8DF] hover:text-white hover:bg-[#15151C] hover:border-white/25 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                  : 'bg-[#08080B] border-white/[0.06] text-[#3E434D] cursor-not-allowed'
+              }`}
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
           </div>
-
-          {/* Full-Width Horizontal Workflow Tabs Strip */}
-          {!isDashboardActive && (
-            <div className="shrink-0 px-4 sm:px-6 lg:px-7 border-b border-white/[0.08] bg-[#060609]">
-              <nav
-                aria-label="Learning workflow sections"
-                className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar w-full"
-              >
-                {SEQUENTIAL_STEPS.map((step) => {
-                  const Icon = step.icon;
-                  const active = highlightedHeaderTab === step.id;
-                  return (
-                    <button
-                      key={step.id}
-                      type="button"
-                      onClick={() => handleSwitchSection(step.id)}
-                      className={`relative shrink-0 py-3 inline-flex items-center gap-2 text-xs sm:text-[13.5px] transition-colors cursor-pointer whitespace-nowrap ${
-                        active
-                          ? 'font-semibold text-white'
-                          : 'font-medium text-[#8A909A] hover:text-white'
-                      }`}
-                    >
-                      <Icon
-                        className={`w-3.5 h-3.5 ${
-                          active ? 'text-white' : 'text-[#8A909A]'
-                        }`}
-                      />
-                      <span>{step.label}</span>
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.45)]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-          )}
 
           {/* Full-Width Independent Scrollable Raven Workspace Content */}
           <div
