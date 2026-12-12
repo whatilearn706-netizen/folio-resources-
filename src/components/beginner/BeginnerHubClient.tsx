@@ -19,6 +19,8 @@ import {
   LayoutGrid,
   Menu,
   PanelRight,
+  PanelRightClose,
+  PanelRightOpen,
   PlayCircle,
   Search,
   Terminal,
@@ -1083,178 +1085,209 @@ export function BeginnerHubClient() {
                 'radial-gradient(ellipse 75% 320px at 50% 0%, rgba(255,255,255,0.038) 0%, rgba(5,5,8,0) 70%)',
             }}
           >
-            <div className="w-full">
-              {!selectedLanguage || !activeMeta ? (
-                <LanguagePickerStage
-                  completedCheckpoints={state.completedCheckpoints}
-                  solvedProblems={state.solvedProblems}
-                  onSelectLanguage={handleSelectLanguage}
+            <div className="w-full space-y-6">
+              {showFoundationHero && activeMeta && activeCompanionModule && (
+                <BeginnerFoundationHero
+                  meta={activeMeta}
+                  totalChapters={trackHeroStats.totalChapters}
+                  completedChapters={
+                    selectedLanguage
+                      ? (trackProgressMap[selectedLanguage]?.done ?? 0)
+                      : 0
+                  }
                 />
-              ) : (
-                <>
-                  {showFoundationHero && activeCompanionModule && (
-                    <BeginnerFoundationHero
-                      meta={activeMeta}
-                      starterCode={activeCompanionModule.starterCode}
-                      activeModuleId={activeCompanionModule.id}
-                      activeModuleIndex={activeCompanionModule.indexLabel}
-                      activeModuleTitle={activeCompanionModule.title}
-                      totalChapters={trackHeroStats.totalChapters}
-                      completedChapters={
-                        trackProgressMap[selectedLanguage]?.done ?? 0
-                      }
-                      totalNotes={trackHeroStats.totalNotes}
-                      totalLabs={trackHeroStats.totalLabs}
-                      onOpenCompiler={handleOpenCompilerWithStarter}
-                      onWatchVideo={handleOpenVideosForModule}
-                      onOpenChapter={handleOpenFullChapter}
-                    />
+              )}
+
+              {/* Parallel Workspace Row: Chapters / Stage (Left) + Collapsible Outline / Companion (Right) */}
+              <div className="flex flex-col lg:flex-row lg:items-start gap-6">
+                <div className="flex-1 min-w-0">
+                  {!rightPanelOpen && (
+                    <div className="hidden lg:flex justify-end mb-3">
+                      <button
+                        type="button"
+                        onClick={() => setRightPanelOpen(true)}
+                        aria-label="Expand right panel"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#0C0C11] hover:bg-[#15151C] border border-white/[0.12] hover:border-white/25 px-3.5 py-1.5 text-xs font-semibold text-[#D4D8DF] hover:text-white transition-colors cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                      >
+                        <PanelRightOpen className="w-3.5 h-3.5" />
+                        <span>
+                          {!selectedLanguage
+                            ? 'Expand Planner'
+                            : 'Expand Outline'}
+                        </span>
+                      </button>
+                    </div>
                   )}
 
-                  {/* Active Section Stage */}
-                  <div className={showFoundationHero ? 'mt-8' : ''}>
-                    {activeSection === 'chapters' ? (
-                      <BeginnerChaptersSequence
-                        language={selectedLanguage}
-                        selectedModuleId={selectedModuleId}
+                  {!selectedLanguage || !activeMeta ? (
+                    <LanguagePickerStage
+                      completedCheckpoints={state.completedCheckpoints}
+                      solvedProblems={state.solvedProblems}
+                      onSelectLanguage={handleSelectLanguage}
+                    />
+                  ) : (
+                    <div>
+                      {activeSection === 'chapters' ? (
+                        <BeginnerChaptersSequence
+                          language={selectedLanguage}
+                          selectedModuleId={selectedModuleId}
+                          selectedSubTopicId={selectedSubTopicId}
+                          reviewedSubTopics={reviewedSubTopics}
+                          fullViewModuleId={fullViewModuleId}
+                          onSelectModule={handleSelectModule}
+                          onSelectSubTopic={(subId) => {
+                            setSelectedSubTopicId(subId);
+                            setRightPanelOpen(true);
+                          }}
+                          onOpenFullChapter={handleOpenFullChapter}
+                          onCloseFullChapter={handleCloseFullChapter}
+                          completedCheckpoints={state.completedCheckpoints}
+                          solvedProblems={state.solvedProblems}
+                          onCompleteCheckpoint={store.markCheckpointComplete}
+                          onOpenVideos={handleOpenVideosForModule}
+                          onOpenCompiler={handleOpenCompilerWithStarter}
+                          onOpenProblem={handleOpenPracticeProblem}
+                        />
+                      ) : activeSection === 'videos' ? (
+                        <BeginnerVideosView
+                          language={selectedLanguage}
+                          selectedModuleId={selectedModuleId}
+                          onSelectLanguage={(lang) =>
+                            handleSelectLanguage(lang, 'videos')
+                          }
+                          onSelectModule={setSelectedModuleId}
+                          completedCheckpoints={state.completedCheckpoints}
+                          onCompleteCheckpoint={store.markCheckpointComplete}
+                          onOpenNotes={handleOpenNotesForModule}
+                        />
+                      ) : activeSection === 'notes' ? (
+                        <BeginnerNotesView
+                          language={selectedLanguage}
+                          selectedModuleId={selectedModuleId}
+                          onSelectModule={setSelectedModuleId}
+                          onTryInCompiler={handleOpenCompilerWithStarter}
+                        />
+                      ) : activeSection === 'compiler' ? (
+                        <BeginnerCompilerStudio
+                          language={selectedLanguage}
+                          snippets={state.savedSnippets}
+                          incomingDraft={incomingDraft}
+                          onSaveSnippet={store.saveSnippet}
+                          onDeleteSnippet={store.deleteSnippet}
+                          onRunRecorded={() => store.bumpTodayActivity(1)}
+                        />
+                      ) : activeSection === 'practice' ? (
+                        <BeginnerPracticeHub
+                          language={selectedLanguage}
+                          selectedProblemId={selectedProblemId}
+                          onSelectProblem={setSelectedProblemId}
+                          solvedProblems={state.solvedProblems}
+                          solvedExternal={state.solvedExternal}
+                          completedCheckpoints={state.completedCheckpoints}
+                          onProblemSolved={store.markProblemSolved}
+                          onToggleExternalSolved={store.toggleExternalSolved}
+                          onCompleteCheckpoint={store.markCheckpointComplete}
+                          onSelectLanguage={(lang) =>
+                            handleSelectLanguage(lang, 'practice')
+                          }
+                        />
+                      ) : (
+                        <BeginnerGrowthPlanner
+                          language={
+                            selectedLanguage === 'java' ||
+                            selectedLanguage === 'python'
+                              ? selectedLanguage
+                              : 'python'
+                          }
+                          currentStreak={currentStreak}
+                          dailyStudyTime={state.dailyStudyTime}
+                          completedCheckpoints={state.completedCheckpoints}
+                          solvedProblems={state.solvedProblems}
+                          savedFilesCount={langSnippetsCount}
+                          activityByDate={state.activityByDate}
+                          plannerItems={state.plannerItems}
+                          onChangeDailyStudyTime={store.setDailyStudyTime}
+                          onAddPlannerItem={store.addPlannerItem}
+                          onUpdatePlannerItem={store.updatePlannerItem}
+                          onTogglePlannerItem={store.togglePlannerItem}
+                          onDeletePlannerItem={store.deletePlannerItem}
+                          onGenerateSpacedRecall={store.generateSpacedRecall}
+                          onOpenTopic={handleOpenChapterFromPlanner}
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Parallel Right Companion Panel (shifted down beside Chapters with Collapse button) */}
+                {rightPanelOpen && (
+                  <aside
+                    aria-label={
+                      !selectedLanguage
+                        ? 'Planner and growth panel'
+                        : 'Chapter sub-topics and concept study panel'
+                    }
+                    className="hidden lg:flex lg:flex-col w-[clamp(300px,24vw,390px)] shrink-0 bg-[#08080C] border border-white/[0.09] rounded-2xl overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7.5rem)]"
+                  >
+                    <div className="shrink-0 px-3.5 py-2 border-b border-white/[0.07] bg-[#0A0A0F] flex items-center justify-between">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8A909A]">
+                        {!selectedLanguage
+                          ? 'Planner & Growth'
+                          : 'Chapter Outline'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setRightPanelOpen(false)}
+                        aria-label="Collapse right panel"
+                        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium text-[#9DA3AE] hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer"
+                      >
+                        <PanelRightClose className="w-3.5 h-3.5" />
+                        <span>Collapse</span>
+                      </button>
+                    </div>
+                    <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+                      <BeginnerRightCompanion
+                        mode={!selectedLanguage ? 'planner-growth' : 'chapter'}
+                        language={companionLang}
+                        activeModule={activeCompanionModule}
                         selectedSubTopicId={selectedSubTopicId}
                         reviewedSubTopics={reviewedSubTopics}
-                        fullViewModuleId={fullViewModuleId}
-                        onSelectModule={handleSelectModule}
-                        onSelectSubTopic={(subId) => {
-                          setSelectedSubTopicId(subId);
-                          setRightPanelOpen(true);
+                        onSelectSubTopic={setSelectedSubTopicId}
+                        onToggleSubTopicReviewed={handleToggleSubTopicReviewed}
+                        onMarkSubTopicsReviewed={handleMarkSubTopicsReviewed}
+                        onOpenFullChapter={(modId) => {
+                          if (!selectedLanguage) {
+                            handleSelectLanguage(
+                              companionLang,
+                              'chapters',
+                              modId,
+                              modId
+                            );
+                          } else {
+                            handleOpenFullChapter(modId);
+                            setActiveSection('chapters');
+                          }
                         }}
-                        onOpenFullChapter={handleOpenFullChapter}
-                        onCloseFullChapter={handleCloseFullChapter}
-                        completedCheckpoints={state.completedCheckpoints}
-                        solvedProblems={state.solvedProblems}
-                        onCompleteCheckpoint={store.markCheckpointComplete}
-                        onOpenVideos={handleOpenVideosForModule}
-                        onOpenCompiler={handleOpenCompilerWithStarter}
-                        onOpenProblem={handleOpenPracticeProblem}
-                      />
-                    ) : activeSection === 'videos' ? (
-                      <BeginnerVideosView
-                        language={selectedLanguage}
-                        selectedModuleId={selectedModuleId}
-                        onSelectLanguage={(lang) =>
-                          handleSelectLanguage(lang, 'videos')
-                        }
-                        onSelectModule={setSelectedModuleId}
                         completedCheckpoints={state.completedCheckpoints}
                         onCompleteCheckpoint={store.markCheckpointComplete}
-                        onOpenNotes={handleOpenNotesForModule}
-                      />
-                    ) : activeSection === 'notes' ? (
-                      <BeginnerNotesView
-                        language={selectedLanguage}
-                        selectedModuleId={selectedModuleId}
-                        onSelectModule={setSelectedModuleId}
-                        onTryInCompiler={handleOpenCompilerWithStarter}
-                      />
-                    ) : activeSection === 'compiler' ? (
-                      <BeginnerCompilerStudio
-                        language={selectedLanguage}
-                        snippets={state.savedSnippets}
-                        incomingDraft={incomingDraft}
-                        onSaveSnippet={store.saveSnippet}
-                        onDeleteSnippet={store.deleteSnippet}
-                        onRunRecorded={() => store.bumpTodayActivity(1)}
-                      />
-                    ) : activeSection === 'practice' ? (
-                      <BeginnerPracticeHub
-                        language={selectedLanguage}
-                        selectedProblemId={selectedProblemId}
-                        onSelectProblem={setSelectedProblemId}
-                        solvedProblems={state.solvedProblems}
-                        solvedExternal={state.solvedExternal}
-                        completedCheckpoints={state.completedCheckpoints}
-                        onProblemSolved={store.markProblemSolved}
-                        onToggleExternalSolved={store.toggleExternalSolved}
-                        onCompleteCheckpoint={store.markCheckpointComplete}
-                        onSelectLanguage={(lang) =>
-                          handleSelectLanguage(lang, 'practice')
-                        }
-                      />
-                    ) : (
-                      <BeginnerGrowthPlanner
-                        language={
-                          selectedLanguage === 'java' ||
-                          selectedLanguage === 'python'
-                            ? selectedLanguage
-                            : 'python'
-                        }
                         currentStreak={currentStreak}
                         dailyStudyTime={state.dailyStudyTime}
-                        completedCheckpoints={state.completedCheckpoints}
                         solvedProblems={state.solvedProblems}
-                        savedFilesCount={langSnippetsCount}
                         activityByDate={state.activityByDate}
                         plannerItems={state.plannerItems}
-                        onChangeDailyStudyTime={store.setDailyStudyTime}
-                        onAddPlannerItem={store.addPlannerItem}
-                        onUpdatePlannerItem={store.updatePlannerItem}
                         onTogglePlannerItem={store.togglePlannerItem}
-                        onDeletePlannerItem={store.deletePlannerItem}
-                        onGenerateSpacedRecall={store.generateSpacedRecall}
-                        onOpenTopic={handleOpenChapterFromPlanner}
+                        onAddPlannerItem={store.addPlannerItem}
+                        onOpenPlannerSection={(lang) =>
+                          handleSelectLanguage(lang || 'python', 'planner')
+                        }
                       />
-                    )}
-                  </div>
-                </>
-              )}
+                    </div>
+                  </aside>
+                )}
+              </div>
             </div>
           </div>
         </section>
-
-        {/* COLUMN 3: PROPORTIONAL RIGHT GLOSSY RAVEN COMPANION PANEL (Desktop lg+) */}
-        {rightPanelOpen && (
-          <aside
-            aria-label={
-              !selectedLanguage
-                ? 'Planner and growth panel'
-                : 'Chapter sub-topics and concept study panel'
-            }
-            className="hidden lg:flex lg:flex-col w-[clamp(290px,23vw,400px)] shrink-0 h-full bg-[#08080C] border border-white/[0.09] rounded-2xl overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
-          >
-            <BeginnerRightCompanion
-              mode={!selectedLanguage ? 'planner-growth' : 'chapter'}
-              language={companionLang}
-              activeModule={activeCompanionModule}
-              selectedSubTopicId={selectedSubTopicId}
-              reviewedSubTopics={reviewedSubTopics}
-              onSelectSubTopic={setSelectedSubTopicId}
-              onToggleSubTopicReviewed={handleToggleSubTopicReviewed}
-              onMarkSubTopicsReviewed={handleMarkSubTopicsReviewed}
-              onOpenFullChapter={(modId) => {
-                if (!selectedLanguage) {
-                  handleSelectLanguage(
-                    companionLang,
-                    'chapters',
-                    modId,
-                    modId
-                  );
-                } else {
-                  handleOpenFullChapter(modId);
-                  setActiveSection('chapters');
-                }
-              }}
-              completedCheckpoints={state.completedCheckpoints}
-              onCompleteCheckpoint={store.markCheckpointComplete}
-              currentStreak={currentStreak}
-              dailyStudyTime={state.dailyStudyTime}
-              solvedProblems={state.solvedProblems}
-              activityByDate={state.activityByDate}
-              plannerItems={state.plannerItems}
-              onTogglePlannerItem={store.togglePlannerItem}
-              onAddPlannerItem={store.addPlannerItem}
-              onOpenPlannerSection={(lang) =>
-                handleSelectLanguage(lang || 'python', 'planner')
-              }
-            />
-          </aside>
-        )}
 
         {/* MOBILE / TABLET SLIDE-OVER LEFT NAVIGATION DRAWER (< lg) */}
         {mobileNavOpen && (
