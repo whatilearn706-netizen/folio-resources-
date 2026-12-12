@@ -43,7 +43,7 @@ export function BeginnerFoundationHero({
     <ScrollReveal distancePx={12}>
       <section
         aria-label={`${meta.name} Foundation overview`}
-        className="relative w-full rounded-[24px] bg-[#0A0A0E] border border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.09)] overflow-hidden"
+        className="relative w-full rounded-[24px] bg-transparent overflow-hidden"
       >
         {/* Subtle Per-Track Editorial Ambient Glow */}
         <div
