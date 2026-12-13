@@ -128,25 +128,9 @@ export function BeginnerChaptersSequence({
     <div className="space-y-6">
       {/* ORDERED CHAPTER SEQUENCE */}
       <section aria-label="Ordered chapter sequence" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h2 className="text-lg sm:text-xl font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
-              Chapters
-            </h2>
-            <span className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
-              {completedChapters}/{modules.length} completed · {totalNotes} notes
-              {totalProblems > 0 ? ` · ${totalProblems} labs` : ''}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setExpandAllChapters((prev) => !prev)}
-            className="text-xs font-semibold text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
-          >
-            {expandAllChapters ? 'Collapse Others' : 'Expand All Chapters'}
-          </button>
-        </div>
+        <h2 className="text-lg sm:text-xl font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
+          Chapters
+        </h2>
 
         <div className="space-y-3.5">
           {modules.map((mod, idx) => {
@@ -161,15 +145,15 @@ export function BeginnerChaptersSequence({
             ).length;
 
             const cardStateClasses = selected
-              ? 'bg-[rgb(var(--cb-card-rgb))] border-[rgba(var(--cb-ink-rgb),0.5)] ring-1 ring-[rgba(var(--cb-ink-rgb),0.2)]'
+              ? 'bg-[rgba(var(--cb-card-rgb),0.7)]'
               : modCpDone
-              ? 'bg-[rgba(var(--cb-accent-rgb),0.15)] border-[rgba(var(--cb-accent-rgb),0.45)] hover:border-[rgba(var(--cb-ink-rgb),0.4)]'
-              : 'bg-[rgb(var(--cb-card-rgb))] border-[rgb(var(--cb-elevated-rgb))] hover:border-[rgb(var(--cb-elevated-rgb))]';
+              ? 'bg-[rgba(var(--cb-accent-rgb),0.14)] hover:bg-[rgba(var(--cb-accent-rgb),0.2)]'
+              : 'bg-[rgba(var(--cb-card-rgb),0.4)] hover:bg-[rgba(var(--cb-card-rgb),0.65)]';
 
             return (
               <ScrollReveal key={mod.id} delayMs={idx * 35} distancePx={10}>
                 <article
-                  className={`rounded-2xl border transition-colors ${cardStateClasses}`}
+                  className={`rounded-2xl transition-colors ${cardStateClasses}`}
                 >
                   {/* Chapter Header Bar */}
                   <div

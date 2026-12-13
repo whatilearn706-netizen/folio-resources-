@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   Code2,
   FileText,
+  LayoutDashboard,
   LayoutGrid,
   Menu,
   PanelRight,
@@ -478,12 +479,13 @@ export function BeginnerHubClient() {
 
   const handleBackToOverview = () => {
     setSelectedLanguage(null);
+    setActiveSection('chapters');
     setFullViewModuleId(null);
     setMobileNavOpen(false);
     mainScrollRef.current?.scrollTo({ top: 0 });
     pushNavSnapshot({
       language: null,
-      section: activeSection,
+      section: 'chapters',
       moduleId: '',
       fullViewModuleId: null,
     });
@@ -909,7 +911,7 @@ export function BeginnerHubClient() {
     <AppShell overlayHeader={false} hideHeader hideFooter>
       <div
         style={studioThemeVars}
-        className="min-h-[100dvh] lg:h-[100dvh] lg:w-screen lg:overflow-hidden w-full bg-[rgb(var(--cb-canvas-rgb))] text-[rgb(var(--cb-ink-rgb))] flex flex-col lg:flex-row lg:p-2 lg:gap-2 relative selection:bg-[rgba(var(--cb-accent-bright-rgb),0.24)] selection:text-[rgb(var(--cb-ink-rgb))] antialiased transition-colors duration-700 ease-out"
+        className="min-h-[100dvh] lg:h-[100dvh] lg:w-screen lg:overflow-hidden w-full bg-[rgb(var(--cb-canvas-rgb))] text-[rgb(var(--cb-ink-rgb))] flex flex-col lg:flex-row lg:p-0 lg:gap-0 relative selection:bg-[rgba(var(--cb-accent-bright-rgb),0.24)] selection:text-[rgb(var(--cb-ink-rgb))] antialiased transition-colors duration-700 ease-out"
       >
         {/* MOBILE / TABLET TOP BAR (< lg) */}
         <header className="lg:hidden sticky top-0 z-30 h-14 px-4 bg-[rgba(var(--cb-canvas-rgb),0.95)] backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
@@ -965,10 +967,10 @@ export function BeginnerHubClient() {
         {/* COLUMN 1: SLIM VERTICAL RAVEN ICON RAIL (Desktop lg+) */}
         <aside
           aria-label="CodexBase Learning Studio Navigation"
-          className="hidden lg:flex lg:w-[72px] shrink-0 bg-[rgb(var(--cb-surface-rgb))] rounded-2xl h-full flex-col items-center justify-between py-3 px-2 select-none z-30 overflow-hidden"
+          className="hidden lg:flex lg:w-[72px] shrink-0 bg-[rgb(var(--cb-surface-rgb))] lg:border-r lg:border-[rgba(var(--cb-ink-rgb),0.1)] h-full flex-col items-center justify-between py-3 px-2 select-none z-30 overflow-hidden"
         >
           {/* Top Brand Mark */}
-          <div className="shrink-0 flex flex-col items-center gap-2.5 w-full">
+          <div className="shrink-0 flex flex-col items-center gap-2 w-full">
             <Link
               href="/"
               aria-label="CodexBase Homepage"
@@ -976,11 +978,10 @@ export function BeginnerHubClient() {
               onMouseLeave={hideRailTooltip}
               onFocus={(e) => showRailTooltip(e, 'CodexBase', 'Home')}
               onBlur={hideRailTooltip}
-              className="w-11 h-11 rounded-2xl flex items-center justify-center hover:bg-[rgb(var(--cb-elevated-rgb))] border border-transparent hover:border-[rgba(var(--cb-accent-rgb),0.25)] transition-colors"
+              className="flex items-center justify-center transition-transform duration-200 hover:scale-105"
             >
-              <BrandMark className="w-7 h-7" />
+              <BrandMark className="w-11 h-11" />
             </Link>
-            <div className="w-7 h-px bg-[rgba(var(--cb-accent-rgb),0.2)]" />
           </div>
 
           {/* Center Vertical Stack: All + Every Programming Language */}
@@ -1108,7 +1109,7 @@ export function BeginnerHubClient() {
         {/* COLUMN 2: FLUID CENTRAL GLOSSY RAVEN WORKSPACE PANEL */}
         <section
           aria-label="Learning Studio Workspace"
-          className="flex-1 min-w-0 min-h-0 lg:h-full bg-[rgb(var(--cb-surface-rgb))] lg:rounded-2xl flex flex-col relative overflow-hidden"
+          className="flex-1 min-w-0 min-h-0 lg:h-full bg-[rgb(var(--cb-surface-rgb))] flex flex-col relative overflow-hidden"
         >
           {/* Full-Height Silk Aurora Wash + Dual-Harmonic Mesh + Tinted Constellation (Zero Hard Cutoff) */}
           <div
@@ -1194,29 +1195,44 @@ export function BeginnerHubClient() {
             ))}
           </div>
 
-          {/* Top Bar Above Foundation Banner: Back (Left) | Pill Workflow Tabs (Center) | Search Icon (Right) */}
+          {/* Top Bar Above Foundation Banner: Back / Dashboard (Left) | Pill Workflow Tabs (Center) | Search Icon (Right) */}
           <div className="hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-1 bg-transparent items-center justify-between gap-4 z-30 relative">
-            <button
-              type="button"
-              onClick={handleNavBack}
-              disabled={!canGoBack}
-              title={canGoBack ? 'Go back' : 'No previous view'}
-              aria-label="Go back"
-              className={`inline-flex w-9 h-9 rounded-full border items-center justify-center transition-colors shrink-0 ${
-                canGoBack
-                  ? 'bg-[rgb(var(--cb-card-rgb))] border-[rgba(var(--cb-accent-rgb),0.25)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] hover:border-[rgba(var(--cb-accent-rgb),0.55)] cursor-pointer shadow-[inset_0_1px_0_rgba(239,217,202,0.08)]'
-                  : 'bg-[rgb(var(--cb-surface-rgb))] border-[rgba(var(--cb-accent-rgb),0.15)] text-[rgb(var(--cb-ink-dim-rgb))] cursor-not-allowed'
-              }`}
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              {(canGoBack || selectedLanguage || isDashboardActive) && (
+                <button
+                  type="button"
+                  onClick={handleNavBack}
+                  disabled={!canGoBack}
+                  title={canGoBack ? 'Go back' : 'No previous view'}
+                  aria-label="Go back"
+                  className={`inline-flex w-11 h-11 rounded-full items-center justify-center transition-colors shrink-0 ${
+                    canGoBack
+                      ? 'bg-transparent text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.08)] cursor-pointer'
+                      : 'bg-transparent text-[rgb(var(--cb-ink-dim-rgb))] cursor-not-allowed'
+                  }`}
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
+
+              {!selectedLanguage && !isDashboardActive && (
+                <button
+                  type="button"
+                  onClick={() => handleSwitchSection('planner')}
+                  className="inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.08)] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <LayoutDashboard className="w-4 h-4 text-[rgb(var(--cb-accent-bright-rgb))]" />
+                  <span>Dashboard</span>
+                </button>
+              )}
+            </div>
 
             {!isDashboardActive && selectedLanguage ? (
               <div className="flex-1 flex items-center justify-center min-w-0">
                 <nav
                   ref={pillNavRef}
                   aria-label="Learning workflow sections"
-                  className="relative inline-flex items-center gap-1 rounded-full bg-[rgba(var(--cb-card-rgb),0.85)] border border-[rgba(var(--cb-accent-rgb),0.2)] p-1 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(239,217,202,0.06)]"
+                  className="relative inline-flex items-center gap-1 rounded-full bg-[rgba(var(--cb-card-rgb),0.55)] p-1 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.45)]"
                 >
                   {pillIndicator && (
                     <span
@@ -1225,7 +1241,7 @@ export function BeginnerHubClient() {
                         transform: `translate3d(${pillIndicator.left}px, 0, 0)`,
                         width: `${pillIndicator.width}px`,
                       }}
-                      className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] bg-gradient-to-b from-[rgba(var(--cb-accent-bright-rgb),0.25)] via-[rgba(var(--cb-accent-rgb),0.2)] to-[rgba(var(--cb-elevated-rgb),0.85)] border border-[rgba(var(--cb-accent-rgb),0.55)] shadow-[0_4px_18px_rgba(14,11,4,0.55),inset_0_1px_0_rgba(239,217,202,0.22)]"
+                      className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] bg-gradient-to-b from-[rgba(var(--cb-accent-bright-rgb),0.25)] via-[rgba(var(--cb-accent-rgb),0.2)] to-[rgba(var(--cb-elevated-rgb),0.85)] shadow-[0_4px_18px_rgba(14,11,4,0.45)]"
                     />
                   )}
                   {SEQUENTIAL_STEPS.map((step) => {
@@ -1264,10 +1280,10 @@ export function BeginnerHubClient() {
 
             <div ref={searchBoxRef} className="relative shrink-0 flex items-center justify-end">
               <div
-                className={`h-9 rounded-full border flex items-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${
+                className={`h-10 rounded-full flex items-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${
                   searchFocused
-                    ? 'w-64 xl:w-72 bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)] pl-3 pr-2 shadow-[inset_0_1px_0_rgba(239,217,202,0.12),0_10px_28px_rgba(0,0,0,0.5)]'
-                    : 'w-9 bg-[rgba(var(--cb-accent-rgb),0.15)] hover:bg-[rgba(var(--cb-ink-rgb),0.11)] border-[rgba(var(--cb-accent-rgb),0.25)] justify-center'
+                    ? 'w-64 xl:w-72 bg-[rgba(var(--cb-card-rgb),0.65)] pl-3.5 pr-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.4)]'
+                    : 'w-10 bg-transparent hover:bg-[rgba(var(--cb-ink-rgb),0.08)] justify-center'
                 }`}
               >
                 <button
@@ -1413,9 +1429,9 @@ export function BeginnerHubClient() {
                 <BeginnerFoundationHero meta={activeMeta} />
               )}
 
-              {/* Parallel Workspace Row: Chapters / Stage (Left) + Collapsible Outline / Companion (Right) */}
-              <div className="flex flex-col lg:flex-row lg:items-start gap-6">
-                <div className="flex-1 min-w-0">
+              {/* Parallel Workspace Row: Chapters / Stage (Left) + Seamless Thin-Divided Companion (Right) */}
+              <div className="flex flex-col lg:flex-row lg:items-start gap-0">
+                <div className="flex-1 min-w-0 lg:pr-6">
                   {!rightPanelOpen && (
                     <div className="hidden lg:flex justify-end mb-3">
                       <button
@@ -1530,7 +1546,7 @@ export function BeginnerHubClient() {
                   )}
                 </div>
 
-                {/* Parallel Right Companion Panel (shifted down beside Chapters with Collapse button) */}
+                {/* Parallel Right Companion Panel (flush with thin left divider, no header box) */}
                 {rightPanelOpen && (
                   <aside
                     aria-label={
@@ -1538,24 +1554,8 @@ export function BeginnerHubClient() {
                         ? 'Planner and growth panel'
                         : 'Chapter sub-topics and concept study panel'
                     }
-                    className="hidden lg:flex lg:flex-col w-[clamp(300px,24vw,390px)] shrink-0 rounded-2xl overflow-hidden lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7.5rem)] bg-[rgba(var(--cb-card-rgb),0.45)]"
+                    className="hidden lg:flex lg:flex-col w-[clamp(300px,24vw,390px)] shrink-0 overflow-hidden lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7.5rem)] bg-transparent lg:border-l lg:border-[rgba(var(--cb-ink-rgb),0.1)] lg:pl-6"
                   >
-                    <div className="shrink-0 px-3.5 py-2 border-b border-[rgba(var(--cb-accent-rgb),0.2)] bg-[rgb(var(--cb-card-rgb))] flex items-center justify-between">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[rgb(var(--cb-ink-muted-rgb))]">
-                        {!selectedLanguage
-                          ? 'Planner & Growth'
-                          : 'Chapter Outline'}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setRightPanelOpen(false)}
-                        title="Collapse panel"
-                        aria-label="Collapse right panel"
-                        className="w-7 h-7 rounded-lg border border-[rgba(var(--cb-accent-rgb),0.25)] bg-[rgba(var(--cb-accent-rgb),0.1)] hover:bg-[rgba(var(--cb-ink-rgb),0.12)] hover:border-[rgba(var(--cb-accent-rgb),0.55)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-all cursor-pointer"
-                      >
-                        <PanelRightClose className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
                     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
                       <BeginnerRightCompanion
                         mode={!selectedLanguage ? 'planner-growth' : 'chapter'}
