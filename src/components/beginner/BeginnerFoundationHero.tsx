@@ -10,8 +10,6 @@ import type {
 
 interface BeginnerFoundationHeroProps {
   meta: CourseTrackMeta;
-  totalChapters: number;
-  completedChapters: number;
 }
 
 export const TRACK_AMBIENT_GLOW: Record<CourseLanguageId, string> = {
@@ -26,54 +24,23 @@ export const TRACK_AMBIENT_GLOW: Record<CourseLanguageId, string> = {
   c: 'rgba(148, 163, 184, 0.16)',
 };
 
-export function BeginnerFoundationHero({
-  meta,
-  totalChapters,
-  completedChapters,
-}: BeginnerFoundationHeroProps) {
-  const trackPct =
-    totalChapters > 0
-      ? Math.round((completedChapters / totalChapters) * 100)
-      : 0;
-
+export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
   const ambientColor =
     TRACK_AMBIENT_GLOW[meta.id] || 'rgba(16, 185, 129, 0.15)';
 
   return (
-    <ScrollReveal distancePx={12}>
+    <ScrollReveal key={meta.id} distancePx={12}>
       <section
         aria-label={`${meta.name} Foundation overview`}
         className="relative w-full bg-transparent"
       >
         <div className="relative z-10 px-2 sm:px-4 lg:px-5 pt-2 sm:pt-3 pb-6 sm:pb-8 space-y-6">
-          {/* Headline Row + Live Track Progress */}
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <h1 className="font-display-serif text-4xl sm:text-5xl lg:text-[62px] font-normal tracking-[-0.015em] text-white leading-[1.04] text-balance">
-              {meta.name} Foundation
-            </h1>
+          {/* Editorial Serif Headline */}
+          <h1 className="font-display-serif text-4xl sm:text-5xl lg:text-[62px] font-normal tracking-[-0.015em] text-white leading-[1.04] text-balance">
+            {meta.name} Foundation
+          </h1>
 
-            <div className="flex items-center gap-3 shrink-0 pt-2">
-              <span className="text-xs font-medium text-[#9DA3AE] tabular-nums">
-                <strong className="text-white font-semibold">
-                  {completedChapters}/{totalChapters}
-                </strong>{' '}
-                done
-              </span>
-              <div className="w-24 h-1.5 rounded-full bg-white/[0.1] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#C8CCD4] via-white to-[#E2E6EE] transition-all duration-500 shadow-[0_0_12px_rgba(255,255,255,0.45)]"
-                  style={{
-                    width: `${Math.max(trackPct, completedChapters > 0 ? 8 : 0)}%`,
-                  }}
-                />
-              </div>
-              <span className="text-xs font-mono font-semibold text-white tabular-nums">
-                {trackPct}%
-              </span>
-            </div>
-          </div>
-
-          {/* Large Borderless Animated Orbital Logo + Full-Width Narrative */}
+          {/* Large Borderless Emblem + Full-Width Narrative */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-11">
             <div className="group relative w-40 h-40 sm:w-48 sm:h-48 lg:w-56 lg:h-56 shrink-0 flex items-center justify-center">
               {/* Breathing Per-Track Ambient Halo */}
@@ -85,9 +52,9 @@ export function BeginnerFoundationHero({
                 }}
               />
 
-              {/* High-Resolution Borderless Emblem (cup stays stationary; Java fire/steam animates) */}
+              {/* High-Resolution Borderless Emblem (cup stationary; Java flames live) */}
               <div
-                className={`relative z-10 w-[76%] h-[76%] transition-transform duration-300 group-hover:scale-[1.06] ${
+                className={`relative z-10 w-[76%] h-[76%] transition-transform duration-300 group-hover:scale-[1.05] ${
                   meta.id === 'java' ? '' : 'animate-hero-float'
                 }`}
               >

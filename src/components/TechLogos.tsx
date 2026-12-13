@@ -124,30 +124,119 @@ export function TechLogo({
 }) {
   switch (id) {
     case 'java':
-      // High-contrast steel-blue Java cup & warm orange rising steam ribbons on transparent ground
+      // High-contrast steel-blue Java cup & living fire tongues on transparent ground
       return (
         <svg viewBox="0 0 128 128" className={className} fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="java-steam" x1="48" y1="14" x2="78" y2="62" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FF9E2C" />
-              <stop offset="100%" stopColor="#EA3C1F" />
+              <stop offset="0%" stopColor="#FFB347" />
+              <stop offset="48%" stopColor="#FF7A18" />
+              <stop offset="100%" stopColor="#DC2626" />
             </linearGradient>
+            <linearGradient id="java-flame-core" x1="56" y1="22" x2="72" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFF7D6" />
+              <stop offset="60%" stopColor="#FBBF24" />
+              <stop offset="100%" stopColor="#F97316" stopOpacity="0" />
+            </linearGradient>
+            <radialGradient id="java-fire-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FF8C24" stopOpacity="0.42" />
+              <stop offset="65%" stopColor="#EA580C" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#EA580C" stopOpacity="0" />
+            </radialGradient>
             <linearGradient id="java-cup" x1="32" y1="64" x2="94" y2="108" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#6597BD" />
               <stop offset="100%" stopColor="#3B6B91" />
             </linearGradient>
           </defs>
-          {/* Steam / fire ribbons */}
+
+          {animated && (
+            <ellipse
+              cx="63"
+              cy="44"
+              rx="22"
+              ry="20"
+              fill="url(#java-fire-halo)"
+              className="animate-fire-glow"
+            />
+          )}
+
+          {/* Outer licking flames */}
           <path
             d="M67.2 14.5c7.2 8.2-8.8 14.4-3.7 24.8 3.5 7.2 12.2 10.2 6.8 19.7-1.4 2.3-3.9 4-3.9 4s8.3-4.1 9.5-12c1.4-9.9-8.3-14.6-6.8-23.2 1-5.8 5.8-10 5.8-10s-4.6-5.7-7.7-3.3Z"
             fill="url(#java-steam)"
-            className={animated ? 'animate-java-steam-1' : undefined}
-          />
+          >
+            {animated && (
+              <animate
+                attributeName="d"
+                dur="1.45s"
+                repeatCount="indefinite"
+                calcMode="spline"
+                keyTimes="0;0.33;0.66;1"
+                keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1"
+                values="
+                  M67.2 14.5c7.2 8.2-8.8 14.4-3.7 24.8 3.5 7.2 12.2 10.2 6.8 19.7-1.4 2.3-3.9 4-3.9 4s8.3-4.1 9.5-12c1.4-9.9-8.3-14.6-6.8-23.2 1-5.8 5.8-10 5.8-10s-4.6-5.7-7.7-3.3Z;
+                  M69.4 11.2c4.5 9.1-10.2 15.8-4.5 26.8 3.8 7.3 10.8 10.4 5.9 19.4-1.3 2.4-4.2 5.4-4.2 5.4s8.9-4.5 10.1-13c1.5-10.2-7.1-15.4-5.9-24.2.8-6 3.9-11.2 3.9-11.2s-2.4-6.1-5.3-3.2Z;
+                  M65.8 16.4c8.4 7.4-6.9 13.6-2.4 23.6 3.1 6.9 12.8 9.6 7.4 19-1.5 2.4-4.1 3.8-4.1 3.8s8.1-4.3 9.2-11.8c1.3-9.5-9.2-13.9-7.8-22.2.9-5.4 7.2-9.2 7.2-9.2s-6.1-5.8-9.5-3.2Z;
+                  M67.2 14.5c7.2 8.2-8.8 14.4-3.7 24.8 3.5 7.2 12.2 10.2 6.8 19.7-1.4 2.3-3.9 4-3.9 4s8.3-4.1 9.5-12c1.4-9.9-8.3-14.6-6.8-23.2 1-5.8 5.8-10 5.8-10s-4.6-5.7-7.7-3.3Z
+                "
+              />
+            )}
+          </path>
+
           <path
             d="M53.5 22.8c5.6 6.5-7.2 11.7-2.8 20.4 2.9 5.6 9.7 8.2 5.2 15.8-1.1 1.9-3.1 3.2-3.1 3.2s6.7-3.3 7.6-9.8c1.1-8.1-6.7-12-5.3-19 .9-4.6 4.6-7.9 4.6-7.9s-3.5-4.6-6.2-2.7Z"
             fill="url(#java-steam)"
-            className={animated ? 'animate-java-steam-2' : undefined}
-          />
+          >
+            {animated && (
+              <animate
+                attributeName="d"
+                dur="1.25s"
+                repeatCount="indefinite"
+                calcMode="spline"
+                keyTimes="0;0.33;0.66;1"
+                keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1"
+                values="
+                  M53.5 22.8c5.6 6.5-7.2 11.7-2.8 20.4 2.9 5.6 9.7 8.2 5.2 15.8-1.1 1.9-3.1 3.2-3.1 3.2s6.7-3.3 7.6-9.8c1.1-8.1-6.7-12-5.3-19 .9-4.6 4.6-7.9 4.6-7.9s-3.5-4.6-6.2-2.7Z;
+                  M51.8 20.2c7.2 6.8-5.4 12.6-1.4 21.8 2.6 5.9 10.1 8.4 5.5 16.2-1.1 1.9-3.3 3.9-3.3 3.9s6.9-3.7 7.8-10.5c1.1-8.3-7.6-12.5-6.2-19.8.9-4.7 6.1-8.4 6.1-8.4s-5.3-5.3-8.5-3.2Z;
+                  M55.2 24.4c4.3 6.2-8.4 11.2-3.9 19.6 3.1 5.7 9.1 7.9 4.9 15.2-1 1.8-2.9 3-2.9 3s6.5-3.2 7.4-9.5c1.1-7.8-5.9-11.6-4.7-18.3.8-4.5 3.6-7.5 3.6-7.5s-2.1-4.3-4.4-2.5Z;
+                  M53.5 22.8c5.6 6.5-7.2 11.7-2.8 20.4 2.9 5.6 9.7 8.2 5.2 15.8-1.1 1.9-3.1 3.2-3.1 3.2s6.7-3.3 7.6-9.8c1.1-8.1-6.7-12-5.3-19 .9-4.6 4.6-7.9 4.6-7.9s-3.5-4.6-6.2-2.7Z
+                "
+              />
+            )}
+          </path>
+
+          {/* Bright hot inner flame cores & rising glowing embers */}
+          {animated && (
+            <>
+              <path
+                d="M68.5 34c2.4 4.8-1.8 8.6.4 13.8 1.5 3.6 3.1 6.2.4 10.2 2.4-2.5 4.2-6.1 3.4-10.4-.9-4.8-3.5-8.4-4.2-13.6Z"
+                fill="url(#java-flame-core)"
+                opacity="0.88"
+              >
+                <animate
+                  attributeName="opacity"
+                  dur="0.7s"
+                  repeatCount="indefinite"
+                  values="0.92;0.58;0.96;0.68;0.92"
+                />
+              </path>
+              <path
+                d="M54.8 39c1.9 3.9-1.4 6.9.4 11.2 1.2 2.9 2.3 5 .2 8.1 1.9-2 3.3-4.9 2.7-8.4-.8-3.8-2.7-6.7-3.3-10.9Z"
+                fill="url(#java-flame-core)"
+                opacity="0.8"
+              >
+                <animate
+                  attributeName="opacity"
+                  dur="0.62s"
+                  repeatCount="indefinite"
+                  values="0.62;0.94;0.55;0.88;0.62"
+                />
+              </path>
+              <circle cx="67" cy="24" r="1.4" fill="#FFCA62" className="animate-ember-1" />
+              <circle cx="56" cy="29" r="1.15" fill="#FF9E2C" className="animate-ember-2" />
+              <circle cx="72" cy="31" r="1" fill="#FDE68A" className="animate-ember-3" />
+            </>
+          )}
           {/* Cup & right handle */}
           <path
             d="M40.5 67.5h41.8c4 0 6.8 2.8 6.8 6.6 0 3.9-2.8 6.8-6.8 6.8h-5.4c-2.8 9.2-10.7 14.3-19.9 14.3-10.6 0-16.5-6.7-16.5-17.9v-9.8Zm41.8 4.4H77v4.5h5.3c1.5 0 2.6-.9 2.6-2.2s-1.1-2.3-2.6-2.3Z"

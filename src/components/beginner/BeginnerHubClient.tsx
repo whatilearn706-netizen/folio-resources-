@@ -165,6 +165,12 @@ export function BeginnerHubClient() {
 
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
+  const pillNavRef = useRef<HTMLElement | null>(null);
+  const pillTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [pillIndicator, setPillIndicator] = useState<{
+    left: number;
+    width: number;
+  } | null>(null);
 
   const showRailTooltip = (
     e: React.MouseEvent<HTMLElement> | React.FocusEvent<HTMLElement>,
@@ -602,6 +608,29 @@ export function BeginnerHubClient() {
 
   const highlightedHeaderTab: LanguageEntrySection | null =
     selectedLanguage && activeSection !== 'planner' ? activeSection : null;
+
+  // Measure active workflow pill so the floating glass indicator slides smoothly
+  useEffect(() => {
+    const updatePillIndicator = () => {
+      if (!highlightedHeaderTab) {
+        setPillIndicator(null);
+        return;
+      }
+      const btn = pillTabRefs.current[highlightedHeaderTab];
+      const nav = pillNavRef.current;
+      if (!btn || !nav) return;
+      setPillIndicator({
+        left: btn.offsetLeft,
+        width: btn.offsetWidth,
+      });
+    };
+    const raf = window.requestAnimationFrame(updatePillIndicator);
+    window.addEventListener('resize', updatePillIndicator);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updatePillIndicator);
+    };
+  }, [highlightedHeaderTab, selectedLanguage, isDashboardActive]);
 
   // Touch-friendly slide-over sidebar content for mobile/tablet (< lg)
   const renderMobileDrawerContent = () => (
@@ -1151,34 +1180,52 @@ export function BeginnerHubClient() {
             </button>
 
             {!isDashboardActive && selectedLanguage ? (
-              <nav
-                aria-label="Learning workflow sections"
-                className="flex-1 flex items-center justify-center gap-2 flex-wrap"
-              >
-                {SEQUENTIAL_STEPS.map((step) => {
-                  const Icon = step.icon;
-                  const active = highlightedHeaderTab === step.id;
-                  return (
-                    <button
-                      key={step.id}
-                      type="button"
-                      onClick={() => handleSwitchSection(step.id)}
-                      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] border transition-colors cursor-pointer whitespace-nowrap ${
-                        active
-                          ? 'bg-white/[0.14] border-white/25 text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
-                          : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-[#D4D8DF] hover:text-white font-medium'
-                      }`}
-                    >
-                      <Icon
-                        className={`w-3.5 h-3.5 ${
-                          active ? 'text-white' : 'text-[#B5BBC6]'
+              <div className="flex-1 flex items-center justify-center min-w-0">
+                <nav
+                  ref={pillNavRef}
+                  aria-label="Learning workflow sections"
+                  className="relative inline-flex items-center gap-1 rounded-full bg-[#0B0B10]/85 border border-white/[0.09] p-1 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]"
+                >
+                  {pillIndicator && (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        transform: `translate3d(${pillIndicator.left}px, 0, 0)`,
+                        width: `${pillIndicator.width}px`,
+                      }}
+                      className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-gradient-to-b from-white/[0.17] to-white/[0.06] border border-white/25 shadow-[0_4px_18px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.24)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    />
+                  )}
+                  {SEQUENTIAL_STEPS.map((step) => {
+                    const Icon = step.icon;
+                    const active = highlightedHeaderTab === step.id;
+                    return (
+                      <button
+                        key={step.id}
+                        ref={(el) => {
+                          pillTabRefs.current[step.id] = el;
+                        }}
+                        type="button"
+                        onClick={() => handleSwitchSection(step.id)}
+                        className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-[0.97] ${
+                          active
+                            ? 'text-white font-semibold'
+                            : 'text-[#A9B0BC] hover:text-white font-medium'
                         }`}
-                      />
-                      <span>{step.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
+                      >
+                        <Icon
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                            active
+                              ? 'text-white scale-110'
+                              : 'text-[#8A909A]'
+                          }`}
+                        />
+                        <span>{step.label}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
             ) : (
               <div className="flex-1" />
             )}
@@ -1331,15 +1378,7 @@ export function BeginnerHubClient() {
               )}
 
               {showFoundationHero && activeMeta && activeCompanionModule && (
-                <BeginnerFoundationHero
-                  meta={activeMeta}
-                  totalChapters={trackHeroStats.totalChapters}
-                  completedChapters={
-                    selectedLanguage
-                      ? (trackProgressMap[selectedLanguage]?.done ?? 0)
-                      : 0
-                  }
-                />
+                <BeginnerFoundationHero meta={activeMeta} />
               )}
 
               {/* Parallel Workspace Row: Chapters / Stage (Left) + Collapsible Outline / Companion (Right) */}
@@ -1350,15 +1389,11 @@ export function BeginnerHubClient() {
                       <button
                         type="button"
                         onClick={() => setRightPanelOpen(true)}
+                        title="Expand outline"
                         aria-label="Expand right panel"
-                        className="inline-flex items-center gap-2 rounded-full bg-[#0C0C11] hover:bg-[#15151C] border border-white/[0.12] hover:border-white/25 px-3.5 py-1.5 text-xs font-semibold text-[#D4D8DF] hover:text-white transition-colors cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                        className="w-9 h-9 rounded-full bg-[#0C0C11] hover:bg-[#15151C] border border-white/[0.12] hover:border-white/25 text-[#D4D8DF] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                       >
-                        <PanelRightOpen className="w-3.5 h-3.5" />
-                        <span>
-                          {!selectedLanguage
-                            ? 'Expand Planner'
-                            : 'Expand Outline'}
-                        </span>
+                        <PanelRightOpen className="w-4 h-4" />
                       </button>
                     </div>
                   )}
@@ -1482,11 +1517,11 @@ export function BeginnerHubClient() {
                       <button
                         type="button"
                         onClick={() => setRightPanelOpen(false)}
+                        title="Collapse panel"
                         aria-label="Collapse right panel"
-                        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium text-[#9DA3AE] hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer"
+                        className="w-7 h-7 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.12] hover:border-white/25 text-[#9DA3AE] hover:text-white flex items-center justify-center transition-all cursor-pointer"
                       >
                         <PanelRightClose className="w-3.5 h-3.5" />
-                        <span>Collapse</span>
                       </button>
                     </div>
                     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">

@@ -340,19 +340,57 @@ body {
   animation: heroOrbitReverse 42s linear infinite;
 }
 
-@keyframes javaSteamFlicker {
+@keyframes emberRiseSlow {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-3px, -22px, 0) scale(0.25);
+    opacity: 0;
+  }
+}
+
+@keyframes emberRiseAlt {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.95);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(4px, -20px, 0) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes fireGlowFlicker {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scaleY(1) skewX(0deg);
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  22% {
     opacity: 0.94;
+    transform: scale(1.06);
   }
-  30% {
-    transform: translate3d(1px, -3px, 0) scaleY(1.06) skewX(-2deg);
-    opacity: 1;
+  48% {
+    opacity: 0.65;
+    transform: scale(0.97);
   }
-  65% {
-    transform: translate3d(-1.5px, -1.5px, 0) scaleY(0.96) skewX(2.5deg);
-    opacity: 0.86;
+  74% {
+    opacity: 0.88;
+    transform: scale(1.04);
   }
 }
 
@@ -360,16 +398,22 @@ body {
   animation: heroFloatGentle 5.6s ease-in-out infinite;
 }
 
-.animate-java-steam-1 {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: javaSteamFlicker 2.6s ease-in-out infinite;
+.animate-ember-1 {
+  animation: emberRiseSlow 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
-.animate-java-steam-2 {
+.animate-ember-2 {
+  animation: emberRiseAlt 2.3s cubic-bezier(0.22, 1, 0.36, 1) -0.9s infinite;
+}
+
+.animate-ember-3 {
+  animation: emberRiseSlow 1.65s cubic-bezier(0.22, 1, 0.36, 1) -1.3s infinite;
+}
+
+.animate-fire-glow {
   transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: javaSteamFlicker 3.2s ease-in-out -1.3s infinite;
+  transform-origin: center;
+  animation: fireGlowFlicker 1.4s ease-in-out infinite;
 }
 
 .animate-workspace-grid {
@@ -412,8 +456,10 @@ body {
   .animate-hero-orbit,
   .animate-hero-orbit-reverse,
   .animate-hero-float,
-  .animate-java-steam-1,
-  .animate-java-steam-2,
+  .animate-ember-1,
+  .animate-ember-2,
+  .animate-ember-3,
+  .animate-fire-glow,
   .animate-workspace-grid,
   .animate-workspace-particle,
   .animate-eq-1,
