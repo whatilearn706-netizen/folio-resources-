@@ -1061,19 +1061,77 @@ export function BeginnerHubClient() {
           aria-label="Learning Studio Workspace"
           className="flex-1 min-w-0 min-h-0 lg:h-full bg-[#060609] lg:border lg:border-white/[0.09] lg:rounded-2xl flex flex-col relative overflow-hidden lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
         >
-          {/* Unified Seamless Top Ambient Glow (merges top pill bar + Foundation banner) */}
+          {/* Full-Height Floating Constellation + Ambient Glow (Top to Bottom) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-28 -left-16 w-[620px] h-[440px] rounded-full blur-3xl opacity-85 z-0"
-            style={{
-              background: showFoundationHero && activeMeta
-                ? `radial-gradient(circle, ${
-                    TRACK_AMBIENT_GLOW[activeMeta.id] ||
-                    'rgba(16, 185, 129, 0.14)'
-                  } 0%, rgba(6, 6, 9, 0) 72%)`
-                : 'radial-gradient(ellipse 75% 320px at 50% 0%, rgba(255,255,255,0.04) 0%, rgba(6,6,9,0) 70%)',
-            }}
-          />
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          >
+            {/* Floating Dot-Matrix Grid across entire workspace */}
+            <div
+              className="absolute -inset-6 opacity-30 animate-workspace-grid"
+              style={{
+                backgroundImage:
+                  'radial-gradient(rgba(255,255,255,0.2) 1px, transparent 1px)',
+                backgroundSize: '28px 28px',
+                maskImage:
+                  'radial-gradient(ellipse 90% 90% at 55% 45%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.25) 70%, rgba(0,0,0,0) 100%)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 90% 90% at 55% 45%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.25) 70%, rgba(0,0,0,0) 100%)',
+              }}
+            />
+
+            {/* Top-Left Per-Track Ambient Glow */}
+            <div
+              className="absolute -top-28 -left-16 w-[640px] h-[460px] rounded-full blur-3xl animate-ambient-breathe"
+              style={{
+                background:
+                  showFoundationHero && activeMeta
+                    ? `radial-gradient(circle, ${
+                        TRACK_AMBIENT_GLOW[activeMeta.id] ||
+                        'rgba(16, 185, 129, 0.14)'
+                      } 0%, rgba(6, 6, 9, 0) 72%)`
+                    : 'radial-gradient(ellipse 75% 320px at 50% 0%, rgba(255,255,255,0.045) 0%, rgba(6,6,9,0) 70%)',
+              }}
+            />
+
+            {/* Bottom-Right Floating Counter-Glow */}
+            <div
+              className="absolute -bottom-24 -right-12 w-[560px] h-[420px] rounded-full blur-3xl animate-ambient-breathe"
+              style={{
+                animationDelay: '-4.2s',
+                background:
+                  showFoundationHero && activeMeta
+                    ? `radial-gradient(circle, ${
+                        TRACK_AMBIENT_GLOW[activeMeta.id] ||
+                        'rgba(16, 185, 129, 0.12)'
+                      } 0%, rgba(6, 6, 9, 0) 74%)`
+                    : 'radial-gradient(circle, rgba(255,255,255,0.04) 0%, rgba(6,6,9,0) 72%)',
+              }}
+            />
+
+            {/* Floating Luminous Motes Top-to-Bottom */}
+            {[
+              { left: '12%', top: '24%', size: 'w-1.5 h-1.5', delay: '0s', dur: '8.5s' },
+              { left: '34%', top: '16%', size: 'w-1 h-1', delay: '-2.1s', dur: '10s' },
+              { left: '68%', top: '28%', size: 'w-1.5 h-1.5', delay: '-4.4s', dur: '9.2s' },
+              { left: '84%', top: '46%', size: 'w-1 h-1', delay: '-1.5s', dur: '11s' },
+              { left: '22%', top: '62%', size: 'w-1 h-1', delay: '-5.8s', dur: '9.8s' },
+              { left: '54%', top: '74%', size: 'w-1.5 h-1.5', delay: '-3.2s', dur: '8.8s' },
+              { left: '78%', top: '86%', size: 'w-1 h-1', delay: '-6.5s', dur: '10.5s' },
+              { left: '42%', top: '90%', size: 'w-1.5 h-1.5', delay: '-0.9s', dur: '9.5s' },
+            ].map((mote, i) => (
+              <span
+                key={i}
+                className={`absolute rounded-full bg-white/45 shadow-[0_0_10px_rgba(255,255,255,0.55)] animate-workspace-particle ${mote.size}`}
+                style={{
+                  left: mote.left,
+                  top: mote.top,
+                  animationDelay: mote.delay,
+                  animationDuration: mote.dur,
+                }}
+              />
+            ))}
+          </div>
 
           {/* Top Bar Above Foundation Banner: Back (Left) | Pill Workflow Tabs (Center) | Search Icon (Right) */}
           <div className="hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-1 bg-transparent items-center justify-between gap-4 z-30 relative">

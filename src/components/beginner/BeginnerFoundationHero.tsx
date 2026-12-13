@@ -45,30 +45,6 @@ export function BeginnerFoundationHero({
         aria-label={`${meta.name} Foundation overview`}
         className="relative w-full bg-transparent"
       >
-        {/* Subtle Architectural Dot-Grid Constellation across Right Banner Canvas */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-35"
-          style={{
-            backgroundImage:
-              'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)',
-            backgroundSize: '26px 26px',
-            maskImage:
-              'radial-gradient(ellipse 68% 85% at 72% 48%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 78%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse 68% 85% at 72% 48%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 78%)',
-          }}
-        />
-
-        {/* Secondary Breathing Ambient Drift on Right */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-16 right-4 w-[420px] h-[260px] rounded-full blur-3xl animate-ambient-breathe"
-          style={{
-            background: `radial-gradient(circle, ${ambientColor} 0%, rgba(0, 0, 0, 0) 72%)`,
-          }}
-        />
-
         <div className="relative z-10 px-2 sm:px-4 lg:px-5 pt-2 sm:pt-3 pb-6 sm:pb-8 space-y-6">
           {/* Headline Row + Live Track Progress */}
           <div className="flex flex-wrap items-start justify-between gap-4">
