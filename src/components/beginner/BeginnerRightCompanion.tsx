@@ -241,7 +241,7 @@ function ChapterTopicsOutlinePanel({
                   className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                     cpDone || displayCount === totalSubTopics
                       ? 'bg-[#EFD9CA] text-[#0E0B04]'
-                      : 'bg-[#241C0F] border border-[#926049]/32 text-[#A68975] hover:border-[#EFD9CA]/45 hover:text-[#EFD9CA]'
+                      : 'bg-[#241C0F] border border-[#926049]/30 text-[#A68975] hover:border-[#EFD9CA]/45 hover:text-[#EFD9CA]'
                   }`}
                 >
                   {cpDone || displayCount === totalSubTopics ? (

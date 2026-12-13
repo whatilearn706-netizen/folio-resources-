@@ -175,7 +175,7 @@ export function LanguagePickerStage({
                     }
                     className={`group text-left rounded-xl p-3.5 border transition-all cursor-pointer flex flex-col justify-between gap-3 ${
                       done
-                        ? 'bg-[#926049]/18 border-[#926049]/45 hover:border-[#EFD9CA]/45'
+                        ? 'bg-[#926049]/20 border-[#926049]/45 hover:border-[#EFD9CA]/45'
                         : isCurrent
                         ? 'bg-[#241C0F] border-[#EFD9CA]/45 ring-1 ring-[#EFD9CA]/20'
                         : 'bg-[#16110B] border-[#3D2B1F] hover:bg-[#241C0F] hover:border-[#543B2B]'
@@ -327,7 +327,7 @@ export function LanguagePickerStage({
                       <button
                         type="button"
                         onClick={() => onSelectLanguage(track.id, 'videos')}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#241C0F] hover:bg-[#3D2B1F] border border-[#926049]/28 px-3.5 py-2 text-xs font-semibold text-[#EFD9CA] transition-colors cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#241C0F] hover:bg-[#3D2B1F] border border-[#926049]/25 px-3.5 py-2 text-xs font-semibold text-[#EFD9CA] transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <PlayCircle className="w-3.5 h-3.5 text-[#EFD9CA]" />
                         <span>Watch Videos</span>
@@ -357,7 +357,7 @@ export function LanguagePickerStage({
                           key={mod.id}
                           className={`rounded-xl border p-4 flex flex-col justify-between gap-4 transition-colors ${
                             cpDone
-                              ? 'bg-[#926049]/14 border-[#926049]/45'
+                              ? 'bg-[#926049]/15 border-[#926049]/45'
                               : 'bg-[#16110B] border-[#3D2B1F] hover:border-[#543B2B]'
                           }`}
                         >

@@ -405,7 +405,7 @@ export function BeginnerPracticeHub({
                     </p>
                   )}
                   {hintLevel >= 2 && (
-                    <p className="rounded-xl bg-[#926049]/18 border border-[#926049]/45 px-3.5 py-2.5 text-xs sm:text-sm text-[#EFD9CA] leading-relaxed">
+                    <p className="rounded-xl bg-[#926049]/20 border border-[#926049]/45 px-3.5 py-2.5 text-xs sm:text-sm text-[#EFD9CA] leading-relaxed">
                       <strong className="font-semibold mr-1.5 text-[#EFD9CA]">
                         Hint 2 (Dry-Run):
                       </strong>
@@ -493,7 +493,7 @@ export function BeginnerPracticeHub({
                     className={`rounded-2xl p-4 border space-y-2.5 ${
                       suiteResult.passedCount === suiteResult.totalCount &&
                       !suiteResult.error
-                        ? 'bg-[#926049]/18 border-[#926049]/45'
+                        ? 'bg-[#926049]/20 border-[#926049]/45'
                         : 'bg-[#1C150F] border-[#3D2B1F]'
                     }`}
                   >
@@ -555,7 +555,7 @@ export function BeginnerPracticeHub({
                           key={o.id}
                           className={`py-3 px-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
                             o.passed
-                              ? 'bg-[#926049]/14 border-[#926049]/45'
+                              ? 'bg-[#926049]/15 border-[#926049]/45'
                               : 'bg-[#1C150F] border-[#3D2B1F]'
                           }`}
                         >

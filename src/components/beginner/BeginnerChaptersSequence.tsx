@@ -163,7 +163,7 @@ export function BeginnerChaptersSequence({
             const cardStateClasses = selected
               ? 'bg-[#1C150F] border-[#EFD9CA]/45/60 ring-1 ring-[#EFD9CA]/20'
               : modCpDone
-              ? 'bg-[#926049]/14 border-[#926049]/45 hover:border-[#EFD9CA]/40'
+              ? 'bg-[#926049]/15 border-[#926049]/45 hover:border-[#EFD9CA]/40'
               : 'bg-[#1C150F] border-[#3D2B1F] hover:border-[#543B2B]';
 
             return (
