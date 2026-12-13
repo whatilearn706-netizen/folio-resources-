@@ -276,14 +276,14 @@ export function BeginnerChaptersSequence({
 
                   {/* Expanded Lessons + Chapter Video Area */}
                   {expanded && (
-                    <div className="px-5 sm:px-6 pb-6 pt-4 border-t border-[rgb(var(--cb-elevated-rgb))] space-y-5">
+                    <div className="px-5 sm:px-6 pb-6 pt-4 border-t border-[rgba(var(--cb-ink-rgb),0.1)] space-y-5">
                       <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink2-rgb))] leading-relaxed max-w-3xl">
                         {mod.whyItMatters}
                       </p>
 
                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                         {/* Sub-Section 1: Lessons Inside This Chapter */}
-                        <div className="lg:col-span-7 space-y-2.5">
+                        <div className="lg:col-span-7 space-y-2">
                           <div className="flex items-center justify-between gap-2 pb-1">
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
                               <BookOpen className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
@@ -299,7 +299,7 @@ export function BeginnerChaptersSequence({
                             </button>
                           </div>
 
-                          <div className="space-y-2">
+                          <div className="divide-y divide-[rgba(var(--cb-ink-rgb),0.1)]">
                             {mod.subTopics.map((sub: ChapterSubTopic) => {
                               const isSubActive = selectedSubTopicId === sub.id;
                               const isReviewed = reviewedSubTopics.includes(
@@ -316,10 +316,10 @@ export function BeginnerChaptersSequence({
                                   onDoubleClick={() =>
                                     onOpenFullChapter(mod.id)
                                   }
-                                  className={`w-full text-left px-4 py-3 rounded-xl border flex items-start justify-between gap-3.5 transition-colors cursor-pointer ${
+                                  className={`w-full text-left px-2.5 py-3 flex items-start justify-between gap-3.5 transition-colors cursor-pointer ${
                                     isSubActive
-                                      ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)] text-[rgb(var(--cb-ink-rgb))]'
-                                      : 'bg-[rgb(var(--cb-surface-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
+                                      ? 'bg-[rgba(var(--cb-accent-rgb),0.14)] text-[rgb(var(--cb-ink-rgb))]'
+                                      : 'bg-transparent hover:bg-[rgba(var(--cb-ink-rgb),0.04)] text-[rgb(var(--cb-ink-rgb))]'
                                   }`}
                                 >
                                   <div className="flex items-start gap-2.5 min-w-0">
@@ -381,7 +381,7 @@ export function BeginnerChaptersSequence({
                             return (
                               <div
                                 key={cp.id}
-                                className="rounded-xl overflow-hidden border border-[rgb(var(--cb-elevated-rgb))] bg-[rgb(var(--cb-surface-rgb))] flex flex-col justify-between"
+                                className="rounded-lg overflow-hidden bg-[rgba(var(--cb-canvas-rgb),0.55)] flex flex-col justify-between"
                               >
                                 <button
                                   type="button"
@@ -389,7 +389,7 @@ export function BeginnerChaptersSequence({
                                     onSelectModule(mod.id);
                                     onOpenVideos(mod.id);
                                   }}
-                                  className="group/vid relative aspect-video w-full overflow-hidden text-left p-4 flex flex-col justify-between bg-[rgb(var(--cb-canvas-rgb))] hover:bg-[#0E1310] transition-colors cursor-pointer"
+                                  className="group/vid relative aspect-video w-full overflow-hidden text-left p-4 flex flex-col justify-between bg-transparent hover:bg-[rgba(var(--cb-canvas-rgb),0.4)] transition-colors cursor-pointer"
                                 >
                                   <div className="flex items-center justify-between gap-2">
                                     <span className="text-[11px] font-medium text-[rgb(var(--cb-ink2-rgb))] tabular-nums">
@@ -414,7 +414,7 @@ export function BeginnerChaptersSequence({
                                   </p>
                                 </button>
 
-                                <div className="px-3.5 py-2.5 bg-[rgb(var(--cb-surface-rgb))] border-t border-[rgb(var(--cb-elevated-rgb))] flex items-center justify-between gap-2">
+                                <div className="px-3.5 py-2.5 bg-transparent border-t border-[rgba(var(--cb-ink-rgb),0.1)] flex items-center justify-between gap-2">
                                   <button
                                     type="button"
                                     onClick={() => {

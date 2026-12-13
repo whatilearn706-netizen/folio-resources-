@@ -197,10 +197,10 @@ function ChapterTopicsOutlinePanel({
   };
 
   return (
-    <div className="h-full flex flex-col bg-[rgb(var(--cb-surface-rgb))] text-[rgb(var(--cb-ink-rgb))] overflow-y-auto no-scrollbar">
-      <div className="p-5 space-y-5 flex-1">
+    <div className="h-full flex flex-col bg-transparent text-[rgb(var(--cb-ink-rgb))]">
+      <div className="px-1 py-1 space-y-3 flex-1">
         {/* Chapter Header + Progress */}
-        <div className="space-y-3.5 pb-4 border-b border-[rgb(var(--cb-elevated-rgb))]">
+        <div className="space-y-3.5 pb-3.5 border-b border-[rgba(var(--cb-ink-rgb),0.1)]">
           <div className="flex items-start justify-between gap-2.5">
             <button
               type="button"
@@ -262,11 +262,11 @@ function ChapterTopicsOutlinePanel({
           </div>
         </div>
 
-        {/* Collapsible Dark Sub-Topics */}
+        {/* Collapsible Sub-Topics (flush list separated only by thin lines) */}
         {mainOpen && (
           <section
             aria-label="Chapter sub-topics and concepts"
-            className="space-y-2.5"
+            className="divide-y divide-[rgba(var(--cb-ink-rgb),0.1)]"
           >
             {activeModule.subTopics.map((sub) => {
               const isOpen = openSubIds.includes(sub.id);
@@ -276,10 +276,10 @@ function ChapterTopicsOutlinePanel({
               return (
                 <div
                   key={sub.id}
-                  className={`px-3.5 py-3 transition-colors rounded-xl border ${
+                  className={`px-1 py-3 transition-colors ${
                     isOpen
-                      ? 'bg-[rgb(var(--cb-elevated-rgb))] border-[rgb(var(--cb-elevated-rgb))]'
-                      : 'bg-[rgb(var(--cb-surface-rgb))] border-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgba(var(--cb-elevated-rgb),0.75)]'
+                      ? 'bg-transparent'
+                      : 'bg-transparent hover:bg-[rgba(var(--cb-ink-rgb),0.03)]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -345,7 +345,7 @@ function ChapterTopicsOutlinePanel({
 
                   {/* Ordered Concepts Inside Sub-Topic when Expanded */}
                   {isOpen && (
-                    <ol className="mt-3 ml-[1.1rem] pl-3 border-l border-[#2A352E] space-y-2.5 pb-1">
+                    <ol className="mt-2.5 ml-[1.1rem] pl-3 border-l border-[rgba(var(--cb-ink-rgb),0.14)] space-y-2.5 pb-1">
                       {sub.items.map((item) => (
                         <li
                           key={`${sub.id}-${item.label}`}

@@ -1556,7 +1556,7 @@ export function BeginnerHubClient() {
                   )}
                 </div>
 
-                {/* Parallel Right Companion Panel (flush T-junction thin divider + small modern Collapse toggle) */}
+                {/* Parallel Right Companion Panel (same height as left column, flush T-junction thin divider + small modern Collapse toggle) */}
                 {rightPanelOpen && (
                   <aside
                     aria-label={
@@ -1564,7 +1564,7 @@ export function BeginnerHubClient() {
                         ? 'Planner and growth panel'
                         : 'Chapter sub-topics and concept study panel'
                     }
-                    className="hidden lg:flex lg:flex-col w-[clamp(300px,24vw,390px)] shrink-0 overflow-hidden lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7.5rem)] bg-transparent lg:border-l lg:border-[rgba(var(--cb-ink-rgb),0.12)] lg:px-5 pt-3.5 pb-6"
+                    className="hidden lg:flex lg:flex-col w-[clamp(300px,24vw,390px)] shrink-0 bg-transparent lg:border-l lg:border-[rgba(var(--cb-ink-rgb),0.12)] lg:px-5 pt-3.5 pb-6"
                   >
                     <div className="flex justify-end mb-1 shrink-0">
                       <button
