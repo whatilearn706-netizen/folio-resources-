@@ -251,7 +251,7 @@ export function BeginnerCompilerStudio({
       <ScrollReveal distancePx={14}>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-[#A68975]">
+            <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
               {meta.name} Track ·{' '}
               {meta.runnableMode === 'html-css'
                 ? 'Live Markup Preview'
@@ -259,7 +259,7 @@ export function BeginnerCompilerStudio({
                 ? 'Code Scratchpad'
                 : 'Browser Sandbox'}
             </p>
-            <h2 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-[#EFD9CA]">
+            <h2 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))]">
               {meta.runnableMode === 'html-css'
                 ? 'Live HTML & CSS Preview'
                 : meta.runnableMode === 'notes-only'
@@ -267,7 +267,7 @@ export function BeginnerCompilerStudio({
                 : 'In-Browser Compiler & Notebook'}
             </h2>
           </div>
-          <span className="text-xs font-medium text-[#A68975]">
+          <span className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
             {meta.runnableMode === 'notes-only'
               ? 'Load any chapter snippet to inspect, edit, and copy'
               : 'Zero local setup · Runs inside your browser'}
@@ -286,10 +286,10 @@ export function BeginnerCompilerStudio({
             <>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A68975]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
                     Saved Files
                   </p>
-                  <h2 className="text-base font-bold text-[#EFD9CA]">
+                  <h2 className="text-base font-bold text-[rgb(var(--cb-ink-rgb))]">
                     {meta.name} Notebook ({langSnippets.length})
                   </h2>
                 </div>
@@ -297,9 +297,9 @@ export function BeginnerCompilerStudio({
                 <button
                   type="button"
                   onClick={handleNewFile}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#241C0F] hover:bg-[#3D2B1F] border border-[#3D2B1F] px-3 py-1.5 text-xs font-semibold text-[#EFD9CA] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] px-3 py-1.5 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#EFD9CA]" />
+                  <Plus className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
                   <span>New</span>
                 </button>
               </div>
@@ -312,8 +312,8 @@ export function BeginnerCompilerStudio({
                       key={snip.id}
                       className={`px-3 py-2.5 flex items-center justify-between gap-2 rounded-xl border transition-colors ${
                         isSelected
-                          ? 'bg-[#926049]/20 border-[#926049]/55'
-                          : 'bg-[#1C150F] border-[#3D2B1F] hover:bg-[#241C0F]'
+                          ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)]'
+                          : 'bg-[rgb(var(--cb-card-rgb))] border-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))]'
                       }`}
                     >
                       <button
@@ -323,14 +323,14 @@ export function BeginnerCompilerStudio({
                       >
                         <FileCode2
                           className={`w-4 h-4 shrink-0 ${
-                            isSelected ? 'text-[#EFD9CA]' : 'text-[#A68975]'
+                            isSelected ? 'text-[rgb(var(--cb-ink-rgb))]' : 'text-[rgb(var(--cb-ink-muted-rgb))]'
                           }`}
                         />
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-mono font-medium truncate text-[#EFD9CA]">
+                          <p className="text-xs sm:text-sm font-mono font-medium truncate text-[rgb(var(--cb-ink-rgb))]">
                             {snip.title}
                           </p>
-                          <p className="text-[11px] text-[#A68975] truncate">
+                          <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] truncate">
                             Browser notebook
                           </p>
                         </div>
@@ -349,7 +349,7 @@ export function BeginnerCompilerStudio({
                             }
                           }}
                           aria-label={`Delete ${snip.title}`}
-                          className="w-7 h-7 rounded-lg text-[#A68975] hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer transition-colors"
+                          className="w-7 h-7 rounded-lg text-[rgb(var(--cb-ink-muted-rgb))] hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -362,10 +362,10 @@ export function BeginnerCompilerStudio({
           ) : (
             <>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A68975]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
                   Chapter Starters
                 </p>
-                <h2 className="text-base font-bold text-[#EFD9CA]">
+                <h2 className="text-base font-bold text-[rgb(var(--cb-ink-rgb))]">
                   {meta.name} Templates ({trackModules.length})
                 </h2>
               </div>
@@ -392,20 +392,20 @@ export function BeginnerCompilerStudio({
                       }}
                       className={`w-full px-3 py-2.5 flex items-center gap-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#926049]/20 border-[#926049]/55'
-                          : 'bg-[#1C150F] border-[#3D2B1F] hover:bg-[#241C0F]'
+                          ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)]'
+                          : 'bg-[rgb(var(--cb-card-rgb))] border-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))]'
                       }`}
                     >
                       <FileCode2
                         className={`w-4 h-4 shrink-0 ${
-                          active ? 'text-[#EFD9CA]' : 'text-[#A68975]'
+                          active ? 'text-[rgb(var(--cb-ink-rgb))]' : 'text-[rgb(var(--cb-ink-muted-rgb))]'
                         }`}
                       />
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-medium truncate text-[#EFD9CA]">
+                        <p className="text-xs sm:text-sm font-medium truncate text-[rgb(var(--cb-ink-rgb))]">
                           {mod.indexLabel}. {mod.title}
                         </p>
-                        <p className="text-[11px] font-mono text-[#A68975] truncate">
+                        <p className="text-[11px] font-mono text-[rgb(var(--cb-ink-muted-rgb))] truncate">
                           chapter_{mod.indexLabel}
                           {meta.fileExt}
                         </p>
@@ -424,16 +424,16 @@ export function BeginnerCompilerStudio({
           distancePx={16}
           className="lg:col-span-8 space-y-5 min-w-0"
         >
-          <div className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] overflow-hidden">
-            <div className="px-4 py-3 bg-[#121815] border-b border-[#3D2B1F] flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] overflow-hidden">
+            <div className="px-4 py-3 bg-[#121815] border-b border-[rgb(var(--cb-elevated-rgb))] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <Terminal className="w-4 h-4 shrink-0 text-[#EFD9CA]" />
+                <Terminal className="w-4 h-4 shrink-0 text-[rgb(var(--cb-ink-rgb))]" />
                 <input
                   type="text"
                   value={fileName}
                   onChange={(e) => setFileName(e.target.value)}
                   aria-label="Snippet filename"
-                  className="bg-[#0E0B04] border border-[#3D2B1F] focus:border-[#EFD9CA]/45 rounded-lg px-2.5 py-1 text-xs sm:text-sm font-mono text-[#EFD9CA] focus:outline-none w-44 sm:w-56 transition-colors"
+                  className="bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] focus:border-[rgba(var(--cb-ink-rgb),0.45)] rounded-lg px-2.5 py-1 text-xs sm:text-sm font-mono text-[rgb(var(--cb-ink-rgb))] focus:outline-none w-44 sm:w-56 transition-colors"
                 />
               </div>
 
@@ -450,7 +450,7 @@ export function BeginnerCompilerStudio({
                       setPreviewHtml(buildHtmlCssPreview(language, resetCode));
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#A68975] hover:text-[#EFD9CA] hover:bg-[#241C0F] border border-transparent hover:border-[#3D2B1F] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-transparent hover:border-[rgb(var(--cb-elevated-rgb))] transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset</span>
@@ -459,16 +459,16 @@ export function BeginnerCompilerStudio({
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#241C0F] hover:bg-[#3D2B1F] border border-[#3D2B1F] text-[#EFD9CA] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
                 >
                   {copiedNotice ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#EFD9CA]" />
+                      <Check className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
                       <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 text-[#A68975]" />
+                      <Copy className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-muted-rgb))]" />
                       <span>Copy</span>
                     </>
                   )}
@@ -480,18 +480,18 @@ export function BeginnerCompilerStudio({
                     onClick={handleSave}
                     className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                       savedNotice
-                        ? 'bg-[#926049]/20 border-[#926049]/55 text-[#EFD9CA]'
-                        : 'bg-[#241C0F] hover:bg-[#3D2B1F] border-[#3D2B1F] text-[#EFD9CA]'
+                        ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)] text-[rgb(var(--cb-ink-rgb))]'
+                        : 'bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
                     }`}
                   >
                     {savedNotice ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#EFD9CA]" />
+                        <Check className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
                         <span>Saved</span>
                       </>
                     ) : (
                       <>
-                        <Save className="w-3.5 h-3.5 text-[#A68975]" />
+                        <Save className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-muted-rgb))]" />
                         <span>Save</span>
                       </>
                     )}
@@ -503,7 +503,7 @@ export function BeginnerCompilerStudio({
                     type="button"
                     onClick={handleRun}
                     disabled={running}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#EFD9CA] hover:bg-[#D7BAA6] disabled:opacity-60 text-[#0E0B04] text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] disabled:opacity-60 text-[rgb(var(--cb-canvas-rgb))] text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>
@@ -518,10 +518,10 @@ export function BeginnerCompilerStudio({
               </div>
             </div>
 
-            <div className="flex min-h-[340px] xl:min-h-[420px] max-h-[56vh] overflow-auto bg-[#0E0B04]">
+            <div className="flex min-h-[340px] xl:min-h-[420px] max-h-[56vh] overflow-auto bg-[rgb(var(--cb-canvas-rgb))]">
               <div
                 aria-hidden="true"
-                className="select-none py-4 px-3 text-right font-mono text-xs text-[#8A6F5E] leading-6 bg-[#16110B] border-r border-[#2C2113] tabular-nums"
+                className="select-none py-4 px-3 text-right font-mono text-xs text-[rgb(var(--cb-ink-muted-rgb))] leading-6 bg-[rgb(var(--cb-surface-rgb))] border-r border-[rgb(var(--cb-elevated-rgb))] tabular-nums"
               >
                 {Array.from({ length: lineCount }, (_, i) => (
                   <div key={i + 1}>{i + 1}</div>
@@ -534,11 +534,11 @@ export function BeginnerCompilerStudio({
                 spellCheck={false}
                 rows={lineCount}
                 aria-label={`${meta.name} code editor`}
-                className="flex-1 w-full bg-transparent py-4 px-4 font-mono text-xs sm:text-sm text-[#EFD9CA] leading-6 focus:outline-none resize-none"
+                className="flex-1 w-full bg-transparent py-4 px-4 font-mono text-xs sm:text-sm text-[rgb(var(--cb-ink-rgb))] leading-6 focus:outline-none resize-none"
               />
             </div>
 
-            <div className="px-4 py-2.5 bg-[#1C150F] border-t border-[#3D2B1F] flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#A68975]">
+            <div className="px-4 py-2.5 bg-[rgb(var(--cb-card-rgb))] border-t border-[rgb(var(--cb-elevated-rgb))] flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
               <span>
                 Tab = 2 spaces
                 {meta.runnableMode !== 'notes-only'
@@ -559,40 +559,40 @@ export function BeginnerCompilerStudio({
           {/* Output / Live Preview Section */}
           {meta.runnableMode === 'html-css' ? (
             <section aria-label="Live HTML and CSS preview" className="space-y-2.5">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A68975]">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
                 Rendered Preview
               </h3>
               <iframe
                 title={`${meta.name} sandboxed live preview`}
                 sandbox=""
                 srcDoc={previewHtml || buildHtmlCssPreview(language, code)}
-                className="w-full h-56 rounded-2xl bg-[#0E0B04] border border-[#3D2B1F]"
+                className="w-full h-56 rounded-2xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))]"
               />
             </section>
           ) : meta.runnableMode === 'notes-only' ? (
-            <section className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-4">
-              <p className="text-xs sm:text-sm text-[#D7BAA6] leading-relaxed">
+            <section className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-4">
+              <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink2-rgb))] leading-relaxed">
                 This {meta.name} pad lets you edit, compare, and copy chapter
                 examples freely. Full browser compilation is active in the{' '}
-                <strong className="text-[#EFD9CA]">Java</strong>,{' '}
-                <strong className="text-[#EFD9CA]">Python</strong>,{' '}
-                <strong className="text-[#EFD9CA]">JavaScript</strong>, and{' '}
-                <strong className="text-[#EFD9CA]">HTML / CSS</strong> workspaces.
+                <strong className="text-[rgb(var(--cb-ink-rgb))]">Java</strong>,{' '}
+                <strong className="text-[rgb(var(--cb-ink-rgb))]">Python</strong>,{' '}
+                <strong className="text-[rgb(var(--cb-ink-rgb))]">JavaScript</strong>, and{' '}
+                <strong className="text-[rgb(var(--cb-ink-rgb))]">HTML / CSS</strong> workspaces.
               </p>
             </section>
           ) : (
             <section aria-label="Compiler output" className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A68975]">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
                   Output Terminal
                 </h3>
                 {result && (
-                  <div className="flex items-center gap-3 text-xs font-medium text-[#A68975] tabular-nums">
+                  <div className="flex items-center gap-3 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
                     <span>{result.durationMs} ms</span>
                     <button
                       type="button"
                       onClick={() => setResult(null)}
-                      className="text-[#EFD9CA] hover:text-[#EFD9CA] font-semibold cursor-pointer"
+                      className="text-[rgb(var(--cb-ink-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] font-semibold cursor-pointer"
                     >
                       Clear
                     </button>
@@ -601,10 +601,10 @@ export function BeginnerCompilerStudio({
               </div>
 
               {!result ? (
-                <div className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] px-4 py-4">
-                  <p className="text-sm text-[#A68975]">
+                <div className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] px-4 py-4">
+                  <p className="text-sm text-[rgb(var(--cb-ink-muted-rgb))]">
                     Press{' '}
-                    <span className="text-[#EFD9CA] font-semibold">
+                    <span className="text-[rgb(var(--cb-ink-rgb))] font-semibold">
                       Run Code
                     </span>{' '}
                     to execute your {meta.name} program here.
@@ -613,13 +613,13 @@ export function BeginnerCompilerStudio({
               ) : (
                 <div className="space-y-3">
                   {result.logs.length > 0 && (
-                    <pre className="rounded-2xl bg-[#0E0B04] border border-[#2C2113] p-4 font-mono text-xs sm:text-sm text-[#EFD9CA] whitespace-pre-wrap overflow-x-auto">
+                    <pre className="rounded-2xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-4 font-mono text-xs sm:text-sm text-[rgb(var(--cb-ink-rgb))] whitespace-pre-wrap overflow-x-auto">
                       {result.logs.join('\n')}
                     </pre>
                   )}
 
                   {!result.error && result.logs.length === 0 && (
-                    <p className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] px-4 py-3 text-xs sm:text-sm text-[#A68975]">
+                    <p className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] px-4 py-3 text-xs sm:text-sm text-[rgb(var(--cb-ink-muted-rgb))]">
                       Finished cleanly with no errors (nothing was printed).
                     </p>
                   )}
@@ -649,7 +649,7 @@ export function BeginnerCompilerStudio({
                         How to fix: {result.error.howToFix}
                       </p>
                       {showRawError && (
-                        <pre className="rounded-xl bg-[#0E0B04] border border-[#2C2113] p-3 font-mono text-[11px] text-rose-200 overflow-x-auto">
+                        <pre className="rounded-xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-3 font-mono text-[11px] text-rose-200 overflow-x-auto">
                           {result.error.raw}
                         </pre>
                       )}

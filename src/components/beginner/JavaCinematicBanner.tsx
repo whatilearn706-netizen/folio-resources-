@@ -802,10 +802,10 @@ export function JavaCinematicBanner({
           height * 0.5,
           maxR
         );
-        umberCore.addColorStop(0, 'rgba(239, 57, 0, 0.18)');
-        umberCore.addColorStop(0.38, 'rgba(146, 96, 73, 0.2)');
-        umberCore.addColorStop(0.72, 'rgba(97, 61, 47, 0.1)');
-        umberCore.addColorStop(1, 'rgba(36, 28, 15, 0)');
+        umberCore.addColorStop(0, 'rgba(222, 54, 34, 0.22)');
+        umberCore.addColorStop(0.38, 'rgba(198, 74, 52, 0.16)');
+        umberCore.addColorStop(0.72, 'rgba(68, 114, 158, 0.08)');
+        umberCore.addColorStop(1, 'rgba(20, 12, 10, 0)');
         ctx.fillStyle = umberCore;
         ctx.fillRect(0, 0, width, height);
 
@@ -817,7 +817,7 @@ export function JavaCinematicBanner({
           if (sx < 0 || sx > width || sy < 0 || sy > height) continue;
           const twinkle = 0.4 + 0.6 * Math.sin(tSec * 2.4 + s.phase);
           ctx.globalAlpha = backdropAlpha * s.z * 0.42 * twinkle;
-          ctx.fillStyle = twinkle > 0.72 ? '#EFD9CA' : '#926049';
+          ctx.fillStyle = twinkle > 0.72 ? '#F2E4DC' : '#C64A34';
           ctx.beginPath();
           ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
           ctx.fill();
@@ -1305,7 +1305,7 @@ export function JavaCinematicBanner({
           onLogoArrivedRef.current?.();
           onCompleteRef.current();
         }}
-        className="absolute bottom-3 right-3 z-30 rounded-full bg-[#1C150F]/80 hover:bg-[#241C0F] border border-[#926049]/35 hover:border-[#EFD9CA]/45 px-3.5 py-1 text-[11px] font-medium text-[#A68975] hover:text-[#EFD9CA] backdrop-blur-md transition-all cursor-pointer"
+        className="absolute bottom-3 right-3 z-30 rounded-full bg-[rgba(var(--cb-card-rgb),0.8)] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgba(var(--cb-accent-rgb),0.35)] hover:border-[rgba(var(--cb-ink-rgb),0.45)] px-3.5 py-1 text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] backdrop-blur-md transition-all cursor-pointer"
       >
         Skip
       </button>

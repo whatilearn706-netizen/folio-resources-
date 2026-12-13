@@ -17,6 +17,7 @@ import {
   getCourseModules,
   getCourseTrackMeta,
 } from '@/data/beginnerCurriculum';
+import { getTrackAtmosphere, getTrackCssVars } from '@/lib/trackAccent';
 
 export type LanguageEntrySection =
   | 'chapters'
@@ -79,18 +80,23 @@ export function LanguagePickerStage({
     [directoryFilter]
   );
 
+  const roadmapAtmosphere = useMemo(
+    () => getTrackAtmosphere(roadmapLang),
+    [roadmapLang]
+  );
+
   return (
     <div className="space-y-10">
       {/* Editorial Studio Header */}
       <ScrollReveal distancePx={14}>
         <section className="space-y-2 max-w-2xl">
-          <p className="text-xs font-medium text-[#A68975]">
+          <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
             CodexBase · Guided Learning Studio
           </p>
-          <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-[-0.02em] text-[#EFD9CA] leading-[1.15] text-balance">
+          <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-[-0.02em] text-[rgb(var(--cb-ink-rgb))] leading-[1.15] text-balance">
             Pick a language, learn in sequence.
           </h1>
-          <p className="text-sm text-[#A68975] leading-relaxed">
+          <p className="text-sm text-[rgb(var(--cb-ink-muted-rgb))] leading-relaxed">
             Follow structured chapters, timestamped video lessons, clear notes,
             and interactive browser exercises across 9 core technologies.
           </p>
@@ -105,7 +111,7 @@ export function LanguagePickerStage({
             <div
               role="group"
               aria-label="Select roadmap technology"
-              className="inline-flex items-center flex-wrap gap-1 p-1 rounded-xl bg-[#0E0B04] border border-[#3D2B1F] max-w-full"
+              className="inline-flex items-center flex-wrap gap-1 p-1 rounded-xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] max-w-full"
             >
               {COURSE_TRACKS.map((track) => {
                 const active = roadmapLang === track.id;
@@ -117,8 +123,8 @@ export function LanguagePickerStage({
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-[#241C0F] text-[#EFD9CA] font-semibold border border-[#543B2B]'
-                        : 'text-[#A68975] font-medium hover:text-[#EFD9CA] border border-transparent'
+                        ? 'bg-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))] font-semibold border border-[rgb(var(--cb-elevated-rgb))]'
+                        : 'text-[rgb(var(--cb-ink-muted-rgb))] font-medium hover:text-[rgb(var(--cb-ink-rgb))] border border-transparent'
                     }`}
                   >
                     <TechLogo id={track.logo} className="w-4 h-4 rounded-sm" />
@@ -131,14 +137,20 @@ export function LanguagePickerStage({
 
           <section
             aria-label="Learning roadmap"
-            className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-5 sm:p-6 space-y-5"
+            style={{
+              ...getTrackCssVars(roadmapAtmosphere),
+              background:
+                'radial-gradient(ellipse 72% 110% at 12% 0%, rgba(var(--cb-orb1-rgb), 0.2) 0%, rgba(var(--cb-orb2-rgb), 0.09) 46%, rgba(var(--cb-card-rgb), 0.94) 88%)',
+              borderColor: 'rgba(var(--cb-accent-rgb), 0.22)',
+            }}
+            className="rounded-2xl border p-5 sm:p-6 space-y-5 transition-all duration-500"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-baseline gap-2.5">
-                <h2 className="text-base sm:text-lg font-semibold text-[#EFD9CA] tracking-tight">
+                <h2 className="text-base sm:text-lg font-semibold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
                   {roadmapMeta.name} Roadmap
                 </h2>
-                <span className="text-xs font-medium text-[#A68975] tabular-nums">
+                <span className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
                   · {roadmapCompletedCount}/{roadmapModules.length} chapters
                   completed
                 </span>
@@ -153,7 +165,7 @@ export function LanguagePickerStage({
                     roadmapModules[currentMilestoneIndex]?.id
                   )
                 }
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EFD9CA] hover:text-[#EFD9CA] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Open {roadmapMeta.name}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -175,20 +187,20 @@ export function LanguagePickerStage({
                     }
                     className={`group text-left rounded-xl p-3.5 border transition-all cursor-pointer flex flex-col justify-between gap-3 ${
                       done
-                        ? 'bg-[#926049]/20 border-[#926049]/45 hover:border-[#EFD9CA]/45'
+                        ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.45)] hover:border-[rgba(var(--cb-ink-rgb),0.45)]'
                         : isCurrent
-                        ? 'bg-[#241C0F] border-[#EFD9CA]/45 ring-1 ring-[#EFD9CA]/20'
-                        : 'bg-[#16110B] border-[#3D2B1F] hover:bg-[#241C0F] hover:border-[#543B2B]'
+                        ? 'bg-[rgb(var(--cb-elevated-rgb))] border-[rgba(var(--cb-ink-rgb),0.45)] ring-1 ring-[rgba(var(--cb-ink-rgb),0.2)]'
+                        : 'bg-[rgb(var(--cb-surface-rgb))] border-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] hover:border-[rgb(var(--cb-elevated-rgb))]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`w-6 h-6 rounded-full text-[11px] font-semibold flex items-center justify-center tabular-nums ${
                           done
-                            ? 'bg-[#EFD9CA] text-[#0E0B04]'
+                            ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
                             : isCurrent
-                            ? 'bg-[#EFD9CA] text-[#0E0B04]'
-                            : 'bg-[#241C0F] border border-[#3D2B1F] text-[#A68975]'
+                            ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                            : 'bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-muted-rgb))]'
                         }`}
                       >
                         {done ? (
@@ -201,10 +213,10 @@ export function LanguagePickerStage({
                       <span
                         className={`text-[11px] font-medium tabular-nums ${
                           done
-                            ? 'text-[#EFD9CA]'
+                            ? 'text-[rgb(var(--cb-ink-rgb))]'
                             : isCurrent
-                            ? 'text-[#EFD9CA] font-semibold'
-                            : 'text-[#A68975]'
+                            ? 'text-[rgb(var(--cb-ink-rgb))] font-semibold'
+                            : 'text-[rgb(var(--cb-ink-muted-rgb))]'
                         }`}
                       >
                         {done
@@ -215,7 +227,7 @@ export function LanguagePickerStage({
                       </span>
                     </div>
 
-                    <p className="text-xs font-semibold text-[#EFD9CA] leading-snug line-clamp-2">
+                    <p className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] leading-snug line-clamp-2">
                       {mod.title}
                     </p>
                   </button>
@@ -232,12 +244,12 @@ export function LanguagePickerStage({
           aria-label="Courses organized by language"
           className="space-y-6"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#3D2B1F] pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[rgb(var(--cb-elevated-rgb))] pb-4">
             <div className="space-y-1">
-              <h2 className="text-lg sm:text-xl font-semibold text-[#EFD9CA] tracking-tight">
+              <h2 className="text-lg sm:text-xl font-semibold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
                 Courses &amp; Video Tracks by Language
               </h2>
-              <p className="text-xs sm:text-sm text-[#A68975]">
+              <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink-muted-rgb))]">
                 Browse each language’s dedicated chapters, ordered lessons, and
                 curated video sessions.
               </p>
@@ -254,8 +266,8 @@ export function LanguagePickerStage({
                 aria-pressed={directoryFilter === 'all'}
                 className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   directoryFilter === 'all'
-                    ? 'bg-[#EFD9CA] text-[#0E0B04]'
-                    : 'bg-[#1C150F] border border-[#3D2B1F] text-[#A68975] hover:text-[#EFD9CA] hover:bg-[#241C0F]'
+                    ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                    : 'bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))]'
                 }`}
               >
                 All Technologies
@@ -270,8 +282,8 @@ export function LanguagePickerStage({
                     aria-pressed={active}
                     className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'bg-[#EFD9CA] text-[#0E0B04]'
-                        : 'bg-[#1C150F] border border-[#3D2B1F] text-[#A68975] hover:text-[#EFD9CA] hover:bg-[#241C0F]'
+                        ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                        : 'bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))]'
                     }`}
                   >
                     {track.shortLabel}
@@ -284,6 +296,7 @@ export function LanguagePickerStage({
           <div className="space-y-7">
             {displayedTracks.map((track) => {
               const mods = getCourseModules(track.id);
+              const trackAtmo = getTrackAtmosphere(track.id);
               const totalLessons = mods.reduce(
                 (s, m) => s + m.subTopics.length,
                 0
@@ -297,19 +310,43 @@ export function LanguagePickerStage({
                 <section
                   key={track.id}
                   aria-label={`${track.name} Foundation section`}
-                  className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] overflow-hidden"
+                  className="rounded-2xl overflow-hidden transition-colors duration-300"
+                  style={{
+                    ...getTrackCssVars(trackAtmo),
+                    backgroundColor: `rgba(${trackAtmo.surfaceRgb}, 0.92)`,
+                    border: `1px solid rgba(${trackAtmo.accentRgb}, 0.2)`,
+                  }}
                 >
-                  {/* Language Header Strip */}
-                  <div className="px-5 py-5 sm:px-6 sm:py-5 bg-[#1C150F] border-b border-[#3D2B1F] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  {/* Language Header Strip with Signature Track Color Blend */}
+                  <div
+                    className="relative px-5 py-5 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 overflow-hidden"
+                    style={{
+                      background: `radial-gradient(ellipse 68% 150% at 8% 0%, rgba(${trackAtmo.orb1Rgb}, 0.26) 0%, rgba(${trackAtmo.orb2Rgb}, 0.12) 48%, rgba(${trackAtmo.cardRgb}, 0.86) 100%)`,
+                      borderBottom: `1px solid rgba(${trackAtmo.accentRgb}, 0.16)`,
+                    }}
+                  >
                     <div className="flex items-start gap-4 min-w-0">
-                      <div className="w-12 h-12 shrink-0 mt-0.5 rounded-xl bg-[#241C0F] border border-[#3D2B1F] p-2.5 flex items-center justify-center">
+                      <div
+                        className="w-12 h-12 shrink-0 mt-0.5 rounded-xl p-2.5 flex items-center justify-center"
+                        style={{
+                          backgroundColor: `rgba(${trackAtmo.elevatedRgb}, 0.85)`,
+                          border: `1px solid rgba(${trackAtmo.accentRgb}, 0.26)`,
+                          boxShadow: `0 6px 20px rgba(${trackAtmo.orb1Rgb}, 0.18)`,
+                        }}
+                      >
                         <TechLogo id={track.logo} className="w-full h-full" />
                       </div>
                       <div className="min-w-0 space-y-1">
-                        <h3 className="text-base sm:text-lg font-semibold text-[#EFD9CA] tracking-tight truncate">
+                        <h3
+                          className="text-base sm:text-lg font-semibold tracking-tight truncate"
+                          style={{ color: `rgb(${trackAtmo.inkRgb})` }}
+                        >
                           {track.name} Foundation
                         </h3>
-                        <p className="text-xs text-[#A68975] truncate">
+                        <p
+                          className="text-xs truncate"
+                          style={{ color: `rgb(${trackAtmo.inkMutedRgb})` }}
+                        >
                           {track.subtitle}
                           <span aria-hidden="true"> · </span>
                           <span className="tabular-nums">
@@ -317,7 +354,10 @@ export function LanguagePickerStage({
                             {totalVideos} Videos
                           </span>
                         </p>
-                        <p className="text-xs sm:text-[13px] text-[#A68975] leading-relaxed max-w-3xl pt-0.5">
+                        <p
+                          className="text-xs sm:text-[13px] leading-relaxed max-w-3xl pt-0.5"
+                          style={{ color: `rgb(${trackAtmo.ink2Rgb})` }}
+                        >
                           {track.history}
                         </p>
                       </div>
@@ -327,16 +367,25 @@ export function LanguagePickerStage({
                       <button
                         type="button"
                         onClick={() => onSelectLanguage(track.id, 'videos')}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#241C0F] hover:bg-[#3D2B1F] border border-[#926049]/25 px-3.5 py-2 text-xs font-semibold text-[#EFD9CA] transition-colors cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                        style={{
+                          backgroundColor: `rgba(${trackAtmo.elevatedRgb}, 0.85)`,
+                          border: `1px solid rgba(${trackAtmo.accentRgb}, 0.28)`,
+                          color: `rgb(${trackAtmo.inkRgb})`,
+                        }}
                       >
-                        <PlayCircle className="w-3.5 h-3.5 text-[#EFD9CA]" />
+                        <PlayCircle className="w-3.5 h-3.5" />
                         <span>Watch Videos</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => onSelectLanguage(track.id, 'chapters')}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#EFD9CA] hover:bg-[#D7BAA6] text-[#0E0B04] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap hover:brightness-110"
+                        style={{
+                          backgroundColor: `rgb(${trackAtmo.inkRgb})`,
+                          color: `rgb(${trackAtmo.canvasRgb})`,
+                        }}
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         <span>Open Chapters</span>
@@ -357,8 +406,8 @@ export function LanguagePickerStage({
                           key={mod.id}
                           className={`rounded-xl border p-4 flex flex-col justify-between gap-4 transition-colors ${
                             cpDone
-                              ? 'bg-[#926049]/15 border-[#926049]/45'
-                              : 'bg-[#16110B] border-[#3D2B1F] hover:border-[#543B2B]'
+                              ? 'bg-[rgba(var(--cb-accent-rgb),0.15)] border-[rgba(var(--cb-accent-rgb),0.45)]'
+                              : 'bg-[rgb(var(--cb-surface-rgb))] border-[rgb(var(--cb-elevated-rgb))] hover:border-[rgb(var(--cb-elevated-rgb))]'
                           }`}
                         >
                           <div className="space-y-2.5">
@@ -369,26 +418,26 @@ export function LanguagePickerStage({
                               }
                               className="w-full text-left group cursor-pointer space-y-1"
                             >
-                              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#A68975] tabular-nums">
+                              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
                                 <span>
                                   Chapter {mod.indexLabel} ·{' '}
                                   {mod.subTopics.length} lessons
                                 </span>
                                 <span>{mod.estimatedMinutes}m</span>
                               </div>
-                              <h4 className="text-sm font-semibold text-[#EFD9CA] group-hover:text-[#EFD9CA] transition-colors leading-snug line-clamp-2">
+                              <h4 className="text-sm font-semibold text-[rgb(var(--cb-ink-rgb))] group-hover:text-[rgb(var(--cb-ink-rgb))] transition-colors leading-snug line-clamp-2">
                                 {mod.title}
                               </h4>
                             </button>
 
                             {/* Lessons inside this Chapter */}
-                            <ul className="space-y-1 border-t border-[#2C2113] pt-2.5">
+                            <ul className="space-y-1 border-t border-[rgb(var(--cb-elevated-rgb))] pt-2.5">
                               {mod.subTopics.map((lesson) => (
                                 <li
                                   key={lesson.id}
-                                  className="text-xs text-[#D7BAA6] flex items-baseline gap-2 truncate"
+                                  className="text-xs text-[rgb(var(--cb-ink2-rgb))] flex items-baseline gap-2 truncate"
                                 >
-                                  <span className="text-[11px] font-mono text-[#8A6F5E] tabular-nums shrink-0">
+                                  <span className="text-[11px] font-mono text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums shrink-0">
                                     {lesson.indexLabel}
                                   </span>
                                   <span className="truncate">
@@ -406,23 +455,23 @@ export function LanguagePickerStage({
                               onClick={() =>
                                 onSelectLanguage(track.id, 'videos', mod.id)
                               }
-                              className="w-full rounded-xl bg-[#1C150F] hover:bg-[#241C0F] border border-[#3D2B1F] px-3 py-2 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer group/vid"
+                              className="w-full rounded-xl bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] px-3 py-2 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer group/vid"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="w-6 h-6 rounded-full bg-[#EFD9CA] text-[#0E0B04] group-hover/vid:bg-[#D7BAA6] transition-colors flex items-center justify-center shrink-0">
+                                <span className="w-6 h-6 rounded-full bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))] group-hover/vid:bg-[rgb(var(--cb-ink2-rgb))] transition-colors flex items-center justify-center shrink-0">
                                   <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
                                 </span>
                                 <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-[#EFD9CA] truncate">
+                                  <p className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] truncate">
                                     {cp.title}
                                   </p>
-                                  <p className="text-[11px] text-[#A68975] tabular-nums truncate">
+                                  <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums truncate">
                                     {cp.creator} · {cp.timeRangeLabel}
                                   </p>
                                 </div>
                               </div>
                               {cpDone && (
-                                <CheckCircle2 className="w-4 h-4 text-[#EFD9CA] shrink-0" />
+                                <CheckCircle2 className="w-4 h-4 text-[rgb(var(--cb-ink-rgb))] shrink-0" />
                               )}
                             </button>
                           )}

@@ -5,6 +5,7 @@ import { RotateCcw } from 'lucide-react';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { TechLogo } from '@/components/TechLogos';
 import { JavaCinematicBanner } from '@/components/beginner/JavaCinematicBanner';
+import { getTrackAtmosphere } from '@/lib/trackAccent';
 import type {
   CourseLanguageId,
   CourseTrackMeta,
@@ -14,22 +15,22 @@ interface BeginnerFoundationHeroProps {
   meta: CourseTrackMeta;
 }
 
-// Unified Cadmium Orange Hue (#EF3900) × Roasted Chestnut (#926049) × Umber (#613D2F) across ALL tracks
 export const TRACK_AMBIENT_GLOW: Record<CourseLanguageId, string> = {
-  java: 'rgba(239, 57, 0, 0.2)',
-  python: 'rgba(146, 96, 73, 0.22)',
-  html: 'rgba(239, 57, 0, 0.18)',
-  css: 'rgba(146, 96, 73, 0.2)',
-  javascript: 'rgba(188, 108, 79, 0.2)',
-  'sql-mysql': 'rgba(146, 96, 73, 0.2)',
-  react: 'rgba(239, 57, 0, 0.17)',
-  cpp: 'rgba(146, 96, 73, 0.2)',
-  c: 'rgba(97, 61, 47, 0.24)',
+  java: 'rgba(222, 54, 34, 0.28)',
+  python: 'rgba(48, 126, 212, 0.28)',
+  html: 'rgba(224, 96, 42, 0.26)',
+  css: 'rgba(68, 114, 232, 0.28)',
+  javascript: 'rgba(214, 158, 42, 0.24)',
+  'sql-mysql': 'rgba(28, 158, 144, 0.26)',
+  react: 'rgba(44, 178, 220, 0.26)',
+  cpp: 'rgba(134, 88, 224, 0.28)',
+  c: 'rgba(82, 132, 196, 0.26)',
 };
 
 export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
+  const atmosphere = getTrackAtmosphere(meta.id);
   const ambientColor =
-    TRACK_AMBIENT_GLOW[meta.id] || 'rgba(146, 96, 73, 0.2)';
+    TRACK_AMBIENT_GLOW[meta.id] || `rgba(${atmosphere.orb1Rgb}, 0.26)`;
 
   const bannerSectionRef = useRef<HTMLElement | null>(null);
   const logoSlotRef = useRef<HTMLDivElement | null>(null);
@@ -90,7 +91,7 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
           {/* Editorial Serif Headline + Discreet Replay Control */}
           <div className="flex items-start justify-between gap-4">
             <h1
-              className={`font-display-serif text-4xl sm:text-5xl lg:text-[62px] font-normal tracking-[-0.015em] text-[#EFD9CA] leading-[1.04] text-balance transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`font-display-serif text-4xl sm:text-5xl lg:text-[62px] font-normal tracking-[-0.015em] text-[rgb(var(--cb-ink-rgb))] leading-[1.04] text-balance transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 textVisible
                   ? 'opacity-100 translate-y-0'
                   : 'opacity-0 translate-y-2'
@@ -105,7 +106,7 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
                 onClick={handleReplayIntro}
                 title="Replay intro animation"
                 aria-label="Replay intro animation"
-                className="mt-2 w-8 h-8 rounded-full border border-[#926049]/35 bg-[#1C150F] hover:bg-[#241C0F] hover:border-[#EFD9CA]/45 text-[#A68975] hover:text-[#EFD9CA] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="mt-2 w-8 h-8 rounded-full border border-[rgba(var(--cb-accent-rgb),0.3)] bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] hover:border-[rgba(var(--cb-ink-rgb),0.4)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -115,14 +116,14 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
           {/* Large Borderless Emblem (left slot) + Full-Width Narrative */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-11">
             <div className="group relative w-40 h-40 sm:w-48 sm:h-48 lg:w-56 lg:h-56 shrink-0 flex items-center justify-center">
-              {/* Breathing Warm Cadmium-Chestnut Halo */}
+              {/* Breathing Dual-Harmonic Silk Halo */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-2 rounded-full blur-2xl animate-ambient-breathe transition-opacity duration-700 ${
+                className={`pointer-events-none absolute inset-1 rounded-full blur-2xl animate-ambient-breathe transition-opacity duration-700 ${
                   textVisible ? 'opacity-100' : 'opacity-0'
                 }`}
                 style={{
-                  background: `radial-gradient(circle, ${ambientColor} 0%, rgba(97, 61, 47, 0.14) 48%, rgba(14, 11, 4, 0) 74%)`,
+                  background: `radial-gradient(circle at 42% 42%, ${ambientColor} 0%, rgba(${atmosphere.orb2Rgb}, 0.16) 46%, rgba(${atmosphere.surfaceRgb}, 0) 74%)`,
                 }}
               />
 
@@ -140,7 +141,7 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
                 <TechLogo
                   id={meta.logo}
                   animated
-                  className="w-full h-full drop-shadow-[0_18px_38px_rgba(14,11,4,0.85)]"
+                  className="w-full h-full drop-shadow-[0_18px_38px_rgba(0,0,0,0.68)]"
                 />
               </div>
             </div>
@@ -152,7 +153,7 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
                   : 'opacity-0 translate-y-2'
               }`}
             >
-              <p className="font-display-serif text-[16px] sm:text-[19px] lg:text-[20px] leading-[1.72] text-[#D7BAA6] max-w-3xl">
+              <p className="font-display-serif text-[16px] sm:text-[19px] lg:text-[20px] leading-[1.72] text-[rgb(var(--cb-ink2-rgb))] max-w-3xl">
                 {meta.history}
               </p>
             </div>

@@ -241,19 +241,19 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
               className="w-full flex items-center justify-between gap-2.5 rounded-xl px-2 py-2 hover:bg-white/[0.06] transition-colors cursor-pointer text-left"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-[#EFD9CA] text-[#0E0B04] text-xs font-bold flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))] text-xs font-bold flex items-center justify-center shrink-0">
                   {avatarInitial}
                 </span>
                 <div className="min-w-0 leading-tight">
-                  <p className="text-[13px] font-semibold text-[#EFD9CA] truncate">
+                  <p className="text-[13px] font-semibold text-[rgb(var(--cb-ink-rgb))] truncate">
                     {displayName}
                   </p>
-                  <p className="text-[11px] text-[#A68975] truncate mt-0.5">
+                  <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] truncate mt-0.5">
                     {handleSubtitle}
                   </p>
                 </div>
               </div>
-              <MoreVertical className="w-4 h-4 text-[#A68975] shrink-0" />
+              <MoreVertical className="w-4 h-4 text-[rgb(var(--cb-ink-muted-rgb))] shrink-0" />
             </button>
           ) : isAvatar ? (
             <button
@@ -262,12 +262,12 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
               aria-expanded={isMenuOpen}
               aria-haspopup="menu"
               aria-label={`Account menu for ${displayName}`}
-              className="inline-flex items-center gap-1.5 rounded-full p-1 pr-2 hover:bg-[#926049]/15 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full p-1 pr-2 hover:bg-[rgba(var(--cb-accent-rgb),0.15)] transition-colors cursor-pointer"
             >
-              <span className="w-8 h-8 rounded-full bg-[#EFD9CA] text-[#0E0B04] text-xs font-bold flex items-center justify-center ring-1 ring-[#926049]/45">
+              <span className="w-8 h-8 rounded-full bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))] text-xs font-bold flex items-center justify-center ring-1 ring-[rgba(var(--cb-accent-rgb),0.45)]">
                 {avatarInitial}
               </span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#A68975]" />
+              <ChevronDown className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-muted-rgb))]" />
             </button>
           ) : isCompact ? (
             <button
@@ -340,17 +340,17 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
               setAuthError(null);
               setIsModalOpen(true);
             }}
-            className="pointer-events-auto w-full flex items-center justify-between gap-2.5 rounded-xl bg-[#1C150F] hover:bg-[#241C0F] border border-[#926049]/25 px-3 py-2.5 text-left transition-colors cursor-pointer"
+            className="pointer-events-auto w-full flex items-center justify-between gap-2.5 rounded-xl bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgba(var(--cb-accent-rgb),0.25)] px-3 py-2.5 text-left transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-full bg-[#926049]/20 border border-[#926049]/35 text-[#EFD9CA] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-full bg-[rgba(var(--cb-accent-rgb),0.2)] border border-[rgba(var(--cb-accent-rgb),0.35)] text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center shrink-0">
                 <LogIn className="w-4 h-4" />
               </span>
               <div className="min-w-0 leading-tight">
-                <p className="text-xs font-semibold text-[#EFD9CA] truncate">
+                <p className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] truncate">
                   Sign in to sync
                 </p>
-                <p className="text-[11px] text-[#A68975] truncate mt-0.5">
+                <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] truncate mt-0.5">
                   Save progress &amp; streaks
                 </p>
               </div>
@@ -365,12 +365,12 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
             }}
             title="Sign in to sync progress"
             aria-label="Sign in"
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full p-1 pr-2 hover:bg-[#926049]/15 transition-colors cursor-pointer shrink-0"
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full p-1 pr-2 hover:bg-[rgba(var(--cb-accent-rgb),0.15)] transition-colors cursor-pointer shrink-0"
           >
-            <span className="w-8 h-8 rounded-full bg-[#1C150F] border border-[#926049]/30 text-[#EFD9CA] flex items-center justify-center shadow-[inset_0_1px_0_rgba(239,217,202,0.08)]">
-              <LogIn className="w-3.5 h-3.5 text-[#EFD9CA]" />
+            <span className="w-8 h-8 rounded-full bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-accent-rgb),0.3)] text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center shadow-[inset_0_1px_0_rgba(239,217,202,0.08)]">
+              <LogIn className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#A68975]" />
+            <ChevronDown className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-muted-rgb))]" />
           </button>
         ) : isCompact ? (
           <button

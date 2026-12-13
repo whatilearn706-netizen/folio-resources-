@@ -2,6 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --cb-canvas-rgb: 12, 10, 8;
+  --cb-surface-rgb: 19, 15, 13;
+  --cb-card-rgb: 28, 22, 18;
+  --cb-elevated-rgb: 39, 30, 24;
+  --cb-accent-rgb: 184, 116, 78;
+  --cb-accent-bright-rgb: 226, 146, 98;
+  --cb-orb1-rgb: 204, 118, 66;
+  --cb-orb2-rgb: 124, 68, 98;
+  --cb-ink-rgb: 239, 228, 218;
+  --cb-ink2-rgb: 206, 186, 170;
+  --cb-ink-muted-rgb: 150, 130, 115;
+  --cb-ink-dim-rgb: 108, 92, 80;
+}
+
 html,
 body {
   margin: 0;

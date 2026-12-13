@@ -130,10 +130,10 @@ export function BeginnerChaptersSequence({
       <section aria-label="Ordered chapter sequence" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-baseline gap-3">
-            <h2 className="text-lg sm:text-xl font-bold text-[#EFD9CA] tracking-tight">
+            <h2 className="text-lg sm:text-xl font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
               Chapters
             </h2>
-            <span className="text-xs font-medium text-[#A68975] tabular-nums">
+            <span className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
               {completedChapters}/{modules.length} completed · {totalNotes} notes
               {totalProblems > 0 ? ` · ${totalProblems} labs` : ''}
             </span>
@@ -142,7 +142,7 @@ export function BeginnerChaptersSequence({
           <button
             type="button"
             onClick={() => setExpandAllChapters((prev) => !prev)}
-            className="text-xs font-semibold text-[#A68975] hover:text-[#EFD9CA] transition-colors cursor-pointer"
+            className="text-xs font-semibold text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
           >
             {expandAllChapters ? 'Collapse Others' : 'Expand All Chapters'}
           </button>
@@ -161,10 +161,10 @@ export function BeginnerChaptersSequence({
             ).length;
 
             const cardStateClasses = selected
-              ? 'bg-[#1C150F] border-[#EFD9CA]/45/60 ring-1 ring-[#EFD9CA]/20'
+              ? 'bg-[rgb(var(--cb-card-rgb))] border-[rgba(var(--cb-ink-rgb),0.5)] ring-1 ring-[rgba(var(--cb-ink-rgb),0.2)]'
               : modCpDone
-              ? 'bg-[#926049]/15 border-[#926049]/45 hover:border-[#EFD9CA]/40'
-              : 'bg-[#1C150F] border-[#3D2B1F] hover:border-[#543B2B]';
+              ? 'bg-[rgba(var(--cb-accent-rgb),0.15)] border-[rgba(var(--cb-accent-rgb),0.45)] hover:border-[rgba(var(--cb-ink-rgb),0.4)]'
+              : 'bg-[rgb(var(--cb-card-rgb))] border-[rgb(var(--cb-elevated-rgb))] hover:border-[rgb(var(--cb-elevated-rgb))]';
 
             return (
               <ScrollReveal key={mod.id} delayMs={idx * 35} distancePx={10}>
@@ -197,10 +197,10 @@ export function BeginnerChaptersSequence({
                       <div
                         className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                           selected
-                            ? 'bg-[#EFD9CA] text-[#0E0B04]'
+                            ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
                             : modCpDone
-                            ? 'bg-[#EFD9CA]/[0.12] border border-[#926049]/45 text-[#EFD9CA]'
-                            : 'bg-[#241C0F] border border-[#3D2B1F] text-[#A68975]'
+                            ? 'bg-[rgba(var(--cb-ink-rgb),0.12)] border border-[rgba(var(--cb-accent-rgb),0.45)] text-[rgb(var(--cb-ink-rgb))]'
+                            : 'bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-muted-rgb))]'
                         }`}
                       >
                         <span
@@ -217,19 +217,19 @@ export function BeginnerChaptersSequence({
 
                       <div className="min-w-0 space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-sm sm:text-[15px] font-bold truncate text-[#EFD9CA]">
+                          <h3 className="text-sm sm:text-[15px] font-bold truncate text-[rgb(var(--cb-ink-rgb))]">
                             Chapter {mod.indexLabel}: {mod.title}
                           </h3>
                           {mod.isCapstone && (
                             <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                           )}
                           {selected && (
-                            <span className="hidden md:inline-block text-[11px] font-semibold text-[#EFD9CA] shrink-0">
+                            <span className="hidden md:inline-block text-[11px] font-semibold text-[rgb(var(--cb-ink-rgb))] shrink-0">
                               · Current
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#A68975] truncate tabular-nums">
+                        <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] truncate tabular-nums">
                           {mod.subTopics.length} Lessons ·{' '}
                           {mod.videoCheckpoints.length} Video · ~
                           {mod.estimatedMinutes} min
@@ -250,9 +250,9 @@ export function BeginnerChaptersSequence({
                         }}
                         title={`Watch Chapter ${mod.indexLabel} video`}
                         aria-label={`Watch Chapter ${mod.indexLabel} video`}
-                        className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#241C0F] hover:bg-[#3D2B1F] border border-[#3D2B1F] px-3 py-1.5 text-xs font-medium text-[#EFD9CA] transition-colors cursor-pointer"
+                        className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] px-3 py-1.5 text-xs font-medium text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
                       >
-                        <PlayCircle className="w-3.5 h-3.5 text-[#EFD9CA]" />
+                        <PlayCircle className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
                         <span>Video</span>
                       </button>
 
@@ -264,7 +264,7 @@ export function BeginnerChaptersSequence({
                         }}
                         title={`Open Chapter ${mod.indexLabel} full view`}
                         aria-label={`Open Chapter ${mod.indexLabel} full view`}
-                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#A68975] hover:text-[#EFD9CA] hover:bg-[#241C0F] transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] transition-colors cursor-pointer"
                       >
                         <Maximize2 className="w-3.5 h-3.5" />
                       </button>
@@ -280,8 +280,8 @@ export function BeginnerChaptersSequence({
                           aria-label={modCpDone ? 'Completed' : 'Mark completed'}
                           className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                             modCpDone
-                              ? 'bg-[#EFD9CA] text-[#0E0B04]'
-                              : 'text-[#A68975] hover:text-[#EFD9CA] bg-[#241C0F] border border-[#3D2B1F] hover:border-[#EFD9CA]/45'
+                              ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                              : 'text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] hover:border-[rgba(var(--cb-ink-rgb),0.45)]'
                           }`}
                         >
                           <Check className="w-3.5 h-3.5 stroke-[2.75]" />
@@ -292,8 +292,8 @@ export function BeginnerChaptersSequence({
 
                   {/* Expanded Lessons + Chapter Video Area */}
                   {expanded && (
-                    <div className="px-5 sm:px-6 pb-6 pt-4 border-t border-[#3D2B1F] space-y-5">
-                      <p className="text-xs sm:text-sm text-[#D7BAA6] leading-relaxed max-w-3xl">
+                    <div className="px-5 sm:px-6 pb-6 pt-4 border-t border-[rgb(var(--cb-elevated-rgb))] space-y-5">
+                      <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink2-rgb))] leading-relaxed max-w-3xl">
                         {mod.whyItMatters}
                       </p>
 
@@ -301,14 +301,14 @@ export function BeginnerChaptersSequence({
                         {/* Sub-Section 1: Lessons Inside This Chapter */}
                         <div className="lg:col-span-7 space-y-2.5">
                           <div className="flex items-center justify-between gap-2 pb-1">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A68975]">
-                              <BookOpen className="w-3.5 h-3.5 text-[#EFD9CA]" />
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
+                              <BookOpen className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
                               <span>Lessons ({mod.subTopics.length})</span>
                             </span>
                             <button
                               type="button"
                               onClick={() => onOpenFullChapter(mod.id)}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#EFD9CA] hover:text-[#EFD9CA] transition-colors cursor-pointer whitespace-nowrap"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer whitespace-nowrap"
                             >
                               <span>Open Chapter {mod.indexLabel}</span>
                               <ArrowRight className="w-3.5 h-3.5" />
@@ -334,30 +334,30 @@ export function BeginnerChaptersSequence({
                                   }
                                   className={`w-full text-left px-4 py-3 rounded-xl border flex items-start justify-between gap-3.5 transition-colors cursor-pointer ${
                                     isSubActive
-                                      ? 'bg-[#926049]/20 border-[#926049]/55 text-[#EFD9CA]'
-                                      : 'bg-[#16110B] hover:bg-[#241C0F] border-[#3D2B1F] text-[#EFD9CA]'
+                                      ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)] text-[rgb(var(--cb-ink-rgb))]'
+                                      : 'bg-[rgb(var(--cb-surface-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
                                   }`}
                                 >
                                   <div className="flex items-start gap-2.5 min-w-0">
                                     <span
                                       className={`text-xs font-mono font-semibold tabular-nums pt-0.5 shrink-0 ${
                                         isSubActive
-                                          ? 'text-[#EFD9CA]'
-                                          : 'text-[#A68975]'
+                                          ? 'text-[rgb(var(--cb-ink-rgb))]'
+                                          : 'text-[rgb(var(--cb-ink-muted-rgb))]'
                                       }`}
                                     >
                                       {sub.indexLabel}
                                     </span>
                                     <div className="min-w-0 space-y-0.5">
                                       <div className="flex items-center gap-1.5">
-                                        <p className="text-xs sm:text-[13px] font-semibold leading-snug text-[#EFD9CA]">
+                                        <p className="text-xs sm:text-[13px] font-semibold leading-snug text-[rgb(var(--cb-ink-rgb))]">
                                           {sub.title}
                                         </p>
                                         {isReviewed && (
-                                          <Check className="w-3.5 h-3.5 shrink-0 text-[#EFD9CA]" />
+                                          <Check className="w-3.5 h-3.5 shrink-0 text-[rgb(var(--cb-ink-rgb))]" />
                                         )}
                                       </div>
-                                      <p className="text-xs text-[#A68975] leading-relaxed line-clamp-1">
+                                      <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] leading-relaxed line-clamp-1">
                                         {sub.coversSummary}
                                       </p>
                                     </div>
@@ -366,8 +366,8 @@ export function BeginnerChaptersSequence({
                                   <ArrowRight
                                     className={`w-3.5 h-3.5 shrink-0 mt-1 transition-opacity ${
                                       isSubActive
-                                        ? 'text-[#EFD9CA] opacity-100'
-                                        : 'text-[#A68975] opacity-60'
+                                        ? 'text-[rgb(var(--cb-ink-rgb))] opacity-100'
+                                        : 'text-[rgb(var(--cb-ink-muted-rgb))] opacity-60'
                                     }`}
                                   />
                                 </button>
@@ -379,14 +379,14 @@ export function BeginnerChaptersSequence({
                         {/* Sub-Section 2: Dedicated Video(s) Inside This Chapter */}
                         <div className="lg:col-span-5 space-y-2.5">
                           <div className="flex items-center justify-between gap-2 pb-1">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A68975]">
-                              <PlayCircle className="w-3.5 h-3.5 text-[#EFD9CA]" />
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
+                              <PlayCircle className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
                               <span>
                                 Chapter Video ({mod.videoCheckpoints.length})
                               </span>
                             </span>
                             {checkpoint && (
-                              <span className="text-[11px] text-[#A68975] tabular-nums">
+                              <span className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
                                 {checkpoint.durationLabel}
                               </span>
                             )}
@@ -397,7 +397,7 @@ export function BeginnerChaptersSequence({
                             return (
                               <div
                                 key={cp.id}
-                                className="rounded-xl overflow-hidden border border-[#3D2B1F] bg-[#16110B] flex flex-col justify-between"
+                                className="rounded-xl overflow-hidden border border-[rgb(var(--cb-elevated-rgb))] bg-[rgb(var(--cb-surface-rgb))] flex flex-col justify-between"
                               >
                                 <button
                                   type="button"
@@ -405,39 +405,39 @@ export function BeginnerChaptersSequence({
                                     onSelectModule(mod.id);
                                     onOpenVideos(mod.id);
                                   }}
-                                  className="group/vid relative aspect-video w-full overflow-hidden text-left p-4 flex flex-col justify-between bg-[#0E0B04] hover:bg-[#0E1310] transition-colors cursor-pointer"
+                                  className="group/vid relative aspect-video w-full overflow-hidden text-left p-4 flex flex-col justify-between bg-[rgb(var(--cb-canvas-rgb))] hover:bg-[#0E1310] transition-colors cursor-pointer"
                                 >
                                   <div className="flex items-center justify-between gap-2">
-                                    <span className="text-[11px] font-medium text-[#D7BAA6] tabular-nums">
+                                    <span className="text-[11px] font-medium text-[rgb(var(--cb-ink2-rgb))] tabular-nums">
                                       {cp.creator} · {cp.timeRangeLabel}
                                     </span>
                                     {done && (
-                                      <CheckCircle2 className="w-4 h-4 shrink-0 text-[#EFD9CA]" />
+                                      <CheckCircle2 className="w-4 h-4 shrink-0 text-[rgb(var(--cb-ink-rgb))]" />
                                     )}
                                   </div>
 
                                   <div className="flex items-center gap-3 my-auto py-2">
-                                    <span className="w-11 h-11 rounded-full bg-[#EFD9CA] text-[#0E0B04] group-hover/vid:bg-[#D7BAA6] flex items-center justify-center transition-colors shrink-0">
+                                    <span className="w-11 h-11 rounded-full bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))] group-hover/vid:bg-[rgb(var(--cb-ink2-rgb))] flex items-center justify-center transition-colors shrink-0">
                                       <Play className="w-4 h-4 fill-current ml-0.5" />
                                     </span>
-                                    <p className="text-xs sm:text-sm font-bold text-[#EFD9CA] leading-snug line-clamp-2">
+                                    <p className="text-xs sm:text-sm font-bold text-[rgb(var(--cb-ink-rgb))] leading-snug line-clamp-2">
                                       {cp.title}
                                     </p>
                                   </div>
 
-                                  <p className="text-[11px] text-[#A68975] line-clamp-2">
+                                  <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] line-clamp-2">
                                     {cp.keyTakeaway}
                                   </p>
                                 </button>
 
-                                <div className="px-3.5 py-2.5 bg-[#16110B] border-t border-[#3D2B1F] flex items-center justify-between gap-2">
+                                <div className="px-3.5 py-2.5 bg-[rgb(var(--cb-surface-rgb))] border-t border-[rgb(var(--cb-elevated-rgb))] flex items-center justify-between gap-2">
                                   <button
                                     type="button"
                                     onClick={() => {
                                       onSelectModule(mod.id);
                                       onOpenVideos(mod.id);
                                     }}
-                                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EFD9CA] hover:text-[#EFD9CA] transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
                                   >
                                     <span>Watch in Video Stage</span>
                                     <ArrowRight className="w-3.5 h-3.5" />
@@ -452,7 +452,7 @@ export function BeginnerChaptersSequence({
                                         mod.id
                                       )
                                     }
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-[#A68975] hover:text-[#EFD9CA] transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
                                   >
                                     <Code2 className="w-3.5 h-3.5" />
                                     <span>Code</span>
@@ -581,11 +581,11 @@ function FullChapterWorkspace({
   return (
     <div className="space-y-8 pb-8">
       {/* Top Return Bar & Chapter Header */}
-      <div className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-6 sm:p-7 space-y-5">
+      <div className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-6 sm:p-7 space-y-5">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#A68975] hover:text-[#EFD9CA] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to {meta.name} Chapters</span>
@@ -593,20 +593,20 @@ function FullChapterWorkspace({
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <div className="flex items-center gap-2.5 text-xs font-medium text-[#A68975] tabular-nums">
+            <div className="flex items-center gap-2.5 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
               <TechLogo id={meta.logo} className="w-5 h-5 rounded-md shrink-0" />
-              <span className="text-[#EFD9CA] font-semibold">{meta.name}</span>
+              <span className="text-[rgb(var(--cb-ink-rgb))] font-semibold">{meta.name}</span>
               <span aria-hidden="true">·</span>
               <span>Chapter {mod.indexLabel}</span>
               <span aria-hidden="true">·</span>
               <span>~{mod.estimatedMinutes} min</span>
             </div>
 
-            <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-[#EFD9CA] leading-[1.12]">
+            <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))] leading-[1.12]">
               {mod.title}
             </h1>
 
-            <p className="text-sm sm:text-[15px] text-[#D7BAA6] leading-relaxed">
+            <p className="text-sm sm:text-[15px] text-[rgb(var(--cb-ink2-rgb))] leading-relaxed">
               {mod.whyItMatters}
             </p>
           </div>
@@ -617,7 +617,7 @@ function FullChapterWorkspace({
               onClick={() =>
                 onOpenCompiler(mod.starterCode, starterFileName, mod.id)
               }
-              className="inline-flex items-center gap-2 rounded-xl bg-[#EFD9CA] hover:bg-[#D7BAA6] text-[#0E0B04] px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
             >
               <Code2 className="w-4 h-4" />
               <span>Open Starter Code</span>
@@ -629,13 +629,13 @@ function FullChapterWorkspace({
                 onClick={() => onCompleteCheckpoint(checkpoint.id)}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                   cpDone
-                    ? 'bg-[#926049]/20 border-[#926049]/55 text-[#EFD9CA]'
-                    : 'bg-[#241C0F] border-[#3D2B1F] text-[#EFD9CA] hover:bg-[#3D2B1F]'
+                    ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)] text-[rgb(var(--cb-ink-rgb))]'
+                    : 'bg-[rgb(var(--cb-elevated-rgb))] border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))]'
                 }`}
               >
                 <CheckCircle2
                   className={`w-4 h-4 ${
-                    cpDone ? 'text-[#EFD9CA]' : 'text-[#A68975]'
+                    cpDone ? 'text-[rgb(var(--cb-ink-rgb))]' : 'text-[rgb(var(--cb-ink-muted-rgb))]'
                   }`}
                 />
                 <span>{cpDone ? 'Chapter Completed' : 'Mark Complete'}</span>
@@ -652,16 +652,16 @@ function FullChapterWorkspace({
           className="space-y-4"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-bold text-[#EFD9CA] tracking-tight">
+            <h2 className="text-lg font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
               Video Lesson &amp; Quick Check
             </h2>
-            <span className="text-xs text-[#A68975] tabular-nums">
+            <span className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
               {checkpoint.creator} · {checkpoint.timeRangeLabel}
             </span>
           </div>
 
           <div className="grid lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-7 rounded-2xl overflow-hidden bg-[#0E0B04] border border-[#3D2B1F] aspect-video">
+            <div className="lg:col-span-7 rounded-2xl overflow-hidden bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] aspect-video">
               {playVideoInline ? (
                 <iframe
                   title={checkpoint.title}
@@ -674,16 +674,16 @@ function FullChapterWorkspace({
                 <button
                   type="button"
                   onClick={() => setPlayVideoInline(true)}
-                  className="w-full h-full flex flex-col items-center justify-center gap-3.5 p-6 text-center bg-[#0E0B04] hover:bg-[#0E1310] transition-colors cursor-pointer"
+                  className="w-full h-full flex flex-col items-center justify-center gap-3.5 p-6 text-center bg-[rgb(var(--cb-canvas-rgb))] hover:bg-[#0E1310] transition-colors cursor-pointer"
                 >
-                  <div className="w-14 h-14 rounded-full bg-[#EFD9CA] text-[#0E0B04] flex items-center justify-center">
+                  <div className="w-14 h-14 rounded-full bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))] flex items-center justify-center">
                     <Play className="w-6 h-6 fill-current ml-0.5" />
                   </div>
                   <div className="space-y-1 max-w-md">
-                    <p className="text-sm font-semibold text-[#EFD9CA]">
+                    <p className="text-sm font-semibold text-[rgb(var(--cb-ink-rgb))]">
                       {checkpoint.title}
                     </p>
-                    <p className="text-xs text-[#A68975] tabular-nums">
+                    <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
                       {checkpoint.durationLabel} · {checkpoint.timeRangeLabel}
                     </p>
                   </div>
@@ -691,16 +691,16 @@ function FullChapterWorkspace({
               )}
             </div>
 
-            <div className="lg:col-span-5 rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-5 flex flex-col justify-between gap-3.5">
+            <div className="lg:col-span-5 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-5 flex flex-col justify-between gap-3.5">
               <div className="space-y-2.5">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A68975]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
                   {meta.runnableMode === 'html-css'
                     ? 'Live Markup Check'
                     : meta.runnableMode === 'notes-only'
                     ? 'Guided Code Study'
                     : 'Quick Verification'}
                 </p>
-                <p className="text-xs sm:text-sm text-[#EFD9CA] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink-rgb))] leading-relaxed">
                   {checkpoint.microTask.prompt}
                 </p>
                 <textarea
@@ -709,7 +709,7 @@ function FullChapterWorkspace({
                   spellCheck={false}
                   rows={6}
                   aria-label="Chapter micro task code editor"
-                  className="w-full rounded-xl bg-[#0E0B04] border border-[#3D2B1F] p-3 font-mono text-xs text-[#EFD9CA] leading-relaxed focus:outline-none focus:border-[#EFD9CA]/45 resize-none"
+                  className="w-full rounded-xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-3 font-mono text-xs text-[rgb(var(--cb-ink-rgb))] leading-relaxed focus:outline-none focus:border-[rgba(var(--cb-ink-rgb),0.45)] resize-none"
                 />
               </div>
 
@@ -725,7 +725,7 @@ function FullChapterWorkspace({
                     title="HTML CSS Live Check Preview"
                     sandbox=""
                     srcDoc={previewHtml}
-                    className="w-full h-24 rounded-xl bg-[#0E0B04] border border-[#3D2B1F]"
+                    className="w-full h-24 rounded-xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))]"
                   />
                 )}
 
@@ -734,7 +734,7 @@ function FullChapterWorkspace({
                     className={`rounded-xl px-3 py-2 text-xs font-mono ${
                       result.error
                         ? 'bg-rose-500/10 border border-rose-500/25 text-rose-200'
-                        : 'bg-[#0E0B04] border border-[#3D2B1F] text-[#EFD9CA]'
+                        : 'bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
                     }`}
                   >
                     {result.error
@@ -747,7 +747,7 @@ function FullChapterWorkspace({
                   <button
                     type="button"
                     onClick={() => setShowNudge((p) => !p)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#A68975] hover:text-[#EFD9CA] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] cursor-pointer"
                   >
                     <HelpCircle className="w-3.5 h-3.5" />
                     <span>{showNudge ? 'Hide Hint' : 'Hint'}</span>
@@ -757,7 +757,7 @@ function FullChapterWorkspace({
                     type="button"
                     onClick={handleRunMicroTask}
                     disabled={running}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#EFD9CA] hover:bg-[#D7BAA6] disabled:opacity-60 text-[#0E0B04] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] disabled:opacity-60 text-[rgb(var(--cb-canvas-rgb))] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer"
                   >
                     {canRunCode ? (
                       <>
@@ -789,10 +789,10 @@ function FullChapterWorkspace({
         className="space-y-4"
       >
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-lg font-bold text-[#EFD9CA] tracking-tight">
+          <h2 className="text-lg font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
             Lessons Covered
           </h2>
-          <span className="text-xs text-[#A68975] tabular-nums">
+          <span className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
             {mod.subTopics.length} lessons
           </span>
         </div>
@@ -804,18 +804,18 @@ function FullChapterWorkspace({
               <article
                 key={sub.id}
                 onClick={() => onSelectSubTopic(sub.id)}
-                className={`rounded-2xl bg-[#1C150F] border p-5 sm:p-6 space-y-4 transition-colors cursor-pointer ${
+                className={`rounded-2xl bg-[rgb(var(--cb-card-rgb))] border p-5 sm:p-6 space-y-4 transition-colors cursor-pointer ${
                   focused
-                    ? 'border-[#EFD9CA]/45/60 ring-1 ring-[#EFD9CA]/20'
-                    : 'border-[#3D2B1F] hover:border-[#543B2B]'
+                    ? 'border-[rgba(var(--cb-ink-rgb),0.5)] ring-1 ring-[rgba(var(--cb-ink-rgb),0.2)]'
+                    : 'border-[rgb(var(--cb-elevated-rgb))] hover:border-[rgb(var(--cb-elevated-rgb))]'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <p className="text-xs font-medium text-[#A68975] tabular-nums">
+                    <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
                       Lesson {sub.indexLabel} · {sub.coversSummary}
                     </p>
-                    <h3 className="text-base sm:text-lg font-bold text-[#EFD9CA]">
+                    <h3 className="text-base sm:text-lg font-bold text-[rgb(var(--cb-ink-rgb))]">
                       {sub.title}
                     </h3>
                   </div>
@@ -827,12 +827,12 @@ function FullChapterWorkspace({
                         e.stopPropagation();
                         handleCopySnippet(sub.id, sub.codeExample);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#241C0F] hover:bg-[#3D2B1F] border border-[#3D2B1F] text-xs font-medium text-[#EFD9CA] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-xs font-medium text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
                     >
                       {copiedId === sub.id ? (
-                        <Check className="w-3.5 h-3.5 text-[#EFD9CA]" />
+                        <Check className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
                       ) : (
-                        <Copy className="w-3.5 h-3.5 text-[#A68975]" />
+                        <Copy className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-muted-rgb))]" />
                       )}
                       <span>{copiedId === sub.id ? 'Copied' : 'Copy'}</span>
                     </button>
@@ -847,7 +847,7 @@ function FullChapterWorkspace({
                           mod.id
                         );
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFD9CA] hover:bg-[#D7BAA6] text-xs font-semibold text-[#0E0B04] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-xs font-semibold text-[rgb(var(--cb-canvas-rgb))] transition-colors cursor-pointer"
                     >
                       <Code2 className="w-3.5 h-3.5" />
                       <span>Open Code</span>
@@ -855,11 +855,11 @@ function FullChapterWorkspace({
                   </div>
                 </div>
 
-                <p className="text-sm text-[#D7BAA6] leading-relaxed max-w-3xl">
+                <p className="text-sm text-[rgb(var(--cb-ink2-rgb))] leading-relaxed max-w-3xl">
                   {sub.explanation}
                 </p>
 
-                <pre className="rounded-xl bg-[#0E0B04] border border-[#2C2113] p-4 font-mono text-xs text-[#EFD9CA] overflow-x-auto leading-relaxed">
+                <pre className="rounded-xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-4 font-mono text-xs text-[rgb(var(--cb-ink-rgb))] overflow-x-auto leading-relaxed">
                   <code>{sub.codeExample}</code>
                 </pre>
 
@@ -877,10 +877,10 @@ function FullChapterWorkspace({
       {(mod.problems.length > 0 || mod.externalDrills.length > 0) && (
         <section aria-label="Chapter coding labs" className="space-y-4">
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-lg font-bold text-[#EFD9CA] tracking-tight">
+            <h2 className="text-lg font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
               Chapter {mod.indexLabel} Practice Labs
             </h2>
-            <span className="text-xs text-[#A68975] tabular-nums">
+            <span className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
               {mod.problems.filter((p) => solvedProblems.includes(p.id)).length}
               /{mod.problems.length} solved
             </span>
@@ -892,14 +892,14 @@ function FullChapterWorkspace({
               return (
                 <div
                   key={prob.id}
-                  className="p-4 sm:p-5 rounded-2xl bg-[#1C150F] border border-[#3D2B1F] hover:border-[#543B2B] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+                  className="p-4 sm:p-5 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] hover:border-[rgb(var(--cb-elevated-rgb))] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
                 >
                   <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-[#A68975]">
+                    <div className="flex items-center gap-2 text-xs text-[rgb(var(--cb-ink-muted-rgb))]">
                       <span
                         className={
                           prob.difficulty === 'Easy'
-                            ? 'text-[#EFD9CA] font-semibold'
+                            ? 'text-[rgb(var(--cb-ink-rgb))] font-semibold'
                             : prob.difficulty === 'Medium'
                             ? 'text-amber-400 font-semibold'
                             : 'text-rose-400 font-semibold'
@@ -912,16 +912,16 @@ function FullChapterWorkspace({
                       {solved && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="text-[#EFD9CA] font-semibold">
+                          <span className="text-[rgb(var(--cb-ink-rgb))] font-semibold">
                             Passed
                           </span>
                         </>
                       )}
                     </div>
-                    <p className="text-sm sm:text-base font-semibold text-[#EFD9CA]">
+                    <p className="text-sm sm:text-base font-semibold text-[rgb(var(--cb-ink-rgb))]">
                       {prob.title}
                     </p>
-                    <p className="text-xs text-[#A68975] line-clamp-2">
+                    <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] line-clamp-2">
                       {prob.description.replace(/`/g, '')}
                     </p>
                   </div>
@@ -929,7 +929,7 @@ function FullChapterWorkspace({
                   <button
                     type="button"
                     onClick={() => onOpenProblem(prob.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#EFD9CA] hover:bg-[#D7BAA6] text-[#0E0B04] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer shrink-0 self-start sm:self-center whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer shrink-0 self-start sm:self-center whitespace-nowrap"
                   >
                     <span>{solved ? 'Review Lab' : 'Solve Lab'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -944,23 +944,23 @@ function FullChapterWorkspace({
                 href={drill.url}
                 target="_blank"
                 rel="noreferrer"
-                className="p-4 sm:p-5 rounded-2xl bg-[#16110B] hover:bg-[#1C150F] border border-[#3D2B1F] hover:border-[#543B2B] flex items-center justify-between gap-4 transition-colors"
+                className="p-4 sm:p-5 rounded-2xl bg-[rgb(var(--cb-surface-rgb))] hover:bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] hover:border-[rgb(var(--cb-elevated-rgb))] flex items-center justify-between gap-4 transition-colors"
               >
                 <div className="space-y-0.5 min-w-0">
-                  <p className="text-xs text-[#A68975]">
-                    <span className="text-[#EFD9CA] font-semibold">
+                  <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))]">
+                    <span className="text-[rgb(var(--cb-ink-rgb))] font-semibold">
                       {drill.platform}
                     </span>{' '}
                     · {drill.difficulty}
                   </p>
-                  <p className="text-sm font-semibold text-[#EFD9CA] truncate">
+                  <p className="text-sm font-semibold text-[rgb(var(--cb-ink-rgb))] truncate">
                     {drill.title}
                   </p>
-                  <p className="text-xs text-[#A68975] truncate">
+                  <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] truncate">
                     {drill.whyPick}
                   </p>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#A68975] shrink-0" />
+                <ArrowUpRight className="w-4 h-4 text-[rgb(var(--cb-ink-muted-rgb))] shrink-0" />
               </a>
             ))}
           </div>
