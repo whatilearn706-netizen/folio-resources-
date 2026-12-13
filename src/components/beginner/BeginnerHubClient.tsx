@@ -1058,7 +1058,7 @@ export function BeginnerHubClient() {
           aria-label="Learning Studio Workspace"
           className="flex-1 min-w-0 min-h-0 lg:h-full bg-[#060609] lg:border lg:border-white/[0.09] lg:rounded-2xl flex flex-col relative overflow-hidden lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
         >
-          {/* Top Bar Above Foundation Banner: Back + Pill Workflow Tabs (Left) | Search Icon (Right) */}
+          {/* Top Bar Above Foundation Banner: Back (Left) | Pill Workflow Tabs (Center) | Search Icon (Right) */}
           <div className="hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-2 bg-[#050508] items-center justify-between gap-4 z-30">
             <button
               type="button"
@@ -1078,7 +1078,7 @@ export function BeginnerHubClient() {
             {!isDashboardActive && selectedLanguage ? (
               <nav
                 aria-label="Learning workflow sections"
-                className="flex-1 flex items-center justify-start gap-2 flex-wrap"
+                className="flex-1 flex items-center justify-center gap-2 flex-wrap"
               >
                 {SEQUENTIAL_STEPS.map((step) => {
                   const Icon = step.icon;
