@@ -954,6 +954,8 @@ export function BeginnerHubClient() {
               onClick={() => setMobileCompanionOpen((p) => !p)}
               aria-label="Toggle companion panel"
               className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                !selectedLanguage ? '' : 'hidden'
+              } ${
                 mobileCompanionOpen
                   ? 'bg-[rgba(var(--cb-ink-rgb),0.12)] border-[rgba(var(--cb-ink-rgb),0.4)] text-[rgb(var(--cb-ink-rgb))]'
                   : 'bg-[rgb(var(--cb-card-rgb))] border-[rgba(var(--cb-accent-rgb),0.25)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))]'
@@ -1441,7 +1443,7 @@ export function BeginnerHubClient() {
                 }`}
               >
                 <div className="flex-1 min-w-0 px-4 sm:px-6 lg:px-7 pt-5 pb-6">
-                  {!rightPanelOpen && (
+                  {!selectedLanguage && !rightPanelOpen && (
                     <div className="hidden lg:flex justify-end mb-2">
                       <button
                         type="button"
@@ -1474,8 +1476,8 @@ export function BeginnerHubClient() {
                           onSelectModule={handleSelectModule}
                           onSelectSubTopic={(subId) => {
                             setSelectedSubTopicId(subId);
-                            setRightPanelOpen(true);
                           }}
+                          onToggleSubTopicReviewed={handleToggleSubTopicReviewed}
                           onOpenFullChapter={handleOpenFullChapter}
                           onCloseFullChapter={handleCloseFullChapter}
                           completedCheckpoints={state.completedCheckpoints}
@@ -1556,8 +1558,8 @@ export function BeginnerHubClient() {
                   )}
                 </div>
 
-                {/* Parallel Right Companion Panel (same height as left column, flush T-junction thin divider + small modern Collapse toggle) */}
-                {rightPanelOpen && (
+                {/* Parallel Right Companion Panel (All Tracks: Planner & Growth; merged into Chapters for individual languages) */}
+                {!selectedLanguage && rightPanelOpen && (
                   <aside
                     aria-label={
                       !selectedLanguage
@@ -1639,8 +1641,8 @@ export function BeginnerHubClient() {
           </div>
         )}
 
-        {/* TABLET / MOBILE SLIDE-OVER RIGHT COMPANION DRAWER (< lg) */}
-        {mobileCompanionOpen && (
+        {/* TABLET / MOBILE SLIDE-OVER RIGHT COMPANION DRAWER (< lg, All Tracks) */}
+        {!selectedLanguage && mobileCompanionOpen && (
           <div
             role="dialog"
             aria-modal="true"

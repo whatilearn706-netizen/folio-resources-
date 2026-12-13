@@ -9,6 +9,7 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronDown,
   Code2,
   Copy,
   HelpCircle,
@@ -41,6 +42,7 @@ interface BeginnerChaptersSequenceProps {
   fullViewModuleId: string | null;
   onSelectModule: (moduleId: string) => void;
   onSelectSubTopic: (subTopicId: string) => void;
+  onToggleSubTopicReviewed?: (subTopicId: string) => void;
   onOpenFullChapter: (moduleId: string) => void;
   onCloseFullChapter: () => void;
   completedCheckpoints: string[];
@@ -59,6 +61,7 @@ export function BeginnerChaptersSequence({
   fullViewModuleId,
   onSelectModule,
   onSelectSubTopic,
+  onToggleSubTopicReviewed,
   onOpenFullChapter,
   onCloseFullChapter,
   completedCheckpoints,
@@ -79,6 +82,16 @@ export function BeginnerChaptersSequence({
     : null;
 
   const [expandAllChapters, setExpandAllChapters] = useState(false);
+  const [openSubIds, setOpenSubIds] = useState<string[]>(() =>
+    activeModule?.subTopics[0]?.id ? [activeModule.subTopics[0].id] : []
+  );
+
+  const handleToggleSubAccordion = (subId: string) => {
+    setOpenSubIds((prev) =>
+      prev.includes(subId) ? prev.filter((id) => id !== subId) : [...prev, subId]
+    );
+    onSelectSubTopic(subId);
+  };
 
   // Touch double-tap tracker so mobile/tablet double-tap opens Full Chapter view
   const lastTouchTapRef = useRef<{ moduleId: string; time: number } | null>(
@@ -274,15 +287,41 @@ export function BeginnerChaptersSequence({
                     </div>
                   </div>
 
-                  {/* Expanded Lessons + Chapter Video Area */}
+                  {/* Expanded Lessons (with merged Outline progress & inline concept accordions) + Chapter Video */}
                   {expanded && (
                     <div className="px-5 sm:px-6 pb-6 pt-4 border-t border-[rgba(var(--cb-ink-rgb),0.1)] space-y-5">
-                      <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink2-rgb))] leading-relaxed max-w-3xl">
-                        {mod.whyItMatters}
-                      </p>
+                      {(() => {
+                        const totalSubs = mod.subTopics.length;
+                        const revCount = mod.subTopics.filter((s) =>
+                          reviewedSubTopics.includes(s.id)
+                        ).length;
+                        const shownCount = modCpDone ? totalSubs : revCount;
+                        const pct =
+                          totalSubs > 0
+                            ? Math.round((shownCount / totalSubs) * 100)
+                            : 0;
+                        return (
+                          <div className="space-y-2.5">
+                            <div className="flex items-start justify-between gap-4">
+                              <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink2-rgb))] leading-relaxed max-w-3xl">
+                                {mod.whyItMatters}
+                              </p>
+                              <span className="text-xs font-semibold text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums shrink-0 pt-0.5">
+                                {shownCount}/{totalSubs} lessons
+                              </span>
+                            </div>
+                            <div className="h-1 rounded-full bg-[rgba(var(--cb-ink-rgb),0.08)] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-[rgb(var(--cb-ink-rgb))] transition-all duration-300"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        {/* Sub-Section 1: Lessons Inside This Chapter */}
+                        {/* Sub-Section 1: Lessons + Inline Sub-Topic Concepts Inside This Chapter */}
                         <div className="lg:col-span-7 space-y-2">
                           <div className="flex items-center justify-between gap-2 pb-1">
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
@@ -302,59 +341,103 @@ export function BeginnerChaptersSequence({
                           <div className="divide-y divide-[rgba(var(--cb-ink-rgb),0.1)]">
                             {mod.subTopics.map((sub: ChapterSubTopic) => {
                               const isSubActive = selectedSubTopicId === sub.id;
-                              const isReviewed = reviewedSubTopics.includes(
-                                sub.id
-                              );
+                              const isOpen = openSubIds.includes(sub.id);
+                              const isReviewed =
+                                modCpDone || reviewedSubTopics.includes(sub.id);
                               return (
-                                <button
+                                <div
                                   key={sub.id}
-                                  type="button"
-                                  onClick={() => {
-                                    onSelectModule(mod.id);
-                                    onSelectSubTopic(sub.id);
-                                  }}
-                                  onDoubleClick={() =>
-                                    onOpenFullChapter(mod.id)
-                                  }
-                                  className={`w-full text-left px-2.5 py-3 flex items-start justify-between gap-3.5 transition-colors cursor-pointer ${
-                                    isSubActive
-                                      ? 'bg-[rgba(var(--cb-accent-rgb),0.14)] text-[rgb(var(--cb-ink-rgb))]'
-                                      : 'bg-transparent hover:bg-[rgba(var(--cb-ink-rgb),0.04)] text-[rgb(var(--cb-ink-rgb))]'
+                                  className={`transition-colors ${
+                                    isSubActive || isOpen
+                                      ? 'bg-[rgba(var(--cb-accent-rgb),0.09)]'
+                                      : 'bg-transparent hover:bg-[rgba(var(--cb-ink-rgb),0.03)]'
                                   }`}
                                 >
-                                  <div className="flex items-start gap-2.5 min-w-0">
-                                    <span
-                                      className={`text-xs font-mono font-semibold tabular-nums pt-0.5 shrink-0 ${
-                                        isSubActive
-                                          ? 'text-[rgb(var(--cb-ink-rgb))]'
-                                          : 'text-[rgb(var(--cb-ink-muted-rgb))]'
-                                      }`}
+                                  <div className="px-2.5 py-3 flex items-start justify-between gap-3">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        onSelectModule(mod.id);
+                                        handleToggleSubAccordion(sub.id);
+                                      }}
+                                      onDoubleClick={() =>
+                                        onOpenFullChapter(mod.id)
+                                      }
+                                      aria-expanded={isOpen}
+                                      className="flex items-start gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
                                     >
-                                      {sub.indexLabel}
-                                    </span>
-                                    <div className="min-w-0 space-y-0.5">
-                                      <div className="flex items-center gap-1.5">
+                                      <ChevronDown
+                                        className={`w-3.5 h-3.5 shrink-0 mt-0.5 transition-transform duration-200 ${
+                                          isOpen
+                                            ? 'rotate-0 text-[rgb(var(--cb-ink-rgb))]'
+                                            : '-rotate-90 text-[rgb(var(--cb-ink-muted-rgb))]'
+                                        }`}
+                                      />
+                                      <span
+                                        className={`text-xs font-mono font-semibold tabular-nums pt-0.5 shrink-0 ${
+                                          isSubActive || isOpen
+                                            ? 'text-[rgb(var(--cb-ink-rgb))]'
+                                            : 'text-[rgb(var(--cb-ink-muted-rgb))]'
+                                        }`}
+                                      >
+                                        {sub.indexLabel}
+                                      </span>
+                                      <div className="min-w-0 space-y-0.5">
                                         <p className="text-xs sm:text-[13px] font-semibold leading-snug text-[rgb(var(--cb-ink-rgb))]">
                                           {sub.title}
                                         </p>
-                                        {isReviewed && (
-                                          <Check className="w-3.5 h-3.5 shrink-0 text-[rgb(var(--cb-ink-rgb))]" />
-                                        )}
+                                        <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] leading-relaxed line-clamp-1">
+                                          {sub.coversSummary}
+                                        </p>
                                       </div>
-                                      <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] leading-relaxed line-clamp-1">
-                                        {sub.coversSummary}
-                                      </p>
-                                    </div>
+                                    </button>
+
+                                    {onToggleSubTopicReviewed && (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          onToggleSubTopicReviewed(sub.id);
+                                        }}
+                                        title={
+                                          isReviewed
+                                            ? 'Understood'
+                                            : 'Mark lesson understood'
+                                        }
+                                        aria-label={
+                                          isReviewed
+                                            ? 'Understood'
+                                            : 'Mark lesson understood'
+                                        }
+                                        className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 transition-colors cursor-pointer ${
+                                          isReviewed
+                                            ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                                            : 'bg-[rgba(var(--cb-ink-rgb),0.06)] border border-[rgba(var(--cb-ink-rgb),0.15)] text-transparent hover:border-[rgba(var(--cb-ink-rgb),0.45)] hover:text-[rgba(var(--cb-ink-rgb),0.7)]'
+                                        }`}
+                                      >
+                                        <Check className="w-3 h-3 stroke-[3]" />
+                                      </button>
+                                    )}
                                   </div>
 
-                                  <ArrowRight
-                                    className={`w-3.5 h-3.5 shrink-0 mt-1 transition-opacity ${
-                                      isSubActive
-                                        ? 'text-[rgb(var(--cb-ink-rgb))] opacity-100'
-                                        : 'text-[rgb(var(--cb-ink-muted-rgb))] opacity-60'
-                                    }`}
-                                  />
-                                </button>
+                                  {isOpen && sub.items.length > 0 && (
+                                    <ol className="px-2.5 pb-3.5 ml-[2.1rem] pl-3.5 border-l border-[rgba(var(--cb-ink-rgb),0.14)] space-y-2.5">
+                                      {sub.items.map((item) => (
+                                        <li
+                                          key={`${sub.id}-${item.label}`}
+                                          className="flex flex-col gap-0.5"
+                                        >
+                                          <span className="text-xs font-semibold leading-snug text-[rgb(var(--cb-ink-rgb))]">
+                                            {item.label}
+                                          </span>
+                                          <span className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] leading-relaxed">
+                                            {item.detail}
+                                          </span>
+                                        </li>
+                                      ))}
+                                    </ol>
+                                  )}
+                                </div>
                               );
                             })}
                           </div>
