@@ -273,8 +273,48 @@ body {
   }
 }
 
+@keyframes heroOrbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes heroOrbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes heroFloatGentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
 .animate-ambient-halo {
   animation: ambientMarkHalo 7s ease-in-out infinite;
+}
+
+.animate-hero-orbit {
+  animation: heroOrbitSlow 28s linear infinite;
+}
+
+.animate-hero-orbit-reverse {
+  animation: heroOrbitReverse 42s linear infinite;
+}
+
+.animate-hero-float {
+  animation: heroFloatGentle 5.6s ease-in-out infinite;
 }
 
 .animate-eq-1 {
@@ -306,6 +346,9 @@ body {
   .animate-ambient-mark-drift,
   .animate-ambient-breathe,
   .animate-ambient-halo,
+  .animate-hero-orbit,
+  .animate-hero-orbit-reverse,
+  .animate-hero-float,
   .animate-eq-1,
   .animate-eq-2,
   .animate-eq-3 {
