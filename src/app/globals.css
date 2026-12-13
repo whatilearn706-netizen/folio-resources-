@@ -340,8 +340,36 @@ body {
   animation: heroOrbitReverse 42s linear infinite;
 }
 
+@keyframes javaSteamFlicker {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scaleY(1) skewX(0deg);
+    opacity: 0.94;
+  }
+  30% {
+    transform: translate3d(1px, -3px, 0) scaleY(1.06) skewX(-2deg);
+    opacity: 1;
+  }
+  65% {
+    transform: translate3d(-1.5px, -1.5px, 0) scaleY(0.96) skewX(2.5deg);
+    opacity: 0.86;
+  }
+}
+
 .animate-hero-float {
   animation: heroFloatGentle 5.6s ease-in-out infinite;
+}
+
+.animate-java-steam-1 {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: javaSteamFlicker 2.6s ease-in-out infinite;
+}
+
+.animate-java-steam-2 {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: javaSteamFlicker 3.2s ease-in-out -1.3s infinite;
 }
 
 .animate-workspace-grid {
@@ -384,6 +412,8 @@ body {
   .animate-hero-orbit,
   .animate-hero-orbit-reverse,
   .animate-hero-float,
+  .animate-java-steam-1,
+  .animate-java-steam-2,
   .animate-workspace-grid,
   .animate-workspace-particle,
   .animate-eq-1,

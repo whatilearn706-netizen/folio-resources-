@@ -115,10 +115,12 @@ export function PracticeEmblem({
 export function TechLogo({
   id,
   className = 'w-16 h-16',
+  animated = false,
 }: {
   id: TechLogoId;
   className?: string;
   variant?: '3d' | 'vector';
+  animated?: boolean;
 }) {
   switch (id) {
     case 'java':
@@ -135,14 +137,16 @@ export function TechLogo({
               <stop offset="100%" stopColor="#3B6B91" />
             </linearGradient>
           </defs>
-          {/* Steam ribbons */}
+          {/* Steam / fire ribbons */}
           <path
             d="M67.2 14.5c7.2 8.2-8.8 14.4-3.7 24.8 3.5 7.2 12.2 10.2 6.8 19.7-1.4 2.3-3.9 4-3.9 4s8.3-4.1 9.5-12c1.4-9.9-8.3-14.6-6.8-23.2 1-5.8 5.8-10 5.8-10s-4.6-5.7-7.7-3.3Z"
             fill="url(#java-steam)"
+            className={animated ? 'animate-java-steam-1' : undefined}
           />
           <path
             d="M53.5 22.8c5.6 6.5-7.2 11.7-2.8 20.4 2.9 5.6 9.7 8.2 5.2 15.8-1.1 1.9-3.1 3.2-3.1 3.2s6.7-3.3 7.6-9.8c1.1-8.1-6.7-12-5.3-19 .9-4.6 4.6-7.9 4.6-7.9s-3.5-4.6-6.2-2.7Z"
             fill="url(#java-steam)"
+            className={animated ? 'animate-java-steam-2' : undefined}
           />
           {/* Cup & right handle */}
           <path

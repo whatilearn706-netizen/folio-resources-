@@ -85,10 +85,15 @@ export function BeginnerFoundationHero({
                 }}
               />
 
-              {/* Floating High-Resolution Borderless Emblem */}
-              <div className="relative z-10 w-[76%] h-[76%] animate-hero-float transition-transform duration-300 group-hover:scale-[1.06]">
+              {/* High-Resolution Borderless Emblem (cup stays stationary; Java fire/steam animates) */}
+              <div
+                className={`relative z-10 w-[76%] h-[76%] transition-transform duration-300 group-hover:scale-[1.06] ${
+                  meta.id === 'java' ? '' : 'animate-hero-float'
+                }`}
+              >
                 <TechLogo
                   id={meta.logo}
+                  animated
                   className="w-full h-full drop-shadow-[0_18px_38px_rgba(0,0,0,0.8)]"
                 />
               </div>
