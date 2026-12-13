@@ -31,7 +31,10 @@ import { BrandMark } from '@/components/BrandMark';
 import { HeaderAuthMenu } from '@/components/HeaderAuthMenu';
 import { TechLogo } from '@/components/TechLogos';
 import { BeginnerChaptersSequence } from '@/components/beginner/BeginnerChaptersSequence';
-import { BeginnerFoundationHero } from '@/components/beginner/BeginnerFoundationHero';
+import {
+  BeginnerFoundationHero,
+  TRACK_AMBIENT_GLOW,
+} from '@/components/beginner/BeginnerFoundationHero';
 import {
   BeginnerCompilerStudio,
   IncomingCompilerDraft,
@@ -1058,8 +1061,22 @@ export function BeginnerHubClient() {
           aria-label="Learning Studio Workspace"
           className="flex-1 min-w-0 min-h-0 lg:h-full bg-[#060609] lg:border lg:border-white/[0.09] lg:rounded-2xl flex flex-col relative overflow-hidden lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
         >
+          {/* Unified Seamless Top Ambient Glow (merges top pill bar + Foundation banner) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-28 -left-16 w-[620px] h-[440px] rounded-full blur-3xl opacity-85 z-0"
+            style={{
+              background: showFoundationHero && activeMeta
+                ? `radial-gradient(circle, ${
+                    TRACK_AMBIENT_GLOW[activeMeta.id] ||
+                    'rgba(16, 185, 129, 0.14)'
+                  } 0%, rgba(6, 6, 9, 0) 72%)`
+                : 'radial-gradient(ellipse 75% 320px at 50% 0%, rgba(255,255,255,0.04) 0%, rgba(6,6,9,0) 70%)',
+            }}
+          />
+
           {/* Top Bar Above Foundation Banner: Back (Left) | Pill Workflow Tabs (Center) | Search Icon (Right) */}
-          <div className="hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-2 bg-[#050508] items-center justify-between gap-4 z-30">
+          <div className="hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-1 bg-transparent items-center justify-between gap-4 z-30 relative">
             <button
               type="button"
               onClick={handleNavBack}
@@ -1213,11 +1230,7 @@ export function BeginnerHubClient() {
           {/* Full-Width Independent Scrollable Raven Workspace Content */}
           <div
             ref={mainScrollRef}
-            className="flex-1 min-w-0 min-h-0 lg:overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-7 pt-2 pb-6 bg-[#050508]"
-            style={{
-              backgroundImage:
-                'radial-gradient(ellipse 75% 320px at 50% 0%, rgba(255,255,255,0.038) 0%, rgba(5,5,8,0) 70%)',
-            }}
+            className="relative z-10 flex-1 min-w-0 min-h-0 lg:overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-7 pt-1 pb-6 bg-transparent"
           >
             <div className="w-full space-y-6">
               {!isDashboardActive && selectedLanguage && (
