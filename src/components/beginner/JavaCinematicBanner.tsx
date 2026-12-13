@@ -1,19 +1,85 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   JAVA_LOGO_ACCENT_PATH,
   JAVA_LOGO_CUP_PATHS,
   JAVA_LOGO_STEAM_PATHS,
-  TechLogo,
 } from '@/components/TechLogos';
 
-const CODE_TEXT = 'System.out.println("Hi World");';
-const PREFIX_TEXT = 'System.out.println("';
-const FOCUS_TEXT = 'Hi World';
-const SUFFIX_TEXT = '");';
+interface JavaCinematicBannerProps {
+  targetSlotRef: React.RefObject<HTMLDivElement | null>;
+  onSettling?: (settling: boolean) => void;
+  onLogoArrived?: () => void;
+  onComplete: () => void;
+}
 
-const TOTAL_CYCLE_MS = 15000;
+type TokenTint = 'kw' | 'type' | 'str' | 'plain' | 'punct';
+
+interface CodeToken {
+  text: string;
+  tint: TokenTint;
+}
+
+interface CodeLineSpec {
+  indentCols: number;
+  tokens: CodeToken[];
+}
+
+// Authentic 5-line HelloWorld program matching the user's reference code snippet
+const CODE_LINES: CodeLineSpec[] = [
+  {
+    indentCols: 0,
+    tokens: [
+      { text: 'class', tint: 'kw' },
+      { text: ' ', tint: 'plain' },
+      { text: 'HelloWorld', tint: 'plain' },
+      { text: ' {', tint: 'punct' },
+    ],
+  },
+  {
+    indentCols: 2,
+    tokens: [
+      { text: 'public static void', tint: 'kw' },
+      { text: ' ', tint: 'plain' },
+      { text: 'main', tint: 'plain' },
+      { text: '(', tint: 'punct' },
+      { text: 'String', tint: 'type' },
+      { text: '[] args) {', tint: 'plain' },
+    ],
+  },
+  {
+    indentCols: 4,
+    tokens: [
+      { text: 'System.out.println(', tint: 'plain' },
+      { text: '"Hello World"', tint: 'str' },
+      { text: ');', tint: 'punct' },
+    ],
+  },
+  {
+    indentCols: 2,
+    tokens: [{ text: '}', tint: 'punct' }],
+  },
+  {
+    indentCols: 0,
+    tokens: [{ text: '}', tint: 'punct' }],
+  },
+];
+
+const TOKEN_COLORS: Record<TokenTint, string> = {
+  kw: '#4F9CF9',
+  type: '#4ADE80',
+  str: '#FACC15',
+  plain: '#E5E7EB',
+  punct: '#9CA3AF',
+};
+
+const FOCUS_WORD = 'Hello World';
+// Index of 'o' inside "Hello World" (H e l l o [space] W o r l d -> index 7)
+const WORLD_O_INDEX = 7;
+
+const TOTAL_INTRO_MS = 14000;
 
 interface EarthTextures {
   width: number;
@@ -23,13 +89,10 @@ interface EarthTextures {
 }
 
 interface MorphParticle {
-  // Normalized source point relative to Earth radius (-1.15..1.15)
   sx: number;
   sy: number;
-  // Normalized bezier control bend
   ctrlX: number;
   ctrlY: number;
-  // Target point inside normalized 128x128 Java SVG centered at (0,0) (-64..64)
   tx: number;
   ty: number;
   group: 'cup' | 'steam' | 'dust';
@@ -48,14 +111,13 @@ interface TextDustParticle {
   delay: number;
 }
 
-interface AmbientMote {
+interface StarParticle {
   x: number;
   y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  alpha: number;
-  tint: 'red' | 'blue' | 'white';
+  z: number; // depth 0.25..1.0
+  size: number;
+  phase: number;
+  tint: 'white' | 'blue' | 'warm';
 }
 
 function clamp(v: number, min: number, max: number): number {
@@ -81,12 +143,11 @@ function easeInOutCubic(t: number): number {
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 }
 
-function easeOutExpo(t: number): number {
+function easeInOutQuart(t: number): number {
   const x = clamp(t, 0, 1);
-  return x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+  return x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
 }
 
-// Deterministic pseudo-random generator so morphs stay cohesive on every loop
 function createRng(seed: number) {
   let s = seed >>> 0;
   return () => {
@@ -95,10 +156,10 @@ function createRng(seed: number) {
   };
 }
 
-// Builds a high-detail equirectangular Earth land + cloud mask once on mount
-function buildEarthTextures(): EarthTextures {
-  const width = 240;
-  const height = 120;
+// High-resolution 512x256 equirectangular Earth texture (continents, deserts, coasts, polar caps, clouds)
+function buildHighResEarthTextures(): EarthTextures {
+  const width = 512;
+  const height = 256;
 
   const landCanvas = document.createElement('canvas');
   landCanvas.width = width;
@@ -119,114 +180,145 @@ function buildEarthTextures(): EarthTextures {
     };
   }
 
-  // Ocean base
   lctx.fillStyle = '#000000';
   lctx.fillRect(0, 0, width, height);
 
-  // Recognizable continental landmasses in equirectangular projection (0..240 lon, 0..120 lat)
-  const drawContinentPoly = (pts: Array<[number, number]>, tone: string) => {
-    lctx.fillStyle = tone;
+  const scaleX = width / 240;
+  const scaleY = height / 120;
+
+  const drawLand = (pts: Array<[number, number]>, color: string) => {
+    lctx.fillStyle = color;
     lctx.beginPath();
     pts.forEach(([x, y], idx) => {
-      if (idx === 0) lctx.moveTo(x, y);
-      else lctx.lineTo(x, y);
+      if (idx === 0) lctx.moveTo(x * scaleX, y * scaleY);
+      else lctx.lineTo(x * scaleX, y * scaleY);
     });
     lctx.closePath();
     lctx.fill();
   };
 
-  // North America
-  drawContinentPoly(
-    [
-      [22, 22], [44, 18], [62, 22], [68, 30], [56, 38], [52, 46],
-      [44, 53], [39, 48], [31, 40], [20, 32],
-    ],
-    '#2F7D4E'
-  );
-  // Central America & Caribbean
-  drawContinentPoly(
-    [[43, 51], [49, 53], [53, 58], [48, 60]],
-    '#3B8B56'
-  );
-  // South America
-  drawContinentPoly(
-    [
-      [51, 59], [65, 62], [75, 72], [71, 86], [62, 98], [56, 102],
-      [52, 92], [50, 74], [47, 65],
-    ],
-    '#358350'
-  );
-  // Greenland
-  drawContinentPoly(
-    [[70, 10], [88, 9], [92, 18], [79, 23], [71, 18]],
-    '#DCE7F2'
-  );
-  // Europe
-  drawContinentPoly(
-    [
-      [108, 22], [126, 20], [136, 26], [134, 36], [124, 39],
-      [114, 39], [107, 33],
-    ],
-    '#4A8F58'
-  );
-  // Africa
-  drawContinentPoly(
-    [
-      [108, 42], [127, 42], [141, 48], [148, 59], [141, 74],
-      [133, 88], [123, 88], [116, 73], [108, 61], [103, 51],
-    ],
-    '#8B8449'
-  );
-  // Asia + Middle East + India
-  drawContinentPoly(
-    [
-      [134, 21], [168, 17], [202, 20], [216, 28], [206, 40],
-      [194, 48], [178, 52], [166, 61], [157, 56], [145, 50],
-      [137, 42],
-    ],
-    '#4A874D'
-  );
-  // SE Asia & Maritime Islands
-  drawContinentPoly(
-    [[176, 56], [186, 60], [190, 68], [178, 66]],
-    '#3C854F'
-  );
-  // Australia
-  drawContinentPoly(
-    [[182, 74], [202, 73], [211, 82], [205, 92], [186, 91], [178, 83]],
-    '#9F7A49'
-  );
-  // Subtle coastal organic jitter
-  const rng = createRng(42);
-  for (let i = 0; i < 65; i++) {
+  // Shallow turquoise coastal halo first via stroke
+  const continents: Array<{ pts: Array<[number, number]>; fill: string }> = [
+    // North America
+    {
+      pts: [
+        [18, 22], [35, 16], [56, 17], [68, 23], [65, 31], [56, 37],
+        [52, 46], [44, 53], [38, 47], [28, 38], [20, 31],
+      ],
+      fill: '#2E7D4E',
+    },
+    // Central America
+    { pts: [[43, 51], [49, 53], [53, 58], [48, 60]], fill: '#3A8B57' },
+    // South America
+    {
+      pts: [
+        [51, 59], [65, 62], [75, 72], [71, 86], [62, 99], [56, 102],
+        [52, 92], [50, 74], [47, 65],
+      ],
+      fill: '#2E7A48',
+    },
+    // Greenland
+    { pts: [[70, 9], [89, 8], [93, 18], [80, 23], [71, 18]], fill: '#E2EBF5' },
+    // Europe
+    {
+      pts: [
+        [107, 22], [126, 19], [137, 25], [135, 36], [125, 39],
+        [114, 39], [107, 33],
+      ],
+      fill: '#468E57',
+    },
+    // Africa
+    {
+      pts: [
+        [108, 42], [127, 42], [142, 48], [148, 59], [141, 74],
+        [133, 88], [123, 88], [116, 73], [108, 61], [103, 51],
+      ],
+      fill: '#7E864A',
+    },
+    // Eurasia + India + SE Asia
+    {
+      pts: [
+        [134, 21], [168, 17], [204, 19], [219, 27], [208, 40],
+        [195, 48], [179, 52], [166, 61], [157, 56], [145, 50],
+        [137, 42],
+      ],
+      fill: '#44854E',
+    },
+    // Japan / Maritime Islands
+    { pts: [[204, 41], [210, 44], [206, 51], [201, 47]], fill: '#3E8750' },
+    { pts: [[176, 56], [186, 60], [190, 68], [178, 66]], fill: '#3C854F' },
+    // Australia
+    {
+      pts: [[182, 74], [202, 73], [211, 82], [205, 92], [186, 91], [178, 83]],
+      fill: '#A17444',
+    },
+  ];
+
+  // Coastal shelf pass
+  for (const c of continents) {
+    lctx.save();
+    lctx.strokeStyle = '#0D5275';
+    lctx.lineWidth = 4;
+    lctx.lineJoin = 'round';
+    lctx.beginPath();
+    c.pts.forEach(([x, y], idx) => {
+      if (idx === 0) lctx.moveTo(x * scaleX, y * scaleY);
+      else lctx.lineTo(x * scaleX, y * scaleY);
+    });
+    lctx.closePath();
+    lctx.stroke();
+    lctx.restore();
+  }
+
+  for (const c of continents) {
+    drawLand(c.pts, c.fill);
+  }
+
+  // Biome terrain detail (Sahara sand, Amazon rainforest, Himalayas/Andes)
+  const rng = createRng(1991);
+  for (let i = 0; i < 210; i++) {
     const x = rng() * width;
-    const y = 16 + rng() * 88;
+    const y = 32 + rng() * (height - 64);
     const pix = lctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
-    if (pix[1] > 40) {
-      lctx.fillStyle = i % 3 === 0 ? '#778A4F' : '#337547';
+    if (pix[1] > 50) {
+      lctx.fillStyle =
+        i % 4 === 0
+          ? '#A88953'
+          : i % 3 === 0
+            ? '#23663B'
+            : '#558E4C';
       lctx.beginPath();
-      lctx.ellipse(x, y, 2 + rng() * 5, 1.5 + rng() * 3.5, rng() * Math.PI, 0, Math.PI * 2);
+      lctx.ellipse(
+        x,
+        y,
+        3 + rng() * 10,
+        2 + rng() * 6,
+        rng() * Math.PI,
+        0,
+        Math.PI * 2
+      );
       lctx.fill();
     }
   }
-  // Polar ice caps
-  lctx.fillStyle = '#E6EFF8';
-  lctx.fillRect(0, 0, width, 9);
-  lctx.fillRect(0, height - 10, width, 10);
 
-  // Subtle translucent cloud bands
+  // Arctic & Antarctic ice caps
+  lctx.fillStyle = '#E8F1FA';
+  lctx.fillRect(0, 0, width, 16);
+  lctx.fillRect(0, height - 18, width, 18);
+
+  // Swirling multi-layer atmospheric cloud bands
   cctx.clearRect(0, 0, width, height);
-  for (let i = 0; i < 55; i++) {
+  for (let i = 0; i < 120; i++) {
     const x = rng() * width;
-    const y = 12 + rng() * (height - 24);
-    const rx = 8 + rng() * 24;
-    const ry = 2 + rng() * 5;
+    const y = 20 + rng() * (height - 40);
+    const rx = 14 + rng() * 44;
+    const ry = 3 + rng() * 10;
     const grad = cctx.createRadialGradient(x, y, 0, x, y, rx);
-    grad.addColorStop(0, `rgba(255,255,255,${0.42 + rng() * 0.35})`);
+    grad.addColorStop(0, `rgba(255,255,255,${0.36 + rng() * 0.42})`);
     grad.addColorStop(1, 'rgba(255,255,255,0)');
     cctx.fillStyle = grad;
     cctx.beginPath();
-    cctx.ellipse(x, y, rx, ry, (rng() - 0.5) * 0.35, 0, Math.PI * 2);
+    cctx.ellipse(x, y, rx, ry, (rng() - 0.5) * 0.4, 0, Math.PI * 2);
     cctx.fill();
   }
 
@@ -238,7 +330,7 @@ function buildEarthTextures(): EarthTextures {
   };
 }
 
-// Samples exact coordinates from the official Java logo paths for the Earth -> Java morph
+// High-density morph particles sampled directly from the official Java logo paths
 function buildMorphParticles(): MorphParticle[] {
   const size = 128;
   const off = document.createElement('canvas');
@@ -266,31 +358,29 @@ function buildMorphParticles(): MorphParticle[] {
     for (let y = 0; y < size; y += stride) {
       for (let x = 0; x < size; x += stride) {
         const alpha = img[(y * size + x) * 4 + 3];
-        if (alpha > 110) {
-          // Slight organic jitter within stride cell
-          const tx = x + (rng() - 0.5) * stride * 0.7 - 64;
-          const ty = y + (rng() - 0.5) * stride * 0.7 - 64;
+        if (alpha > 105) {
+          const tx = x + (rng() - 0.5) * stride * 0.65 - 64;
+          const ty = y + (rng() - 0.5) * stride * 0.65 - 64;
 
           let sx: number;
           let sy: number;
           if (group === 'cup') {
-            // Originates from lower hemisphere & surrounding blue atmosphere halo
-            const angle = Math.PI * 0.08 + rng() * Math.PI * 0.84;
-            const rad = 0.45 + rng() * 0.72;
-            sx = Math.cos(angle) * rad * (rng() > 0.5 ? 1 : -1) * 0.9;
-            sy = 0.05 + Math.sin(angle) * rad * 0.85;
+            // Lower hemisphere & blue Rayleigh atmosphere swirl inward into the blue cup
+            const angle = Math.PI * 0.05 + rng() * Math.PI * 0.9;
+            const rad = 0.4 + rng() * 0.72;
+            sx = Math.cos(angle) * rad * (rng() > 0.5 ? 1 : -1) * 0.92;
+            sy = 0.04 + Math.sin(angle) * rad * 0.88;
           } else {
-            // Originates from upper illuminated sunlit atmosphere & corona
-            const angle = -Math.PI * 0.88 + rng() * Math.PI * 0.76;
-            const rad = 0.58 + rng() * 0.56;
+            // Illuminated upper solar corona swirls upward into the red steam ribbons
+            const angle = -Math.PI * 0.9 + rng() * Math.PI * 0.8;
+            const rad = 0.55 + rng() * 0.58;
             sx = Math.cos(angle) * rad;
             sy = Math.sin(angle) * rad;
           }
 
-          // Smooth curved control point so streams swirl gracefully inward rather than straight lines
           const swirlSign = tx >= 0 ? 1 : -1;
-          const ctrlX = (sx * 48 + tx) * 0.5 + swirlSign * (14 + rng() * 18);
-          const ctrlY = (sy * 48 + ty) * 0.5 + (group === 'steam' ? -18 : 14);
+          const ctrlX = (sx * 52 + tx) * 0.5 + swirlSign * (16 + rng() * 22);
+          const ctrlY = (sy * 52 + ty) * 0.5 + (group === 'steam' ? -20 : 16);
 
           particles.push({
             sx,
@@ -300,7 +390,7 @@ function buildMorphParticles(): MorphParticle[] {
             tx,
             ty,
             group,
-            size: group === 'steam' ? 1.2 + rng() * 1.4 : 1.3 + rng() * 1.6,
+            size: group === 'steam' ? 0.85 + rng() * 0.95 : 0.95 + rng() * 1.05,
             delay: rng() * 0.24,
             color: palette[Math.floor(rng() * palette.length)],
           });
@@ -309,32 +399,32 @@ function buildMorphParticles(): MorphParticle[] {
     }
   };
 
-  samplePaths(JAVA_LOGO_CUP_PATHS, 'cup', 3, [
+  samplePaths(JAVA_LOGO_CUP_PATHS, 'cup', 2, [
     '#5382A1',
-    '#6B9EC2',
+    '#6FA4CB',
     '#3B6B91',
-    '#8BC1E8',
+    '#93C5FD',
   ]);
   samplePaths(
     [...JAVA_LOGO_STEAM_PATHS, JAVA_LOGO_ACCENT_PATH],
     'steam',
-    3,
-    ['#E72A24', '#F04438', '#FF5A1F', '#FF7849']
+    2,
+    ['#E72A24', '#F04438', '#FF5A1F', '#FB7185']
   );
 
-  // Add subtle planetary shimmer dust that dissolves softly during transition
-  for (let i = 0; i < 42; i++) {
+  // Subtle evaporating planetary cloud & stardust particles
+  for (let i = 0; i < 72; i++) {
     const angle = rng() * Math.PI * 2;
-    const rad = 0.4 + rng() * 0.75;
+    const rad = 0.35 + rng() * 0.78;
     particles.push({
       sx: Math.cos(angle) * rad,
       sy: Math.sin(angle) * rad,
-      ctrlX: Math.cos(angle + 0.5) * 62,
-      ctrlY: Math.sin(angle + 0.5) * 62,
-      tx: Math.cos(angle) * (66 + rng() * 34),
-      ty: Math.sin(angle) * (54 + rng() * 30),
+      ctrlX: Math.cos(angle + 0.55) * 68,
+      ctrlY: Math.sin(angle + 0.55) * 68,
+      tx: Math.cos(angle) * (72 + rng() * 44),
+      ty: Math.sin(angle) * (62 + rng() * 38),
       group: 'dust',
-      size: 0.9 + rng() * 1.3,
+      size: 1.0 + rng() * 1.5,
       delay: rng() * 0.25,
       color: i % 3 === 0 ? '#7DD3FC' : '#E2E8F0',
     });
@@ -346,102 +436,127 @@ function buildMorphParticles(): MorphParticle[] {
 function buildTextDust(): TextDustParticle[] {
   const rng = createRng(2026);
   const items: TextDustParticle[] = [];
-  // Focus glyphs: H(0), i(1), space(2), W(3), o(4 - skips since transforms), r(5), l(6), d(7)
-  const indices = [0, 1, 3, 5, 6, 7];
+  // All indices in "Hello World" except 5 (space) and 7 ('o' in World)
+  const indices = [0, 1, 2, 3, 4, 6, 8, 9, 10];
   for (const glyphIndex of indices) {
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 16; i++) {
       items.push({
         glyphIndex,
         oxNorm: (rng() - 0.5) * 0.85,
         oyNorm: (rng() - 0.5) * 0.85,
-        vx: (rng() - 0.5) * 24 + (glyphIndex < 4 ? -12 : 12),
-        vy: -8 - rng() * 26,
-        size: 0.9 + rng() * 1.5,
-        delay: (glyphIndex === 1 || glyphIndex === 5 ? 0 : 0.08) + rng() * 0.28,
+        vx: (rng() - 0.5) * 36 + (glyphIndex < 7 ? -18 : 18),
+        vy: -12 - rng() * 34,
+        size: 1.0 + rng() * 1.8,
+        delay: (Math.abs(glyphIndex - 7) <= 1 ? 0 : 0.1) + rng() * 0.26,
       });
     }
   }
   return items;
 }
 
-function buildAmbientMotes(): AmbientMote[] {
-  const rng = createRng(77);
-  const tints: Array<'red' | 'blue' | 'white'> = ['red', 'blue', 'white'];
-  return Array.from({ length: 10 }, (_, i) => ({
-    x: 0.14 + rng() * 0.72,
-    y: 0.16 + rng() * 0.68,
-    vx: (rng() - 0.5) * 0.012,
-    vy: -0.012 - rng() * 0.014,
-    r: 1.0 + rng() * 1.4,
-    alpha: 0.22 + rng() * 0.35,
+function buildStarfield(): StarParticle[] {
+  const rng = createRng(404);
+  const tints: Array<'white' | 'blue' | 'warm'> = ['white', 'blue', 'warm'];
+  return Array.from({ length: 85 }, (_, i) => ({
+    x: rng(),
+    y: rng(),
+    z: 0.25 + rng() * 0.75,
+    size: 0.7 + rng() * 1.5,
+    phase: rng() * Math.PI * 2,
     tint: tints[i % tints.length],
   }));
 }
 
-export function JavaCinematicBanner() {
-  const containerRef = useRef<HTMLDivElement | null>(null);
+export function JavaCinematicBanner({
+  targetSlotRef,
+  onSettling,
+  onLogoArrived,
+  onComplete,
+}: JavaCinematicBannerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  const onSettlingRef = useRef(onSettling);
+  const onLogoArrivedRef = useRef(onLogoArrived);
+  const onCompleteRef = useRef(onComplete);
+  onSettlingRef.current = onSettling;
+  onLogoArrivedRef.current = onLogoArrived;
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
-    const container = containerRef.current;
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    if (!canvas) return;
 
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      onSettlingRef.current?.(true);
+      onCompleteRef.current();
+      return;
+    }
 
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) {
+      onSettlingRef.current?.(true);
+      onCompleteRef.current();
+      return;
+    }
 
-    const earthTex = buildEarthTextures();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onSettlingRef.current?.(true);
+        onCompleteRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    const earthTex = buildHighResEarthTextures();
     const morphParticles = buildMorphParticles();
     const textDust = buildTextDust();
-    const ambientMotes = buildAmbientMotes();
+    const starfield = buildStarfield();
 
     const cupPaths2D = JAVA_LOGO_CUP_PATHS.map((d) => new Path2D(d));
     const steamPaths2D = JAVA_LOGO_STEAM_PATHS.map((d) => new Path2D(d));
     const accentPath2D = new Path2D(JAVA_LOGO_ACCENT_PATH);
 
-    // Reusable tiny offscreen canvas for pixel-shaded 3D Earth sphere
     const earthSphereCanvas = document.createElement('canvas');
     const esCtx = earthSphereCanvas.getContext('2d');
 
-    let width = container.clientWidth || 320;
-    let height = container.clientHeight || 224;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const resize = () => {
-      width = container.clientWidth || 320;
-      height = container.clientHeight || 224;
+    const handleResize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
     };
-    resize();
+    handleResize();
+    window.addEventListener('resize', handleResize);
 
-    const ro = new ResizeObserver(resize);
-    ro.observe(container);
-
-    let inView = true;
-    const io = new IntersectionObserver(
-      (entries) => {
-        inView = entries[0]?.isIntersecting ?? true;
-      },
-      { threshold: 0.05 }
+    const totalCodeChars = CODE_LINES.reduce(
+      (sum, line) =>
+        sum + line.tokens.reduce((ls, t) => ls + t.text.length, 0) + 1,
+      0
     );
-    io.observe(container);
 
-    // Draws the official Java coffee cup logo (red steam + blue cup) with Apple-grade lighting
     const drawOfficialJavaLogo = (
       cx: number,
       cy: number,
       targetSize: number,
       alpha: number,
-      revealLighting: number, // 0..1 studio lighting intensity
-      sweepPhase: number // 0..1 diagonal specular sweep
+      revealLighting: number,
+      sweepPhase: number
     ) => {
       if (alpha <= 0.005) return;
       const scale = targetSize / 128;
@@ -452,27 +567,27 @@ export function JavaCinematicBanner() {
       ctx.scale(scale, scale);
       ctx.translate(-64, -64);
 
-      // Subtle red upper & ultra-soft volumetric blue floor reflection during Scene 6 reveal
       if (revealLighting > 0.01) {
-        const blueFloor = ctx.createRadialGradient(59, 109, 2, 59, 109, 58);
-        blueFloor.addColorStop(0, `rgba(96, 165, 250, ${0.22 * revealLighting})`);
+        const blueFloor = ctx.createRadialGradient(59, 108, 2, 59, 108, 60);
+        blueFloor.addColorStop(0, `rgba(96, 165, 250, ${0.24 * revealLighting})`);
         blueFloor.addColorStop(0.45, `rgba(56, 189, 248, ${0.08 * revealLighting})`);
-        blueFloor.addColorStop(0.8, `rgba(56, 189, 248, ${0.02 * revealLighting})`);
         blueFloor.addColorStop(1, 'rgba(56, 189, 248, 0)');
         ctx.fillStyle = blueFloor;
-        ctx.fillRect(0, 86, 128, 42);
+        ctx.beginPath();
+        ctx.arc(59, 108, 62, 0, Math.PI * 2);
+        ctx.fill();
 
-        const redRim = ctx.createRadialGradient(63, 42, 4, 63, 42, 50);
-        redRim.addColorStop(0, `rgba(234, 45, 46, ${0.24 * revealLighting})`);
-        redRim.addColorStop(0.55, `rgba(249, 115, 22, ${0.08 * revealLighting})`);
+        const redRim = ctx.createRadialGradient(63, 42, 4, 63, 42, 54);
+        redRim.addColorStop(0, `rgba(234, 45, 46, ${0.26 * revealLighting})`);
+        redRim.addColorStop(0.55, `rgba(249, 115, 22, ${0.09 * revealLighting})`);
         redRim.addColorStop(1, 'rgba(234, 45, 46, 0)');
         ctx.fillStyle = redRim;
         ctx.beginPath();
-        ctx.arc(63, 42, 50, 0, Math.PI * 2);
+        ctx.arc(63, 42, 54, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Authentic Blue Cup & Upper Saucer
+      // Authentic Steel-Blue Cup & Upper Two Blue Saucer Ribbons
       const cupGrad = ctx.createLinearGradient(32, 64, 94, 108);
       cupGrad.addColorStop(0, '#6FA4CB');
       cupGrad.addColorStop(0.55, '#5382A1');
@@ -482,21 +597,21 @@ export function JavaCinematicBanner() {
         ctx.fill(p);
       }
 
-      // Subtle Apple-keynote specular sheen sweeping across cup surface
+      // Specular sweep reflection across ceramic cup
       if (revealLighting > 0.05 && sweepPhase > 0 && sweepPhase < 1) {
         ctx.save();
         ctx.clip(cupPaths2D[0]);
-        const sx = lerp(-20, 148, sweepPhase);
-        const sheen = ctx.createLinearGradient(sx - 28, 50, sx + 28, 110);
+        const sx = lerp(-24, 152, sweepPhase);
+        const sheen = ctx.createLinearGradient(sx - 30, 50, sx + 30, 110);
         sheen.addColorStop(0, 'rgba(255,255,255,0)');
-        sheen.addColorStop(0.5, `rgba(255,255,255,${0.28 * revealLighting})`);
+        sheen.addColorStop(0.5, `rgba(255,255,255,${0.32 * revealLighting})`);
         sheen.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = sheen;
         ctx.fillRect(0, 50, 128, 70);
         ctx.restore();
       }
 
-      // Authentic Red Steam Ribbons + Bottom Red Saucer Flourish
+      // Authentic Java Red Steam Ribbons + Bottom Red Flourish
       const steamGrad = ctx.createLinearGradient(50, 12, 78, 66);
       steamGrad.addColorStop(0, '#F04438');
       steamGrad.addColorStop(0.5, '#E72A24');
@@ -516,19 +631,19 @@ export function JavaCinematicBanner() {
       ctx.restore();
     };
 
-    // Renders a sunlit, rotating, atmosphere-wrapped 3D Earth centered at (cx, cy)
     const drawEarthSphere = (
       cx: number,
       cy: number,
       radius: number,
       spinRad: number,
       alpha: number,
-      atmosphereShift: number, // 0..1 warms top corona slightly before transforming into steam
-      fillProgress: number // 0..1 how much interior planet has materialized inside the O ring
+      atmosphereShift: number,
+      fillProgress: number
     ) => {
       if (alpha <= 0.005 || radius < 2) return;
 
-      const rPx = Math.max(8, Math.round(radius * 1.5));
+      // High-detail pixel shading cap at 260px diameter for crisp 60fps rendering
+      const rPx = Math.min(130, Math.max(12, Math.round(radius * 1.4)));
       const box = rPx * 2;
       if (earthSphereCanvas.width !== box || earthSphereCanvas.height !== box) {
         earthSphereCanvas.width = box;
@@ -539,7 +654,6 @@ export function JavaCinematicBanner() {
         const img = esCtx.createImageData(box, box);
         const data = img.data;
 
-        // Sunlight direction vector (upper-left key light)
         const lx = -0.58;
         const ly = -0.44;
         const lz = 0.685;
@@ -559,10 +673,9 @@ export function JavaCinematicBanner() {
 
             const nz = Math.sqrt(Math.max(0, 1 - r2));
             const ndotl = nx * lx + ny * ly + nz * lz;
-            const light = clamp(ndotl * 1.15 + 0.16, 0.06, 1.0);
-            const twilight = smoothstep(-0.22, 0.35, ndotl);
+            const light = clamp(ndotl * 1.18 + 0.14, 0.05, 1.0);
+            const twilight = smoothstep(-0.24, 0.35, ndotl);
 
-            // Equirectangular texture lookup
             const lon = Math.atan2(nx, nz) + spinRad;
             const u = ((lon / (Math.PI * 2)) % 1 + 1) % 1;
             const v = clamp(Math.asin(clamp(ny, -1, 1)) / Math.PI + 0.5, 0, 0.999);
@@ -574,7 +687,7 @@ export function JavaCinematicBanner() {
             const lr = land[tidx];
             const lg = land[tidx + 1];
             const lb = land[tidx + 2];
-            const isLand = lr + lg + lb > 25;
+            const isLand = lr + lg + lb > 30;
 
             let r: number;
             let g: number;
@@ -585,7 +698,6 @@ export function JavaCinematicBanner() {
               g = lg * light;
               b = lb * light;
             } else {
-              // Deep sapphire ocean + solar ocean specular highlight
               const hx = lx;
               const hy = ly;
               const hz = lz + 1;
@@ -595,36 +707,36 @@ export function JavaCinematicBanner() {
                 0,
                 1
               );
-              const spec = Math.pow(ndoth, 28) * 95 * twilight;
-              r = 16 * light + spec * 0.85;
-              g = 72 * light + spec * 0.92;
-              b = 158 * light + spec;
+              const spec = Math.pow(ndoth, 30) * 105 * twilight;
+              r = 14 * light + spec * 0.85;
+              g = 70 * light + spec * 0.92;
+              b = 162 * light + spec;
             }
 
-            // Soft drifting cloud veil (slightly offset spin for parallax depth)
-            const cu = (((lon + spinRad * 0.25) / (Math.PI * 2)) % 1 + 1) % 1;
+            // Parallax cloud veil
+            const cu = (((lon + spinRad * 0.22) / (Math.PI * 2)) % 1 + 1) % 1;
             const ctxX = Math.floor(cu * tw) % tw;
             const cAlpha = (cloud[(ty * tw + ctxX) * 4 + 3] / 255) * 0.72;
             if (cAlpha > 0.02) {
-              const cShade = 248 * clamp(light + 0.12, 0.12, 1);
+              const cShade = 248 * clamp(light + 0.14, 0.12, 1);
               r = lerp(r, cShade, cAlpha);
               g = lerp(g, cShade, cAlpha);
               b = lerp(b, cShade, cAlpha);
             }
 
-            // Rayleigh blue atmospheric scattering rim + upper sunlit amber hint
-            const fresnel = Math.pow(1 - nz, 2.5);
-            const atmR = lerp(56, 240, clamp(-ny * 0.8 + 0.3, 0, 1) * atmosphereShift);
+            // Rayleigh blue atmospheric scattering + subtle sunset terminator glow
+            const fresnel = Math.pow(1 - nz, 2.6);
+            const termBand = Math.exp(-Math.pow(ndotl * 4.5, 2)) * 0.35;
+            const atmR = lerp(56, 242, clamp(-ny * 0.8 + 0.3, 0, 1) * atmosphereShift);
             const atmG = lerp(189, 98, clamp(-ny * 0.8 + 0.3, 0, 1) * atmosphereShift);
             const atmB = lerp(248, 56, clamp(-ny * 0.8 + 0.3, 0, 1) * atmosphereShift);
             const atmStrength = fresnel * (0.45 + 0.55 * twilight);
 
-            r = lerp(r, atmR, clamp(atmStrength, 0, 0.9));
-            g = lerp(g, atmG, clamp(atmStrength, 0, 0.9));
+            r = lerp(r, atmR, clamp(atmStrength, 0, 0.9)) + termBand * 65;
+            g = lerp(g, atmG, clamp(atmStrength, 0, 0.9)) + termBand * 25;
             b = lerp(b, atmB, clamp(atmStrength, 0, 0.9));
 
-            // Anti-aliased edge
-            const edgeAA = smoothstep(1, 0.93, Math.sqrt(r2));
+            const edgeAA = smoothstep(1, 0.94, Math.sqrt(r2));
             const idx = (py * box + px) * 4;
             data[idx] = clamp(Math.round(r), 0, 255);
             data[idx + 1] = clamp(Math.round(g), 0, 255);
@@ -638,45 +750,42 @@ export function JavaCinematicBanner() {
       ctx.save();
       ctx.globalAlpha = clamp(alpha, 0, 1);
 
-      // Outer blue atmospheric aura
       const outerHalo = ctx.createRadialGradient(
         cx,
         cy,
-        radius * 0.75,
+        radius * 0.78,
         cx,
         cy,
-        radius * 1.48
+        radius * 1.5
       );
-      outerHalo.addColorStop(0, `rgba(56, 189, 248, ${0.42 * fillProgress})`);
+      outerHalo.addColorStop(0, `rgba(56, 189, 248, ${0.44 * fillProgress})`);
       outerHalo.addColorStop(0.55, `rgba(37, 99, 235, ${0.18 * fillProgress})`);
       outerHalo.addColorStop(1, 'rgba(37, 99, 235, 0)');
       ctx.fillStyle = outerHalo;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius * 1.48, 0, Math.PI * 2);
+      ctx.arc(cx, cy, radius * 1.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Illuminated upper sunlit atmospheric crescent
       const upperArc = ctx.createRadialGradient(
         cx - radius * 0.25,
         cy - radius * 0.55,
         radius * 0.1,
         cx,
         cy - radius * 0.2,
-        radius * 1.3
+        radius * 1.32
       );
       upperArc.addColorStop(
         0,
         atmosphereShift > 0.15
-          ? `rgba(251, 113, 68, ${0.38 * atmosphereShift})`
-          : `rgba(186, 230, 253, ${0.28 * fillProgress})`
+          ? `rgba(251, 113, 68, ${0.42 * atmosphereShift})`
+          : `rgba(186, 230, 253, ${0.3 * fillProgress})`
       );
       upperArc.addColorStop(1, 'rgba(186, 230, 253, 0)');
       ctx.fillStyle = upperArc;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius * 1.35, 0, Math.PI * 2);
+      ctx.arc(cx, cy, radius * 1.38, 0, Math.PI * 2);
       ctx.fill();
 
-      // Blit shaded 3D sphere smoothly
       ctx.drawImage(
         earthSphereCanvas,
         cx - radius,
@@ -689,229 +798,351 @@ export function JavaCinematicBanner() {
     };
 
     let rafId = 0;
+    let settlingTriggered = false;
+    let arrivedTriggered = false;
     const startTime = performance.now();
 
     const renderFrame = (now: number) => {
+      const elapsed = now - startTime;
+      const tSec = elapsed / 1000;
+
+      if (elapsed >= TOTAL_INTRO_MS) {
+        onSettlingRef.current?.(true);
+        onLogoArrivedRef.current?.();
+        onCompleteRef.current();
+        return;
+      }
+
       rafId = window.requestAnimationFrame(renderFrame);
-      if (document.hidden || !inView) return;
+      if (document.hidden) return;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      if (prefersReduced) {
-        const logoSize = Math.min(width, height) * 0.74;
-        drawOfficialJavaLogo(width * 0.5, height * 0.5, logoSize, 1, 0.8, 0);
-        return;
-      }
-
-      const elapsed = (now - startTime) % TOTAL_CYCLE_MS;
-      const tSec = elapsed / 1000;
-
       // ------------------------------------------------------------------
-      // SCENE TIMELINE (15.0s continuous loop)
+      // TIMELINE (14.0s Full-Viewport Commercial Sequence -> Left Settle)
       // ------------------------------------------------------------------
-      // 0.00 - 2.20s : Type `System.out.println("Hi World");`
-      // 2.20 - 2.50s : Brief beat
-      // 2.50 - 4.00s : Zoom cleanly into `"Hi World"`, outer syntax fades
-      // 4.00 - 5.60s : Letter `o` morphs into Earth in-place
-      // 5.60 - 7.40s : Earth rotates (planet showcase)
-      // 7.40 - 9.60s : Earth -> Official Java Logo continuous morph in `o` slot
-      // 9.60 - 10.60s: Remaining letters H i W r l d dissolve into particles
-      // 10.60 - 11.70s: Camera pullback + enlarge Java logo to center
-      // 11.70 - 14.20s: Hold ONLY Official Java Logo with cinematic lighting
-      // 14.20 - 15.00s: Dissolve smoothly into blinking cursor -> restart
+      // 0.00 - 2.60s : Full 5-line HelloWorld Java code typing
+      // 2.60 - 4.40s : Spotlight on "Hello World" + camera zoom onto center
+      // 4.40 - 5.60s : Letter 'o' in "World" morphs cleanly into Earth
+      // 5.60 - 7.40s : Earth rotates (2s planet showcase)
+      // 7.40 - 9.60s : Continuous Earth -> Official Java Coffee Cup morph
+      // 9.60 - 10.60s: Remaining letters H e l l o  W  r l d dissolve
+      // 10.60 - 12.60s: Centerpiece Java Logo reveal + specular sheen hold
+      // 12.60 - 14.00s: Backdrop fades & logo glides seamlessly to left slot
       // ------------------------------------------------------------------
 
-      const zoomP = easeInOutCubic(clamp((tSec - 2.5) / 1.5, 0, 1));
-      const earthMorphP = easeInOutCubic(clamp((tSec - 4.0) / 1.6, 0, 1));
+      const zoomP = easeInOutCubic(clamp((tSec - 2.6) / 1.8, 0, 1));
+      const earthMorphP = easeInOutCubic(clamp((tSec - 4.4) / 1.2, 0, 1));
       const transformP = easeInOutCubic(clamp((tSec - 7.4) / 2.2, 0, 1));
       const textDissolveP = smoothstep(9.6, 10.6, tSec);
-      const revealMoveP = easeInOutCubic(clamp((tSec - 10.6) / 1.1, 0, 1));
-      const resetP = smoothstep(14.2, 15.0, tSec);
+      const revealCenterP = easeInOutCubic(clamp((tSec - 10.6) / 0.9, 0, 1));
+      const settleMoveP = easeInOutQuart(clamp((tSec - 12.6) / 1.35, 0, 1));
+      const backdropAlpha = 1 - smoothstep(12.6, 13.7, tSec);
 
-      // Font setup at code size and zoomed display size
-      const codeSize = clamp(width * 0.044, 11.2, 15.4);
-      const displaySize = clamp(width * 0.145, 34, 48);
-      const currentFontSize = lerp(codeSize, displaySize, zoomP);
-
-      const baselineY = lerp(height * 0.52, height * 0.54, zoomP);
-
-      // Always measure in crisp display sans once zoomed for zero mid-zoom font snap
-      const fontWeight = 600;
-      const fontFamily =
-        '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.font = `${fontWeight} ${currentFontSize}px ${fontFamily}`;
-
-      const focusChars = FOCUS_TEXT.split('');
-      const charWidths = focusChars.map((ch) => ctx.measureText(ch).width);
-      const focusTotalWidth = charWidths.reduce((a, b) => a + b, 0);
-
-      // Prefix + suffix measurement for Scene 1 & Scene 2
-      ctx.font = `500 ${codeSize}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
-      const fullCodeWidth = ctx.measureText(CODE_TEXT).width;
-      const prefixWidth = ctx.measureText(PREFIX_TEXT).width;
-      const prefixStartX = (width - fullCodeWidth) * 0.5;
-      const focusCenterInCodeX =
-        prefixStartX +
-        prefixWidth +
-        ctx.measureText(FOCUS_TEXT).width * 0.5;
-
-      // Target focus center glides smoothly from its code offset to stage center
-      const focusOriginX =
-        lerp(focusCenterInCodeX, width * 0.5, zoomP) - focusTotalWidth * 0.5;
-
-      // Exact screen coordinates of each glyph in `"Hi World"`
-      const glyphRects: Array<{ ch: string; x: number; w: number; cx: number }> = [];
-      let cursorX = focusOriginX;
-      for (let i = 0; i < focusChars.length; i++) {
-        const w = charWidths[i];
-        glyphRects.push({
-          ch: focusChars[i],
-          x: cursorX,
-          w,
-          cx: cursorX + w * 0.5,
-        });
-        cursorX += w;
+      if (tSec >= 12.6 && !settlingTriggered) {
+        settlingTriggered = true;
+        onSettlingRef.current?.(true);
+      }
+      if (tSec >= 13.78 && !arrivedTriggered) {
+        arrivedTriggered = true;
+        onLogoArrivedRef.current?.();
       }
 
-      const oGlyph = glyphRects[4]; // letter 'o' in "World"
-      // Exact visual center & radius of lowercase 'o'
-      const oCenterX = oGlyph.cx;
-      const oCenterY = baselineY - currentFontSize * 0.27;
-      const oExactRadius = Math.max(oGlyph.w * 0.48, currentFontSize * 0.28);
+      // 1. Attractive Cosmic Obsidian Studio Backdrop
+      if (backdropAlpha > 0.005) {
+        ctx.save();
+        ctx.globalAlpha = backdropAlpha;
 
-      // --------------------------------------------------------------
-      // SCENE 1 & 2: TYPING `System.out.println("Hi World");`
-      // --------------------------------------------------------------
-      if (tSec < 4.0) {
-        // Variable natural typing progress over 0..2.2s
-        const rawType = clamp(tSec / 2.2, 0, 1);
-        const typedCount = Math.floor(
-          smoothstep(0, 1, rawType) * CODE_TEXT.length
+        ctx.fillStyle = '#04050A';
+        ctx.fillRect(0, 0, width, height);
+
+        // Soft sapphire/indigo & warm crimson cosmic nebula depth
+        const nebulaBlue = ctx.createRadialGradient(
+          width * 0.5,
+          height * 0.48,
+          width * 0.04,
+          width * 0.5,
+          height * 0.5,
+          Math.max(width, height) * 0.65
         );
-        const outerFade = 1 - smoothstep(2.55, 3.35, tSec);
+        nebulaBlue.addColorStop(0, 'rgba(30, 58, 138, 0.24)');
+        nebulaBlue.addColorStop(0.45, 'rgba(15, 23, 42, 0.14)');
+        nebulaBlue.addColorStop(1, 'rgba(4, 5, 10, 0)');
+        ctx.fillStyle = nebulaBlue;
+        ctx.fillRect(0, 0, width, height);
 
-        // Smooth reset fade-in for cursor at t=0
-        const startFade = smoothstep(0, 0.22, tSec);
+        // Warm ember glow intensifying as Java flame & red steam emerge
+        const warmIntensity = smoothstep(7.4, 11.4, tSec);
+        if (warmIntensity > 0.01) {
+          const nebulaWarm = ctx.createRadialGradient(
+            width * 0.5,
+            height * 0.46,
+            10,
+            width * 0.5,
+            height * 0.48,
+            Math.min(width, height) * 0.48
+          );
+          nebulaWarm.addColorStop(0, `rgba(234, 88, 12, ${0.18 * warmIntensity})`);
+          nebulaWarm.addColorStop(0.55, `rgba(220, 38, 38, ${0.06 * warmIntensity})`);
+          nebulaWarm.addColorStop(1, 'rgba(4, 5, 10, 0)');
+          ctx.fillStyle = nebulaWarm;
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        // Subtle starfield with gentle forward parallax fly-in during Scene 2 zoom
+        for (const s of starfield) {
+          const flyBoost = zoomP * s.z * 0.14;
+          const dx = s.x - 0.5;
+          const dy = s.y - 0.5;
+          const sx = (0.5 + dx * (1 + flyBoost)) * width;
+          const sy = (0.5 + dy * (1 + flyBoost)) * height;
+          if (sx < 0 || sx > width || sy < 0 || sy > height) continue;
+
+          const twinkle = 0.45 + 0.55 * Math.sin(tSec * 2.2 + s.phase);
+          ctx.globalAlpha = backdropAlpha * s.z * 0.45 * twinkle;
+          ctx.fillStyle =
+            s.tint === 'blue'
+              ? '#93C5FD'
+              : s.tint === 'warm'
+                ? '#FDE68A'
+                : '#F8FAFC';
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // Compute full 5-line code geometry centered on the whole viewport
+      const codeFontSize = clamp(width * 0.022, 10.5, 22);
+      const codeLineHeight = codeFontSize * 1.62;
+      const blockHeight = CODE_LINES.length * codeLineHeight;
+
+      ctx.font = `500 ${codeFontSize}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
+      const charW = ctx.measureText('M').width;
+
+      // Measure full width of line 3 to center the whole 5-line block
+      const line3Full = `    System.out.println("Hello World");`;
+      const blockWidth = ctx.measureText(line3Full).width;
+      const codeBlockLeft = (width - blockWidth) * 0.5;
+      const codeBlockTop = (height - blockHeight) * 0.5 + codeFontSize;
+
+      // Exact start position of `"Hello World"` inside line 3 (line index 2)
+      const line3Y = codeBlockTop + 2 * codeLineHeight;
+      const beforeHelloWidth = ctx.measureText('    System.out.println("').width;
+      const helloCodeX = codeBlockLeft + beforeHelloWidth;
+      const helloCodeWidth = ctx.measureText(FOCUS_WORD).width;
+      const helloCodeCenterX = helloCodeX + helloCodeWidth * 0.5;
+
+      // Large Keynote display size for Scene 2..5
+      const displaySize = clamp(width * 0.082, 34, 92);
+      const currentFocusSize = lerp(codeFontSize, displaySize, zoomP);
+
+      // Measure `"Hello World"` glyphs cleanly
+      const sansFont = `"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
+      const monoFont = `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.font = `600 ${currentFocusSize}px ${sansFont}`;
+      const focusChars = FOCUS_WORD.split('');
+      const charWidths = focusChars.map((ch) => ctx.measureText(ch).width);
+      const focusTotalW = charWidths.reduce((a, b) => a + b, 0);
+
+      const focusCenterX = lerp(helloCodeCenterX, width * 0.5, zoomP);
+      const focusBaselineY = lerp(line3Y, height * 0.54, zoomP);
+      const focusOriginX = focusCenterX - focusTotalW * 0.5;
+
+      const glyphRects: Array<{ ch: string; x: number; w: number; cx: number }> = [];
+      // Smoothly expand spacing slightly around 'o' as Earth blooms so W and r frame it cleanly
+      const oExtraPad = earthMorphP * (1 - textDissolveP) * currentFocusSize * 0.09;
+      let gx = focusOriginX - oExtraPad;
+      for (let i = 0; i < focusChars.length; i++) {
+        const w = charWidths[i];
+        if (i === WORLD_O_INDEX) {
+          gx += oExtraPad;
+        }
+        glyphRects.push({ ch: focusChars[i], x: gx, w, cx: gx + w * 0.5 });
+        gx += w;
+        if (i === WORLD_O_INDEX) {
+          gx += oExtraPad;
+        }
+      }
+
+      const oGlyph = glyphRects[WORLD_O_INDEX];
+      const oCenterX = oGlyph.cx;
+      const oCenterY = focusBaselineY - currentFocusSize * 0.27;
+      const oExactRadius = Math.max(oGlyph.w * 0.48, currentFocusSize * 0.28);
+
+      // ------------------------------------------------------------------
+      // SCENE 1 & SCENE 2: CODE BLOCK + ZOOM INTO "Hello World"
+      // ------------------------------------------------------------------
+      if (tSec < 4.4) {
+        const typeProgress = clamp(tSec / 2.55, 0, 1);
+        const typedCharsBudget = Math.floor(
+          smoothstep(0, 1, typeProgress) * totalCodeChars
+        );
+        const outerFade = 1 - smoothstep(2.65, 3.55, tSec);
+        const camScaleOuter = 1 + zoomP * 0.55;
 
         ctx.save();
-        ctx.font = `500 ${currentFontSize}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.font = `500 ${codeFontSize}px ${monoFont}`;
         ctx.textBaseline = 'alphabetic';
 
-        const typedStr = CODE_TEXT.slice(0, typedCount);
+        // Scale/recede surrounding syntax gently outward around helloCodeCenterX
+        if (outerFade > 0.01) {
+          ctx.save();
+          ctx.translate(helloCodeCenterX, line3Y);
+          ctx.scale(camScaleOuter, camScaleOuter);
+          ctx.translate(-helloCodeCenterX, -line3Y);
+          ctx.globalAlpha = outerFade;
 
-        if (zoomP < 0.02) {
-          // Pure monospace typing stage
-          const prefixPart = typedStr.slice(
-            0,
-            Math.min(typedStr.length, PREFIX_TEXT.length)
-          );
-          const focusPart =
-            typedStr.length > PREFIX_TEXT.length
-              ? typedStr.slice(
-                  PREFIX_TEXT.length,
-                  Math.min(typedStr.length, PREFIX_TEXT.length + FOCUS_TEXT.length)
-                )
-              : '';
-          const suffixPart =
-            typedStr.length > PREFIX_TEXT.length + FOCUS_TEXT.length
-              ? typedStr.slice(PREFIX_TEXT.length + FOCUS_TEXT.length)
-              : '';
-
-          let drawX = prefixStartX;
-          ctx.globalAlpha = startFade * outerFade;
-          ctx.fillStyle = '#94A3B8';
-          ctx.fillText(prefixPart, drawX, baselineY);
-          drawX += ctx.measureText(prefixPart).width;
-
-          ctx.globalAlpha = startFade;
-          ctx.fillStyle = '#F8FAFC';
-          ctx.fillText(focusPart, drawX, baselineY);
-          drawX += ctx.measureText(focusPart).width;
-
-          ctx.globalAlpha = startFade * outerFade;
-          ctx.fillStyle = '#94A3B8';
-          ctx.fillText(suffixPart, drawX, baselineY);
-          drawX += ctx.measureText(suffixPart).width;
-
-          // Subtle blinking cursor
-          const blink = Math.sin(now * 0.0085) > -0.15 ? 1 : 0.12;
-          ctx.globalAlpha = blink * startFade * outerFade;
-          ctx.fillStyle = '#60A5FA';
-          ctx.fillRect(
-            drawX + 2,
-            baselineY - currentFontSize * 0.82,
-            1.7,
-            currentFontSize * 0.96
-          );
-        } else {
-          // Zooming into "Hi World" while outer syntax gently dissolves outward
-          if (outerFade > 0.01) {
-            ctx.save();
-            ctx.globalAlpha = outerFade;
-            ctx.font = `500 ${lerp(codeSize, codeSize * 1.15, zoomP)}px "JetBrains Mono", ui-monospace, monospace`;
-            ctx.fillStyle = '#94A3B8';
-            const pw = ctx.measureText(PREFIX_TEXT).width;
-            ctx.fillText(PREFIX_TEXT, focusOriginX - pw - 4, baselineY);
-            ctx.fillText(
-              SUFFIX_TEXT,
-              focusOriginX + focusTotalWidth + 4,
-              baselineY
+          // Subtle vertical indent guide bars just like Image 2
+          const visibleLinesRatio = smoothstep(0.15, 0.85, typeProgress);
+          if (visibleLinesRatio > 0.1) {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(codeBlockLeft + 1, codeBlockTop + codeLineHeight * 0.25);
+            ctx.lineTo(
+              codeBlockLeft + 1,
+              codeBlockTop + codeLineHeight * 3.15 * visibleLinesRatio
             );
+            ctx.moveTo(codeBlockLeft + charW * 2 + 1, codeBlockTop + codeLineHeight * 1.25);
+            ctx.lineTo(
+              codeBlockLeft + charW * 2 + 1,
+              codeBlockTop + codeLineHeight * (1.25 + 1.0 * visibleLinesRatio)
+            );
+            ctx.stroke();
+          }
+
+          let remaining = typedCharsBudget;
+          let cursorPos: { x: number; y: number } | null = null;
+
+          for (let li = 0; li < CODE_LINES.length; li++) {
+            const line = CODE_LINES[li];
+            const y = codeBlockTop + li * codeLineHeight;
+            let x = codeBlockLeft + line.indentCols * charW;
+
+            if (remaining <= 0) break;
+
+            for (let ti = 0; ti < line.tokens.length; ti++) {
+              const tok = line.tokens[ti];
+              if (remaining <= 0) break;
+
+              const take = Math.min(remaining, tok.text.length);
+              const slice = tok.text.slice(0, take);
+              remaining -= take;
+
+              // Skip drawing "Hello World" in outer pass once Scene 2 spotlight zoom begins
+              if (li === 2 && tok.tint === 'str' && zoomP > 0.02) {
+                // Draw opening & closing quotes around zoomed text cleanly
+                ctx.fillStyle = TOKEN_COLORS.str;
+                ctx.fillText('"', x, y);
+                x += ctx.measureText(slice).width;
+                continue;
+              }
+
+              ctx.fillStyle = TOKEN_COLORS[tok.tint];
+              ctx.fillText(slice, x, y);
+              x += ctx.measureText(slice).width;
+              cursorPos = { x, y };
+            }
+
+            // Line break costs 1 char
+            if (remaining > 0) {
+              remaining -= 1;
+            }
+          }
+
+          // Blinking IDE cursor while typing / paused before zoom
+          if (cursorPos && zoomP < 0.08) {
+            const blink = Math.sin(now * 0.009) > -0.2 ? 1 : 0.1;
+            ctx.globalAlpha = outerFade * blink;
+            ctx.fillStyle = '#60A5FA';
+            ctx.fillRect(
+              cursorPos.x + 2,
+              cursorPos.y - codeFontSize * 0.82,
+              1.8,
+              codeFontSize * 0.98
+            );
+          }
+
+          ctx.restore();
+        }
+
+        // Spotlight + Smooth Monospace->Display Focus Text ("Hello World") during Scene 2 Zoom
+        if (zoomP > 0.01) {
+          // Subtle spotlight radiance behind zoomed "Hello World"
+          const spotGrad = ctx.createRadialGradient(
+            focusCenterX,
+            focusBaselineY - currentFocusSize * 0.28,
+            10,
+            focusCenterX,
+            focusBaselineY - currentFocusSize * 0.28,
+            focusTotalW * 0.85
+          );
+          spotGrad.addColorStop(0, `rgba(255, 255, 255, ${0.1 * zoomP})`);
+          spotGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = spotGrad;
+          ctx.fillRect(0, 0, width, height);
+
+          // Blend text color smoothly from code warm-gold (#FACC15) -> crisp white (#F8FAFC)
+          const rCol = Math.round(lerp(250, 248, zoomP));
+          const gCol = Math.round(lerp(204, 250, zoomP));
+          const bCol = Math.round(lerp(21, 252, zoomP));
+          const blendColor = `rgb(${rCol},${gCol},${bCol})`;
+
+          const monoA = 1 - smoothstep(0.15, 0.65, zoomP);
+          if (monoA > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = monoA;
+            ctx.font = `600 ${currentFocusSize}px ${monoFont}`;
+            ctx.fillStyle = blendColor;
+            ctx.fillText(FOCUS_WORD, focusOriginX, focusBaselineY);
             ctx.restore();
           }
 
-          // Smooth crossfade from monospace into display typography during zoom
-          const monoAlpha = 1 - smoothstep(0.15, 0.65, zoomP);
-          if (monoAlpha > 0.01) {
+          const sansA = smoothstep(0.15, 0.65, zoomP);
+          if (sansA > 0.01) {
             ctx.save();
-            ctx.globalAlpha = monoAlpha;
-            ctx.font = `500 ${currentFontSize}px "JetBrains Mono", ui-monospace, monospace`;
-            ctx.fillStyle = '#F8FAFC';
-            ctx.fillText(FOCUS_TEXT, focusOriginX, baselineY);
-            ctx.restore();
-          }
-
-          const sansAlpha = smoothstep(0.15, 0.65, zoomP);
-          if (sansAlpha > 0.01) {
-            ctx.save();
-            ctx.globalAlpha = sansAlpha;
-            ctx.font = `${fontWeight} ${currentFontSize}px ${fontFamily}`;
-            ctx.fillStyle = '#F8FAFC';
+            ctx.globalAlpha = sansA;
+            ctx.font = `600 ${currentFocusSize}px ${sansFont}`;
+            ctx.fillStyle = blendColor;
             for (const g of glyphRects) {
-              ctx.fillText(g.ch, g.x, baselineY);
+              ctx.fillText(g.ch, g.x, focusBaselineY);
             }
             ctx.restore();
           }
         }
+
         ctx.restore();
       }
 
-      // --------------------------------------------------------------
-      // SCENE 3, 4, 5: "Hi W" + [O -> Earth -> Java Logo] + "rld"
-      // --------------------------------------------------------------
-      if (tSec >= 4.0 && tSec < 14.98) {
-        // Draw surrounding glyphs H, i, W, r, l, d until dissolved in Scene 5
+      // ------------------------------------------------------------------
+      // SCENE 3, 4, 5, 6, 7: EARTH -> JAVA -> FULL REVEAL -> SETTLE LEFT
+      // ------------------------------------------------------------------
+      if (tSec >= 4.4) {
+        // Draw surrounding glyphs H e l l o [ ] W [o-transformed] r l d
         if (textDissolveP < 0.99) {
           ctx.save();
-          ctx.font = `${fontWeight} ${currentFontSize}px ${fontFamily}`;
+          ctx.font = `600 ${currentFocusSize}px ${sansFont}`;
           ctx.textBaseline = 'alphabetic';
 
           for (let i = 0; i < glyphRects.length; i++) {
-            if (i === 4) continue; // skip 'o' because it transforms
+            if (i === WORLD_O_INDEX) continue;
             const g = glyphRects[i];
-            const stagger = i === 1 || i === 5 ? 0 : i === 0 || i === 7 ? 0.14 : 0.07;
-            const localDissolve = clamp((textDissolveP - stagger) / 0.72, 0, 1);
-            const gAlpha = 1 - easeOutCubic(localDissolve);
+            const distFromO = Math.abs(i - WORLD_O_INDEX);
+            const stagger = clamp(distFromO * 0.035, 0, 0.25);
+            const localD = clamp((textDissolveP - stagger) / 0.72, 0, 1);
+            const gAlpha = 1 - easeOutCubic(localD);
 
             if (gAlpha > 0.01) {
               ctx.globalAlpha = gAlpha;
               ctx.fillStyle = '#F8FAFC';
-              ctx.fillText(g.ch, g.x, baselineY);
+              ctx.fillText(g.ch, g.x, focusBaselineY);
             }
           }
 
-          // Subtle evaporating dust particles when H i W r l d dissolve
           if (textDissolveP > 0.01) {
             for (const p of textDust) {
               const g = glyphRects[p.glyphIndex];
@@ -920,37 +1151,36 @@ export function JavaCinematicBanner() {
               if (lp <= 0 || lp >= 1) continue;
               const px = g.cx + p.oxNorm * g.w * 0.5 + p.vx * lp;
               const py =
-                baselineY -
-                currentFontSize * 0.28 +
-                p.oyNorm * currentFontSize * 0.5 +
+                focusBaselineY -
+                currentFocusSize * 0.28 +
+                p.oyNorm * currentFocusSize * 0.5 +
                 p.vy * lp;
-              ctx.globalAlpha = Math.sin(lp * Math.PI) * 0.75;
+              ctx.globalAlpha = Math.sin(lp * Math.PI) * 0.8;
               ctx.fillStyle = '#E2E8F0';
               ctx.beginPath();
-              ctx.arc(px, py, p.size * (1 - lp * 0.5), 0, Math.PI * 2);
+              ctx.arc(px, py, p.size * (1 - lp * 0.45), 0, Math.PI * 2);
               ctx.fill();
             }
           }
           ctx.restore();
         }
 
-        // Cross-fade white typographic 'o' into glowing Earth ring at start of Scene 3
-        if (tSec < 4.55) {
-          const oFade = 1 - smoothstep(4.0, 4.52, tSec);
+        // Brief crossfade of crisp typographic 'o' -> Earth
+        if (tSec < 4.95) {
+          const oFade = 1 - smoothstep(4.4, 4.92, tSec);
           ctx.save();
           ctx.globalAlpha = oFade;
-          ctx.font = `${fontWeight} ${currentFontSize}px ${fontFamily}`;
+          ctx.font = `600 ${currentFocusSize}px ${sansFont}`;
           ctx.textBaseline = 'alphabetic';
           ctx.fillStyle = '#F8FAFC';
-          ctx.fillText('o', oGlyph.x, baselineY);
+          ctx.fillText('o', oGlyph.x, focusBaselineY);
           ctx.restore();
         }
 
-        // Earth radius starts at exact 'o' dimensions and smoothly breathes/rotates
-        const earthRadius = oExactRadius * lerp(0.98, 1.18, earthMorphP);
-        const spinAngle = (tSec - 4.0) * 0.58; // smooth continuous planetary spin
+        // High-res 3D Earth centered precisely at 'o'
+        const earthRadius = oExactRadius * lerp(0.98, 1.32, earthMorphP);
+        const spinAngle = (tSec - 4.4) * 0.65;
 
-        // Scene 3 + early Scene 4: render realistic shaded Earth sphere
         if (tSec < 8.85) {
           const earthOpacity =
             earthMorphP * (1 - smoothstep(7.45, 8.65, tSec));
@@ -962,14 +1192,14 @@ export function JavaCinematicBanner() {
             spinAngle,
             earthOpacity,
             atmWarmShift,
-            smoothstep(4.05, 4.95, tSec)
+            smoothstep(4.45, 5.25, tSec)
           );
         }
 
-        // Scene 4 (7.4s -> 9.6s): Continuous particle stream Earth -> Java Logo
+        // Scene 4: 900+ Particles swirling continuously Earth -> Official Java Cup
         if (tSec >= 7.35 && tSec <= 9.85) {
           const streamAlpha = 1 - smoothstep(9.15, 9.8, tSec);
-          const javaSlotSize = oExactRadius * 2.45;
+          const javaSlotSize = oExactRadius * 2.55;
           const targetScale = javaSlotSize / 128;
 
           ctx.save();
@@ -984,13 +1214,13 @@ export function JavaCinematicBanner() {
             const cx = oCenterX + lerp(p.sx * earthRadius, p.ctrlX * targetScale, 0.55);
             const cy = oCenterY + lerp(p.sy * earthRadius, p.ctrlY * targetScale, 0.55);
 
-            // Quadratic Bezier curve interpolation
             const inv = 1 - mp;
             const px = inv * inv * sx + 2 * inv * mp * cx + mp * mp * tx;
             const py = inv * inv * sy + 2 * inv * mp * cy + mp * mp * ty;
 
             const dustFade = p.group === 'dust' ? 1 - mp : 1;
-            const visibility = smoothstep(0.02, 0.25, transformP) * dustFade * streamAlpha;
+            const visibility =
+              smoothstep(0.02, 0.25, transformP) * dustFade * streamAlpha;
             if (visibility <= 0.01) continue;
 
             ctx.globalAlpha = visibility * 0.88;
@@ -1002,73 +1232,51 @@ export function JavaCinematicBanner() {
           ctx.restore();
         }
 
-        // Scene 4 finale -> Scene 6 Grand Reveal -> Scene 7 Reset:
-        // Authentic Official Java Coffee Cup Logo
+        // Scene 4 Finale -> Scene 6 Grand Centerpiece -> Scene 7 Glide Left to Actual Page Slot
         if (tSec >= 8.55) {
           const logoFormAlpha = smoothstep(8.55, 9.45, tSec);
-          const loopFadeAlpha = 1 - resetP;
-          const finalLogoAlpha = logoFormAlpha * loopFadeAlpha;
 
-          // Position starts locked at 'o' slot (oCenterX, oCenterY), then pulls/centers to stage center
-          const heroCenterX = lerp(oCenterX, width * 0.5, revealMoveP);
-          const heroCenterY = lerp(oCenterY, height * 0.5, revealMoveP);
+          // Target slot measurement from the real settled Image 1 left-side Java logo box
+          const rect = targetSlotRef.current?.getBoundingClientRect();
+          const finalTargetX = rect
+            ? rect.left + rect.width * 0.5
+            : width * 0.25;
+          const finalTargetY = rect
+            ? rect.top + rect.height * 0.5
+            : height * 0.35;
+          const finalTargetSize = rect ? rect.width : 170;
 
-          // Enlarge gracefully from 'o' slot dimensions into grand keynote hero logo
-          const startSize = oExactRadius * 2.45;
-          const grandHeroSize = Math.min(width, height) * 0.76;
-          const currentLogoSize = lerp(startSize, grandHeroSize, revealMoveP) *
-            lerp(1, 0.35, resetP);
+          // Coordinates & size across Scene 4->6->7:
+          // Scene 4->5: locked in 'o' slot (oCenterX, oCenterY, oExactRadius * 2.55)
+          // Scene 6: smoothly centered & enlarged to hero keynote scale in middle of screen
+          // Scene 7: glides smoothly left straight into the actual Banner left slot!
+          const grandCenterX = width * 0.5;
+          const grandCenterY = height * 0.5;
+          const slotSize = oExactRadius * 2.55;
+          const grandSize = clamp(Math.min(width, height) * 0.34, 150, 240);
 
-          // Specular sweep passes smoothly across the cup during Scene 6 reveal
-          const sweepPhase = clamp((tSec - 11.4) / 1.4, 0, 1);
+          const midX = lerp(oCenterX, grandCenterX, revealCenterP);
+          const midY = lerp(oCenterY, grandCenterY, revealCenterP);
+          const midSize = lerp(slotSize, grandSize, revealCenterP);
 
-          // Subtle ambient depth motes around final Java logo
-          if (revealMoveP > 0.25 && resetP < 0.8) {
-            const moteAlpha =
-              smoothstep(0.25, 0.9, revealMoveP) * (1 - resetP);
-            ctx.save();
-            for (const m of ambientMotes) {
-              const mx = ((m.x + tSec * m.vx) % 1 + 1) % 1;
-              const my = ((m.y + tSec * m.vy) % 1 + 1) % 1;
-              ctx.globalAlpha = m.alpha * moteAlpha;
-              ctx.fillStyle =
-                m.tint === 'red'
-                  ? '#FB7185'
-                  : m.tint === 'blue'
-                    ? '#7DD3FC'
-                    : '#F8FAFC';
-              ctx.beginPath();
-              ctx.arc(mx * width, my * height, m.r, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            ctx.restore();
-          }
+          const drawX = lerp(midX, finalTargetX, settleMoveP);
+          const drawY = lerp(midY, finalTargetY, settleMoveP);
+          const drawSize = lerp(midSize, finalTargetSize, settleMoveP);
+
+          const lightingIntensity = revealCenterP * (1 - settleMoveP);
+          const sweepPhase = clamp((tSec - 10.9) / 1.4, 0, 1);
+
+          // Smooth crossfade only in the final 0.25s so handoff to stationary live-flame DOM cup is seamless
+          const handoffFade = 1 - smoothstep(13.72, 14.0, tSec);
 
           drawOfficialJavaLogo(
-            heroCenterX,
-            heroCenterY,
-            currentLogoSize,
-            finalLogoAlpha,
-            revealMoveP,
+            drawX,
+            drawY,
+            drawSize,
+            logoFormAlpha * handoffFade,
+            lightingIntensity,
             sweepPhase
           );
-        }
-
-        // Scene 7 seamless transition dot back to the opening blinking terminal cursor
-        if (tSec >= 14.15) {
-          const sparkP = easeOutExpo(clamp((tSec - 14.15) / 0.85, 0, 1));
-          const sx = lerp(width * 0.5, prefixStartX, sparkP);
-          const sy = lerp(height * 0.5, baselineY - codeSize * 0.35, sparkP);
-          ctx.save();
-          ctx.globalAlpha = Math.sin(sparkP * Math.PI * 0.85) * 0.9;
-          ctx.fillStyle = '#60A5FA';
-          ctx.fillRect(
-            sx,
-            sy - codeSize * 0.45 * sparkP,
-            lerp(4, 1.7, sparkP),
-            lerp(4, codeSize * 0.96, sparkP)
-          );
-          ctx.restore();
         }
       }
     };
@@ -1077,25 +1285,34 @@ export function JavaCinematicBanner() {
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      ro.disconnect();
-      io.disconnect();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [mounted, targetSlotRef]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
-      ref={containerRef}
-      role="img"
-      aria-label="Cinematic Java animation: System.out.println('Hi World') transforming from planet Earth into the official Java coffee cup logo"
-      className="relative w-full sm:w-[290px] lg:w-[340px] h-[196px] sm:h-[220px] lg:h-[236px] shrink-0 select-none overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Java Foundation cinematic introduction"
+      className="fixed inset-0 z-50 pointer-events-auto"
     >
-      {/* Hidden accessible static fallback for SSR / no-JS */}
-      <noscript>
-        <div className="w-full h-full flex items-center justify-center">
-          <TechLogo id="java" className="w-36 h-36" />
-        </div>
-      </noscript>
       <canvas ref={canvasRef} className="block w-full h-full" />
-    </div>
+
+      <button
+        type="button"
+        onClick={() => {
+          onSettlingRef.current?.(true);
+          onLogoArrivedRef.current?.();
+          onCompleteRef.current();
+        }}
+        className="fixed bottom-5 right-5 z-50 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.12] hover:border-white/30 px-4 py-1.5 text-xs font-medium text-[#A9B0BC] hover:text-white backdrop-blur-md transition-all cursor-pointer"
+      >
+        Skip intro
+      </button>
+    </div>,
+    document.body
   );
 }
