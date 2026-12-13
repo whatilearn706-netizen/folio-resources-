@@ -67,14 +67,15 @@ const CODE_LINES: CodeLineSpec[] = [
 ];
 
 const TOKEN_COLORS: Record<TokenTint, string> = {
-  kw: '#4F9CF9',
-  type: '#4ADE80',
-  str: '#FACC15',
-  plain: '#E5E7EB',
-  punct: '#9CA3AF',
+  kw: '#7E889B',
+  type: '#A7B3C6',
+  str: '#FBBF24',
+  plain: '#E6EAF2',
+  punct: '#525B6B',
 };
 
-const FOCUS_WORD = 'Hello World';
+const FOCUS_UPPER = 'HELLO WORLD';
+const FOCUS_TYPED = 'Hello World';
 const WORLD_O_INDEX = 7;
 
 const TOTAL_INTRO_MS = 13600;
@@ -397,6 +398,8 @@ export function JavaCinematicBanner({
   onComplete,
 }: JavaCinematicBannerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const monoProbeRef = useRef<HTMLSpanElement | null>(null);
+  const spaceProbeRef = useRef<HTMLSpanElement | null>(null);
 
   const onSettlingRef = useRef(onSettling);
   const onLogoArrivedRef = useRef(onLogoArrived);
@@ -452,6 +455,23 @@ export function JavaCinematicBanner({
     let width = banner.clientWidth || 900;
     let height = banner.clientHeight || 340;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Resolve actual hashed Next.js font family names loaded via CSS vars
+    const resolveFonts = () => {
+      const monoFamily = monoProbeRef.current
+        ? window.getComputedStyle(monoProbeRef.current).fontFamily
+        : '"IBM Plex Mono", ui-monospace, monospace';
+      const spaceFamily = spaceProbeRef.current
+        ? window.getComputedStyle(spaceProbeRef.current).fontFamily
+        : '"Space Grotesk", "Plus Jakarta Sans", sans-serif';
+      return { monoFamily, spaceFamily };
+    };
+    let { monoFamily, spaceFamily } = resolveFonts();
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        ({ monoFamily, spaceFamily } = resolveFonts());
+      });
+    }
 
     const handleResize = () => {
       width = banner.clientWidth || 900;
@@ -805,57 +825,127 @@ export function JavaCinematicBanner({
       }
 
       // Compute 5-line HelloWorld layout scaled comfortably inside the banner region
-      const codeFontSize = clamp(Math.min(width * 0.025, height * 0.068), 10, 19);
-      const codeLineHeight = codeFontSize * 1.56;
+      const codeFontSize = clamp(Math.min(width * 0.023, height * 0.062), 10, 17.5);
+      const codeLineHeight = codeFontSize * 1.72;
       const blockHeight = CODE_LINES.length * codeLineHeight;
+      const codeLetterSpacing = codeFontSize * 0.035;
 
-      ctx.font = `500 ${codeFontSize}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
-      const charW = ctx.measureText('M').width;
+      ctx.font = `300 ${codeFontSize}px ${monoFamily}`;
+      const measureTrackedMono = (str: string) => {
+        if (!str) return 0;
+        let sum = 0;
+        for (let i = 0; i < str.length; i++) {
+          sum += ctx.measureText(str[i]).width;
+          if (i < str.length - 1) sum += codeLetterSpacing;
+        }
+        return sum;
+      };
+      const drawTrackedMono = (
+        str: string,
+        startX: number,
+        y: number,
+        italic = false
+      ) => {
+        ctx.font = `${italic ? 'italic ' : ''}300 ${codeFontSize}px ${monoFamily}`;
+        let cx = startX;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          ctx.fillText(ch, cx, y);
+          cx += ctx.measureText(ch).width + codeLetterSpacing;
+        }
+        return cx;
+      };
+      const charW = ctx.measureText('M').width + codeLetterSpacing;
 
       const line3Full = `    System.out.println("Hello World");`;
-      const blockWidth = ctx.measureText(line3Full).width;
+      const blockWidth = measureTrackedMono(line3Full);
       const codeBlockLeft = (width - blockWidth) * 0.5;
       const codeBlockTop = (height - blockHeight) * 0.5 + codeFontSize;
 
       const line3Y = codeBlockTop + 2 * codeLineHeight;
-      const beforeHelloWidth = ctx.measureText('    System.out.println("').width;
+      const beforeHelloWidth = measureTrackedMono('    System.out.println("');
       const helloCodeX = codeBlockLeft + beforeHelloWidth;
-      const helloCodeWidth = ctx.measureText(FOCUS_WORD).width;
+      const helloCodeWidth = measureTrackedMono(FOCUS_TYPED);
       const helloCodeCenterX = helloCodeX + helloCodeWidth * 0.5;
 
-      // Focus "Hello World" zoomed size sized cleanly for the banner
-      const displaySize = clamp(Math.min(width * 0.088, height * 0.24), 30, 78);
+      // Option 5 Minimalist Tracked Architectural Caps: H E L L O   W O R L D
+      const displaySize = clamp(Math.min(width * 0.056, height * 0.165), 22, 50);
       const currentFocusSize = lerp(codeFontSize, displaySize, zoomP);
+      const focusTracking = lerp(codeLetterSpacing, displaySize * 0.34, zoomP);
 
-      const sansFont = `"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
-      const monoFont = `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.font = `600 ${currentFocusSize}px ${sansFont}`;
-      const focusChars = FOCUS_WORD.split('');
+      ctx.font = `300 ${currentFocusSize}px ${spaceFamily}`;
+      const focusChars = FOCUS_UPPER.split('');
       const charWidths = focusChars.map((ch) => ctx.measureText(ch).width);
-      const focusTotalW = charWidths.reduce((a, b) => a + b, 0);
+      const rawSpacingW = focusTracking * (focusChars.length - 1);
+      const focusTotalW = charWidths.reduce((a, b) => a + b, 0) + rawSpacingW;
 
       const focusCenterX = lerp(helloCodeCenterX, width * 0.5, zoomP);
-      const focusBaselineY = lerp(line3Y, height * 0.56, zoomP);
+      const focusBaselineY = lerp(line3Y, height * 0.55, zoomP);
       const focusOriginX = focusCenterX - focusTotalW * 0.5;
 
       const glyphRects: Array<{ ch: string; x: number; w: number; cx: number }> = [];
-      const oExtraPad = earthMorphP * (1 - textDissolveP) * currentFocusSize * 0.09;
+      const oExtraPad = earthMorphP * (1 - textDissolveP) * currentFocusSize * 0.18;
       let gx = focusOriginX - oExtraPad;
       for (let i = 0; i < focusChars.length; i++) {
         const w = charWidths[i];
         if (i === WORLD_O_INDEX) gx += oExtraPad;
         glyphRects.push({ ch: focusChars[i], x: gx, w, cx: gx + w * 0.5 });
-        gx += w;
+        gx += w + focusTracking;
         if (i === WORLD_O_INDEX) gx += oExtraPad;
       }
 
       const oGlyph = glyphRects[WORLD_O_INDEX];
       const oCenterX = oGlyph.cx;
-      const oCenterY = focusBaselineY - currentFocusSize * 0.27;
-      const oExactRadius = Math.max(oGlyph.w * 0.48, currentFocusSize * 0.28);
+      const oCenterY = focusBaselineY - currentFocusSize * 0.35;
+      const oExactRadius = Math.max(oGlyph.w * 0.5, currentFocusSize * 0.38);
+
+      // Helper to render Option 5's tilted cosmic elliptical orbit & gleaming satellite dot
+      const drawOrbitalRing = (alpha: number) => {
+        if (alpha <= 0.01) return;
+        const rx = Math.max(focusTotalW * 0.54, currentFocusSize * 4.2);
+        const ry = currentFocusSize * 1.18;
+        const tiltRad = -0.26; // ~-15 deg sleek architectural tilt matching Option 5
+        const cy = focusBaselineY - currentFocusSize * 0.36;
+
+        ctx.save();
+        ctx.translate(focusCenterX, cy);
+        ctx.rotate(tiltRad);
+
+        // Translucent orbital track with subtle gradient shimmer
+        const trackGrad = ctx.createLinearGradient(-rx, ry, rx, -ry);
+        trackGrad.addColorStop(0, `rgba(255, 255, 255, ${0.06 * alpha})`);
+        trackGrad.addColorStop(0.55, `rgba(255, 255, 255, ${0.28 * alpha})`);
+        trackGrad.addColorStop(1, `rgba(248, 113, 113, ${0.38 * alpha})`);
+        ctx.strokeStyle = trackGrad;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Moving gleaming star point gliding along the tilted ellipse (starts near upper-right like Option 5)
+        const starTheta = -0.45 + (tSec - 2.4) * 0.72;
+        const starX = Math.cos(starTheta) * rx;
+        const starY = Math.sin(starTheta) * ry;
+
+        const starHalo = ctx.createRadialGradient(starX, starY, 0.5, starX, starY, 14);
+        starHalo.addColorStop(0, `rgba(255, 255, 255, ${0.95 * alpha})`);
+        starHalo.addColorStop(0.35, `rgba(254, 202, 202, ${0.42 * alpha})`);
+        starHalo.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = starHalo;
+        ctx.beginPath();
+        ctx.arc(starX, starY, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(starX, starY, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      };
 
       // ------------------------------------------------------------------
-      // SCENE 1 & SCENE 2: IDE CODE BLOCK + ZOOM INTO "Hello World"
+      // SCENE 1 & SCENE 2: MINIMAL CODE BLOCK -> OPTION 5 "HELLO WORLD"
       // ------------------------------------------------------------------
       if (tSec < 4.1) {
         const typeProgress = clamp(tSec / 2.35, 0, 1);
@@ -866,7 +956,6 @@ export function JavaCinematicBanner({
         const camScaleOuter = 1 + zoomP * 0.55;
 
         ctx.save();
-        ctx.font = `500 ${codeFontSize}px ${monoFont}`;
         ctx.textBaseline = 'alphabetic';
 
         if (outerFade > 0.01) {
@@ -878,7 +967,7 @@ export function JavaCinematicBanner({
 
           const visibleLinesRatio = smoothstep(0.15, 0.85, typeProgress);
           if (visibleLinesRatio > 0.1) {
-            ctx.strokeStyle = 'rgba(248, 113, 113, 0.22)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(codeBlockLeft + 1, codeBlockTop + codeLineHeight * 0.25);
@@ -917,14 +1006,13 @@ export function JavaCinematicBanner({
 
               if (li === 2 && tok.tint === 'str' && zoomP > 0.02) {
                 ctx.fillStyle = TOKEN_COLORS.str;
-                ctx.fillText('"', x, y);
-                x += ctx.measureText(slice).width;
+                x = drawTrackedMono('"', x, y);
+                x += measureTrackedMono(slice.slice(1, -1));
                 continue;
               }
 
               ctx.fillStyle = TOKEN_COLORS[tok.tint];
-              ctx.fillText(slice, x, y);
-              x += ctx.measureText(slice).width;
+              x = drawTrackedMono(slice, x, y, tok.tint === 'kw');
               cursorPos = { x, y };
             }
 
@@ -938,8 +1026,8 @@ export function JavaCinematicBanner({
             ctx.fillRect(
               cursorPos.x + 2,
               cursorPos.y - codeFontSize * 0.82,
-              1.8,
-              codeFontSize * 0.98
+              1.4,
+              codeFontSize * 0.96
             );
           }
 
@@ -947,40 +1035,44 @@ export function JavaCinematicBanner({
         }
 
         if (zoomP > 0.01) {
-          // Warm crimson-white spotlight behind zoomed "Hello World"
+          // Subtle crimson ambient glow behind Option 5 "H E L L O  W O R L D"
           const spotGrad = ctx.createRadialGradient(
             focusCenterX,
-            focusBaselineY - currentFocusSize * 0.28,
+            focusBaselineY - currentFocusSize * 0.35,
             8,
             focusCenterX,
-            focusBaselineY - currentFocusSize * 0.28,
-            focusTotalW * 0.78
+            focusBaselineY - currentFocusSize * 0.35,
+            focusTotalW * 0.72
           );
-          spotGrad.addColorStop(0, `rgba(248, 113, 113, ${0.14 * zoomP})`);
+          spotGrad.addColorStop(0, `rgba(248, 113, 113, ${0.15 * zoomP})`);
           spotGrad.addColorStop(1, 'rgba(248, 113, 113, 0)');
           ctx.fillStyle = spotGrad;
           ctx.fillRect(0, 0, width, height);
 
-          const rCol = Math.round(lerp(250, 248, zoomP));
-          const gCol = Math.round(lerp(204, 250, zoomP));
-          const bCol = Math.round(lerp(21, 252, zoomP));
+          // Option 5 orbital ring fades smoothly into view as camera zooms into HELLO WORLD
+          drawOrbitalRing(smoothstep(0.32, 0.9, zoomP));
+
+          const rCol = Math.round(lerp(251, 248, zoomP));
+          const gCol = Math.round(lerp(191, 250, zoomP));
+          const bCol = Math.round(lerp(36, 252, zoomP));
           const blendColor = `rgb(${rCol},${gCol},${bCol})`;
 
-          const monoA = 1 - smoothstep(0.15, 0.65, zoomP);
+          const monoA = 1 - smoothstep(0.15, 0.62, zoomP);
           if (monoA > 0.01) {
             ctx.save();
             ctx.globalAlpha = monoA;
-            ctx.font = `600 ${currentFocusSize}px ${monoFont}`;
+            ctx.textAlign = 'center';
+            ctx.font = `300 ${currentFocusSize}px ${monoFamily}`;
             ctx.fillStyle = blendColor;
-            ctx.fillText(FOCUS_WORD, focusOriginX, focusBaselineY);
+            ctx.fillText(FOCUS_TYPED, focusCenterX, focusBaselineY);
             ctx.restore();
           }
 
-          const sansA = smoothstep(0.15, 0.65, zoomP);
-          if (sansA > 0.01) {
+          const spaceA = smoothstep(0.15, 0.65, zoomP);
+          if (spaceA > 0.01) {
             ctx.save();
-            ctx.globalAlpha = sansA;
-            ctx.font = `600 ${currentFocusSize}px ${sansFont}`;
+            ctx.globalAlpha = spaceA;
+            ctx.font = `300 ${currentFocusSize}px ${spaceFamily}`;
             ctx.fillStyle = blendColor;
             for (const g of glyphRects) {
               ctx.fillText(g.ch, g.x, focusBaselineY);
@@ -996,10 +1088,15 @@ export function JavaCinematicBanner({
       // SCENE 3, 4 (3D FLIP), 5, 6, 7 (FLIP + SHIFT LEFT)
       // ------------------------------------------------------------------
       if (tSec >= 4.1) {
-        // Surrounding glyphs H e l l o  W [Earth->Java] r l d
+        // Option 5 tilted cosmic orbital ring stays active around H E L L O W[O]R L D
+        // and fades cleanly away during Scene 5 as surrounding letters dissolve
+        const orbitAlpha = 1 - textDissolveP;
+        drawOrbitalRing(orbitAlpha);
+
+        // Surrounding glyphs H E L L O  W [Earth->Java] R L D
         if (textDissolveP < 0.99) {
           ctx.save();
-          ctx.font = `600 ${currentFocusSize}px ${sansFont}`;
+          ctx.font = `300 ${currentFocusSize}px ${spaceFamily}`;
           ctx.textBaseline = 'alphabetic';
 
           for (let i = 0; i < glyphRects.length; i++) {
@@ -1026,7 +1123,7 @@ export function JavaCinematicBanner({
               const px = g.cx + p.oxNorm * g.w * 0.5 + p.vx * lp;
               const py =
                 focusBaselineY -
-                currentFocusSize * 0.28 +
+                currentFocusSize * 0.34 +
                 p.oyNorm * currentFocusSize * 0.5 +
                 p.vy * lp;
               ctx.globalAlpha = Math.sin(lp * Math.PI) * 0.8;
@@ -1039,15 +1136,15 @@ export function JavaCinematicBanner({
           ctx.restore();
         }
 
-        // Crossfade 'o' glyph -> Earth
+        // Crossfade uppercase 'O' glyph -> Earth
         if (tSec < 4.65) {
           const oFade = 1 - smoothstep(4.1, 4.62, tSec);
           ctx.save();
           ctx.globalAlpha = oFade;
-          ctx.font = `600 ${currentFocusSize}px ${sansFont}`;
+          ctx.font = `300 ${currentFocusSize}px ${spaceFamily}`;
           ctx.textBaseline = 'alphabetic';
           ctx.fillStyle = '#F8FAFC';
-          ctx.fillText('o', oGlyph.x, focusBaselineY);
+          ctx.fillText('O', oGlyph.x, focusBaselineY);
           ctx.restore();
         }
 
@@ -1184,6 +1281,23 @@ export function JavaCinematicBanner({
       aria-label="Java Foundation cinematic introduction"
       className="absolute inset-0 z-20 pointer-events-auto overflow-hidden"
     >
+      {/* Hidden font-family probes so canvas renders true Next.js loaded fonts */}
+      <span
+        ref={monoProbeRef}
+        aria-hidden="true"
+        className="sr-only font-light"
+        style={{ fontFamily: 'var(--font-code-minimal), ui-monospace, monospace' }}
+      >
+        class
+      </span>
+      <span
+        ref={spaceProbeRef}
+        aria-hidden="true"
+        className="sr-only font-light"
+        style={{ fontFamily: 'var(--font-space), sans-serif' }}
+      >
+        HELLO WORLD
+      </span>
       <canvas ref={canvasRef} className="block w-full h-full" />
 
       <button
