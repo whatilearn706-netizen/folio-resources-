@@ -3,6 +3,7 @@
 import React from 'react';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { TechLogo } from '@/components/TechLogos';
+import { JavaCinematicBanner } from '@/components/beginner/JavaCinematicBanner';
 import type {
   CourseLanguageId,
   CourseTrackMeta,
@@ -40,31 +41,31 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
             {meta.name} Foundation
           </h1>
 
-          {/* Large Borderless Emblem + Full-Width Narrative */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-11">
-            <div className="group relative w-40 h-40 sm:w-48 sm:h-48 lg:w-56 lg:h-56 shrink-0 flex items-center justify-center">
-              {/* Breathing Per-Track Ambient Halo */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-2 rounded-full blur-2xl animate-ambient-breathe group-hover:opacity-100 transition-opacity duration-500"
-                style={{
-                  background: `radial-gradient(circle, ${ambientColor} 0%, rgba(0, 0, 0, 0) 70%)`,
-                }}
-              />
-
-              {/* High-Resolution Borderless Emblem (cup stationary; Java flames live) */}
-              <div
-                className={`relative z-10 w-[76%] h-[76%] transition-transform duration-300 group-hover:scale-[1.05] ${
-                  meta.id === 'java' ? '' : 'animate-hero-float'
-                }`}
-              >
-                <TechLogo
-                  id={meta.logo}
-                  animated
-                  className="w-full h-full drop-shadow-[0_18px_38px_rgba(0,0,0,0.8)]"
+          {/* Large Borderless Emblem / Cinematic Java Stage + Full-Width Narrative */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-10">
+            {meta.id === 'java' ? (
+              <JavaCinematicBanner />
+            ) : (
+              <div className="group relative w-40 h-40 sm:w-48 sm:h-48 lg:w-56 lg:h-56 shrink-0 flex items-center justify-center">
+                {/* Breathing Per-Track Ambient Halo */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-2 rounded-full blur-2xl animate-ambient-breathe group-hover:opacity-100 transition-opacity duration-500"
+                  style={{
+                    background: `radial-gradient(circle, ${ambientColor} 0%, rgba(0, 0, 0, 0) 70%)`,
+                  }}
                 />
+
+                {/* High-Resolution Borderless Emblem */}
+                <div className="relative z-10 w-[76%] h-[76%] transition-transform duration-300 group-hover:scale-[1.05] animate-hero-float">
+                  <TechLogo
+                    id={meta.logo}
+                    animated
+                    className="w-full h-full drop-shadow-[0_18px_38px_rgba(0,0,0,0.8)]"
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="min-w-0 flex-1">
               <p className="font-display-serif text-[16px] sm:text-[19px] lg:text-[20px] leading-[1.72] text-[#D4D8DF] max-w-3xl">
