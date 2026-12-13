@@ -1442,7 +1442,16 @@ export function BeginnerHubClient() {
                     : ''
                 }`}
               >
-                <div className="flex-1 min-w-0 px-4 sm:px-6 lg:px-7 pt-5 pb-6">
+                <div
+                  className={
+                    selectedLanguage &&
+                    activeMeta &&
+                    activeSection === 'chapters' &&
+                    !fullViewModuleId
+                      ? 'flex-1 min-w-0'
+                      : 'flex-1 min-w-0 px-4 sm:px-6 lg:px-7 pt-5 pb-6'
+                  }
+                >
                   {!selectedLanguage && !rightPanelOpen && (
                     <div className="hidden lg:flex justify-end mb-2">
                       <button

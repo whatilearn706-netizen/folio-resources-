@@ -10,15 +10,16 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   Copy,
   HelpCircle,
-  Maximize2,
+  PanelRightOpen,
   Play,
   PlayCircle,
   Trophy,
 } from 'lucide-react';
-import { ScrollReveal } from '@/components/ScrollReveal';
 import { TechLogo } from '@/components/TechLogos';
 import {
   ChapterSubTopic,
@@ -81,10 +82,23 @@ export function BeginnerChaptersSequence({
     ? modules.find((m) => m.id === fullViewModuleId) || null
     : null;
 
-  const [expandAllChapters, setExpandAllChapters] = useState(false);
+  const [telemetryOpen, setTelemetryOpen] = useState(true);
   const [openSubIds, setOpenSubIds] = useState<string[]>(() =>
     activeModule?.subTopics[0]?.id ? [activeModule.subTopics[0].id] : []
   );
+
+  // Sync default open lesson when switching chapters
+  useEffect(() => {
+    const firstId = activeModule?.subTopics[0]?.id;
+    if (firstId) {
+      setOpenSubIds((prev) =>
+        prev.length > 0 &&
+        activeModule.subTopics.some((s) => prev.includes(s.id))
+          ? prev
+          : [firstId]
+      );
+    }
+  }, [activeModule]);
 
   const handleToggleSubAccordion = (subId: string) => {
     setOpenSubIds((prev) =>
@@ -131,409 +145,664 @@ export function BeginnerChaptersSequence({
     );
   }
 
-  const totalNotes = modules.reduce((s, m) => s + m.notes.length, 0);
-  const totalProblems = modules.reduce((s, m) => s + m.problems.length, 0);
-  const completedChapters = modules.filter((m) =>
-    m.videoCheckpoints.every((cp) => completedCheckpoints.includes(cp.id))
+  const activeIdx = Math.max(
+    0,
+    modules.findIndex((m) => m.id === activeModule.id)
+  );
+  const prevModule = activeIdx > 0 ? modules[activeIdx - 1] : null;
+  const nextModule =
+    activeIdx < modules.length - 1 ? modules[activeIdx + 1] : null;
+  const checkpoint = activeModule.videoCheckpoints[0];
+  const cpDone = activeModule.videoCheckpoints.every((cp) =>
+    completedCheckpoints.includes(cp.id)
+  );
+  const totalSubs = activeModule.subTopics.length;
+  const revCount = activeModule.subTopics.filter((s) =>
+    reviewedSubTopics.includes(s.id)
+  ).length;
+  const shownCount = cpDone ? totalSubs : revCount;
+  const masteryPct =
+    totalSubs > 0 ? Math.round((shownCount / totalSubs) * 100) : 0;
+  const modSolved = activeModule.problems.filter((p) =>
+    solvedProblems.includes(p.id)
   ).length;
 
+  const ringRadius = 70;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset =
+    ringCircumference - (masteryPct / 100) * ringCircumference;
+
   return (
-    <div className="space-y-6">
-      {/* ORDERED CHAPTER SEQUENCE */}
-      <section aria-label="Ordered chapter sequence" className="space-y-4">
-        <h2 className="text-lg sm:text-xl font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
-          Chapters
-        </h2>
+    <div className="w-full">
+      {/* CHIRONEX-INSPIRED SPECIMEN SPLIT: Left Interactive Chapter Dossier | Right Collapse/Expand Telemetry */}
+      <section
+        aria-label="Active chapter interactive workspace"
+        className="flex flex-col lg:flex-row lg:items-stretch gap-0"
+      >
+        {/* LEFT COLUMN: Editorial Header, 3-Col Hairline Metadata, < > Stepper & Interactive Lessons */}
+        <div className="flex-1 min-w-0 px-4 sm:px-6 lg:px-7 pt-6 pb-8 space-y-6">
+          {/* Eyebrow + Collapsed Expand Trigger */}
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[rgb(var(--cb-ink-muted-rgb))]">
+              CHAPTER {activeModule.indexLabel} · {meta.shortLabel}
+            </span>
 
-        <div className="space-y-3.5">
-          {modules.map((mod, idx) => {
-            const selected = mod.id === activeModule.id;
-            const expanded = selected || expandAllChapters;
-            const checkpoint = mod.videoCheckpoints[0];
-            const modCpDone = mod.videoCheckpoints.every((cp) =>
-              completedCheckpoints.includes(cp.id)
-            );
-            const modSolved = mod.problems.filter((p) =>
-              solvedProblems.includes(p.id)
-            ).length;
-
-            const cardStateClasses = selected
-              ? 'bg-[rgba(var(--cb-card-rgb),0.7)]'
-              : modCpDone
-              ? 'bg-[rgba(var(--cb-accent-rgb),0.14)] hover:bg-[rgba(var(--cb-accent-rgb),0.2)]'
-              : 'bg-[rgba(var(--cb-card-rgb),0.4)] hover:bg-[rgba(var(--cb-card-rgb),0.65)]';
-
-            return (
-              <ScrollReveal key={mod.id} delayMs={idx * 35} distancePx={10}>
-                <article
-                  className={`rounded-2xl transition-colors ${cardStateClasses}`}
-                >
-                  {/* Chapter Header Bar */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => onSelectModule(mod.id)}
-                    onDoubleClick={() => onOpenFullChapter(mod.id)}
-                    onTouchEnd={(e) => handleTouchEndRow(e, mod.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        if (selected) {
-                          onOpenFullChapter(mod.id);
-                        } else {
-                          onSelectModule(mod.id);
-                        }
-                      } else if (e.key === ' ') {
-                        e.preventDefault();
-                        onSelectModule(mod.id);
-                      }
-                    }}
-                    className="group px-5 sm:px-6 py-4 flex items-center justify-between gap-4 cursor-pointer select-none"
+            {!telemetryOpen && (
+              <div className="hidden lg:flex items-center gap-2.5">
+                {checkpoint && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenVideos(activeModule.id)}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium bg-[rgba(var(--cb-orb1-rgb),0.16)] hover:bg-[rgba(var(--cb-orb1-rgb),0.26)] text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
                   >
-                    <div className="flex items-center gap-4 min-w-0 flex-1">
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                          selected
-                            ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
-                            : modCpDone
-                            ? 'bg-[rgba(var(--cb-ink-rgb),0.12)] border border-[rgba(var(--cb-accent-rgb),0.45)] text-[rgb(var(--cb-ink-rgb))]'
-                            : 'bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-muted-rgb))]'
-                        }`}
+                    <Play className="w-3 h-3 fill-current" />
+                    <span>{checkpoint.durationLabel}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setTelemetryOpen(true)}
+                  title="Expand chapter telemetry"
+                  aria-label="Expand chapter telemetry"
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium bg-[rgba(var(--cb-ink-rgb),0.06)] hover:bg-[rgba(var(--cb-ink-rgb),0.14)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-all cursor-pointer"
+                >
+                  <PanelRightOpen className="w-3.5 h-3.5" />
+                  <span>Expand Telemetry</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Large Specimen Chapter Headline */}
+          <div className="space-y-4">
+            <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-medium tracking-[-0.025em] leading-[1.12] text-[rgb(var(--cb-ink-rgb))] text-balance">
+              {activeModule.title}
+            </h2>
+
+            {/* 3-Column Vertical-Hairline Metadata Strip */}
+            <div className="grid grid-cols-3 max-w-lg divide-x divide-[rgba(var(--cb-ink-rgb),0.14)]">
+              <div className="pr-4 space-y-0.5">
+                <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
+                  Track
+                </p>
+                <p className="text-xs sm:text-[13px] font-medium text-[rgb(var(--cb-ink-rgb))] truncate">
+                  {meta.name} Core
+                </p>
+              </div>
+              <div className="px-4 space-y-0.5">
+                <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
+                  Duration
+                </p>
+                <p className="text-xs sm:text-[13px] font-medium text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                  ~{activeModule.estimatedMinutes} min
+                </p>
+              </div>
+              <div className="pl-4 space-y-0.5">
+                <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
+                  Mastery
+                </p>
+                <p className="text-xs sm:text-[13px] font-medium text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                  {shownCount}/{totalSubs} understood
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* < > Stepper Arrows + Quick Chapter Index Strip + Full Chapter Action */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={!prevModule}
+                  onClick={() => prevModule && onSelectModule(prevModule.id)}
+                  aria-label="Previous chapter"
+                  title={
+                    prevModule
+                      ? `Chapter ${prevModule.indexLabel}: ${prevModule.title}`
+                      : 'First chapter'
+                  }
+                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                    prevModule
+                      ? 'text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.08)] cursor-pointer'
+                      : 'text-[rgb(var(--cb-ink-dim-rgb))] cursor-not-allowed'
+                  }`}
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  disabled={!nextModule}
+                  onClick={() => nextModule && onSelectModule(nextModule.id)}
+                  aria-label="Next chapter"
+                  title={
+                    nextModule
+                      ? `Chapter ${nextModule.indexLabel}: ${nextModule.title}`
+                      : 'Last chapter'
+                  }
+                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                    nextModule
+                      ? 'text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.08)] cursor-pointer'
+                      : 'text-[rgb(var(--cb-ink-dim-rgb))] cursor-not-allowed'
+                  }`}
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-1 flex-wrap">
+                {modules.map((mod) => {
+                  const isCurrent = mod.id === activeModule.id;
+                  const isDone = mod.videoCheckpoints.every((cp) =>
+                    completedCheckpoints.includes(cp.id)
+                  );
+                  return (
+                    <button
+                      key={`step-${mod.id}`}
+                      type="button"
+                      onClick={() => onSelectModule(mod.id)}
+                      title={`Chapter ${mod.indexLabel}: ${mod.title}`}
+                      className={`px-2 py-0.5 rounded-md font-mono text-[11px] tabular-nums transition-all cursor-pointer ${
+                        isCurrent
+                          ? 'bg-[rgba(var(--cb-orb1-rgb),0.24)] text-[rgb(var(--cb-ink-rgb))] font-semibold'
+                          : isDone
+                          ? 'text-[rgb(var(--cb-accent-bright-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.06)]'
+                          : 'text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.06)]'
+                      }`}
+                    >
+                      {mod.indexLabel}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onOpenFullChapter(activeModule.id)}
+              className="inline-flex items-center gap-1 text-xs font-medium text-[rgb(var(--cb-accent-bright-rgb))] hover:underline transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>Open Chapter {activeModule.indexLabel}</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Thesis Summary + Subtle Mastery Line */}
+          <div className="space-y-3">
+            <p className="text-xs sm:text-[13.5px] text-[rgb(var(--cb-ink2-rgb))] leading-relaxed max-w-2xl">
+              {activeModule.whyItMatters}
+            </p>
+            <div className="h-[2px] w-full bg-[rgba(var(--cb-ink-rgb),0.08)] overflow-hidden">
+              <div
+                className="h-full bg-[rgb(var(--cb-accent-bright-rgb))] transition-all duration-500"
+                style={{ width: `${masteryPct}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Interactive Lesson Stack (Specimen Action-Row Aesthetic + Inline Merged Concepts) */}
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between gap-2 pb-1">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[rgb(var(--cb-ink-muted-rgb))]">
+                <BookOpen className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
+                <span>Lessons ({activeModule.subTopics.length})</span>
+              </span>
+              <span className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))]">
+                Expand any lesson to review concepts
+              </span>
+            </div>
+
+            <div className="divide-y divide-[rgba(var(--cb-ink-rgb),0.1)]">
+              {activeModule.subTopics.map((sub: ChapterSubTopic) => {
+                const isSubActive = selectedSubTopicId === sub.id;
+                const isOpen = openSubIds.includes(sub.id);
+                const isReviewed =
+                  cpDone || reviewedSubTopics.includes(sub.id);
+                return (
+                  <div
+                    key={sub.id}
+                    className={`transition-colors ${
+                      isSubActive || isOpen
+                        ? 'bg-[rgba(var(--cb-card-rgb),0.65)]'
+                        : 'bg-[rgba(var(--cb-card-rgb),0.22)] hover:bg-[rgba(var(--cb-card-rgb),0.45)]'
+                    }`}
+                  >
+                    <div className="px-3.5 py-3 flex items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleSubAccordion(sub.id)}
+                        onDoubleClick={() => onOpenFullChapter(activeModule.id)}
+                        aria-expanded={isOpen}
+                        className="flex items-start gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
                       >
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 shrink-0 mt-0.5 transition-transform duration-200 ${
+                            isOpen
+                              ? 'rotate-0 text-[rgb(var(--cb-ink-rgb))]'
+                              : '-rotate-90 text-[rgb(var(--cb-ink-muted-rgb))]'
+                          }`}
+                        />
                         <span
-                          aria-label={
-                            selected
-                              ? 'Currently selected chapter'
-                              : `Chapter ${mod.indexLabel}`
-                          }
-                          className="text-xs font-mono font-bold tabular-nums"
-                        >
-                          {mod.indexLabel}
-                        </span>
-                      </div>
-
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-sm sm:text-[15px] font-bold truncate text-[rgb(var(--cb-ink-rgb))]">
-                            Chapter {mod.indexLabel}: {mod.title}
-                          </h3>
-                          {mod.isCapstone && (
-                            <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                          )}
-                          {selected && (
-                            <span className="hidden md:inline-block text-[11px] font-semibold text-[rgb(var(--cb-ink-rgb))] shrink-0">
-                              · Current
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] truncate tabular-nums">
-                          {mod.subTopics.length} Lessons ·{' '}
-                          {mod.videoCheckpoints.length} Video · ~
-                          {mod.estimatedMinutes} min
-                          {mod.problems.length > 0
-                            ? ` · ${modSolved}/${mod.problems.length} labs`
-                            : ''}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSelectModule(mod.id);
-                          onOpenVideos(mod.id);
-                        }}
-                        title={`Watch Chapter ${mod.indexLabel} video`}
-                        aria-label={`Watch Chapter ${mod.indexLabel} video`}
-                        className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] px-3 py-1.5 text-xs font-medium text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
-                      >
-                        <PlayCircle className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
-                        <span>Video</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenFullChapter(mod.id);
-                        }}
-                        title={`Open Chapter ${mod.indexLabel} full view`}
-                        aria-label={`Open Chapter ${mod.indexLabel} full view`}
-                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] transition-colors cursor-pointer"
-                      >
-                        <Maximize2 className="w-3.5 h-3.5" />
-                      </button>
-
-                      {checkpoint && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onCompleteCheckpoint(checkpoint.id);
-                          }}
-                          title={modCpDone ? 'Completed' : 'Mark completed'}
-                          aria-label={modCpDone ? 'Completed' : 'Mark completed'}
-                          className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                            modCpDone
-                              ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
-                              : 'text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] hover:border-[rgba(var(--cb-ink-rgb),0.45)]'
+                          className={`text-xs font-mono font-semibold tabular-nums pt-0.5 shrink-0 ${
+                            isSubActive || isOpen
+                              ? 'text-[rgb(var(--cb-ink-rgb))]'
+                              : 'text-[rgb(var(--cb-ink-muted-rgb))]'
                           }`}
                         >
-                          <Check className="w-3.5 h-3.5 stroke-[2.75]" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Expanded Lessons (with merged Outline progress & inline concept accordions) + Chapter Video */}
-                  {expanded && (
-                    <div className="px-5 sm:px-6 pb-6 pt-4 border-t border-[rgba(var(--cb-ink-rgb),0.1)] space-y-5">
-                      {(() => {
-                        const totalSubs = mod.subTopics.length;
-                        const revCount = mod.subTopics.filter((s) =>
-                          reviewedSubTopics.includes(s.id)
-                        ).length;
-                        const shownCount = modCpDone ? totalSubs : revCount;
-                        const pct =
-                          totalSubs > 0
-                            ? Math.round((shownCount / totalSubs) * 100)
-                            : 0;
-                        return (
-                          <div className="space-y-2.5">
-                            <div className="flex items-start justify-between gap-4">
-                              <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink2-rgb))] leading-relaxed max-w-3xl">
-                                {mod.whyItMatters}
-                              </p>
-                              <span className="text-xs font-semibold text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums shrink-0 pt-0.5">
-                                {shownCount}/{totalSubs} lessons
-                              </span>
-                            </div>
-                            <div className="h-1 rounded-full bg-[rgba(var(--cb-ink-rgb),0.08)] overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-[rgb(var(--cb-ink-rgb))] transition-all duration-300"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })()}
-
-                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        {/* Sub-Section 1: Lessons + Inline Sub-Topic Concepts Inside This Chapter */}
-                        <div className="lg:col-span-7 space-y-2">
-                          <div className="flex items-center justify-between gap-2 pb-1">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
-                              <BookOpen className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
-                              <span>Lessons ({mod.subTopics.length})</span>
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => onOpenFullChapter(mod.id)}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer whitespace-nowrap"
-                            >
-                              <span>Open Chapter {mod.indexLabel}</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-
-                          <div className="divide-y divide-[rgba(var(--cb-ink-rgb),0.1)]">
-                            {mod.subTopics.map((sub: ChapterSubTopic) => {
-                              const isSubActive = selectedSubTopicId === sub.id;
-                              const isOpen = openSubIds.includes(sub.id);
-                              const isReviewed =
-                                modCpDone || reviewedSubTopics.includes(sub.id);
-                              return (
-                                <div
-                                  key={sub.id}
-                                  className={`transition-colors ${
-                                    isSubActive || isOpen
-                                      ? 'bg-[rgba(var(--cb-accent-rgb),0.09)]'
-                                      : 'bg-transparent hover:bg-[rgba(var(--cb-ink-rgb),0.03)]'
-                                  }`}
-                                >
-                                  <div className="px-2.5 py-3 flex items-start justify-between gap-3">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        onSelectModule(mod.id);
-                                        handleToggleSubAccordion(sub.id);
-                                      }}
-                                      onDoubleClick={() =>
-                                        onOpenFullChapter(mod.id)
-                                      }
-                                      aria-expanded={isOpen}
-                                      className="flex items-start gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
-                                    >
-                                      <ChevronDown
-                                        className={`w-3.5 h-3.5 shrink-0 mt-0.5 transition-transform duration-200 ${
-                                          isOpen
-                                            ? 'rotate-0 text-[rgb(var(--cb-ink-rgb))]'
-                                            : '-rotate-90 text-[rgb(var(--cb-ink-muted-rgb))]'
-                                        }`}
-                                      />
-                                      <span
-                                        className={`text-xs font-mono font-semibold tabular-nums pt-0.5 shrink-0 ${
-                                          isSubActive || isOpen
-                                            ? 'text-[rgb(var(--cb-ink-rgb))]'
-                                            : 'text-[rgb(var(--cb-ink-muted-rgb))]'
-                                        }`}
-                                      >
-                                        {sub.indexLabel}
-                                      </span>
-                                      <div className="min-w-0 space-y-0.5">
-                                        <p className="text-xs sm:text-[13px] font-semibold leading-snug text-[rgb(var(--cb-ink-rgb))]">
-                                          {sub.title}
-                                        </p>
-                                        <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] leading-relaxed line-clamp-1">
-                                          {sub.coversSummary}
-                                        </p>
-                                      </div>
-                                    </button>
-
-                                    {onToggleSubTopicReviewed && (
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          onToggleSubTopicReviewed(sub.id);
-                                        }}
-                                        title={
-                                          isReviewed
-                                            ? 'Understood'
-                                            : 'Mark lesson understood'
-                                        }
-                                        aria-label={
-                                          isReviewed
-                                            ? 'Understood'
-                                            : 'Mark lesson understood'
-                                        }
-                                        className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 transition-colors cursor-pointer ${
-                                          isReviewed
-                                            ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
-                                            : 'bg-[rgba(var(--cb-ink-rgb),0.06)] border border-[rgba(var(--cb-ink-rgb),0.15)] text-transparent hover:border-[rgba(var(--cb-ink-rgb),0.45)] hover:text-[rgba(var(--cb-ink-rgb),0.7)]'
-                                        }`}
-                                      >
-                                        <Check className="w-3 h-3 stroke-[3]" />
-                                      </button>
-                                    )}
-                                  </div>
-
-                                  {isOpen && sub.items.length > 0 && (
-                                    <ol className="px-2.5 pb-3.5 ml-[2.1rem] pl-3.5 border-l border-[rgba(var(--cb-ink-rgb),0.14)] space-y-2.5">
-                                      {sub.items.map((item) => (
-                                        <li
-                                          key={`${sub.id}-${item.label}`}
-                                          className="flex flex-col gap-0.5"
-                                        >
-                                          <span className="text-xs font-semibold leading-snug text-[rgb(var(--cb-ink-rgb))]">
-                                            {item.label}
-                                          </span>
-                                          <span className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] leading-relaxed">
-                                            {item.detail}
-                                          </span>
-                                        </li>
-                                      ))}
-                                    </ol>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
+                          {sub.indexLabel}
+                        </span>
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="text-xs sm:text-[13px] font-medium leading-snug text-[rgb(var(--cb-ink-rgb))]">
+                            {sub.title}
+                          </p>
+                          <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] line-clamp-1">
+                            {sub.coversSummary}
+                          </p>
                         </div>
+                      </button>
 
-                        {/* Sub-Section 2: Dedicated Video(s) Inside This Chapter */}
-                        <div className="lg:col-span-5 space-y-2.5">
-                          <div className="flex items-center justify-between gap-2 pb-1">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
-                              <PlayCircle className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
-                              <span>
-                                Chapter Video ({mod.videoCheckpoints.length})
-                              </span>
-                            </span>
-                            {checkpoint && (
-                              <span className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
-                                {checkpoint.durationLabel}
-                              </span>
-                            )}
-                          </div>
+                      {/* Crisp Architectural Status Micro-Tag + Checkmark */}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={`hidden sm:inline-flex px-2 py-0.5 text-[10px] font-medium tracking-wide ${
+                            isReviewed
+                              ? 'bg-[rgba(var(--cb-orb1-rgb),0.22)] text-[rgb(var(--cb-ink-rgb))]'
+                              : isOpen
+                              ? 'bg-[rgba(var(--cb-ink-rgb),0.1)] text-[rgb(var(--cb-ink2-rgb))]'
+                              : 'bg-[rgba(var(--cb-ink-rgb),0.05)] text-[rgb(var(--cb-ink-muted-rgb))]'
+                          }`}
+                        >
+                          {isReviewed ? 'Understood' : isOpen ? 'Active' : 'Queued'}
+                        </span>
 
-                          {mod.videoCheckpoints.map((cp) => {
-                            const done = completedCheckpoints.includes(cp.id);
-                            return (
-                              <div
-                                key={cp.id}
-                                className="rounded-lg overflow-hidden bg-[rgba(var(--cb-canvas-rgb),0.55)] flex flex-col justify-between"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    onSelectModule(mod.id);
-                                    onOpenVideos(mod.id);
-                                  }}
-                                  className="group/vid relative aspect-video w-full overflow-hidden text-left p-4 flex flex-col justify-between bg-transparent hover:bg-[rgba(var(--cb-canvas-rgb),0.4)] transition-colors cursor-pointer"
-                                >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className="text-[11px] font-medium text-[rgb(var(--cb-ink2-rgb))] tabular-nums">
-                                      {cp.creator} · {cp.timeRangeLabel}
-                                    </span>
-                                    {done && (
-                                      <CheckCircle2 className="w-4 h-4 shrink-0 text-[rgb(var(--cb-ink-rgb))]" />
-                                    )}
-                                  </div>
-
-                                  <div className="flex items-center gap-3 my-auto py-2">
-                                    <span className="w-11 h-11 rounded-full bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))] group-hover/vid:bg-[rgb(var(--cb-ink2-rgb))] flex items-center justify-center transition-colors shrink-0">
-                                      <Play className="w-4 h-4 fill-current ml-0.5" />
-                                    </span>
-                                    <p className="text-xs sm:text-sm font-bold text-[rgb(var(--cb-ink-rgb))] leading-snug line-clamp-2">
-                                      {cp.title}
-                                    </p>
-                                  </div>
-
-                                  <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] line-clamp-2">
-                                    {cp.keyTakeaway}
-                                  </p>
-                                </button>
-
-                                <div className="px-3.5 py-2.5 bg-transparent border-t border-[rgba(var(--cb-ink-rgb),0.1)] flex items-center justify-between gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      onSelectModule(mod.id);
-                                      onOpenVideos(mod.id);
-                                    }}
-                                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
-                                  >
-                                    <span>Watch in Video Stage</span>
-                                    <ArrowRight className="w-3.5 h-3.5" />
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      onOpenCompiler(
-                                        mod.starterCode,
-                                        `Chapter${mod.indexLabel}${meta.fileExt}`,
-                                        mod.id
-                                      )
-                                    }
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
-                                  >
-                                    <Code2 className="w-3.5 h-3.5" />
-                                    <span>Code</span>
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
+                        {onToggleSubTopicReviewed && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onToggleSubTopicReviewed(sub.id);
+                            }}
+                            title={
+                              isReviewed
+                                ? 'Understood'
+                                : 'Mark lesson understood'
+                            }
+                            aria-label={
+                              isReviewed
+                                ? 'Understood'
+                                : 'Mark lesson understood'
+                            }
+                            className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                              isReviewed
+                                ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                                : 'bg-[rgba(var(--cb-ink-rgb),0.06)] border border-[rgba(var(--cb-ink-rgb),0.16)] text-transparent hover:border-[rgba(var(--cb-ink-rgb),0.45)] hover:text-[rgba(var(--cb-ink-rgb),0.7)]'
+                            }`}
+                          >
+                            <Check className="w-3 h-3 stroke-[3]" />
+                          </button>
+                        )}
                       </div>
                     </div>
+
+                    {isOpen && sub.items.length > 0 && (
+                      <ol className="px-3.5 pb-3.5 ml-[2.2rem] pl-3.5 border-l border-[rgba(var(--cb-ink-rgb),0.14)] space-y-2.5">
+                        {sub.items.map((item) => (
+                          <li
+                            key={`${sub.id}-${item.label}`}
+                            className="flex flex-col gap-0.5"
+                          >
+                            <span className="text-xs font-semibold leading-snug text-[rgb(var(--cb-ink-rgb))]">
+                              {item.label}
+                            </span>
+                            <span className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] leading-relaxed">
+                              {item.detail}
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Quick Footer Triggers when Right Telemetry is Collapsed */}
+          {!telemetryOpen && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[rgba(var(--cb-ink-rgb),0.1)]">
+              <div className="flex items-center gap-3">
+                {checkpoint && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenVideos(activeModule.id)}
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:text-[rgb(var(--cb-accent-bright-rgb))] transition-colors cursor-pointer"
+                  >
+                    <PlayCircle className="w-4 h-4" />
+                    <span>Watch {checkpoint.title}</span>
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenCompiler(
+                    activeModule.starterCode,
+                    `Chapter${activeModule.indexLabel}${meta.fileExt}`,
+                    activeModule.id
+                  )
+                }
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
+              >
+                <Code2 className="w-3.5 h-3.5" />
+                <span>Open Compiler</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* RIGHT TELEMETRY DOSSIER: Flush Split Inspired by Sting System (Top) + Bell Composition (Bottom) */}
+        {telemetryOpen && (
+          <aside
+            aria-label="Chapter video and mastery telemetry"
+            className="lg:w-[350px] xl:w-[390px] shrink-0 lg:border-l lg:border-[rgba(var(--cb-ink-rgb),0.12)] flex flex-col bg-[rgba(var(--cb-card-rgb),0.26)]"
+          >
+            {/* UPPER MODULE: Video Session (Sting System aesthetic) */}
+            <div className="p-5 space-y-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="space-y-0.5 min-w-0">
+                  <h3 className="text-[15px] font-medium text-[rgb(var(--cb-ink-rgb))] tracking-tight">
+                    Video Session
+                  </h3>
+                  <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] truncate">
+                    {checkpoint
+                      ? `${checkpoint.creator} · ${checkpoint.timeRangeLabel}`
+                      : `${meta.name} Walkthrough`}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setTelemetryOpen(false)}
+                  title="Collapse panel"
+                  aria-label="Collapse panel"
+                  className="hidden lg:flex w-7 h-7 rounded-full bg-[rgba(var(--cb-ink-rgb),0.06)] hover:bg-[rgba(var(--cb-ink-rgb),0.14)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] items-center justify-center transition-all cursor-pointer shrink-0"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {checkpoint && (
+                <>
+                  {/* Iridescent Track-Aurora Video Card */}
+                  <button
+                    type="button"
+                    onClick={() => onOpenVideos(activeModule.id)}
+                    className="group/vid relative w-full aspect-[16/10] overflow-hidden text-left p-4 flex flex-col justify-between transition-transform duration-300 cursor-pointer"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 24% 24%, rgba(var(--cb-orb1-rgb), 0.42) 0%, rgba(var(--cb-orb2-rgb), 0.28) 46%, rgba(var(--cb-canvas-rgb), 0.94) 92%)',
+                    }}
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-25"
+                      style={{
+                        backgroundImage:
+                          'radial-gradient(rgba(var(--cb-ink-rgb), 0.22) 1px, transparent 1px)',
+                        backgroundSize: '18px 18px',
+                      }}
+                    />
+
+                    <div className="relative z-10 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[rgb(var(--cb-ink-rgb))]">
+                        <PlayCircle className="w-3.5 h-3.5" />
+                        <span>Clip {activeModule.indexLabel}</span>
+                      </span>
+                      {cpDone && (
+                        <CheckCircle2 className="w-4 h-4 text-[rgb(var(--cb-ink-rgb))]" />
+                      )}
+                    </div>
+
+                    <div className="relative z-10 flex items-center gap-3 my-auto py-1">
+                      <span className="w-10 h-10 rounded-full bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))] group-hover/vid:scale-105 transition-transform flex items-center justify-center shrink-0 shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+                        <Play className="w-4 h-4 fill-current ml-0.5" />
+                      </span>
+                      <p className="text-xs sm:text-[13px] font-semibold text-[rgb(var(--cb-ink-rgb))] leading-snug line-clamp-2">
+                        {checkpoint.title}
+                      </p>
+                    </div>
+
+                    {/* Crisp Floating Micro-Tags (bottom-right inspired by ref) */}
+                    <div className="relative z-10 flex items-center justify-end gap-1.5">
+                      <span className="px-2 py-0.5 text-[10px] font-medium bg-[rgba(var(--cb-canvas-rgb),0.72)] text-[rgb(var(--cb-ink-rgb))] backdrop-blur-sm">
+                        {checkpoint.durationLabel}
+                      </span>
+                      <span className="px-2 py-0.5 text-[10px] font-medium bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]">
+                        {cpDone ? 'Watched' : 'Watch Clip'}
+                      </span>
+                    </div>
+                  </button>
+
+                  <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] leading-relaxed line-clamp-2">
+                    {checkpoint.keyTakeaway}
+                  </p>
+
+                  <div className="flex items-center justify-between gap-2 pt-1 text-xs">
+                    <span className="text-[rgb(var(--cb-ink-muted-rgb))]">
+                      Video Status
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenCompiler(
+                            activeModule.starterCode,
+                            `Chapter${activeModule.indexLabel}${meta.fileExt}`,
+                            activeModule.id
+                          )
+                        }
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
+                      >
+                        <Code2 className="w-3 h-3" />
+                        <span>Starter</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onCompleteCheckpoint(checkpoint.id)}
+                        className="font-semibold text-[11px] text-[rgb(var(--cb-accent-bright-rgb))] hover:underline cursor-pointer"
+                      >
+                        {cpDone ? 'Watched' : 'Mark Watched'}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* LOWER MODULE: Concentric Mastery Dial (Bell Composition aesthetic) */}
+            <div className="p-5 border-t border-[rgba(var(--cb-ink-rgb),0.12)] flex-1 flex flex-col justify-between gap-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[15px] font-medium text-[rgb(var(--cb-ink-rgb))] tracking-tight">
+                  Chapter Telemetry
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onOpenFullChapter(activeModule.id)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[rgb(var(--cb-accent-bright-rgb))] hover:underline cursor-pointer"
+                >
+                  <span>Full Chapter</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {/* Luminous Concentric Dual-Ring Nebula Visual */}
+              <div className="relative mx-auto w-44 h-44 flex items-center justify-center my-1">
+                {/* Ambient bottom nebula crescent glow inside outer sphere */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-3 rounded-full opacity-80"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 50% 82%, rgba(var(--cb-orb1-rgb), 0.45) 0%, rgba(var(--cb-orb2-rgb), 0.24) 42%, rgba(var(--cb-canvas-rgb), 0) 72%)',
+                  }}
+                />
+
+                <svg
+                  className="w-44 h-44 relative z-10"
+                  viewBox="0 0 160 160"
+                >
+                  {/* Outer Orbital Track */}
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="rgba(var(--cb-ink-rgb), 0.12)"
+                    strokeWidth="1.5"
+                  />
+                  {/* Live Mastery Arc */}
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r={ringRadius}
+                    transform="rotate(-90 80 80)"
+                    fill="none"
+                    stroke="rgb(var(--cb-accent-bright-rgb))"
+                    strokeWidth="2.5"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    strokeLinecap="round"
+                    className="transition-all duration-700 ease-out"
+                  />
+                  {/* Upper Inner Concentric Orbit (matching Bell Composition dual circle) */}
+                  <circle
+                    cx="80"
+                    cy="54"
+                    r="26"
+                    fill="none"
+                    stroke="rgba(var(--cb-ink-rgb), 0.16)"
+                    strokeWidth="1"
+                  />
+                </svg>
+
+                {/* Upper Inner Ring Readout (Labs / Notes centered inside top orbit) */}
+                <div className="absolute top-[36px] inset-x-0 flex flex-col items-center justify-center text-center z-20 pointer-events-none">
+                  <span className="text-[11px] font-medium text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                    {activeModule.problems.length > 0
+                      ? `${modSolved}/${activeModule.problems.length}`
+                      : `${activeModule.notes.length}`}
+                  </span>
+                  <span className="text-[10px] text-[rgb(var(--cb-ink-muted-rgb))]">
+                    {activeModule.problems.length > 0 ? 'Labs' : 'Notes'}
+                  </span>
+                </div>
+
+                {/* Lower Dominant Ring Readout (Understood %) */}
+                <div className="absolute bottom-[28px] inset-x-0 flex flex-col items-center justify-center text-center z-20 pointer-events-none">
+                  <span className="text-lg font-medium text-[rgb(var(--cb-ink-rgb))] tabular-nums leading-tight">
+                    {masteryPct}%
+                  </span>
+                  <span className="text-[11px] text-[rgb(var(--cb-ink2-rgb))]">
+                    Mastery
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] pt-1">
+                <span>
+                  {shownCount} of {totalSubs} concepts reviewed
+                </span>
+                {activeModule.problems[0] && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenProblem(activeModule.problems[0].id)}
+                    className="font-medium text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
+                  >
+                    Try Lab →
+                  </button>
+                )}
+              </div>
+            </div>
+          </aside>
+        )}
+      </section>
+
+      {/* FLUSH ALL-CHAPTERS INDEX STRIP BELOW SPECIMEN DOSSIER */}
+      <section
+        aria-label="All chapters index"
+        className="border-t border-[rgba(var(--cb-ink-rgb),0.12)] px-4 sm:px-6 lg:px-7 py-5 space-y-2.5"
+      >
+        <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[rgb(var(--cb-ink-muted-rgb))]">
+          All Chapters ({modules.length})
+        </p>
+
+        <div className="divide-y divide-[rgba(var(--cb-ink-rgb),0.1)]">
+          {modules.map((mod) => {
+            const selected = mod.id === activeModule.id;
+            const modDone = mod.videoCheckpoints.every((cp) =>
+              completedCheckpoints.includes(cp.id)
+            );
+            return (
+              <div
+                key={`idx-${mod.id}`}
+                role="button"
+                tabIndex={0}
+                onClick={() => onSelectModule(mod.id)}
+                onDoubleClick={() => onOpenFullChapter(mod.id)}
+                onTouchEnd={(e) => handleTouchEndRow(e, mod.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (selected) onOpenFullChapter(mod.id);
+                    else onSelectModule(mod.id);
+                  } else if (e.key === ' ') {
+                    e.preventDefault();
+                    onSelectModule(mod.id);
+                  }
+                }}
+                className={`px-3 py-3 flex items-center justify-between gap-4 transition-colors cursor-pointer ${
+                  selected
+                    ? 'bg-[rgba(var(--cb-orb1-rgb),0.14)]'
+                    : 'bg-transparent hover:bg-[rgba(var(--cb-ink-rgb),0.04)]'
+                }`}
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span
+                    className={`w-7 h-7 rounded-lg font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums ${
+                      selected
+                        ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                        : modDone
+                        ? 'bg-[rgba(var(--cb-orb1-rgb),0.2)] text-[rgb(var(--cb-ink-rgb))]'
+                        : 'bg-[rgba(var(--cb-ink-rgb),0.06)] text-[rgb(var(--cb-ink-muted-rgb))]'
+                    }`}
+                  >
+                    {mod.indexLabel}
+                  </span>
+                  <div className="min-w-0">
+                    <p
+                      className={`text-xs sm:text-[13px] truncate ${
+                        selected
+                          ? 'font-semibold text-[rgb(var(--cb-ink-rgb))]'
+                          : 'font-medium text-[rgb(var(--cb-ink2-rgb))]'
+                      }`}
+                    >
+                      {mod.title}
+                    </p>
+                    <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
+                      {mod.subTopics.length} lessons · ~{mod.estimatedMinutes} min
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {selected && (
+                    <span className="hidden sm:inline-flex px-2 py-0.5 text-[10px] font-medium bg-[rgba(var(--cb-orb1-rgb),0.22)] text-[rgb(var(--cb-ink-rgb))]">
+                      Viewing
+                    </span>
                   )}
-                </article>
-              </ScrollReveal>
+                  <ArrowRight className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-muted-rgb))]" />
+                </div>
+              </div>
             );
           })}
         </div>
