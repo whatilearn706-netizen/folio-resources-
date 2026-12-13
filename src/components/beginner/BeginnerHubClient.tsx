@@ -14,6 +14,7 @@ import {
   CalendarClock,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   Code2,
   FileText,
   LayoutDashboard,
@@ -1395,13 +1396,13 @@ export function BeginnerHubClient() {
           {/* Full-Width Independent Scrollable Raven Workspace Content */}
           <div
             ref={mainScrollRef}
-            className="relative z-10 flex-1 min-w-0 min-h-0 lg:overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-7 pt-1 pb-6 bg-transparent"
+            className="relative z-10 flex-1 min-w-0 min-h-0 lg:overflow-y-auto no-scrollbar pt-1 bg-transparent"
           >
-            <div className="w-full space-y-6">
+            <div className="w-full">
               {!isDashboardActive && selectedLanguage && (
                 <nav
                   aria-label="Learning workflow sections"
-                  className="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+                  className="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar px-4 sm:px-6 pb-3"
                 >
                   {SEQUENTIAL_STEPS.map((step) => {
                     const Icon = step.icon;
@@ -1426,22 +1427,31 @@ export function BeginnerHubClient() {
               )}
 
               {showFoundationHero && activeMeta && activeCompanionModule && (
-                <BeginnerFoundationHero meta={activeMeta} />
+                <div className="px-4 sm:px-6 lg:px-7">
+                  <BeginnerFoundationHero meta={activeMeta} />
+                </div>
               )}
 
-              {/* Parallel Workspace Row: Chapters / Stage (Left) + Seamless Thin-Divided Companion (Right) */}
-              <div className="flex flex-col lg:flex-row lg:items-start gap-0">
-                <div className="flex-1 min-w-0 lg:pr-6">
+              {/* Parallel Workspace Row: Flush Horizontal Line Under Banner + Zero-Gap Thin Vertical Divider */}
+              <div
+                className={`flex flex-col lg:flex-row lg:items-stretch gap-0 ${
+                  showFoundationHero
+                    ? 'border-t border-[rgba(var(--cb-ink-rgb),0.12)]'
+                    : ''
+                }`}
+              >
+                <div className="flex-1 min-w-0 px-4 sm:px-6 lg:px-7 pt-5 pb-6">
                   {!rightPanelOpen && (
-                    <div className="hidden lg:flex justify-end mb-3">
+                    <div className="hidden lg:flex justify-end mb-2">
                       <button
                         type="button"
                         onClick={() => setRightPanelOpen(true)}
-                        title="Expand outline"
+                        title="Expand panel"
                         aria-label="Expand right panel"
-                        className="w-9 h-9 rounded-full bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgba(var(--cb-accent-rgb),0.25)] hover:border-[rgba(var(--cb-accent-rgb),0.55)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(239,217,202,0.08)]"
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium bg-[rgba(var(--cb-ink-rgb),0.06)] hover:bg-[rgba(var(--cb-ink-rgb),0.12)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-all cursor-pointer"
                       >
-                        <PanelRightOpen className="w-4 h-4" />
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <span>Expand</span>
                       </button>
                     </div>
                   )}
@@ -1546,7 +1556,7 @@ export function BeginnerHubClient() {
                   )}
                 </div>
 
-                {/* Parallel Right Companion Panel (flush with thin left divider, no header box) */}
+                {/* Parallel Right Companion Panel (flush T-junction thin divider + small modern Collapse toggle) */}
                 {rightPanelOpen && (
                   <aside
                     aria-label={
@@ -1554,8 +1564,19 @@ export function BeginnerHubClient() {
                         ? 'Planner and growth panel'
                         : 'Chapter sub-topics and concept study panel'
                     }
-                    className="hidden lg:flex lg:flex-col w-[clamp(300px,24vw,390px)] shrink-0 overflow-hidden lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7.5rem)] bg-transparent lg:border-l lg:border-[rgba(var(--cb-ink-rgb),0.1)] lg:pl-6"
+                    className="hidden lg:flex lg:flex-col w-[clamp(300px,24vw,390px)] shrink-0 overflow-hidden lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7.5rem)] bg-transparent lg:border-l lg:border-[rgba(var(--cb-ink-rgb),0.12)] lg:px-5 pt-3.5 pb-6"
                   >
+                    <div className="flex justify-end mb-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setRightPanelOpen(false)}
+                        title="Collapse panel"
+                        aria-label="Collapse right panel"
+                        className="w-7 h-7 rounded-full bg-[rgba(var(--cb-ink-rgb),0.06)] hover:bg-[rgba(var(--cb-ink-rgb),0.14)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-all cursor-pointer"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
                       <BeginnerRightCompanion
                         mode={!selectedLanguage ? 'planner-growth' : 'chapter'}
