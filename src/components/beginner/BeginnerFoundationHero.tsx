@@ -14,22 +14,22 @@ interface BeginnerFoundationHeroProps {
   meta: CourseTrackMeta;
 }
 
+// Unified Cadmium Orange Hue (#EF3900) × Roasted Chestnut (#926049) × Umber (#613D2F) across ALL tracks
 export const TRACK_AMBIENT_GLOW: Record<CourseLanguageId, string> = {
-  // Pantone 187 Ruby Crimson & 7524 Terracotta Roasted Clay blend for Java
-  java: 'rgba(175, 30, 45, 0.22)',
-  python: 'rgba(56, 189, 248, 0.16)',
-  html: 'rgba(249, 115, 22, 0.17)',
-  css: 'rgba(59, 130, 246, 0.17)',
-  javascript: 'rgba(234, 179, 8, 0.15)',
-  'sql-mysql': 'rgba(16, 185, 129, 0.16)',
-  react: 'rgba(6, 182, 212, 0.17)',
-  cpp: 'rgba(99, 102, 241, 0.17)',
-  c: 'rgba(148, 163, 184, 0.16)',
+  java: 'rgba(239, 57, 0, 0.2)',
+  python: 'rgba(146, 96, 73, 0.22)',
+  html: 'rgba(239, 57, 0, 0.18)',
+  css: 'rgba(146, 96, 73, 0.2)',
+  javascript: 'rgba(188, 108, 79, 0.2)',
+  'sql-mysql': 'rgba(146, 96, 73, 0.2)',
+  react: 'rgba(239, 57, 0, 0.17)',
+  cpp: 'rgba(146, 96, 73, 0.2)',
+  c: 'rgba(97, 61, 47, 0.24)',
 };
 
 export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
   const ambientColor =
-    TRACK_AMBIENT_GLOW[meta.id] || 'rgba(16, 185, 129, 0.15)';
+    TRACK_AMBIENT_GLOW[meta.id] || 'rgba(146, 96, 73, 0.2)';
 
   const bannerSectionRef = useRef<HTMLElement | null>(null);
   const logoSlotRef = useRef<HTMLDivElement | null>(null);
@@ -70,7 +70,7 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
         aria-label={`${meta.name} Foundation overview`}
         className="relative w-full bg-transparent"
       >
-        {/* Banner-scoped Cinematic Java Intro (Image 2 region only, zero full-page blocker) */}
+        {/* Banner-scoped Cinematic Java Intro */}
         {meta.id === 'java' && introActive && (
           <JavaCinematicBanner
             key={replayNonce}
@@ -90,9 +90,7 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
           {/* Editorial Serif Headline + Discreet Replay Control */}
           <div className="flex items-start justify-between gap-4">
             <h1
-              className={`font-display-serif text-4xl sm:text-5xl lg:text-[62px] font-normal tracking-[-0.015em] leading-[1.04] text-balance transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                meta.id === 'java' ? 'text-[#EDE6DD]' : 'text-white'
-              } ${
+              className={`font-display-serif text-4xl sm:text-5xl lg:text-[62px] font-normal tracking-[-0.015em] text-[#EFD9CA] leading-[1.04] text-balance transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 textVisible
                   ? 'opacity-100 translate-y-0'
                   : 'opacity-0 translate-y-2'
@@ -107,7 +105,7 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
                 onClick={handleReplayIntro}
                 title="Replay intro animation"
                 aria-label="Replay intro animation"
-                className="mt-2 w-8 h-8 rounded-full border border-[#BC6C4F]/25 bg-[#441E1C]/25 hover:bg-[#AF1E2D]/25 hover:border-[#BC6C4F]/50 text-[#99897C] hover:text-[#FEF0D8] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="mt-2 w-8 h-8 rounded-full border border-[#926049]/35 bg-[#1C150F] hover:bg-[#241C0F] hover:border-[#EFD9CA]/45 text-[#A68975] hover:text-[#EFD9CA] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -117,21 +115,18 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
           {/* Large Borderless Emblem (left slot) + Full-Width Narrative */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-11">
             <div className="group relative w-40 h-40 sm:w-48 sm:h-48 lg:w-56 lg:h-56 shrink-0 flex items-center justify-center">
-              {/* Breathing Per-Track Ambient Halo */}
+              {/* Breathing Warm Cadmium-Chestnut Halo */}
               <div
                 aria-hidden="true"
                 className={`pointer-events-none absolute inset-2 rounded-full blur-2xl animate-ambient-breathe transition-opacity duration-700 ${
                   textVisible ? 'opacity-100' : 'opacity-0'
                 }`}
                 style={{
-                  background:
-                    meta.id === 'java'
-                      ? 'radial-gradient(circle, rgba(175, 30, 45, 0.24) 0%, rgba(188, 108, 79, 0.12) 45%, rgba(0, 0, 0, 0) 72%)'
-                      : `radial-gradient(circle, ${ambientColor} 0%, rgba(0, 0, 0, 0) 70%)`,
+                  background: `radial-gradient(circle, ${ambientColor} 0%, rgba(97, 61, 47, 0.14) 48%, rgba(14, 11, 4, 0) 74%)`,
                 }}
               />
 
-              {/* Settled Left Emblem Slot (exact bounding target for flip-left glide) */}
+              {/* Settled Left Emblem Slot */}
               <div
                 ref={logoSlotRef}
                 className={`relative z-10 w-[76%] h-[76%] transition-all duration-300 group-hover:scale-[1.05] ${
@@ -145,7 +140,7 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
                 <TechLogo
                   id={meta.logo}
                   animated
-                  className="w-full h-full drop-shadow-[0_18px_38px_rgba(0,0,0,0.8)]"
+                  className="w-full h-full drop-shadow-[0_18px_38px_rgba(14,11,4,0.85)]"
                 />
               </div>
             </div>
@@ -157,11 +152,7 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
                   : 'opacity-0 translate-y-2'
               }`}
             >
-              <p
-                className={`font-display-serif text-[16px] sm:text-[19px] lg:text-[20px] leading-[1.72] max-w-3xl ${
-                  meta.id === 'java' ? 'text-[#D6CCC0]' : 'text-[#D4D8DF]'
-                }`}
-              >
+              <p className="font-display-serif text-[16px] sm:text-[19px] lg:text-[20px] leading-[1.72] text-[#D7BAA6] max-w-3xl">
                 {meta.history}
               </p>
             </div>

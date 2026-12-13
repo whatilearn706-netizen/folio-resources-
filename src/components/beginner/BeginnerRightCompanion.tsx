@@ -197,10 +197,10 @@ function ChapterTopicsOutlinePanel({
   };
 
   return (
-    <div className="h-full flex flex-col bg-[#08080C] text-[#F5F6F8] overflow-y-auto no-scrollbar">
+    <div className="h-full flex flex-col bg-[#16110B] text-[#EFD9CA] overflow-y-auto no-scrollbar">
       <div className="p-5 space-y-5 flex-1">
         {/* Chapter Header + Progress */}
-        <div className="space-y-3.5 pb-4 border-b border-[#1E1E26]">
+        <div className="space-y-3.5 pb-4 border-b border-[#3D2B1F]">
           <div className="flex items-start justify-between gap-2.5">
             <button
               type="button"
@@ -210,22 +210,22 @@ function ChapterTopicsOutlinePanel({
               className="flex items-start gap-2 min-w-0 flex-1 text-left cursor-pointer group"
             >
               <ChevronRight
-                className={`w-4 h-4 text-[#8A909A] group-hover:text-[#F5F6F8] shrink-0 mt-0.5 transition-transform duration-200 ${
+                className={`w-4 h-4 text-[#A68975] group-hover:text-[#EFD9CA] shrink-0 mt-0.5 transition-transform duration-200 ${
                   mainOpen ? 'rotate-90' : ''
                 }`}
               />
               <div className="min-w-0 space-y-0.5">
-                <h2 className="text-[15px] font-semibold tracking-tight text-[#F5F6F8] leading-snug">
+                <h2 className="text-[15px] font-semibold tracking-tight text-[#EFD9CA] leading-snug">
                   {activeModule.indexLabel}. {activeModule.title}
                 </h2>
-                <p className="text-xs font-medium text-[#8A909A]">
+                <p className="text-xs font-medium text-[#A68975]">
                   {meta.name} Outline
                 </p>
               </div>
             </button>
 
             <div className="flex items-center gap-2 shrink-0 pt-0.5">
-              <span className="text-xs font-semibold text-[#8A909A] tabular-nums">
+              <span className="text-xs font-semibold text-[#A68975] tabular-nums">
                 {displayCount}/{totalSubTopics}
               </span>
               {checkpoint && (
@@ -240,8 +240,8 @@ function ChapterTopicsOutlinePanel({
                   }
                   className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                     cpDone || displayCount === totalSubTopics
-                      ? 'bg-white text-[#040406]'
-                      : 'bg-[#13131A] border border-white/[0.14] text-[#8A909A] hover:border-white/45 hover:text-white'
+                      ? 'bg-[#EFD9CA] text-[#0E0B04]'
+                      : 'bg-[#241C0F] border border-[#926049]/32 text-[#A68975] hover:border-[#EFD9CA]/45 hover:text-[#EFD9CA]'
                   }`}
                 >
                   {cpDone || displayCount === totalSubTopics ? (
@@ -254,9 +254,9 @@ function ChapterTopicsOutlinePanel({
             </div>
           </div>
 
-          <div className="h-1.5 rounded-full bg-[#1E1E26] overflow-hidden">
+          <div className="h-1.5 rounded-full bg-[#3D2B1F] overflow-hidden">
             <div
-              className="h-full rounded-full bg-white transition-all duration-300"
+              className="h-full rounded-full bg-[#EFD9CA] transition-all duration-300"
               style={{ width: `${masteryPct}%` }}
             />
           </div>
@@ -278,8 +278,8 @@ function ChapterTopicsOutlinePanel({
                   key={sub.id}
                   className={`px-3.5 py-3 transition-colors rounded-xl border ${
                     isOpen
-                      ? 'bg-[#13131A] border-[#2B2B36]'
-                      : 'bg-[#07070A] border-[#1E1E26] hover:bg-[#13131A]/75'
+                      ? 'bg-[#241C0F] border-[#543B2B]'
+                      : 'bg-[#16110B] border-[#3D2B1F] hover:bg-[#241C0F]/75'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -293,13 +293,13 @@ function ChapterTopicsOutlinePanel({
                       <ChevronRight
                         className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
                           isOpen
-                            ? 'rotate-90 text-white'
-                            : 'text-[#8A909A] group-hover:text-[#F5F6F8]'
+                            ? 'rotate-90 text-[#EFD9CA]'
+                            : 'text-[#A68975] group-hover:text-[#EFD9CA]'
                         }`}
                       />
                       <span
                         className={`text-xs font-mono tabular-nums font-semibold shrink-0 ${
-                          isOpen ? 'text-white' : 'text-[#8A909A]'
+                          isOpen ? 'text-[#EFD9CA]' : 'text-[#A68975]'
                         }`}
                       >
                         {sub.indexLabel}
@@ -307,8 +307,8 @@ function ChapterTopicsOutlinePanel({
                       <h3
                         className={`text-[13px] font-semibold leading-snug truncate ${
                           isOpen
-                            ? 'text-[#F5F6F8]'
-                            : 'text-[#D4D8DF] group-hover:text-[#F5F6F8]'
+                            ? 'text-[#EFD9CA]'
+                            : 'text-[#D7BAA6] group-hover:text-[#EFD9CA]'
                         }`}
                       >
                         {sub.title}
@@ -334,8 +334,8 @@ function ChapterTopicsOutlinePanel({
                         }
                         className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                           understood
-                            ? 'bg-white text-[#040406]'
-                            : 'bg-[#0B0B0F] border border-[#2B2B36] text-transparent hover:border-white/45 hover:text-white/70'
+                            ? 'bg-[#EFD9CA] text-[#0E0B04]'
+                            : 'bg-[#1C150F] border border-[#543B2B] text-transparent hover:border-[#EFD9CA]/45 hover:text-[#EFD9CA]/70'
                         }`}
                       >
                         <Check className="w-3 h-3 stroke-[3]" />
@@ -351,10 +351,10 @@ function ChapterTopicsOutlinePanel({
                           key={`${sub.id}-${item.label}`}
                           className="flex flex-col gap-0.5"
                         >
-                          <span className="text-xs font-semibold leading-snug text-[#F5F6F8]">
+                          <span className="text-xs font-semibold leading-snug text-[#EFD9CA]">
                             {item.label}
                           </span>
-                          <span className="text-xs text-[#8A909A] leading-relaxed">
+                          <span className="text-xs text-[#A68975] leading-relaxed">
                             {item.detail}
                           </span>
                         </li>
@@ -503,15 +503,15 @@ function AllSectionPlannerGrowthPanel({
   const labsArc = (focusSummary.labsPct / 100) * circ;
 
   return (
-    <div className="h-full flex flex-col bg-[#08080C] text-[#F5F6F8] overflow-y-auto no-scrollbar">
+    <div className="h-full flex flex-col bg-[#16110B] text-[#EFD9CA] overflow-y-auto no-scrollbar">
       <div className="p-5 space-y-6 flex-1">
         {/* SECTION 1: WEEKLY FOCUS RING */}
         <section aria-label="Learning progress summary" className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[15px] font-semibold text-[#F5F6F8] tracking-tight">
+            <h2 className="text-[15px] font-semibold text-[#EFD9CA] tracking-tight">
               Study Focus
             </h2>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-white tabular-nums">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#EFD9CA] tabular-nums">
               <Flame className="w-3.5 h-3.5" />
               <span>{currentStreak}d streak</span>
             </span>
@@ -525,7 +525,7 @@ function AllSectionPlannerGrowthPanel({
                   cy="55"
                   r={r}
                   fill="none"
-                  stroke="#1E1E26"
+                  stroke="#3D2B1F"
                   strokeWidth="10"
                 />
                 {clipsArc > 0 && (
@@ -534,7 +534,7 @@ function AllSectionPlannerGrowthPanel({
                     cy="55"
                     r={r}
                     fill="none"
-                    stroke="#C8CCD4"
+                    stroke="#D7BAA6"
                     strokeWidth="10"
                     strokeLinecap="round"
                     strokeDasharray={`${Math.max(clipsArc - 3, 2)} ${circ}`}
@@ -547,7 +547,7 @@ function AllSectionPlannerGrowthPanel({
                     cy="55"
                     r={r}
                     fill="none"
-                    stroke="#D4D8DF"
+                    stroke="#D7BAA6"
                     strokeWidth="10"
                     strokeLinecap="round"
                     strokeDasharray={`${Math.max(labsArc - 3, 2)} ${circ}`}
@@ -556,10 +556,10 @@ function AllSectionPlannerGrowthPanel({
                 )}
               </svg>
               <div className="absolute text-center tabular-nums">
-                <p className="text-xl font-bold text-[#F5F6F8] leading-none">
+                <p className="text-xl font-bold text-[#EFD9CA] leading-none">
                   {focusSummary.pct}%
                 </p>
-                <p className="text-[11px] font-medium text-[#8A909A] mt-1">
+                <p className="text-[11px] font-medium text-[#A68975] mt-1">
                   {focusSummary.pct > 0 ? 'In flow' : 'Ready'}
                 </p>
               </div>
@@ -568,29 +568,29 @@ function AllSectionPlannerGrowthPanel({
 
           <div className="space-y-2 text-xs tabular-nums">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-[#C4C8D0]">
-                <span className="w-2 h-2 rounded-full bg-[#8E95A2]" />
+              <span className="inline-flex items-center gap-2 text-[#D7BAA6]">
+                <span className="w-2 h-2 rounded-full bg-[#A68975]" />
                 <span>Video checkpoints</span>
               </span>
-              <span className="font-semibold text-[#F5F6F8]">
+              <span className="font-semibold text-[#EFD9CA]">
                 {focusSummary.clipsPct}%
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-[#C4C8D0]">
-                <span className="w-2 h-2 rounded-full bg-[#D4D8DF]" />
+              <span className="inline-flex items-center gap-2 text-[#D7BAA6]">
+                <span className="w-2 h-2 rounded-full bg-[#D7BAA6]" />
                 <span>Coding labs</span>
               </span>
-              <span className="font-semibold text-[#F5F6F8]">
+              <span className="font-semibold text-[#EFD9CA]">
                 {focusSummary.labsPct}%
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-[#C4C8D0]">
-                <span className="w-2 h-2 rounded-full bg-[#2B2B36]" />
+              <span className="inline-flex items-center gap-2 text-[#D7BAA6]">
+                <span className="w-2 h-2 rounded-full bg-[#543B2B]" />
                 <span>Remaining</span>
               </span>
-              <span className="font-semibold text-[#8A909A]">
+              <span className="font-semibold text-[#A68975]">
                 {focusSummary.remainingPct}%
               </span>
             </div>
@@ -600,15 +600,15 @@ function AllSectionPlannerGrowthPanel({
         {/* SECTION 2: STUDY PLANNER */}
         <section
           aria-label="Study planner"
-          className="pt-5 border-t border-[#1E1E26] space-y-3.5"
+          className="pt-5 border-t border-[#3D2B1F] space-y-3.5"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="space-y-0.5">
-              <h2 className="text-[15px] font-semibold text-[#F5F6F8] tracking-tight">
+              <h2 className="text-[15px] font-semibold text-[#EFD9CA] tracking-tight">
                 Planner
               </h2>
-              <p className="text-xs font-medium text-[#8A909A] tabular-nums inline-flex items-center gap-1.5">
-                <Clock className="w-3 h-3 text-white" />
+              <p className="text-xs font-medium text-[#A68975] tabular-nums inline-flex items-center gap-1.5">
+                <Clock className="w-3 h-3 text-[#EFD9CA]" />
                 <span>Daily goal · {dailyStudyTime}</span>
               </p>
             </div>
@@ -617,7 +617,7 @@ function AllSectionPlannerGrowthPanel({
               <button
                 type="button"
                 onClick={() => onOpenPlannerSection('python')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-white hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#EFD9CA] hover:text-[#EFD9CA] transition-colors cursor-pointer"
               >
                 <span>View all</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -625,9 +625,9 @@ function AllSectionPlannerGrowthPanel({
             )}
           </div>
 
-          <div className="divide-y divide-[#191922] border border-[#1E1E26] rounded-xl overflow-hidden bg-[#07070A]">
+          <div className="divide-y divide-[#2C2113] border border-[#3D2B1F] rounded-xl overflow-hidden bg-[#16110B]">
             {upcomingSessions.length === 0 ? (
-              <p className="px-3.5 py-4 text-xs text-[#8A909A] text-center">
+              <p className="px-3.5 py-4 text-xs text-[#A68975] text-center">
                 No study blocks planned yet. Add one below.
               </p>
             ) : (
@@ -637,7 +637,7 @@ function AllSectionPlannerGrowthPanel({
                   className={`px-3.5 py-2.5 flex items-start gap-2.5 transition-colors ${
                     item.completed
                       ? 'bg-[#0F1411] opacity-60'
-                      : 'bg-[#07070A] hover:bg-[#13131A]'
+                      : 'bg-[#16110B] hover:bg-[#241C0F]'
                   }`}
                 >
                   {onTogglePlannerItem && (
@@ -650,9 +650,9 @@ function AllSectionPlannerGrowthPanel({
                       className="pt-0.5 shrink-0 cursor-pointer"
                     >
                       {item.completed ? (
-                        <CheckCircle2 className="w-4 h-4 text-white" />
+                        <CheckCircle2 className="w-4 h-4 text-[#EFD9CA]" />
                       ) : (
-                        <Circle className="w-4 h-4 text-[#56635B] hover:text-white" />
+                        <Circle className="w-4 h-4 text-[#56635B] hover:text-[#EFD9CA]" />
                       )}
                     </button>
                   )}
@@ -661,13 +661,13 @@ function AllSectionPlannerGrowthPanel({
                     <p
                       className={`text-xs font-semibold leading-snug line-clamp-1 ${
                         item.completed
-                          ? 'line-through text-[#8A909A]'
-                          : 'text-[#F5F6F8]'
+                          ? 'line-through text-[#A68975]'
+                          : 'text-[#EFD9CA]'
                       }`}
                     >
                       {item.title}
                     </p>
-                    <p className="text-[11px] font-medium text-[#8A909A] tabular-nums">
+                    <p className="text-[11px] font-medium text-[#A68975] tabular-nums">
                       {item.language === 'java' ? 'Java' : 'Python'} ·{' '}
                       {item.dayOfWeek} {item.scheduledTime} · {item.durationMin}
                       m
@@ -686,7 +686,7 @@ function AllSectionPlannerGrowthPanel({
                   setQuickLang(e.target.value as BeginnerLanguage)
                 }
                 aria-label="Study block language"
-                className="rounded-lg bg-[#07070A] border border-[#1E1E26] px-2 py-1.5 text-xs font-medium text-[#F5F6F8] focus:outline-none focus:border-white/45"
+                className="rounded-lg bg-[#16110B] border border-[#3D2B1F] px-2 py-1.5 text-xs font-medium text-[#EFD9CA] focus:outline-none focus:border-[#EFD9CA]/45"
               >
                 <option value="python">Py</option>
                 <option value="java">Java</option>
@@ -697,12 +697,12 @@ function AllSectionPlannerGrowthPanel({
                 onChange={(e) => setQuickTitle(e.target.value)}
                 placeholder="Add study block..."
                 aria-label="New study block title"
-                className="flex-1 min-w-0 rounded-lg bg-[#07070A] border border-[#1E1E26] px-2.5 py-1.5 text-xs text-[#F5F6F8] placeholder:text-[#6D737E] focus:outline-none focus:bg-[#13131A] focus:border-white/45"
+                className="flex-1 min-w-0 rounded-lg bg-[#16110B] border border-[#3D2B1F] px-2.5 py-1.5 text-xs text-[#EFD9CA] placeholder:text-[#8A6F5E] focus:outline-none focus:bg-[#241C0F] focus:border-[#EFD9CA]/45"
               />
               <button
                 type="submit"
                 aria-label="Add study block"
-                className="w-8 h-8 rounded-lg bg-white hover:bg-[#E4E7EC] text-[#040406] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[#EFD9CA] hover:bg-[#D7BAA6] text-[#0E0B04] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4 stroke-[2.25]" />
               </button>
@@ -713,13 +713,13 @@ function AllSectionPlannerGrowthPanel({
         {/* SECTION 3: GROWTH & WEEKLY ACTIVITY */}
         <section
           aria-label="Learning growth"
-          className="pt-5 border-t border-[#1E1E26] space-y-4"
+          className="pt-5 border-t border-[#3D2B1F] space-y-4"
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[15px] font-semibold text-[#F5F6F8] tracking-tight">
+            <h2 className="text-[15px] font-semibold text-[#EFD9CA] tracking-tight">
               Track Progress
             </h2>
-            <span className="text-xs font-medium text-[#8A909A] tabular-nums">
+            <span className="text-xs font-medium text-[#A68975] tabular-nums">
               {weeklyBars.reduce((s, b) => s + b.count, 0)} actions/wk
             </span>
           </div>
@@ -728,16 +728,16 @@ function AllSectionPlannerGrowthPanel({
             {trackStats.map((tr) => (
               <div key={tr.id} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs tabular-nums">
-                  <span className="font-semibold text-[#F5F6F8]">
+                  <span className="font-semibold text-[#EFD9CA]">
                     {tr.label}
                   </span>
-                  <span className="font-medium text-[#8A909A]">
+                  <span className="font-medium text-[#A68975]">
                     {tr.done}/{tr.total} · {tr.pct}%
                   </span>
                 </div>
-                <div className="h-1.5 rounded-full bg-[#1E1E26] overflow-hidden">
+                <div className="h-1.5 rounded-full bg-[#3D2B1F] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-white transition-all duration-500"
+                    className="h-full rounded-full bg-[#EFD9CA] transition-all duration-500"
                     style={{
                       width: `${Math.max(tr.pct, tr.done > 0 ? 8 : 0)}%`,
                     }}
@@ -748,8 +748,8 @@ function AllSectionPlannerGrowthPanel({
           </div>
 
           {/* Compact 7-Day Activity Bars */}
-          <div className="rounded-xl bg-[#07070A] border border-[#1E1E26] p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between text-xs font-medium text-[#8A909A] tabular-nums">
+          <div className="rounded-xl bg-[#16110B] border border-[#3D2B1F] p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#A68975] tabular-nums">
               <span>Weekly activity</span>
               <span>Mon – Sun</span>
             </div>
@@ -770,10 +770,10 @@ function AllSectionPlannerGrowthPanel({
                       <div
                         className={`w-full max-w-[18px] rounded-t-md transition-all ${
                           bar.isToday
-                            ? 'bg-white'
+                            ? 'bg-[#EFD9CA]'
                             : bar.count > 0
-                            ? 'bg-[#8E95A2]'
-                            : 'bg-[#1E1E26]'
+                            ? 'bg-[#A68975]'
+                            : 'bg-[#3D2B1F]'
                         }`}
                         style={{ height: `${hPct}%` }}
                       />
@@ -781,8 +781,8 @@ function AllSectionPlannerGrowthPanel({
                     <span
                       className={`text-[11px] font-medium ${
                         bar.isToday
-                          ? 'text-white font-semibold'
-                          : 'text-[#8A909A]'
+                          ? 'text-[#EFD9CA] font-semibold'
+                          : 'text-[#A68975]'
                       }`}
                     >
                       {bar.initial}

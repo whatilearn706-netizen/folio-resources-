@@ -66,14 +66,14 @@ const CODE_LINES: CodeLineSpec[] = [
   },
 ];
 
-// Curated Pantone palette from pantone-colours.com:
-// Pantone 409 (#99897C), 408 (#A8998C), 7506 (#FEF0D8), 7527 (#EDE6DD), 411 (#66594C)
+// Sampled Warm Cadmium-Umber & Peach-Parchment palette (ZERO white):
+// #926049 Chestnut, #A68975 Taupe, #EFD9CA Warm Peach-Parchment, #EF3900 Cadmium Hue, #613D2F Deep Umber
 const TOKEN_COLORS: Record<TokenTint, string> = {
-  kw: '#99897C',
-  type: '#A8998C',
-  str: '#FEF0D8',
-  plain: '#EDE6DD',
-  punct: '#66594C',
+  kw: '#926049',
+  type: '#C7AB98',
+  str: '#EFD9CA',
+  plain: '#D7BAA6',
+  punct: '#613D2F',
 };
 
 const FOCUS_UPPER = 'HELLO WORLD';
@@ -354,8 +354,8 @@ function buildFlipParticles(): FlipVortexParticle[] {
     [...JAVA_LOGO_STEAM_PATHS, JAVA_LOGO_ACCENT_PATH],
     'steam',
     3,
-    // Pantone 187 (#AF1E2D), Pantone 180 (#C13828), Pantone 7524 (#BC6C4F), Pantone 7506 (#FEF0D8)
-    ['#AF1E2D', '#C13828', '#BC6C4F', '#FEF0D8']
+    // Cadmium Orange Hue (#EF3900), Chestnut (#926049), Burnt Umber (#613D2F), Peach-Parchment (#EFD9CA)
+    ['#EF3900', '#C84B24', '#926049', '#EFD9CA']
   );
 
   return particles;
@@ -515,21 +515,21 @@ export function JavaCinematicBanner({
       ctx.scale(scale * Math.abs(scaleXFlip), scale);
       ctx.translate(-64, -64);
 
-      // Pantone 187/188/7524 red-only studio lighting behind & beneath the cup
+      // Warm Cadmium-Umber studio lighting behind & beneath cup (zero white)
       if (crimsonGlow > 0.01) {
         const lowerRedReflect = ctx.createRadialGradient(59, 108, 2, 59, 108, 58);
-        lowerRedReflect.addColorStop(0, `rgba(188, 108, 79, ${0.22 * crimsonGlow})`);
-        lowerRedReflect.addColorStop(0.5, `rgba(175, 30, 45, ${0.1 * crimsonGlow})`);
-        lowerRedReflect.addColorStop(1, 'rgba(124, 33, 40, 0)');
+        lowerRedReflect.addColorStop(0, `rgba(146, 96, 73, ${0.28 * crimsonGlow})`);
+        lowerRedReflect.addColorStop(0.5, `rgba(97, 61, 47, ${0.14 * crimsonGlow})`);
+        lowerRedReflect.addColorStop(1, 'rgba(36, 28, 15, 0)');
         ctx.fillStyle = lowerRedReflect;
         ctx.beginPath();
         ctx.arc(59, 108, 60, 0, Math.PI * 2);
         ctx.fill();
 
         const upperRedRim = ctx.createRadialGradient(63, 42, 4, 63, 42, 56);
-        upperRedRim.addColorStop(0, `rgba(175, 30, 45, ${0.34 * crimsonGlow})`);
-        upperRedRim.addColorStop(0.55, `rgba(188, 108, 79, ${0.14 * crimsonGlow})`);
-        upperRedRim.addColorStop(1, 'rgba(124, 33, 40, 0)');
+        upperRedRim.addColorStop(0, `rgba(239, 57, 0, ${0.3 * crimsonGlow})`);
+        upperRedRim.addColorStop(0.55, `rgba(146, 96, 73, ${0.16 * crimsonGlow})`);
+        upperRedRim.addColorStop(1, 'rgba(97, 61, 47, 0)');
         ctx.fillStyle = upperRedRim;
         ctx.beginPath();
         ctx.arc(63, 42, 58, 0, Math.PI * 2);
@@ -546,34 +546,34 @@ export function JavaCinematicBanner({
         ctx.fill(p);
       }
 
-      // Ceramic specular highlight sweep across cup body
+      // Ceramic warm parchment specular sweep across cup body
       if (crimsonGlow > 0.05 && sweepPhase > 0 && sweepPhase < 1) {
         ctx.save();
         ctx.clip(cupPaths2D[0]);
         const sx = lerp(-24, 152, sweepPhase);
         const sheen = ctx.createLinearGradient(sx - 30, 50, sx + 30, 110);
-        sheen.addColorStop(0, 'rgba(255,255,255,0)');
-        sheen.addColorStop(0.5, `rgba(255,255,255,${0.32 * crimsonGlow})`);
-        sheen.addColorStop(1, 'rgba(255,255,255,0)');
+        sheen.addColorStop(0, 'rgba(239,217,202,0)');
+        sheen.addColorStop(0.5, `rgba(239,217,202,${0.3 * crimsonGlow})`);
+        sheen.addColorStop(1, 'rgba(239,217,202,0)');
         ctx.fillStyle = sheen;
         ctx.fillRect(0, 50, 128, 70);
         ctx.restore();
       }
 
-      // Authentic Java Steam + Accent in Pantone 7524 Terracotta -> Pantone 180 -> Pantone 187 Ruby
+      // Authentic Java Steam + Accent in Cadmium-Chestnut-Umber (#926049 -> #EF3900 -> #613D2F)
       const steamGrad = ctx.createLinearGradient(50, 12, 78, 66);
-      steamGrad.addColorStop(0, '#BC6C4F');
-      steamGrad.addColorStop(0.5, '#C13828');
-      steamGrad.addColorStop(1, '#AF1E2D');
+      steamGrad.addColorStop(0, '#926049');
+      steamGrad.addColorStop(0.5, '#EF3900');
+      steamGrad.addColorStop(1, '#7A2E14');
       ctx.fillStyle = steamGrad;
       for (const p of steamPaths2D) {
         ctx.fill(p);
       }
 
       const accentGrad = ctx.createLinearGradient(27, 108, 95, 115);
-      accentGrad.addColorStop(0, '#AF1E2D');
-      accentGrad.addColorStop(0.5, '#C13828');
-      accentGrad.addColorStop(1, '#BC6C4F');
+      accentGrad.addColorStop(0, '#7A2E14');
+      accentGrad.addColorStop(0.5, '#EF3900');
+      accentGrad.addColorStop(1, '#926049');
       ctx.fillStyle = accentGrad;
       ctx.fill(accentPath2D);
 
@@ -673,12 +673,12 @@ export function JavaCinematicBanner({
               b = lerp(b, cShade, cAlpha);
             }
 
-            // Rayleigh blue atmosphere warming into Pantone 187 Ruby rim (#AF1E2D) as flip initiates
+            // Rayleigh blue atmosphere warming into Cadmium Orange Hue (#EF3900) as flip initiates
             const fresnel = Math.pow(1 - nz, 2.5);
             const termBand = Math.exp(-Math.pow(ndotl * 4.5, 2)) * 0.35;
-            const atmR = lerp(56, 175, warmRimShift);
-            const atmG = lerp(189, 30, warmRimShift);
-            const atmB = lerp(248, 45, warmRimShift);
+            const atmR = lerp(56, 239, warmRimShift);
+            const atmG = lerp(189, 57, warmRimShift);
+            const atmB = lerp(248, 0, warmRimShift);
             const atmStrength = fresnel * (0.45 + 0.55 * twilight);
 
             r = lerp(r, atmR, clamp(atmStrength, 0, 0.9)) + termBand * 65;
@@ -699,10 +699,10 @@ export function JavaCinematicBanner({
       ctx.save();
       ctx.globalAlpha = clamp(alpha, 0, 1);
 
-      // Pantone 187/188 energy halo when Earth begins flipping into Java
-      const haloR = lerp(56, 175, warmRimShift);
-      const haloG = lerp(189, 30, warmRimShift);
-      const haloB = lerp(248, 45, warmRimShift);
+      // Warm Cadmium-Chestnut energy halo when Earth begins flipping into Java
+      const haloR = lerp(56, 239, warmRimShift);
+      const haloG = lerp(189, 57, warmRimShift);
+      const haloB = lerp(248, 0, warmRimShift);
       const outerHalo = ctx.createRadialGradient(
         cx,
         cy,
@@ -788,14 +788,13 @@ export function JavaCinematicBanner({
         onLogoArrivedRef.current?.();
       }
 
-      // 1. PANTONE ROASTED RUBY & TERRACOTTA AURA (187 #AF1E2D + 188 #7C2128 + 7524 #BC6C4F)
+      // 1. SAMPLED CADMIUM-UMBER PORTRAIT AURA (#241C0F + #613D2F + #926049 + #EF3900, ZERO white)
       if (backdropAlpha > 0.005) {
         ctx.save();
         ctx.globalAlpha = backdropAlpha;
 
-        // Smooth Pantone ruby-terracotta glow centered cleanly inside banner
-        const maxR = Math.min(width * 0.48, height * 0.92);
-        const crimsonCore = ctx.createRadialGradient(
+        const maxR = Math.min(width * 0.5, height * 0.94);
+        const umberCore = ctx.createRadialGradient(
           width * 0.5,
           height * 0.5,
           10,
@@ -803,14 +802,14 @@ export function JavaCinematicBanner({
           height * 0.5,
           maxR
         );
-        crimsonCore.addColorStop(0, 'rgba(175, 30, 45, 0.25)');
-        crimsonCore.addColorStop(0.42, 'rgba(188, 108, 79, 0.13)');
-        crimsonCore.addColorStop(0.75, 'rgba(124, 33, 40, 0.05)');
-        crimsonCore.addColorStop(1, 'rgba(68, 30, 28, 0)');
-        ctx.fillStyle = crimsonCore;
+        umberCore.addColorStop(0, 'rgba(239, 57, 0, 0.18)');
+        umberCore.addColorStop(0.38, 'rgba(146, 96, 73, 0.2)');
+        umberCore.addColorStop(0.72, 'rgba(97, 61, 47, 0.1)');
+        umberCore.addColorStop(1, 'rgba(36, 28, 15, 0)');
+        ctx.fillStyle = umberCore;
         ctx.fillRect(0, 0, width, height);
 
-        // Subtle warm Pantone 7524 Terracotta & 7506 Cream sparks (zero blue)
+        // Warm Peach-Parchment (#EFD9CA) & Chestnut (#926049) sparks
         for (const s of crimsonSparks) {
           const flyBoost = zoomP * s.z * 0.12;
           const sx = (0.5 + (s.x - 0.5) * (1 + flyBoost)) * width;
@@ -818,7 +817,7 @@ export function JavaCinematicBanner({
           if (sx < 0 || sx > width || sy < 0 || sy > height) continue;
           const twinkle = 0.4 + 0.6 * Math.sin(tSec * 2.4 + s.phase);
           ctx.globalAlpha = backdropAlpha * s.z * 0.42 * twinkle;
-          ctx.fillStyle = twinkle > 0.72 ? '#FEF0D8' : '#BC6C4F';
+          ctx.fillStyle = twinkle > 0.72 ? '#EFD9CA' : '#926049';
           ctx.beginPath();
           ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
           ctx.fill();
@@ -914,32 +913,32 @@ export function JavaCinematicBanner({
         ctx.translate(focusCenterX, cy);
         ctx.rotate(tiltRad);
 
-        // Pantone 7524 Terracotta -> 187 Ruby orbital track
+        // Chestnut (#926049) -> Cadmium (#EF3900) orbital track (zero white)
         const trackGrad = ctx.createLinearGradient(-rx, ry, rx, -ry);
-        trackGrad.addColorStop(0, `rgba(237, 230, 221, ${0.06 * alpha})`);
-        trackGrad.addColorStop(0.55, `rgba(188, 108, 79, ${0.34 * alpha})`);
-        trackGrad.addColorStop(1, `rgba(175, 30, 45, ${0.42 * alpha})`);
+        trackGrad.addColorStop(0, `rgba(239, 217, 202, ${0.08 * alpha})`);
+        trackGrad.addColorStop(0.55, `rgba(146, 96, 73, ${0.38 * alpha})`);
+        trackGrad.addColorStop(1, `rgba(239, 57, 0, ${0.42 * alpha})`);
         ctx.strokeStyle = trackGrad;
         ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Moving gleaming star point (Pantone 7506 Cream core with Pantone 7524 halo)
+        // Moving gleaming star point (Warm Peach-Parchment #EFD9CA with Cadmium-Chestnut halo)
         const starTheta = -0.45 + (tSec - 2.4) * 0.72;
         const starX = Math.cos(starTheta) * rx;
         const starY = Math.sin(starTheta) * ry;
 
         const starHalo = ctx.createRadialGradient(starX, starY, 0.5, starX, starY, 14);
-        starHalo.addColorStop(0, `rgba(254, 240, 216, ${0.95 * alpha})`);
-        starHalo.addColorStop(0.35, `rgba(188, 108, 79, ${0.46 * alpha})`);
-        starHalo.addColorStop(1, 'rgba(175, 30, 45, 0)');
+        starHalo.addColorStop(0, `rgba(239, 217, 202, ${0.95 * alpha})`);
+        starHalo.addColorStop(0.35, `rgba(146, 96, 73, ${0.5 * alpha})`);
+        starHalo.addColorStop(1, 'rgba(239, 57, 0, 0)');
         ctx.fillStyle = starHalo;
         ctx.beginPath();
         ctx.arc(starX, starY, 14, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = `rgba(254, 240, 216, ${alpha})`;
+        ctx.fillStyle = `rgba(239, 217, 202, ${alpha})`;
         ctx.beginPath();
         ctx.arc(starX, starY, 2.2, 0, Math.PI * 2);
         ctx.fill();
@@ -970,7 +969,7 @@ export function JavaCinematicBanner({
 
           const visibleLinesRatio = smoothstep(0.15, 0.85, typeProgress);
           if (visibleLinesRatio > 0.1) {
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+            ctx.strokeStyle = 'rgba(146, 96, 73, 0.22)';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(codeBlockLeft + 1, codeBlockTop + codeLineHeight * 0.25);
@@ -1025,7 +1024,7 @@ export function JavaCinematicBanner({
           if (cursorPos && zoomP < 0.08) {
             const blink = Math.sin(now * 0.009) > -0.2 ? 1 : 0.1;
             ctx.globalAlpha = outerFade * blink;
-            ctx.fillStyle = '#BC6C4F';
+            ctx.fillStyle = '#EF3900';
             ctx.fillRect(
               cursorPos.x + 2,
               cursorPos.y - codeFontSize * 0.82,
@@ -1038,7 +1037,6 @@ export function JavaCinematicBanner({
         }
 
         if (zoomP > 0.01) {
-          // Subtle Pantone 187 / 7524 glow behind Option 5 "H E L L O  W O R L D"
           const spotGrad = ctx.createRadialGradient(
             focusCenterX,
             focusBaselineY - currentFocusSize * 0.35,
@@ -1047,19 +1045,15 @@ export function JavaCinematicBanner({
             focusBaselineY - currentFocusSize * 0.35,
             focusTotalW * 0.72
           );
-          spotGrad.addColorStop(0, `rgba(188, 108, 79, ${0.18 * zoomP})`);
-          spotGrad.addColorStop(1, 'rgba(175, 30, 45, 0)');
+          spotGrad.addColorStop(0, `rgba(146, 96, 73, ${0.24 * zoomP})`);
+          spotGrad.addColorStop(1, 'rgba(97, 61, 47, 0)');
           ctx.fillStyle = spotGrad;
           ctx.fillRect(0, 0, width, height);
 
-          // Option 5 orbital ring fades smoothly into view as camera zooms into HELLO WORLD
           drawOrbitalRing(smoothstep(0.32, 0.9, zoomP));
 
-          // Blend text color smoothly from Pantone 7506 Cream (#FEF0D8) -> Pantone 7527 Ivory (#EDE6DD)
-          const rCol = Math.round(lerp(254, 237, zoomP));
-          const gCol = Math.round(lerp(240, 230, zoomP));
-          const bCol = Math.round(lerp(216, 221, zoomP));
-          const blendColor = `rgb(${rCol},${gCol},${bCol})`;
+          // Warm Peach-Parchment (#EFD9CA) text (zero pure white)
+          const blendColor = '#EFD9CA';
 
           const monoA = 1 - smoothstep(0.15, 0.62, zoomP);
           if (monoA > 0.01) {
@@ -1113,7 +1107,7 @@ export function JavaCinematicBanner({
 
             if (gAlpha > 0.01) {
               ctx.globalAlpha = gAlpha;
-              ctx.fillStyle = '#EDE6DD';
+              ctx.fillStyle = '#EFD9CA';
               ctx.fillText(g.ch, g.x, focusBaselineY);
             }
           }
@@ -1131,7 +1125,7 @@ export function JavaCinematicBanner({
                 p.oyNorm * currentFocusSize * 0.5 +
                 p.vy * lp;
               ctx.globalAlpha = Math.sin(lp * Math.PI) * 0.8;
-              ctx.fillStyle = '#BC6C4F';
+              ctx.fillStyle = '#926049';
               ctx.beginPath();
               ctx.arc(px, py, p.size * (1 - lp * 0.45), 0, Math.PI * 2);
               ctx.fill();
@@ -1147,7 +1141,7 @@ export function JavaCinematicBanner({
           ctx.globalAlpha = oFade;
           ctx.font = `300 ${currentFocusSize}px ${spaceFamily}`;
           ctx.textBaseline = 'alphabetic';
-          ctx.fillStyle = '#EDE6DD';
+          ctx.fillStyle = '#EFD9CA';
           ctx.fillText('O', oGlyph.x, focusBaselineY);
           ctx.restore();
         }
@@ -1187,9 +1181,9 @@ export function JavaCinematicBanner({
             oCenterY,
             earthRadius * 2.1
           );
-          flashGrad.addColorStop(0, `rgba(255, 237, 213, ${0.75 * flipEdgeFlash})`);
-          flashGrad.addColorStop(0.35, `rgba(239, 68, 68, ${0.42 * flipEdgeFlash})`);
-          flashGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          flashGrad.addColorStop(0, `rgba(239, 217, 202, ${0.72 * flipEdgeFlash})`);
+          flashGrad.addColorStop(0.35, `rgba(239, 57, 0, ${0.42 * flipEdgeFlash})`);
+          flashGrad.addColorStop(1, 'rgba(97, 61, 47, 0)');
           ctx.fillStyle = flashGrad;
           ctx.beginPath();
           ctx.arc(oCenterX, oCenterY, earthRadius * 2.1, 0, Math.PI * 2);
@@ -1311,7 +1305,7 @@ export function JavaCinematicBanner({
           onLogoArrivedRef.current?.();
           onCompleteRef.current();
         }}
-        className="absolute bottom-3 right-3 z-30 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.12] hover:border-white/30 px-3.5 py-1 text-[11px] font-medium text-[#A9B0BC] hover:text-white backdrop-blur-md transition-all cursor-pointer"
+        className="absolute bottom-3 right-3 z-30 rounded-full bg-[#1C150F]/80 hover:bg-[#241C0F] border border-[#926049]/35 hover:border-[#EFD9CA]/45 px-3.5 py-1 text-[11px] font-medium text-[#A68975] hover:text-[#EFD9CA] backdrop-blur-md transition-all cursor-pointer"
       >
         Skip
       </button>

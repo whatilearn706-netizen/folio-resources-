@@ -19,26 +19,26 @@ export interface TrackAccentTokens {
   rimGradient: string;
 }
 
-// Glossy Raven Black (#040406 / #0B0B0F) & Pure White / Silver Studio Theme
+// Warm Espresso Umber (#0E0B04 / #1C150F / #241C0F), Roasted Chestnut (#926049), Cadmium Hue (#EF3900), and Parchment (#EFD9CA) — zero pure white
 export const STUDIO_UNIFIED_ACCENT: TrackAccentTokens = {
-  hex: '#F5F6F8',
-  deepHex: '#FFFFFF',
-  glowRgb: '255, 255, 255',
-  foreground: '#040406',
-  maroonHex: '#FFFFFF',
-  maroonBright: '#D4D8DF',
-  maroonForeground: '#040406',
-  maroonSoft: 'rgba(255, 255, 255, 0.08)',
-  maroonBorder: 'rgba(255, 255, 255, 0.22)',
-  maroonGlowRgb: '255, 255, 255',
-  tintSoft: 'rgba(255, 255, 255, 0.08)',
-  tintMedium: 'rgba(255, 255, 255, 0.16)',
-  tintStrong: 'rgba(255, 255, 255, 0.45)',
-  borderTint: 'rgba(255, 255, 255, 0.2)',
-  panelWash: '#0B0B0F',
-  glassSurface: '#0B0B0F',
-  pillGradient: '#14141A',
-  rimGradient: '#1E1E26',
+  hex: '#EFD9CA',
+  deepHex: '#D7BAA6',
+  glowRgb: '239, 57, 0',
+  foreground: '#0E0B04',
+  maroonHex: '#EF3900',
+  maroonBright: '#926049',
+  maroonForeground: '#0E0B04',
+  maroonSoft: 'rgba(146, 96, 73, 0.16)',
+  maroonBorder: 'rgba(146, 96, 73, 0.34)',
+  maroonGlowRgb: '146, 96, 73',
+  tintSoft: 'rgba(239, 217, 202, 0.08)',
+  tintMedium: 'rgba(239, 217, 202, 0.16)',
+  tintStrong: 'rgba(239, 217, 202, 0.42)',
+  borderTint: 'rgba(146, 96, 73, 0.28)',
+  panelWash: '#1C150F',
+  glassSurface: '#1C150F',
+  pillGradient: '#241C0F',
+  rimGradient: '#3A2A1D',
 };
 
 export function getTrackAccentTokens(

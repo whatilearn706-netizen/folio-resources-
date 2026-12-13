@@ -431,15 +431,15 @@ export function BeginnerGrowthPlanner({
       <ScrollReveal distancePx={14}>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8A909A]">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#A68975]">
               {meta.name} Track · Growth &amp; Planner
             </p>
-            <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F6F8]">
+            <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-[#EFD9CA]">
               Streaks, Growth &amp; Study Schedule
             </h1>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0B0F] border border-[#1E1E26] px-3 py-1.5 text-xs font-semibold text-[#F5F6F8] tabular-nums self-start sm:self-auto">
-            <CalendarClock className="w-3.5 h-3.5 text-white" />
+          <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C150F] border border-[#3D2B1F] px-3 py-1.5 text-xs font-semibold text-[#EFD9CA] tabular-nums self-start sm:self-auto">
+            <CalendarClock className="w-3.5 h-3.5 text-[#EFD9CA]" />
             <span>Daily Goal · {dailyStudyTime}</span>
           </span>
         </div>
@@ -451,65 +451,65 @@ export function BeginnerGrowthPlanner({
           aria-label="Beginner metrics overview"
           className="grid grid-cols-2 lg:grid-cols-4 gap-4"
         >
-          <div className="rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-4 flex items-center gap-3.5 tabular-nums">
-            <div className="w-10 h-10 rounded-xl bg-white/[0.09] border border-white/18 text-white flex items-center justify-center shrink-0">
+          <div className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-4 flex items-center gap-3.5 tabular-nums">
+            <div className="w-10 h-10 rounded-xl bg-[#926049]/20 border border-[#926049]/35 text-[#EFD9CA] flex items-center justify-center shrink-0">
               <Flame className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-medium text-[#8A909A]">Active Streak</p>
-              <p className="text-2xl font-bold text-[#F5F6F8] leading-tight">
+              <p className="text-xs font-medium text-[#A68975]">Active Streak</p>
+              <p className="text-2xl font-bold text-[#EFD9CA] leading-tight">
                 {currentStreak}d
               </p>
-              <p className="text-[11px] font-medium text-[#8A909A]">
+              <p className="text-[11px] font-medium text-[#A68975]">
                 {weeklyTotals.thisWeek} pts this wk
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-4 flex items-center gap-3.5 tabular-nums">
-            <div className="w-10 h-10 rounded-xl bg-white/[0.09] border border-white/18 text-white flex items-center justify-center shrink-0">
+          <div className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-4 flex items-center gap-3.5 tabular-nums">
+            <div className="w-10 h-10 rounded-xl bg-[#926049]/20 border border-[#926049]/35 text-[#EFD9CA] flex items-center justify-center shrink-0">
               <PlayCircle className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-medium text-[#8A909A]">Video Checks</p>
-              <p className="text-2xl font-bold text-[#F5F6F8] leading-tight">
+              <p className="text-xs font-medium text-[#A68975]">Video Checks</p>
+              <p className="text-2xl font-bold text-[#EFD9CA] leading-tight">
                 {doneCheckpoints}/{totalCheckpoints}
               </p>
-              <p className="text-[11px] font-medium text-[#8A909A]">
+              <p className="text-[11px] font-medium text-[#A68975]">
                 {meta.name} clips
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-4 flex items-center gap-3.5 tabular-nums">
-            <div className="w-10 h-10 rounded-xl bg-white/[0.09] border border-white/18 text-white flex items-center justify-center shrink-0">
+          <div className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-4 flex items-center gap-3.5 tabular-nums">
+            <div className="w-10 h-10 rounded-xl bg-[#926049]/20 border border-[#926049]/35 text-[#EFD9CA] flex items-center justify-center shrink-0">
               <Target className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-medium text-[#8A909A]">
+              <p className="text-xs font-medium text-[#A68975]">
                 Problems Solved
               </p>
-              <p className="text-2xl font-bold text-[#F5F6F8] leading-tight">
+              <p className="text-2xl font-bold text-[#EFD9CA] leading-tight">
                 {doneProblems}/{langProblems.length}
               </p>
-              <p className="text-[11px] font-medium text-[#8A909A]">
+              <p className="text-[11px] font-medium text-[#A68975]">
                 Auto-graded
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-4 flex items-center gap-3.5 tabular-nums">
-            <div className="w-10 h-10 rounded-xl bg-white/[0.09] border border-white/18 text-white flex items-center justify-center shrink-0">
+          <div className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-4 flex items-center gap-3.5 tabular-nums">
+            <div className="w-10 h-10 rounded-xl bg-[#926049]/20 border border-[#926049]/35 text-[#EFD9CA] flex items-center justify-center shrink-0">
               <FileCode2 className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-medium text-[#8A909A]">
+              <p className="text-xs font-medium text-[#A68975]">
                 Saved Snippets
               </p>
-              <p className="text-2xl font-bold text-[#F5F6F8] leading-tight">
+              <p className="text-2xl font-bold text-[#EFD9CA] leading-tight">
                 {savedFilesCount}
               </p>
-              <p className="text-[11px] font-medium text-[#8A909A]">
+              <p className="text-[11px] font-medium text-[#A68975]">
                 In-browser IDE
               </p>
             </div>
@@ -523,22 +523,22 @@ export function BeginnerGrowthPlanner({
         <ScrollReveal
           delayMs={50}
           distancePx={16}
-          className="lg:col-span-5 rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-5 sm:p-6 flex flex-col justify-between gap-5"
+          className="lg:col-span-5 rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-5 sm:p-6 flex flex-col justify-between gap-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[#F5F6F8]">
+              <h2 className="text-base font-bold text-[#EFD9CA]">
                 Weekly Study Activity
               </h2>
-              <p className="text-xs text-[#8A909A] tabular-nums">
+              <p className="text-xs text-[#A68975] tabular-nums">
                 {weeklyTotals.thisWeek} actions this week vs{' '}
                 {weeklyTotals.lastWeek} last week
               </p>
             </div>
 
-            <div className="flex items-center gap-3 text-xs font-medium text-[#8A909A]">
+            <div className="flex items-center gap-3 text-xs font-medium text-[#A68975]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-sm bg-white" />
+                <span className="w-2 h-2 rounded-sm bg-[#EFD9CA]" />
                 <span>This wk</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -569,7 +569,7 @@ export function BeginnerGrowthPlanner({
                 >
                   <div className="w-full flex-1 flex items-end justify-center gap-1">
                     <div
-                      className="w-2.5 sm:w-3 rounded-t-md bg-white transition-all duration-500"
+                      className="w-2.5 sm:w-3 rounded-t-md bg-[#EFD9CA] transition-all duration-500"
                       style={{ height: `${thisH}%` }}
                     />
                     <div
@@ -577,7 +577,7 @@ export function BeginnerGrowthPlanner({
                       style={{ height: `${lastH}%` }}
                     />
                   </div>
-                  <span className="text-xs font-medium text-[#8A909A]">
+                  <span className="text-xs font-medium text-[#A68975]">
                     {bar.day}
                   </span>
                 </div>
@@ -590,13 +590,13 @@ export function BeginnerGrowthPlanner({
         <ScrollReveal
           delayMs={75}
           distancePx={16}
-          className="lg:col-span-3 rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-5 sm:p-6 flex flex-col justify-between gap-4"
+          className="lg:col-span-3 rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-5 sm:p-6 flex flex-col justify-between gap-4"
         >
           <div>
-            <h2 className="text-base font-bold text-[#F5F6F8]">
+            <h2 className="text-base font-bold text-[#EFD9CA]">
               {meta.name} Mastery
             </h2>
-            <p className="text-xs text-[#8A909A]">Clips + Auto-graded labs</p>
+            <p className="text-xs text-[#A68975]">Clips + Auto-graded labs</p>
           </div>
 
           <div className="relative w-28 h-28 mx-auto flex items-center justify-center">
@@ -606,7 +606,7 @@ export function BeginnerGrowthPlanner({
                 cy="50"
                 r={ringRadius}
                 fill="none"
-                stroke="#1E1E26"
+                stroke="#3D2B1F"
                 strokeWidth="9"
               />
               <circle
@@ -614,30 +614,30 @@ export function BeginnerGrowthPlanner({
                 cy="50"
                 r={ringRadius}
                 fill="none"
-                stroke="#FFFFFF"
+                stroke="#EFD9CA"
                 strokeWidth="9"
                 strokeLinecap="round"
                 strokeDasharray={ringCirc}
                 strokeDashoffset={ringOffset}
               />
             </svg>
-            <span className="absolute text-2xl font-bold text-[#F5F6F8] tabular-nums">
+            <span className="absolute text-2xl font-bold text-[#EFD9CA] tabular-nums">
               {masteryPct}%
             </span>
           </div>
 
           <div className="space-y-2">
             <div className="flex items-baseline justify-between text-xs tabular-nums">
-              <span className="text-lg font-bold text-[#F5F6F8]">
+              <span className="text-lg font-bold text-[#EFD9CA]">
                 {masteryPct}%
               </span>
-              <span className="font-medium text-[#8A909A]">
+              <span className="font-medium text-[#A68975]">
                 {doneUnits}/{totalUnits} units
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-[#1E1E26] overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-[#3D2B1F] overflow-hidden">
               <div
-                className="h-full rounded-full bg-white transition-all duration-500"
+                className="h-full rounded-full bg-[#EFD9CA] transition-all duration-500"
                 style={{
                   width: `${Math.max(masteryPct, 6)}%`,
                 }}
@@ -648,12 +648,12 @@ export function BeginnerGrowthPlanner({
 
         {/* Focus Window Card */}
         <ScrollReveal delayMs={100} distancePx={16} className="lg:col-span-4">
-          <section className="h-full rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-5 sm:p-6 flex flex-col justify-between gap-5">
+          <section className="h-full rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8A909A]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A68975]">
                 Daily Focus Window
               </span>
-              <BadgeCheck className="w-5 h-5 text-white" />
+              <BadgeCheck className="w-5 h-5 text-[#EFD9CA]" />
             </div>
 
             <div className="flex items-center gap-4">
@@ -664,7 +664,7 @@ export function BeginnerGrowthPlanner({
                     cy="50"
                     r="38"
                     fill="none"
-                    stroke="#1E1E26"
+                    stroke="#3D2B1F"
                     strokeWidth="6"
                   />
                   <circle
@@ -672,7 +672,7 @@ export function BeginnerGrowthPlanner({
                     cy="50"
                     r="38"
                     fill="none"
-                    stroke="#C8CCD4"
+                    stroke="#D7BAA6"
                     strokeWidth="6"
                     strokeLinecap="round"
                     strokeDasharray="115 240"
@@ -682,7 +682,7 @@ export function BeginnerGrowthPlanner({
                     cy="50"
                     r="38"
                     fill="none"
-                    stroke="#D4D8DF"
+                    stroke="#D7BAA6"
                     strokeWidth="6"
                     strokeLinecap="round"
                     strokeDasharray="65 240"
@@ -690,16 +690,16 @@ export function BeginnerGrowthPlanner({
                   />
                 </svg>
                 <div className="absolute text-center tabular-nums">
-                  <p className="text-sm font-bold text-[#F5F6F8]">
+                  <p className="text-sm font-bold text-[#EFD9CA]">
                     {dailyStudyTime}
                   </p>
-                  <p className="text-[11px] font-medium text-[#8A909A]">Goal</p>
+                  <p className="text-[11px] font-medium text-[#A68975]">Goal</p>
                 </div>
               </div>
 
               <label className="block space-y-1.5 flex-1 min-w-0">
-                <span className="text-xs font-medium text-[#F5F6F8] flex items-center gap-1.5">
-                  <CalendarClock className="w-3.5 h-3.5 text-white" />
+                <span className="text-xs font-medium text-[#EFD9CA] flex items-center gap-1.5">
+                  <CalendarClock className="w-3.5 h-3.5 text-[#EFD9CA]" />
                   <span>Target Time</span>
                 </span>
                 <input
@@ -709,7 +709,7 @@ export function BeginnerGrowthPlanner({
                     onChangeDailyStudyTime(e.target.value);
                     setScheduledTime(e.target.value);
                   }}
-                  className="w-full rounded-xl bg-[#040406] border border-[#1E1E26] focus:border-white/45 px-2.5 py-1.5 text-xs font-medium text-[#F5F6F8] tabular-nums focus:outline-none transition-colors [color-scheme:dark]"
+                  className="w-full rounded-xl bg-[#0E0B04] border border-[#3D2B1F] focus:border-[#EFD9CA]/45 px-2.5 py-1.5 text-xs font-medium text-[#EFD9CA] tabular-nums focus:outline-none transition-colors [color-scheme:dark]"
                 />
               </label>
             </div>
@@ -717,7 +717,7 @@ export function BeginnerGrowthPlanner({
             <button
               type="button"
               onClick={() => onGenerateSpacedRecall(language)}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-[#E4E7EC] text-[#040406] px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#EFD9CA] hover:bg-[#D7BAA6] text-[#0E0B04] px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Schedule Spaced Recall Drill</span>
@@ -731,18 +731,18 @@ export function BeginnerGrowthPlanner({
         <ScrollReveal
           delayMs={40}
           distancePx={16}
-          className="lg:col-span-5 rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-5 sm:p-6 flex flex-col justify-between gap-5"
+          className="lg:col-span-5 rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-5 sm:p-6 flex flex-col justify-between gap-5"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#F5F6F8]">
+              <h2 className="text-base font-bold text-[#EFD9CA]">
                 Chapter Completion Bars
               </h2>
-              <p className="text-xs text-[#8A909A]">
+              <p className="text-xs text-[#A68975]">
                 Click any chapter bar to open it
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#8A909A] tabular-nums">
+            <span className="text-xs font-semibold text-[#A68975] tabular-nums">
               {modules.length} chapters
             </span>
           </div>
@@ -763,15 +763,15 @@ export function BeginnerGrowthPlanner({
                     <div
                       className={`w-full rounded-xl flex items-end justify-center pb-2 text-xs font-bold transition-all duration-300 group-hover:scale-[1.03] tabular-nums ${
                         hasProgress
-                          ? 'bg-white text-[#040406]'
-                          : 'bg-[#1E1E26] text-[#8A909A] group-hover:bg-[#2A352E]'
+                          ? 'bg-[#EFD9CA] text-[#0E0B04]'
+                          : 'bg-[#3D2B1F] text-[#A68975] group-hover:bg-[#2A352E]'
                       }`}
                       style={{ height: `${barH}%` }}
                     >
                       {ch.pct}%
                     </div>
                   </div>
-                  <span className="text-xs font-medium text-[#8A909A] group-hover:text-[#F5F6F8] transition-colors">
+                  <span className="text-xs font-medium text-[#A68975] group-hover:text-[#EFD9CA] transition-colors">
                     {ch.label}
                   </span>
                 </button>
@@ -784,13 +784,13 @@ export function BeginnerGrowthPlanner({
         <ScrollReveal
           delayMs={70}
           distancePx={16}
-          className="lg:col-span-7 rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-5 sm:p-6 flex flex-col justify-between gap-4"
+          className="lg:col-span-7 rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-5 sm:p-6 flex flex-col justify-between gap-4"
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[#F5F6F8]">
+            <h2 className="text-base font-bold text-[#EFD9CA]">
               Recent {meta.name} Activity
             </h2>
-            <span className="text-xs font-medium text-[#8A909A] tabular-nums">
+            <span className="text-xs font-medium text-[#A68975] tabular-nums">
               {activityFeed.length} updates
             </span>
           </div>
@@ -799,17 +799,17 @@ export function BeginnerGrowthPlanner({
             {activityFeed.map((entry) => (
               <div
                 key={entry.id}
-                className="px-3 py-2.5 rounded-xl hover:bg-[#13131A] transition-colors flex items-center justify-between gap-3"
+                className="px-3 py-2.5 rounded-xl hover:bg-[#241C0F] transition-colors flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-white/[0.09] border border-white/18 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#926049]/20 border border-[#926049]/35 text-[#EFD9CA] text-xs font-bold flex items-center justify-center shrink-0">
                     {entry.badge}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-semibold text-[#F5F6F8] truncate">
+                    <p className="text-xs sm:text-sm font-semibold text-[#EFD9CA] truncate">
                       {entry.title}
                     </p>
-                    <p className="text-xs text-[#8A909A] truncate">
+                    <p className="text-xs text-[#A68975] truncate">
                       {entry.subtitle} · {entry.tag}
                     </p>
                   </div>
@@ -819,7 +819,7 @@ export function BeginnerGrowthPlanner({
                   <button
                     type="button"
                     onClick={() => onOpenTopic(entry.topicId!)}
-                    className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#13131A] hover:bg-white/[0.12] border border-[#1E1E26] hover:border-white/25 px-3 py-1 text-xs font-semibold text-[#F5F6F8] hover:text-white transition-colors cursor-pointer"
+                    className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#241C0F] hover:bg-[#EFD9CA]/[0.12] border border-[#3D2B1F] hover:border-[#926049]/55 px-3 py-1 text-xs font-semibold text-[#EFD9CA] hover:text-[#EFD9CA] transition-colors cursor-pointer"
                   >
                     <span>Open</span>
                     <ArrowRight className="w-3 h-3" />
@@ -835,9 +835,9 @@ export function BeginnerGrowthPlanner({
       <ScrollReveal delayMs={40} distancePx={16}>
         <section
           aria-label={`${meta.name} weekly schedule and time wheel`}
-          className="rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] overflow-hidden"
+          className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] overflow-hidden"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#1E1E26]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#3D2B1F]">
             {/* LEFT 5 COLS: "This Week" Editorial Agenda */}
             <div className="lg:col-span-5 bg-[#121815] p-5 sm:p-6 space-y-5">
               <div className="flex items-center justify-between gap-2">
@@ -846,18 +846,18 @@ export function BeginnerGrowthPlanner({
                     type="button"
                     onClick={() => setWeekOffset((w) => w - 1)}
                     aria-label="Previous week"
-                    className="w-7 h-7 rounded-lg bg-[#13131A] hover:bg-[#1E1E26] border border-[#1E1E26] text-[#8A909A] hover:text-[#F5F6F8] flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-7 h-7 rounded-lg bg-[#241C0F] hover:bg-[#3D2B1F] border border-[#3D2B1F] text-[#A68975] hover:text-[#EFD9CA] flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
-                  <span className="text-xs font-semibold text-[#F5F6F8] min-w-[116px] text-center">
+                  <span className="text-xs font-semibold text-[#EFD9CA] min-w-[116px] text-center">
                     {monthHeading}
                   </span>
                   <button
                     type="button"
                     onClick={() => setWeekOffset((w) => w + 1)}
                     aria-label="Next week"
-                    className="w-7 h-7 rounded-lg bg-[#13131A] hover:bg-[#1E1E26] border border-[#1E1E26] text-[#8A909A] hover:text-[#F5F6F8] flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-7 h-7 rounded-lg bg-[#241C0F] hover:bg-[#3D2B1F] border border-[#3D2B1F] text-[#A68975] hover:text-[#EFD9CA] flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
@@ -870,15 +870,15 @@ export function BeginnerGrowthPlanner({
                       setWeekOffset(0);
                       setSelectedDay(todayDayKey);
                     }}
-                    className="text-xs font-semibold text-white hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#EFD9CA] hover:underline cursor-pointer"
                   >
                     Today
                   </button>
                 )}
               </div>
 
-              <h2 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F6F8]">
-                <span className="font-normal text-[#8A909A]">This </span>
+              <h2 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-[#EFD9CA]">
+                <span className="font-normal text-[#A68975]">This </span>
                 <span>Week</span>
               </h2>
 
@@ -898,29 +898,29 @@ export function BeginnerGrowthPlanner({
                       onClick={() => setSelectedDay(d.day)}
                       className={`w-full text-left rounded-xl p-3 border transition-colors cursor-pointer flex items-start gap-3.5 ${
                         d.isToday
-                          ? 'bg-white/[0.09] border-white/25'
+                          ? 'bg-[#926049]/20 border-[#926049]/55'
                           : isSelected
-                          ? 'bg-[#13131A] border-white/30'
-                          : 'bg-transparent border-transparent hover:bg-[#13131A]/70'
+                          ? 'bg-[#241C0F] border-[#EFD9CA]/35'
+                          : 'bg-transparent border-transparent hover:bg-[#241C0F]/70'
                       }`}
                     >
                       <div className="w-11 shrink-0 space-y-0.5">
                         {d.isToday && (
-                          <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-white">
+                          <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#EFD9CA]">
                             Today
                           </span>
                         )}
-                        <p className="text-xl font-bold text-[#F5F6F8] leading-none">
+                        <p className="text-xl font-bold text-[#EFD9CA] leading-none">
                           {d.initial}
                         </p>
-                        <p className="text-xs font-medium text-[#8A909A] tabular-nums">
+                        <p className="text-xs font-medium text-[#A68975] tabular-nums">
                           {d.ordinal}
                         </p>
                       </div>
 
                       <div className="flex-1 min-w-0 space-y-1.5 pt-0.5">
                         {dayItems.length === 0 ? (
-                          <p className="text-xs text-[#6D737E]">
+                          <p className="text-xs text-[#8A6F5E]">
                             Open focus slot
                           </p>
                         ) : (
@@ -929,17 +929,17 @@ export function BeginnerGrowthPlanner({
                               <p
                                 className={`text-xs font-semibold truncate ${
                                   item.completed
-                                    ? 'line-through text-[#6D737E]'
-                                    : 'text-[#F5F6F8]'
+                                    ? 'line-through text-[#8A6F5E]'
+                                    : 'text-[#EFD9CA]'
                                 }`}
                               >
                                 {item.title}
                               </p>
-                              <div className="flex items-center gap-2 text-xs font-medium text-[#8A909A] tabular-nums">
+                              <div className="flex items-center gap-2 text-xs font-medium text-[#A68975] tabular-nums">
                                 <span>{item.scheduledTime}</span>
                                 <span
                                   aria-hidden="true"
-                                  className="flex-1 h-px bg-[#1E1E26] max-w-[44px]"
+                                  className="flex-1 h-px bg-[#3D2B1F] max-w-[44px]"
                                 />
                                 <span>{item.durationMin}m</span>
                               </div>
@@ -947,7 +947,7 @@ export function BeginnerGrowthPlanner({
                           ))
                         )}
                         {dayItems.length > 2 && (
-                          <p className="text-xs font-semibold text-white">
+                          <p className="text-xs font-semibold text-[#EFD9CA]">
                             +{dayItems.length - 2} more
                           </p>
                         )}
@@ -959,18 +959,18 @@ export function BeginnerGrowthPlanner({
             </div>
 
             {/* RIGHT 7 COLS: Selected Day Timeline + Dark Time-Wheel Editor */}
-            <div className="lg:col-span-7 bg-[#0B0B0F] p-5 sm:p-7 space-y-6 flex flex-col justify-between">
+            <div className="lg:col-span-7 bg-[#1C150F] p-5 sm:p-7 space-y-6 flex flex-col justify-between">
               <div className="space-y-5">
                 {/* Day Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F6F8]">
-                      <span className="font-normal text-[#8A909A]">
+                    <h3 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-[#EFD9CA]">
+                      <span className="font-normal text-[#A68975]">
                         {selectedDayMeta.ordinal},{' '}
                       </span>
                       <span>{selectedDayMeta.fullName}</span>
                     </h3>
-                    <p className="text-xs font-medium text-[#8A909A] mt-0.5 tabular-nums">
+                    <p className="text-xs font-medium text-[#A68975] mt-0.5 tabular-nums">
                       {meta.name} · {selectedDayItems.length} scheduled block
                       {selectedDayItems.length === 1 ? '' : 's'}
                     </p>
@@ -979,7 +979,7 @@ export function BeginnerGrowthPlanner({
                   <button
                     type="button"
                     onClick={() => startNewSessionDraft(selectedDay)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-[#E4E7EC] text-[#040406] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#EFD9CA] hover:bg-[#D7BAA6] text-[#0E0B04] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Add Session</span>
@@ -988,22 +988,22 @@ export function BeginnerGrowthPlanner({
 
                 {/* Live Target Marker Line */}
                 <div className="flex items-center gap-3 text-xs font-semibold tabular-nums">
-                  <span className="text-sm font-bold text-white">
+                  <span className="text-sm font-bold text-[#EFD9CA]">
                     {dailyStudyTime}
                   </span>
-                  <span className="flex-1 h-px bg-[#1E1E26]" />
-                  <span className="text-[#8A909A]">Daily focus window</span>
+                  <span className="flex-1 h-px bg-[#3D2B1F]" />
+                  <span className="text-[#A68975]">Daily focus window</span>
                 </div>
 
                 {/* Session Blocks */}
                 <div className="space-y-2">
                   {selectedDayItems.length === 0 ? (
-                    <div className="rounded-2xl bg-[#07070A] border border-[#1E1E26] p-5 text-center space-y-1.5">
-                      <p className="text-sm font-medium text-[#F5F6F8]">
+                    <div className="rounded-2xl bg-[#16110B] border border-[#3D2B1F] p-5 text-center space-y-1.5">
+                      <p className="text-sm font-medium text-[#EFD9CA]">
                         No study sessions scheduled for{' '}
                         {selectedDayMeta.fullName}.
                       </p>
-                      <p className="text-xs text-[#8A909A]">
+                      <p className="text-xs text-[#A68975]">
                         Use the Time-Wheel Editor below to add a {meta.name}{' '}
                         study block or spaced recall drill.
                       </p>
@@ -1022,8 +1022,8 @@ export function BeginnerGrowthPlanner({
                             item.isRecall
                               ? 'bg-amber-500/10 border-amber-500/25'
                               : isEditingThis
-                              ? 'bg-white/[0.09] border-white/25'
-                              : 'bg-[#07070A] border-[#1E1E26] hover:bg-[#13131A]'
+                              ? 'bg-[#926049]/20 border-[#926049]/55'
+                              : 'bg-[#16110B] border-[#3D2B1F] hover:bg-[#241C0F]'
                           } ${item.completed ? 'opacity-60' : ''}`}
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1039,9 +1039,9 @@ export function BeginnerGrowthPlanner({
                                 className="pt-0.5 shrink-0 cursor-pointer"
                               >
                                 {item.completed ? (
-                                  <CheckCircle2 className="w-5 h-5 text-white" />
+                                  <CheckCircle2 className="w-5 h-5 text-[#EFD9CA]" />
                                 ) : (
-                                  <Circle className="w-5 h-5 text-[#8A909A] hover:text-white" />
+                                  <Circle className="w-5 h-5 text-[#A68975] hover:text-[#EFD9CA]" />
                                 )}
                               </button>
 
@@ -1049,13 +1049,13 @@ export function BeginnerGrowthPlanner({
                                 <p
                                   className={`text-sm font-semibold ${
                                     item.completed
-                                      ? 'line-through text-[#6D737E]'
-                                      : 'text-[#F5F6F8]'
+                                      ? 'line-through text-[#8A6F5E]'
+                                      : 'text-[#EFD9CA]'
                                   }`}
                                 >
                                   {item.title}
                                 </p>
-                                <p className="text-xs font-medium text-[#8A909A] tabular-nums">
+                                <p className="text-xs font-medium text-[#A68975] tabular-nums">
                                   {item.scheduledTime} – {itemEnd} ·{' '}
                                   {item.durationMin}m
                                   {item.isRecall ? ' · Spaced Recall' : ''}
@@ -1068,7 +1068,7 @@ export function BeginnerGrowthPlanner({
                                 <button
                                   type="button"
                                   onClick={() => onOpenTopic(item.topicId!)}
-                                  className="inline-flex items-center gap-1 rounded-lg bg-[#13131A] hover:bg-white/[0.12] border border-[#1E1E26] px-2.5 py-1 text-xs font-medium text-[#F5F6F8] transition-colors cursor-pointer"
+                                  className="inline-flex items-center gap-1 rounded-lg bg-[#241C0F] hover:bg-[#EFD9CA]/[0.12] border border-[#3D2B1F] px-2.5 py-1 text-xs font-medium text-[#EFD9CA] transition-colors cursor-pointer"
                                 >
                                   <span>Open</span>
                                   <ArrowRight className="w-3 h-3" />
@@ -1078,7 +1078,7 @@ export function BeginnerGrowthPlanner({
                                 type="button"
                                 onClick={() => loadSessionIntoEditor(item)}
                                 aria-label={`Edit ${item.title}`}
-                                className="w-7 h-7 rounded-lg text-[#8A909A] hover:text-[#F5F6F8] hover:bg-[#13131A] flex items-center justify-center transition-colors cursor-pointer"
+                                className="w-7 h-7 rounded-lg text-[#A68975] hover:text-[#EFD9CA] hover:bg-[#241C0F] flex items-center justify-center transition-colors cursor-pointer"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>
@@ -1086,7 +1086,7 @@ export function BeginnerGrowthPlanner({
                                 type="button"
                                 onClick={() => onDeletePlannerItem(item.id)}
                                 aria-label="Delete session"
-                                className="w-7 h-7 rounded-lg text-[#8A909A] hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center transition-colors cursor-pointer"
+                                className="w-7 h-7 rounded-lg text-[#A68975] hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1102,11 +1102,11 @@ export function BeginnerGrowthPlanner({
               {/* TIME-WHEEL SESSION EDITOR */}
               <form
                 onSubmit={handleSaveSession}
-                className="rounded-2xl bg-[#07070A] border border-[#1E1E26] p-5 space-y-5"
+                className="rounded-2xl bg-[#16110B] border border-[#3D2B1F] p-5 space-y-5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8A909A] inline-flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-white" />
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A68975] inline-flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#EFD9CA]" />
                     <span>
                       {editingId ? 'Edit Selected Block' : 'New Study Block'}
                     </span>
@@ -1114,7 +1114,7 @@ export function BeginnerGrowthPlanner({
 
                   <div className="flex items-center gap-3">
                     {savedToast && (
-                      <span className="text-xs font-semibold text-white">
+                      <span className="text-xs font-semibold text-[#EFD9CA]">
                         {savedToast}
                       </span>
                     )}
@@ -1122,7 +1122,7 @@ export function BeginnerGrowthPlanner({
                       <button
                         type="button"
                         onClick={() => startNewSessionDraft(selectedDay)}
-                        className="text-xs font-semibold text-white hover:text-white cursor-pointer"
+                        className="text-xs font-semibold text-[#EFD9CA] hover:text-[#EFD9CA] cursor-pointer"
                       >
                         + Create new instead
                       </button>
@@ -1134,7 +1134,7 @@ export function BeginnerGrowthPlanner({
                   {/* Left 7 cols: Title + Day + Repeat Mode + Duration Chips */}
                   <div className="md:col-span-7 space-y-4">
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-medium text-[#8A909A]">
+                      <span className="text-xs font-medium text-[#A68975]">
                         Title
                       </span>
                       <input
@@ -1143,13 +1143,13 @@ export function BeginnerGrowthPlanner({
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder={`${meta.name} focused practice...`}
                         aria-label="Study session title"
-                        className="w-full bg-transparent border-b border-[#2A352E] focus:border-white/45 pb-1.5 text-sm sm:text-base font-semibold text-[#F5F6F8] placeholder:text-[#6D737E] focus:outline-none transition-colors"
+                        className="w-full bg-transparent border-b border-[#2A352E] focus:border-[#EFD9CA]/45 pb-1.5 text-sm sm:text-base font-semibold text-[#EFD9CA] placeholder:text-[#8A6F5E] focus:outline-none transition-colors"
                       />
                     </label>
 
                     <div className="grid grid-cols-2 gap-3">
                       <label className="block space-y-1">
-                        <span className="text-xs font-medium text-[#8A909A]">
+                        <span className="text-xs font-medium text-[#A68975]">
                           Day
                         </span>
                         <select
@@ -1160,13 +1160,13 @@ export function BeginnerGrowthPlanner({
                             )
                           }
                           aria-label="Study day"
-                          className="w-full rounded-xl bg-[#0B0B0F] border border-[#1E1E26] focus:border-white/45 px-2.5 py-1.5 text-xs font-medium text-[#F5F6F8] focus:outline-none [color-scheme:dark]"
+                          className="w-full rounded-xl bg-[#1C150F] border border-[#3D2B1F] focus:border-[#EFD9CA]/45 px-2.5 py-1.5 text-xs font-medium text-[#EFD9CA] focus:outline-none [color-scheme:dark]"
                         >
                           {DAYS.map((d) => (
                             <option
                               key={d}
                               value={d}
-                              className="bg-[#0B0B0F] text-[#F5F6F8]"
+                              className="bg-[#1C150F] text-[#EFD9CA]"
                             >
                               {FULL_DAY_NAMES[d]}
                             </option>
@@ -1175,7 +1175,7 @@ export function BeginnerGrowthPlanner({
                       </label>
 
                       <label className="block space-y-1">
-                        <span className="text-xs font-medium text-[#8A909A]">
+                        <span className="text-xs font-medium text-[#A68975]">
                           Repeat / Type
                         </span>
                         <select
@@ -1184,17 +1184,17 @@ export function BeginnerGrowthPlanner({
                             setIsRecallMode(e.target.value === 'recall')
                           }
                           aria-label="Session type"
-                          className="w-full rounded-xl bg-[#0B0B0F] border border-[#1E1E26] focus:border-white/45 px-2.5 py-1.5 text-xs font-medium text-[#F5F6F8] focus:outline-none [color-scheme:dark]"
+                          className="w-full rounded-xl bg-[#1C150F] border border-[#3D2B1F] focus:border-[#EFD9CA]/45 px-2.5 py-1.5 text-xs font-medium text-[#EFD9CA] focus:outline-none [color-scheme:dark]"
                         >
                           <option
                             value="study"
-                            className="bg-[#0B0B0F] text-[#F5F6F8]"
+                            className="bg-[#1C150F] text-[#EFD9CA]"
                           >
                             Weekly Study
                           </option>
                           <option
                             value="recall"
-                            className="bg-[#0B0B0F] text-[#F5F6F8]"
+                            className="bg-[#1C150F] text-[#EFD9CA]"
                           >
                             Spaced Recall
                           </option>
@@ -1203,7 +1203,7 @@ export function BeginnerGrowthPlanner({
                     </div>
 
                     <div className="space-y-1.5">
-                      <span className="block text-xs font-medium text-[#8A909A]">
+                      <span className="block text-xs font-medium text-[#A68975]">
                         Duration
                       </span>
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -1214,8 +1214,8 @@ export function BeginnerGrowthPlanner({
                             onClick={() => setDurationMin(mins)}
                             className={`px-3 py-1 rounded-lg text-xs font-semibold border tabular-nums transition-colors cursor-pointer ${
                               durationMin === mins
-                                ? 'bg-white border-white text-[#040406]'
-                                : 'bg-[#0B0B0F] border-[#1E1E26] text-[#F5F6F8] hover:bg-[#13131A]'
+                                ? 'bg-[#EFD9CA] border-[#EFD9CA] text-[#0E0B04]'
+                                : 'bg-[#1C150F] border-[#3D2B1F] text-[#EFD9CA] hover:bg-[#241C0F]'
                             }`}
                           >
                             {mins}m
@@ -1227,7 +1227,7 @@ export function BeginnerGrowthPlanner({
 
                   {/* Right 5 cols: Interactive Circular Clock Time-Wheel Dial */}
                   <div className="md:col-span-5 flex flex-col items-center gap-3">
-                    <span className="text-xs font-medium text-[#8A909A] self-start md:self-center">
+                    <span className="text-xs font-medium text-[#A68975] self-start md:self-center">
                       Time
                     </span>
 
@@ -1238,7 +1238,7 @@ export function BeginnerGrowthPlanner({
                           cy="56"
                           r="44"
                           fill="none"
-                          stroke="#1E1E26"
+                          stroke="#3D2B1F"
                           strokeWidth="7"
                         />
                         <circle
@@ -1268,7 +1268,7 @@ export function BeginnerGrowthPlanner({
                           cy="56"
                           r="44"
                           fill="none"
-                          stroke="#FFFFFF"
+                          stroke="#EFD9CA"
                           strokeWidth="8"
                           strokeLinecap="round"
                           strokeDasharray={`${activeArcLen} ${dialCircumference}`}
@@ -1276,16 +1276,16 @@ export function BeginnerGrowthPlanner({
                         />
                       </svg>
                       <div className="absolute text-center tabular-nums leading-tight">
-                        <p className="text-sm font-bold text-[#F5F6F8]">
+                        <p className="text-sm font-bold text-[#EFD9CA]">
                           {scheduledTime}
                         </p>
-                        <p className="text-[11px] font-medium text-[#8A909A]">
+                        <p className="text-[11px] font-medium text-[#A68975]">
                           till {endTimeLabel}
                         </p>
                       </div>
                     </div>
 
-                    <div className="w-full flex items-center justify-between gap-2 text-xs font-medium text-[#8A909A] tabular-nums">
+                    <div className="w-full flex items-center justify-between gap-2 text-xs font-medium text-[#A68975] tabular-nums">
                       <label className="flex items-center gap-1.5">
                         <span>From</span>
                         <input
@@ -1293,7 +1293,7 @@ export function BeginnerGrowthPlanner({
                           value={scheduledTime}
                           onChange={(e) => setScheduledTime(e.target.value)}
                           aria-label="Session start time"
-                          className="rounded-lg bg-[#0B0B0F] border border-[#1E1E26] focus:border-white/45 px-1.5 py-0.5 text-xs font-medium text-[#F5F6F8] tabular-nums focus:outline-none [color-scheme:dark]"
+                          className="rounded-lg bg-[#1C150F] border border-[#3D2B1F] focus:border-[#EFD9CA]/45 px-1.5 py-0.5 text-xs font-medium text-[#EFD9CA] tabular-nums focus:outline-none [color-scheme:dark]"
                         />
                       </label>
                       <span>To {endTimeLabel}</span>
@@ -1303,7 +1303,7 @@ export function BeginnerGrowthPlanner({
 
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-white hover:bg-[#E4E7EC] text-[#040406] py-2.5 px-4 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  className="w-full rounded-xl bg-[#EFD9CA] hover:bg-[#D7BAA6] text-[#0E0B04] py-2.5 px-4 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                 >
                   {editingId ? 'Update Session' : 'Add Session'}
                 </button>
@@ -1317,23 +1317,23 @@ export function BeginnerGrowthPlanner({
       <ScrollReveal delayMs={50} distancePx={16}>
         <section
           aria-label="10-Week practice consistency"
-          className="rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-5 sm:p-6 space-y-4"
+          className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-5 sm:p-6 space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#F5F6F8]">
+              <h2 className="text-base font-bold text-[#EFD9CA]">
                 10-Week Practice Grid
               </h2>
-              <p className="text-xs text-[#8A909A]">
+              <p className="text-xs text-[#A68975]">
                 Last 70 days of coding activity across {meta.name}
               </p>
             </div>
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[#8A909A]">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[#A68975]">
               <span>Less</span>
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#171720]" />
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#241C0F]" />
               <span className="w-2.5 h-2.5 rounded-sm bg-[#0F4D34]" />
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#8E95A2]" />
-              <span className="w-2.5 h-2.5 rounded-sm bg-white" />
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#A68975]" />
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#EFD9CA]" />
               <span>More</span>
             </div>
           </div>
@@ -1345,12 +1345,12 @@ export function BeginnerGrowthPlanner({
             {heatmapDays.map((day) => {
               const cellBg =
                 day.count === 0
-                  ? '#171720'
+                  ? '#241C0F'
                   : day.count === 1
                   ? '#0F4D34'
                   : day.count <= 3
-                  ? '#C8CCD4'
-                  : '#FFFFFF';
+                  ? '#D7BAA6'
+                  : '#EFD9CA';
               return (
                 <div
                   key={day.key}

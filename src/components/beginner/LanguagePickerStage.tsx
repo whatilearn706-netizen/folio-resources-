@@ -84,13 +84,13 @@ export function LanguagePickerStage({
       {/* Editorial Studio Header */}
       <ScrollReveal distancePx={14}>
         <section className="space-y-2 max-w-2xl">
-          <p className="text-xs font-medium text-[#8A909A]">
+          <p className="text-xs font-medium text-[#A68975]">
             CodexBase · Guided Learning Studio
           </p>
-          <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-[-0.02em] text-[#F5F6F8] leading-[1.15] text-balance">
+          <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-[-0.02em] text-[#EFD9CA] leading-[1.15] text-balance">
             Pick a language, learn in sequence.
           </h1>
-          <p className="text-sm text-[#8A909A] leading-relaxed">
+          <p className="text-sm text-[#A68975] leading-relaxed">
             Follow structured chapters, timestamped video lessons, clear notes,
             and interactive browser exercises across 9 core technologies.
           </p>
@@ -105,7 +105,7 @@ export function LanguagePickerStage({
             <div
               role="group"
               aria-label="Select roadmap technology"
-              className="inline-flex items-center flex-wrap gap-1 p-1 rounded-xl bg-[#040406] border border-[#1E1E26] max-w-full"
+              className="inline-flex items-center flex-wrap gap-1 p-1 rounded-xl bg-[#0E0B04] border border-[#3D2B1F] max-w-full"
             >
               {COURSE_TRACKS.map((track) => {
                 const active = roadmapLang === track.id;
@@ -117,8 +117,8 @@ export function LanguagePickerStage({
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-[#13131A] text-[#F5F6F8] font-semibold border border-[#2B2B36]'
-                        : 'text-[#8A909A] font-medium hover:text-[#F5F6F8] border border-transparent'
+                        ? 'bg-[#241C0F] text-[#EFD9CA] font-semibold border border-[#543B2B]'
+                        : 'text-[#A68975] font-medium hover:text-[#EFD9CA] border border-transparent'
                     }`}
                   >
                     <TechLogo id={track.logo} className="w-4 h-4 rounded-sm" />
@@ -131,14 +131,14 @@ export function LanguagePickerStage({
 
           <section
             aria-label="Learning roadmap"
-            className="rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-5 sm:p-6 space-y-5"
+            className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-5 sm:p-6 space-y-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-baseline gap-2.5">
-                <h2 className="text-base sm:text-lg font-semibold text-[#F5F6F8] tracking-tight">
+                <h2 className="text-base sm:text-lg font-semibold text-[#EFD9CA] tracking-tight">
                   {roadmapMeta.name} Roadmap
                 </h2>
-                <span className="text-xs font-medium text-[#8A909A] tabular-nums">
+                <span className="text-xs font-medium text-[#A68975] tabular-nums">
                   · {roadmapCompletedCount}/{roadmapModules.length} chapters
                   completed
                 </span>
@@ -153,7 +153,7 @@ export function LanguagePickerStage({
                     roadmapModules[currentMilestoneIndex]?.id
                   )
                 }
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EFD9CA] hover:text-[#EFD9CA] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Open {roadmapMeta.name}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -175,20 +175,20 @@ export function LanguagePickerStage({
                     }
                     className={`group text-left rounded-xl p-3.5 border transition-all cursor-pointer flex flex-col justify-between gap-3 ${
                       done
-                        ? 'bg-white/[0.08] border-white/22 hover:border-white/40'
+                        ? 'bg-[#926049]/18 border-[#926049]/45 hover:border-[#EFD9CA]/45'
                         : isCurrent
-                        ? 'bg-[#13131A] border-white/45 ring-1 ring-[#FFFFFF]/20'
-                        : 'bg-[#07070A] border-[#1E1E26] hover:bg-[#13131A] hover:border-[#2B2B36]'
+                        ? 'bg-[#241C0F] border-[#EFD9CA]/45 ring-1 ring-[#EFD9CA]/20'
+                        : 'bg-[#16110B] border-[#3D2B1F] hover:bg-[#241C0F] hover:border-[#543B2B]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`w-6 h-6 rounded-full text-[11px] font-semibold flex items-center justify-center tabular-nums ${
                           done
-                            ? 'bg-white text-[#040406]'
+                            ? 'bg-[#EFD9CA] text-[#0E0B04]'
                             : isCurrent
-                            ? 'bg-white text-[#040406]'
-                            : 'bg-[#13131A] border border-[#1E1E26] text-[#8A909A]'
+                            ? 'bg-[#EFD9CA] text-[#0E0B04]'
+                            : 'bg-[#241C0F] border border-[#3D2B1F] text-[#A68975]'
                         }`}
                       >
                         {done ? (
@@ -201,10 +201,10 @@ export function LanguagePickerStage({
                       <span
                         className={`text-[11px] font-medium tabular-nums ${
                           done
-                            ? 'text-white'
+                            ? 'text-[#EFD9CA]'
                             : isCurrent
-                            ? 'text-white font-semibold'
-                            : 'text-[#8A909A]'
+                            ? 'text-[#EFD9CA] font-semibold'
+                            : 'text-[#A68975]'
                         }`}
                       >
                         {done
@@ -215,7 +215,7 @@ export function LanguagePickerStage({
                       </span>
                     </div>
 
-                    <p className="text-xs font-semibold text-[#F5F6F8] leading-snug line-clamp-2">
+                    <p className="text-xs font-semibold text-[#EFD9CA] leading-snug line-clamp-2">
                       {mod.title}
                     </p>
                   </button>
@@ -232,12 +232,12 @@ export function LanguagePickerStage({
           aria-label="Courses organized by language"
           className="space-y-6"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1E1E26] pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#3D2B1F] pb-4">
             <div className="space-y-1">
-              <h2 className="text-lg sm:text-xl font-semibold text-[#F5F6F8] tracking-tight">
+              <h2 className="text-lg sm:text-xl font-semibold text-[#EFD9CA] tracking-tight">
                 Courses &amp; Video Tracks by Language
               </h2>
-              <p className="text-xs sm:text-sm text-[#8A909A]">
+              <p className="text-xs sm:text-sm text-[#A68975]">
                 Browse each language’s dedicated chapters, ordered lessons, and
                 curated video sessions.
               </p>
@@ -254,8 +254,8 @@ export function LanguagePickerStage({
                 aria-pressed={directoryFilter === 'all'}
                 className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   directoryFilter === 'all'
-                    ? 'bg-white text-[#040406]'
-                    : 'bg-[#0B0B0F] border border-[#1E1E26] text-[#8A909A] hover:text-[#F5F6F8] hover:bg-[#13131A]'
+                    ? 'bg-[#EFD9CA] text-[#0E0B04]'
+                    : 'bg-[#1C150F] border border-[#3D2B1F] text-[#A68975] hover:text-[#EFD9CA] hover:bg-[#241C0F]'
                 }`}
               >
                 All Technologies
@@ -270,8 +270,8 @@ export function LanguagePickerStage({
                     aria-pressed={active}
                     className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'bg-white text-[#040406]'
-                        : 'bg-[#0B0B0F] border border-[#1E1E26] text-[#8A909A] hover:text-[#F5F6F8] hover:bg-[#13131A]'
+                        ? 'bg-[#EFD9CA] text-[#0E0B04]'
+                        : 'bg-[#1C150F] border border-[#3D2B1F] text-[#A68975] hover:text-[#EFD9CA] hover:bg-[#241C0F]'
                     }`}
                   >
                     {track.shortLabel}
@@ -297,19 +297,19 @@ export function LanguagePickerStage({
                 <section
                   key={track.id}
                   aria-label={`${track.name} Foundation section`}
-                  className="rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] overflow-hidden"
+                  className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] overflow-hidden"
                 >
                   {/* Language Header Strip */}
-                  <div className="px-5 py-5 sm:px-6 sm:py-5 bg-[#0E0E14] border-b border-[#1E1E26] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="px-5 py-5 sm:px-6 sm:py-5 bg-[#1C150F] border-b border-[#3D2B1F] flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-start gap-4 min-w-0">
-                      <div className="w-12 h-12 shrink-0 mt-0.5 rounded-xl bg-[#13131A] border border-[#1E1E26] p-2.5 flex items-center justify-center">
+                      <div className="w-12 h-12 shrink-0 mt-0.5 rounded-xl bg-[#241C0F] border border-[#3D2B1F] p-2.5 flex items-center justify-center">
                         <TechLogo id={track.logo} className="w-full h-full" />
                       </div>
                       <div className="min-w-0 space-y-1">
-                        <h3 className="text-base sm:text-lg font-semibold text-[#F5F6F8] tracking-tight truncate">
+                        <h3 className="text-base sm:text-lg font-semibold text-[#EFD9CA] tracking-tight truncate">
                           {track.name} Foundation
                         </h3>
-                        <p className="text-xs text-[#8A909A] truncate">
+                        <p className="text-xs text-[#A68975] truncate">
                           {track.subtitle}
                           <span aria-hidden="true"> · </span>
                           <span className="tabular-nums">
@@ -317,7 +317,7 @@ export function LanguagePickerStage({
                             {totalVideos} Videos
                           </span>
                         </p>
-                        <p className="text-xs sm:text-[13px] text-[#8A909A] leading-relaxed max-w-3xl pt-0.5">
+                        <p className="text-xs sm:text-[13px] text-[#A68975] leading-relaxed max-w-3xl pt-0.5">
                           {track.history}
                         </p>
                       </div>
@@ -327,16 +327,16 @@ export function LanguagePickerStage({
                       <button
                         type="button"
                         onClick={() => onSelectLanguage(track.id, 'videos')}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#13131A] hover:bg-[#1E1E26] border border-white/[0.12] px-3.5 py-2 text-xs font-semibold text-[#F5F6F8] transition-colors cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#241C0F] hover:bg-[#3D2B1F] border border-[#926049]/28 px-3.5 py-2 text-xs font-semibold text-[#EFD9CA] transition-colors cursor-pointer whitespace-nowrap"
                       >
-                        <PlayCircle className="w-3.5 h-3.5 text-white" />
+                        <PlayCircle className="w-3.5 h-3.5 text-[#EFD9CA]" />
                         <span>Watch Videos</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => onSelectLanguage(track.id, 'chapters')}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-[#E4E7EC] text-[#040406] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#EFD9CA] hover:bg-[#D7BAA6] text-[#0E0B04] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         <span>Open Chapters</span>
@@ -357,8 +357,8 @@ export function LanguagePickerStage({
                           key={mod.id}
                           className={`rounded-xl border p-4 flex flex-col justify-between gap-4 transition-colors ${
                             cpDone
-                              ? 'bg-white/[0.06] border-white/20'
-                              : 'bg-[#07070A] border-[#1E1E26] hover:border-[#2B2B36]'
+                              ? 'bg-[#926049]/14 border-[#926049]/45'
+                              : 'bg-[#16110B] border-[#3D2B1F] hover:border-[#543B2B]'
                           }`}
                         >
                           <div className="space-y-2.5">
@@ -369,26 +369,26 @@ export function LanguagePickerStage({
                               }
                               className="w-full text-left group cursor-pointer space-y-1"
                             >
-                              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#8A909A] tabular-nums">
+                              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#A68975] tabular-nums">
                                 <span>
                                   Chapter {mod.indexLabel} ·{' '}
                                   {mod.subTopics.length} lessons
                                 </span>
                                 <span>{mod.estimatedMinutes}m</span>
                               </div>
-                              <h4 className="text-sm font-semibold text-[#F5F6F8] group-hover:text-white transition-colors leading-snug line-clamp-2">
+                              <h4 className="text-sm font-semibold text-[#EFD9CA] group-hover:text-[#EFD9CA] transition-colors leading-snug line-clamp-2">
                                 {mod.title}
                               </h4>
                             </button>
 
                             {/* Lessons inside this Chapter */}
-                            <ul className="space-y-1 border-t border-[#191922] pt-2.5">
+                            <ul className="space-y-1 border-t border-[#2C2113] pt-2.5">
                               {mod.subTopics.map((lesson) => (
                                 <li
                                   key={lesson.id}
-                                  className="text-xs text-[#C4C8D0] flex items-baseline gap-2 truncate"
+                                  className="text-xs text-[#D7BAA6] flex items-baseline gap-2 truncate"
                                 >
-                                  <span className="text-[11px] font-mono text-[#6D737E] tabular-nums shrink-0">
+                                  <span className="text-[11px] font-mono text-[#8A6F5E] tabular-nums shrink-0">
                                     {lesson.indexLabel}
                                   </span>
                                   <span className="truncate">
@@ -406,23 +406,23 @@ export function LanguagePickerStage({
                               onClick={() =>
                                 onSelectLanguage(track.id, 'videos', mod.id)
                               }
-                              className="w-full rounded-xl bg-[#0B0B0F] hover:bg-[#13131A] border border-[#1E1E26] px-3 py-2 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer group/vid"
+                              className="w-full rounded-xl bg-[#1C150F] hover:bg-[#241C0F] border border-[#3D2B1F] px-3 py-2 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer group/vid"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="w-6 h-6 rounded-full bg-white text-[#040406] group-hover/vid:bg-[#E4E7EC] transition-colors flex items-center justify-center shrink-0">
+                                <span className="w-6 h-6 rounded-full bg-[#EFD9CA] text-[#0E0B04] group-hover/vid:bg-[#D7BAA6] transition-colors flex items-center justify-center shrink-0">
                                   <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
                                 </span>
                                 <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-[#F5F6F8] truncate">
+                                  <p className="text-xs font-semibold text-[#EFD9CA] truncate">
                                     {cp.title}
                                   </p>
-                                  <p className="text-[11px] text-[#8A909A] tabular-nums truncate">
+                                  <p className="text-[11px] text-[#A68975] tabular-nums truncate">
                                     {cp.creator} · {cp.timeRangeLabel}
                                   </p>
                                 </div>
                               </div>
                               {cpDone && (
-                                <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                                <CheckCircle2 className="w-4 h-4 text-[#EFD9CA] shrink-0" />
                               )}
                             </button>
                           )}

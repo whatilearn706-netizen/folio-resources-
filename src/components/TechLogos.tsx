@@ -144,19 +144,19 @@ export function TechLogo({
         <svg viewBox="0 0 128 128" className={className} fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="java-steam" x1="48" y1="14" x2="78" y2="62" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#BC6C4F" />
-              <stop offset="48%" stopColor="#C13828" />
-              <stop offset="100%" stopColor="#AF1E2D" />
+              <stop offset="0%" stopColor="#926049" />
+              <stop offset="45%" stopColor="#EF3900" />
+              <stop offset="100%" stopColor="#613D2F" />
             </linearGradient>
             <linearGradient id="java-flame-core" x1="56" y1="22" x2="72" y2="60" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FEF0D8" />
-              <stop offset="60%" stopColor="#BC6C4F" />
-              <stop offset="100%" stopColor="#AF1E2D" stopOpacity="0" />
+              <stop offset="0%" stopColor="#EFD9CA" />
+              <stop offset="55%" stopColor="#EF3900" />
+              <stop offset="100%" stopColor="#613D2F" stopOpacity="0" />
             </linearGradient>
             <radialGradient id="java-fire-halo" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#AF1E2D" stopOpacity="0.44" />
-              <stop offset="65%" stopColor="#BC6C4F" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#7C2128" stopOpacity="0" />
+              <stop offset="0%" stopColor="#EF3900" stopOpacity="0.38" />
+              <stop offset="60%" stopColor="#926049" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#613D2F" stopOpacity="0" />
             </radialGradient>
             <linearGradient id="java-cup" x1="32" y1="64" x2="94" y2="108" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#6597BD" />

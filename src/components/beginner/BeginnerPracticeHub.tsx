@@ -169,10 +169,10 @@ export function BeginnerPracticeHub({
       <ScrollReveal distancePx={14}>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-[#8A909A]">
+            <p className="text-xs font-medium text-[#A68975]">
               {meta.name} Track · Practice Ladder
             </p>
-            <h2 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-[#F5F6F8]">
+            <h2 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-[#EFD9CA]">
               Problems (Easy → Hard)
             </h2>
           </div>
@@ -186,8 +186,8 @@ export function BeginnerPracticeHub({
                   onClick={() => setDifficultyFilter(diff)}
                   className={`pb-1 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
                     difficultyFilter === diff
-                      ? 'border-white/45 text-[#F5F6F8]'
-                      : 'border-transparent text-[#8A909A] hover:text-[#F5F6F8]'
+                      ? 'border-[#EFD9CA]/45 text-[#EFD9CA]'
+                      : 'border-transparent text-[#A68975] hover:text-[#EFD9CA]'
                   }`}
                 >
                   {diff}
@@ -202,7 +202,7 @@ export function BeginnerPracticeHub({
       <div
         role="tablist"
         aria-label="Practice problem source"
-        className="flex items-center gap-7 border-b border-[#1E1E26]"
+        className="flex items-center gap-7 border-b border-[#3D2B1F]"
       >
         <button
           type="button"
@@ -211,8 +211,8 @@ export function BeginnerPracticeHub({
           onClick={() => setSource('runnable')}
           className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
             source === 'runnable'
-              ? 'border-white/45 text-[#F5F6F8]'
-              : 'border-transparent text-[#8A909A] hover:text-[#F5F6F8]'
+              ? 'border-[#EFD9CA]/45 text-[#EFD9CA]'
+              : 'border-transparent text-[#A68975] hover:text-[#EFD9CA]'
           }`}
         >
           CodexBase Runnable ({allProblems.length})
@@ -224,8 +224,8 @@ export function BeginnerPracticeHub({
           onClick={() => setSource('external')}
           className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
             source === 'external'
-              ? 'border-white/45 text-[#F5F6F8]'
-              : 'border-transparent text-[#8A909A] hover:text-[#F5F6F8]'
+              ? 'border-[#EFD9CA]/45 text-[#EFD9CA]'
+              : 'border-transparent text-[#A68975] hover:text-[#EFD9CA]'
           }`}
         >
           LeetCode · Codeforces · CodeChef ({allExternal.length})
@@ -240,9 +240,9 @@ export function BeginnerPracticeHub({
             distancePx={14}
             className="lg:col-span-4 space-y-3"
           >
-            <div className="flex items-center justify-between text-xs font-medium text-[#8A909A]">
+            <div className="flex items-center justify-between text-xs font-medium text-[#A68975]">
               <span>{meta.name} Problem Set</span>
-              <span className="tabular-nums text-[#F5F6F8] font-semibold">
+              <span className="tabular-nums text-[#EFD9CA] font-semibold">
                 {
                   allProblems.filter((p) => solvedProblems.includes(p.id))
                     .length
@@ -252,7 +252,7 @@ export function BeginnerPracticeHub({
             </div>
 
             {filteredProblems.length === 0 ? (
-              <p className="text-xs text-[#8A909A] py-4">
+              <p className="text-xs text-[#A68975] py-4">
                 No {difficultyFilter.toLowerCase()} problems in this filter.
               </p>
             ) : (
@@ -267,23 +267,23 @@ export function BeginnerPracticeHub({
                       onClick={() => onSelectProblem(prob.id)}
                       className={`w-full text-left px-3.5 py-3 rounded-xl border transition-colors cursor-pointer flex items-start justify-between gap-2.5 ${
                         selected
-                          ? 'bg-white/[0.09] border-white/25'
-                          : 'bg-[#0B0B0F] border-[#1E1E26] hover:bg-[#13131A]'
+                          ? 'bg-[#926049]/20 border-[#926049]/55'
+                          : 'bg-[#1C150F] border-[#3D2B1F] hover:bg-[#241C0F]'
                       }`}
                     >
                       <div className="min-w-0 space-y-1">
                         <p
                           className={`text-sm font-semibold leading-snug ${
-                            selected ? 'text-[#F5F6F8]' : 'text-[#F5F6F8]'
+                            selected ? 'text-[#EFD9CA]' : 'text-[#EFD9CA]'
                           }`}
                         >
                           {prob.title}
                         </p>
-                        <p className="text-xs font-medium text-[#8A909A] tabular-nums">
+                        <p className="text-xs font-medium text-[#A68975] tabular-nums">
                           <span
                             className={
                               prob.difficulty === 'Easy'
-                                ? 'text-white'
+                                ? 'text-[#EFD9CA]'
                                 : prob.difficulty === 'Medium'
                                 ? 'text-amber-400'
                                 : 'text-rose-400'
@@ -295,7 +295,7 @@ export function BeginnerPracticeHub({
                         </p>
                       </div>
                       {solved && (
-                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-white" />
+                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#EFD9CA]" />
                       )}
                     </button>
                   );
@@ -312,14 +312,14 @@ export function BeginnerPracticeHub({
               className="lg:col-span-8 space-y-6 min-w-0"
             >
               {/* Problem Statement Card */}
-              <section className="rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-5 sm:p-6 space-y-5">
+              <section className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-5 sm:p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#8A909A]">
+                  <span className="text-xs font-semibold text-[#A68975]">
                     {activeProblem.difficulty} · {meta.name} Auto-Graded
                   </span>
 
                   {solvedProblems.includes(activeProblem.id) && (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EFD9CA]">
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Passed</span>
                     </span>
@@ -327,10 +327,10 @@ export function BeginnerPracticeHub({
                 </div>
 
                 <div className="space-y-2">
-                  <h2 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F6F8]">
+                  <h2 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-[#EFD9CA]">
                     {activeProblem.title}
                   </h2>
-                  <p className="text-sm sm:text-[15px] text-[#C4C8D0] leading-relaxed">
+                  <p className="text-sm sm:text-[15px] text-[#D7BAA6] leading-relaxed">
                     {activeProblem.description}
                   </p>
                 </div>
@@ -339,21 +339,21 @@ export function BeginnerPracticeHub({
                   {activeProblem.examples.map((ex, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl bg-[#07070A] border border-[#1E1E26] p-4 space-y-1.5 font-mono text-xs"
+                      className="rounded-xl bg-[#16110B] border border-[#3D2B1F] p-4 space-y-1.5 font-mono text-xs"
                     >
-                      <p className="text-[#8A909A]">
+                      <p className="text-[#A68975]">
                         Input:{' '}
-                        <span className="text-[#F5F6F8] font-semibold">
+                        <span className="text-[#EFD9CA] font-semibold">
                           {ex.input}
                         </span>
                       </p>
-                      <p className="text-[#8A909A]">
+                      <p className="text-[#A68975]">
                         Output:{' '}
-                        <span className="text-white font-semibold">
+                        <span className="text-[#EFD9CA] font-semibold">
                           {ex.output}
                         </span>
                       </p>
-                      <p className="font-sans text-xs text-[#8A909A] pt-1">
+                      <p className="font-sans text-xs text-[#A68975] pt-1">
                         {ex.why}
                       </p>
                     </div>
@@ -361,9 +361,9 @@ export function BeginnerPracticeHub({
                 </div>
 
                 {/* 3-Step Progressive Hints */}
-                <div className="pt-4 border-t border-[#1E1E26] space-y-3">
+                <div className="pt-4 border-t border-[#3D2B1F] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8A909A] inline-flex items-center gap-1.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A68975] inline-flex items-center gap-1.5">
                       <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
                       <span>Progressive Hints</span>
                     </p>
@@ -386,9 +386,9 @@ export function BeginnerPracticeHub({
                       <button
                         type="button"
                         onClick={() => setShowSolution((s) => !s)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13131A] hover:bg-[#1E1E26] border border-[#1E1E26] text-xs font-semibold text-[#F5F6F8] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#241C0F] hover:bg-[#3D2B1F] border border-[#3D2B1F] text-xs font-semibold text-[#EFD9CA] transition-colors cursor-pointer"
                       >
-                        <Eye className="w-3.5 h-3.5 text-[#8A909A]" />
+                        <Eye className="w-3.5 h-3.5 text-[#A68975]" />
                         <span>
                           {showSolution ? 'Hide Solution' : 'Reveal Solution'}
                         </span>
@@ -405,40 +405,40 @@ export function BeginnerPracticeHub({
                     </p>
                   )}
                   {hintLevel >= 2 && (
-                    <p className="rounded-xl bg-white/[0.08] border border-white/22 px-3.5 py-2.5 text-xs sm:text-sm text-[#F5F6F8] leading-relaxed">
-                      <strong className="font-semibold mr-1.5 text-white">
+                    <p className="rounded-xl bg-[#926049]/18 border border-[#926049]/45 px-3.5 py-2.5 text-xs sm:text-sm text-[#EFD9CA] leading-relaxed">
+                      <strong className="font-semibold mr-1.5 text-[#EFD9CA]">
                         Hint 2 (Dry-Run):
                       </strong>
                       {activeProblem.hints.dryRun}
                     </p>
                   )}
                   {hintLevel >= 3 && (
-                    <div className="rounded-xl bg-[#040406] border border-[#191922] p-3.5 space-y-1.5">
-                      <p className="text-xs font-medium text-[#8A909A]">
+                    <div className="rounded-xl bg-[#0E0B04] border border-[#2C2113] p-3.5 space-y-1.5">
+                      <p className="text-xs font-medium text-[#A68975]">
                         Hint 3 (Pseudocode):
                       </p>
-                      <pre className="font-mono text-xs text-[#F5F6F8] whitespace-pre-wrap">
+                      <pre className="font-mono text-xs text-[#EFD9CA] whitespace-pre-wrap">
                         {activeProblem.hints.pseudocode}
                       </pre>
                     </div>
                   )}
 
                   {showSolution && (
-                    <div className="rounded-xl bg-[#040406] border border-[#191922] overflow-hidden">
-                      <div className="px-3.5 py-2.5 bg-[#101512] border-b border-[#191922] flex items-center justify-between">
-                        <span className="text-xs font-medium text-white">
+                    <div className="rounded-xl bg-[#0E0B04] border border-[#2C2113] overflow-hidden">
+                      <div className="px-3.5 py-2.5 bg-[#101512] border-b border-[#2C2113] flex items-center justify-between">
+                        <span className="text-xs font-medium text-[#EFD9CA]">
                           Reference Solution ({meta.name})
                         </span>
                         <button
                           type="button"
                           onClick={() => setCode(activeProblem.solutionCode)}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#C4C8D0] hover:text-[#F5F6F8] cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#D7BAA6] hover:text-[#EFD9CA] cursor-pointer"
                         >
                           <Code2 className="w-3.5 h-3.5" />
                           <span>Load into Editor</span>
                         </button>
                       </div>
-                      <pre className="p-4 font-mono text-xs text-[#F5F6F8] overflow-x-auto leading-relaxed">
+                      <pre className="p-4 font-mono text-xs text-[#EFD9CA] overflow-x-auto leading-relaxed">
                         {activeProblem.solutionCode}
                       </pre>
                     </div>
@@ -447,9 +447,9 @@ export function BeginnerPracticeHub({
               </section>
 
               {/* Editor + Test Runner */}
-              <section className="rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] overflow-hidden">
-                <div className="px-4 py-3 bg-[#121815] border-b border-[#1E1E26] flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#F5F6F8]">
+              <section className="rounded-2xl bg-[#1C150F] border border-[#3D2B1F] overflow-hidden">
+                <div className="px-4 py-3 bg-[#121815] border-b border-[#3D2B1F] flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#EFD9CA]">
                     Your {meta.name} Solution
                   </span>
                   <div className="flex items-center gap-2">
@@ -459,7 +459,7 @@ export function BeginnerPracticeHub({
                         setCode(activeProblem.starterCode);
                         setSuiteResult(null);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#8A909A] hover:text-[#F5F6F8] hover:bg-[#13131A] border border-transparent hover:border-[#1E1E26] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#A68975] hover:text-[#EFD9CA] hover:bg-[#241C0F] border border-transparent hover:border-[#3D2B1F] transition-colors cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Reset</span>
@@ -468,7 +468,7 @@ export function BeginnerPracticeHub({
                       type="button"
                       onClick={handleRunTests}
                       disabled={running}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-white hover:bg-[#E4E7EC] disabled:opacity-60 text-[#040406] text-xs font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#EFD9CA] hover:bg-[#D7BAA6] disabled:opacity-60 text-[#0E0B04] text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" />
                       <span>{running ? 'Testing...' : 'Run Tests'}</span>
@@ -483,7 +483,7 @@ export function BeginnerPracticeHub({
                   spellCheck={false}
                   rows={Math.max(8, code.split('\n').length + 2)}
                   aria-label="Practice solution code editor"
-                  className="w-full bg-[#040406] p-4 font-mono text-xs sm:text-sm text-[#F5F6F8] leading-6 focus:outline-none resize-y block"
+                  className="w-full bg-[#0E0B04] p-4 font-mono text-xs sm:text-sm text-[#EFD9CA] leading-6 focus:outline-none resize-y block"
                 />
               </section>
 
@@ -493,32 +493,32 @@ export function BeginnerPracticeHub({
                     className={`rounded-2xl p-4 border space-y-2.5 ${
                       suiteResult.passedCount === suiteResult.totalCount &&
                       !suiteResult.error
-                        ? 'bg-white/[0.08] border-white/22'
-                        : 'bg-[#0B0B0F] border-[#1E1E26]'
+                        ? 'bg-[#926049]/18 border-[#926049]/45'
+                        : 'bg-[#1C150F] border-[#3D2B1F]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         {suiteResult.passedCount === suiteResult.totalCount &&
                         !suiteResult.error ? (
-                          <CheckCircle2 className="w-5 h-5 text-white" />
+                          <CheckCircle2 className="w-5 h-5 text-[#EFD9CA]" />
                         ) : (
                           <XCircle className="w-5 h-5 text-rose-400" />
                         )}
-                        <h3 className="text-sm font-bold text-[#F5F6F8] tabular-nums">
+                        <h3 className="text-sm font-bold text-[#EFD9CA] tabular-nums">
                           {suiteResult.passedCount} / {suiteResult.totalCount}{' '}
                           Tests Passed
                         </h3>
                       </div>
-                      <span className="text-xs font-medium text-[#8A909A] tabular-nums">
+                      <span className="text-xs font-medium text-[#A68975] tabular-nums">
                         {suiteResult.durationMs} ms
                       </span>
                     </div>
 
                     {suiteResult.totalCount > 0 && (
-                      <div className="h-1.5 rounded-full bg-[#1E1E26] overflow-hidden">
+                      <div className="h-1.5 rounded-full bg-[#3D2B1F] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-white transition-all duration-300"
+                          className="h-full rounded-full bg-[#EFD9CA] transition-all duration-300"
                           style={{
                             width: `${Math.round(
                               (suiteResult.passedCount / suiteResult.totalCount) *
@@ -555,24 +555,24 @@ export function BeginnerPracticeHub({
                           key={o.id}
                           className={`py-3 px-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
                             o.passed
-                              ? 'bg-white/[0.06] border-white/20'
-                              : 'bg-[#0B0B0F] border-[#1E1E26]'
+                              ? 'bg-[#926049]/14 border-[#926049]/45'
+                              : 'bg-[#1C150F] border-[#3D2B1F]'
                           }`}
                         >
                           <div className="flex items-center gap-2">
                             {o.passed ? (
-                              <CheckCircle2 className="w-4 h-4 shrink-0 text-white" />
+                              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#EFD9CA]" />
                             ) : (
                               <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
                             )}
-                            <span className="text-[#F5F6F8] font-semibold">
+                            <span className="text-[#EFD9CA] font-semibold">
                               {o.label}
                             </span>
                           </div>
-                          <div className="text-[#8A909A] font-mono flex flex-wrap items-center gap-4">
+                          <div className="text-[#A68975] font-mono flex flex-wrap items-center gap-4">
                             <span>
                               Expected:{' '}
-                              <strong className="text-[#F5F6F8]">
+                              <strong className="text-[#EFD9CA]">
                                 {o.expected}
                               </strong>
                             </span>
@@ -580,7 +580,7 @@ export function BeginnerPracticeHub({
                               Got:{' '}
                               <strong
                                 className={
-                                  o.passed ? 'text-white' : 'text-rose-400'
+                                  o.passed ? 'text-[#EFD9CA]' : 'text-rose-400'
                                 }
                               >
                                 {o.actual}
@@ -598,7 +598,7 @@ export function BeginnerPracticeHub({
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-5 border-b border-[#1E1E26] pb-3">
+          <div className="flex flex-wrap items-center gap-5 border-b border-[#3D2B1F] pb-3">
             {(
               ['All', 'LeetCode', 'Codeforces', 'CodeChef'] as PlatformFilter[]
             ).map((plat) => (
@@ -608,8 +608,8 @@ export function BeginnerPracticeHub({
                 onClick={() => setPlatformFilter(plat)}
                 className={`text-xs font-semibold transition-colors cursor-pointer ${
                   platformFilter === plat
-                    ? 'text-white'
-                    : 'text-[#8A909A] hover:text-[#F5F6F8]'
+                    ? 'text-[#EFD9CA]'
+                    : 'text-[#A68975] hover:text-[#EFD9CA]'
                 }`}
               >
                 {plat}
@@ -622,19 +622,19 @@ export function BeginnerPracticeHub({
               const done = solvedExternal.includes(drill.id);
               return (
                 <ScrollReveal key={drill.id} delayMs={idx * 40} distancePx={12}>
-                  <div className="px-5 py-4 rounded-2xl bg-[#0B0B0F] hover:border-[#2B2B36] border border-[#1E1E26] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="px-5 py-4 rounded-2xl bg-[#1C150F] hover:border-[#543B2B] border border-[#3D2B1F] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1 max-w-2xl">
                       <div className="flex items-center gap-2 text-xs font-medium">
-                        <span className="text-white font-semibold">
+                        <span className="text-[#EFD9CA] font-semibold">
                           {drill.platform}
                         </span>
-                        <span className="text-[#2B2B36]">·</span>
-                        <span className="text-[#8A909A]">{drill.difficulty}</span>
+                        <span className="text-[#543B2B]">·</span>
+                        <span className="text-[#A68975]">{drill.difficulty}</span>
                       </div>
-                      <h3 className="text-base font-bold text-[#F5F6F8]">
+                      <h3 className="text-base font-bold text-[#EFD9CA]">
                         {drill.title}
                       </h3>
-                      <p className="text-sm text-[#8A909A] leading-relaxed">
+                      <p className="text-sm text-[#A68975] leading-relaxed">
                         {drill.whyPick}
                       </p>
                     </div>
@@ -645,13 +645,13 @@ export function BeginnerPracticeHub({
                         onClick={() => onToggleExternalSolved(drill.id)}
                         className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                           done
-                            ? 'bg-white/[0.09] border-white/25 text-white'
-                            : 'bg-[#13131A] border-[#1E1E26] text-[#F5F6F8] hover:bg-[#1E1E26]'
+                            ? 'bg-[#926049]/20 border-[#926049]/55 text-[#EFD9CA]'
+                            : 'bg-[#241C0F] border-[#3D2B1F] text-[#EFD9CA] hover:bg-[#3D2B1F]'
                         }`}
                       >
                         <CheckCircle2
                           className={`w-3.5 h-3.5 ${
-                            done ? 'text-white' : 'text-[#8A909A]'
+                            done ? 'text-[#EFD9CA]' : 'text-[#A68975]'
                           }`}
                         />
                         <span>{done ? 'Solved' : 'Mark Solved'}</span>
@@ -661,7 +661,7 @@ export function BeginnerPracticeHub({
                         href={drill.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-[#E4E7EC] text-[#040406] text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EFD9CA] hover:bg-[#D7BAA6] text-[#0E0B04] text-xs font-semibold transition-colors"
                       >
                         <span>Solve</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -732,8 +732,8 @@ function ExtendedTrackPracticeView({
     if (meta.runnableMode === 'html-css') {
       const wrapped =
         language === 'css'
-          ? `<!DOCTYPE html><html><head><style>body{font-family:sans-serif;background:#040406;color:#F5F6F8;padding:16px;}${code}</style></head><body><div class="card"><h2>CSS Drill Preview</h2><p>Styled live from your editor.</p><button>Action</button></div></body></html>`
-          : `<!DOCTYPE html><html><body style="font-family:sans-serif;background:#040406;color:#F5F6F8;padding:16px;">${code}</body></html>`;
+          ? `<!DOCTYPE html><html><head><style>body{font-family:sans-serif;background:#0E0B04;color:#EFD9CA;padding:16px;}${code}</style></head><body><div class="card"><h2>CSS Drill Preview</h2><p>Styled live from your editor.</p><button>Action</button></div></body></html>`
+          : `<!DOCTYPE html><html><body style="font-family:sans-serif;background:#0E0B04;color:#EFD9CA;padding:16px;">${code}</body></html>`;
       setPreviewHtml(wrapped);
       onCompleteCheckpoint?.(cp.id);
       return;
@@ -746,10 +746,10 @@ function ExtendedTrackPracticeView({
       <ScrollReveal distancePx={14}>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-[#8A909A]">
+            <p className="text-xs font-medium text-[#A68975]">
               {meta.name} Track · Chapter Drills
             </p>
-            <h2 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-[#F5F6F8]">
+            <h2 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-[#EFD9CA]">
               Chapter Drills &amp; Verification
             </h2>
           </div>
@@ -759,18 +759,18 @@ function ExtendedTrackPracticeView({
               <button
                 type="button"
                 onClick={() => onSelectLanguage('python')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0B0F] hover:bg-[#13131A] border border-[#1E1E26] px-3.5 py-2 text-xs font-semibold text-[#F5F6F8] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C150F] hover:bg-[#241C0F] border border-[#3D2B1F] px-3.5 py-2 text-xs font-semibold text-[#EFD9CA] transition-colors cursor-pointer"
               >
                 <span>Python DSA Labs</span>
-                <ArrowRight className="w-3.5 h-3.5 text-white" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#EFD9CA]" />
               </button>
               <button
                 type="button"
                 onClick={() => onSelectLanguage('java')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0B0F] hover:bg-[#13131A] border border-[#1E1E26] px-3.5 py-2 text-xs font-semibold text-[#F5F6F8] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C150F] hover:bg-[#241C0F] border border-[#3D2B1F] px-3.5 py-2 text-xs font-semibold text-[#EFD9CA] transition-colors cursor-pointer"
               >
                 <span>Java DSA Labs</span>
-                <ArrowRight className="w-3.5 h-3.5 text-white" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#EFD9CA]" />
               </button>
             </div>
           )}
@@ -790,20 +790,20 @@ function ExtendedTrackPracticeView({
                 onClick={() => setSelectedModId(mod.id)}
                 className={`w-full text-left px-3.5 py-3 rounded-xl border flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-white/[0.09] border-white/25 text-[#F5F6F8]'
-                    : 'bg-[#0B0B0F] border-[#1E1E26] hover:bg-[#13131A] text-[#F5F6F8]'
+                    ? 'bg-[#926049]/20 border-[#926049]/55 text-[#EFD9CA]'
+                    : 'bg-[#1C150F] border-[#3D2B1F] hover:bg-[#241C0F] text-[#EFD9CA]'
                 }`}
               >
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-[#8A909A] tabular-nums">
+                  <p className="text-[11px] font-medium text-[#A68975] tabular-nums">
                     Chapter {mod.indexLabel}
                   </p>
-                  <p className="text-sm font-semibold text-[#F5F6F8] truncate">
+                  <p className="text-sm font-semibold text-[#EFD9CA] truncate">
                     {mod.title}
                   </p>
                 </div>
                 {done && (
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-white" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#EFD9CA]" />
                 )}
               </button>
             );
@@ -811,24 +811,24 @@ function ExtendedTrackPracticeView({
         </div>
 
         {cp && activeMod && (
-          <div className="lg:col-span-8 rounded-2xl bg-[#0B0B0F] border border-[#1E1E26] p-5 sm:p-6 space-y-5">
+          <div className="lg:col-span-8 rounded-2xl bg-[#1C150F] border border-[#3D2B1F] p-5 sm:p-6 space-y-5">
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[#8A909A] tabular-nums">
+              <p className="text-xs font-semibold text-[#A68975] tabular-nums">
                 Chapter {activeMod.indexLabel} Exercise · {meta.name}
               </p>
-              <h2 className="text-xl font-bold text-[#F5F6F8]">
+              <h2 className="text-xl font-bold text-[#EFD9CA]">
                 {activeMod.title}
               </h2>
-              <p className="text-sm text-[#C4C8D0] leading-relaxed">
+              <p className="text-sm text-[#D7BAA6] leading-relaxed">
                 {cp.microTask.prompt}
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#040406] overflow-hidden border border-[#191922]">
-              <div className="px-4 py-2.5 bg-[#101512] border-b border-[#191922] flex items-center justify-between gap-2 text-xs text-[#8A909A]">
+            <div className="rounded-xl bg-[#0E0B04] overflow-hidden border border-[#2C2113]">
+              <div className="px-4 py-2.5 bg-[#101512] border-b border-[#2C2113] flex items-center justify-between gap-2 text-xs text-[#A68975]">
                 <span>
                   Target:{' '}
-                  <code className="font-mono text-white">
+                  <code className="font-mono text-[#EFD9CA]">
                     {cp.microTask.expectedOutput}
                   </code>
                 </span>
@@ -836,7 +836,7 @@ function ExtendedTrackPracticeView({
                   <button
                     type="button"
                     onClick={() => setShowNudge((p) => !p)}
-                    className="text-[#C4C8D0] hover:text-[#F5F6F8] cursor-pointer"
+                    className="text-[#D7BAA6] hover:text-[#EFD9CA] cursor-pointer"
                   >
                     {showNudge ? 'Hide Hint' : 'Show Hint'}
                   </button>
@@ -847,7 +847,7 @@ function ExtendedTrackPracticeView({
                       setJsResult(null);
                       setPreviewHtml(null);
                     }}
-                    className="text-[#C4C8D0] hover:text-[#F5F6F8] cursor-pointer"
+                    className="text-[#D7BAA6] hover:text-[#EFD9CA] cursor-pointer"
                   >
                     Reset
                   </button>
@@ -860,15 +860,15 @@ function ExtendedTrackPracticeView({
                 spellCheck={false}
                 rows={7}
                 aria-label="Chapter practice drill editor"
-                className="w-full bg-transparent p-4 font-mono text-xs sm:text-sm text-[#F5F6F8] leading-6 focus:outline-none resize-y"
+                className="w-full bg-transparent p-4 font-mono text-xs sm:text-sm text-[#EFD9CA] leading-6 focus:outline-none resize-y"
               />
 
-              <div className="px-4 py-2.5 bg-[#101512] border-t border-[#191922] flex justify-end">
+              <div className="px-4 py-2.5 bg-[#101512] border-t border-[#2C2113] flex justify-end">
                 <button
                   type="button"
                   onClick={handleRun}
                   disabled={running}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-[#E4E7EC] text-[#040406] px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#EFD9CA] hover:bg-[#D7BAA6] text-[#0E0B04] px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>
@@ -895,18 +895,18 @@ function ExtendedTrackPracticeView({
                 title="Live drill preview"
                 sandbox=""
                 srcDoc={previewHtml}
-                className="w-full h-36 rounded-xl bg-[#040406] border border-[#1E1E26]"
+                className="w-full h-36 rounded-xl bg-[#0E0B04] border border-[#3D2B1F]"
               />
             )}
 
             {jsResult && (
-              <div className="rounded-xl bg-[#040406] border border-[#191922] p-3.5 space-y-1.5">
+              <div className="rounded-xl bg-[#0E0B04] border border-[#2C2113] p-3.5 space-y-1.5">
                 {jsResult.error ? (
                   <p className="text-xs text-rose-300">
                     {jsResult.error.plainEnglish}
                   </p>
                 ) : (
-                  <pre className="font-mono text-xs text-[#F5F6F8] whitespace-pre-wrap">
+                  <pre className="font-mono text-xs text-[#EFD9CA] whitespace-pre-wrap">
                     {jsResult.logs.join('\n') || '(no output)'}
                   </pre>
                 )}
