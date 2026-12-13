@@ -10,10 +10,10 @@ import React, {
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
-  ArrowLeft,
   BookOpen,
   CalendarClock,
   ChevronDown,
+  ChevronLeft,
   Code2,
   FileText,
   LayoutGrid,
@@ -910,7 +910,7 @@ export function BeginnerHubClient() {
                 aria-label="Go back"
                 className="w-8 h-8 rounded-full bg-[#0C0C10] border border-white/[0.12] text-white flex items-center justify-center cursor-pointer shrink-0"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
             )}
 
@@ -1176,7 +1176,7 @@ export function BeginnerHubClient() {
                   : 'bg-[#08080B] border-white/[0.06] text-[#3E434D] cursor-not-allowed'
               }`}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
 
             {!isDashboardActive && selectedLanguage ? (

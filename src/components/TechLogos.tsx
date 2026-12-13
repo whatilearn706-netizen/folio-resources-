@@ -232,9 +232,6 @@ export function TechLogo({
                   values="0.62;0.94;0.55;0.88;0.62"
                 />
               </path>
-              <circle cx="67" cy="24" r="1.4" fill="#FFCA62" className="animate-ember-1" />
-              <circle cx="56" cy="29" r="1.15" fill="#FF9E2C" className="animate-ember-2" />
-              <circle cx="72" cy="31" r="1" fill="#FDE68A" className="animate-ember-3" />
             </>
           )}
           {/* Cup & right handle */}
