@@ -15,7 +15,8 @@ interface BeginnerFoundationHeroProps {
 }
 
 export const TRACK_AMBIENT_GLOW: Record<CourseLanguageId, string> = {
-  java: 'rgba(234, 88, 12, 0.17)',
+  // Pantone 187 Ruby Crimson & 7524 Terracotta Roasted Clay blend for Java
+  java: 'rgba(175, 30, 45, 0.22)',
   python: 'rgba(56, 189, 248, 0.16)',
   html: 'rgba(249, 115, 22, 0.17)',
   css: 'rgba(59, 130, 246, 0.17)',
@@ -89,7 +90,9 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
           {/* Editorial Serif Headline + Discreet Replay Control */}
           <div className="flex items-start justify-between gap-4">
             <h1
-              className={`font-display-serif text-4xl sm:text-5xl lg:text-[62px] font-normal tracking-[-0.015em] text-white leading-[1.04] text-balance transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`font-display-serif text-4xl sm:text-5xl lg:text-[62px] font-normal tracking-[-0.015em] leading-[1.04] text-balance transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                meta.id === 'java' ? 'text-[#EDE6DD]' : 'text-white'
+              } ${
                 textVisible
                   ? 'opacity-100 translate-y-0'
                   : 'opacity-0 translate-y-2'
@@ -104,7 +107,7 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
                 onClick={handleReplayIntro}
                 title="Replay intro animation"
                 aria-label="Replay intro animation"
-                className="mt-2 w-8 h-8 rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.1] hover:border-white/25 text-[#7A808B] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="mt-2 w-8 h-8 rounded-full border border-[#BC6C4F]/25 bg-[#441E1C]/25 hover:bg-[#AF1E2D]/25 hover:border-[#BC6C4F]/50 text-[#99897C] hover:text-[#FEF0D8] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -121,7 +124,10 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
                   textVisible ? 'opacity-100' : 'opacity-0'
                 }`}
                 style={{
-                  background: `radial-gradient(circle, ${ambientColor} 0%, rgba(0, 0, 0, 0) 70%)`,
+                  background:
+                    meta.id === 'java'
+                      ? 'radial-gradient(circle, rgba(175, 30, 45, 0.24) 0%, rgba(188, 108, 79, 0.12) 45%, rgba(0, 0, 0, 0) 72%)'
+                      : `radial-gradient(circle, ${ambientColor} 0%, rgba(0, 0, 0, 0) 70%)`,
                 }}
               />
 
@@ -151,7 +157,11 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
                   : 'opacity-0 translate-y-2'
               }`}
             >
-              <p className="font-display-serif text-[16px] sm:text-[19px] lg:text-[20px] leading-[1.72] text-[#D4D8DF] max-w-3xl">
+              <p
+                className={`font-display-serif text-[16px] sm:text-[19px] lg:text-[20px] leading-[1.72] max-w-3xl ${
+                  meta.id === 'java' ? 'text-[#D6CCC0]' : 'text-[#D4D8DF]'
+                }`}
+              >
                 {meta.history}
               </p>
             </div>

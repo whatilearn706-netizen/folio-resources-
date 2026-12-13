@@ -1114,12 +1114,14 @@ export function BeginnerHubClient() {
               className="absolute -top-28 -left-16 w-[640px] h-[460px] rounded-full blur-3xl animate-ambient-breathe"
               style={{
                 background:
-                  showFoundationHero && activeMeta
-                    ? `radial-gradient(circle, ${
-                        TRACK_AMBIENT_GLOW[activeMeta.id] ||
-                        'rgba(16, 185, 129, 0.14)'
-                      } 0%, rgba(6, 6, 9, 0) 72%)`
-                    : 'radial-gradient(ellipse 75% 320px at 50% 0%, rgba(255,255,255,0.045) 0%, rgba(6,6,9,0) 70%)',
+                  selectedLanguage === 'java'
+                    ? 'radial-gradient(circle, rgba(175, 30, 45, 0.24) 0%, rgba(188, 108, 79, 0.1) 46%, rgba(6, 6, 9, 0) 74%)'
+                    : showFoundationHero && activeMeta
+                      ? `radial-gradient(circle, ${
+                          TRACK_AMBIENT_GLOW[activeMeta.id] ||
+                          'rgba(16, 185, 129, 0.14)'
+                        } 0%, rgba(6, 6, 9, 0) 72%)`
+                      : 'radial-gradient(ellipse 75% 320px at 50% 0%, rgba(255,255,255,0.045) 0%, rgba(6,6,9,0) 70%)',
               }}
             />
 
@@ -1129,12 +1131,14 @@ export function BeginnerHubClient() {
               style={{
                 animationDelay: '-4.2s',
                 background:
-                  showFoundationHero && activeMeta
-                    ? `radial-gradient(circle, ${
-                        TRACK_AMBIENT_GLOW[activeMeta.id] ||
-                        'rgba(16, 185, 129, 0.12)'
-                      } 0%, rgba(6, 6, 9, 0) 74%)`
-                    : 'radial-gradient(circle, rgba(255,255,255,0.04) 0%, rgba(6,6,9,0) 72%)',
+                  selectedLanguage === 'java'
+                    ? 'radial-gradient(circle, rgba(188, 108, 79, 0.15) 0%, rgba(124, 33, 40, 0.08) 45%, rgba(6, 6, 9, 0) 74%)'
+                    : showFoundationHero && activeMeta
+                      ? `radial-gradient(circle, ${
+                          TRACK_AMBIENT_GLOW[activeMeta.id] ||
+                          'rgba(16, 185, 129, 0.12)'
+                        } 0%, rgba(6, 6, 9, 0) 74%)`
+                      : 'radial-gradient(circle, rgba(255,255,255,0.04) 0%, rgba(6,6,9,0) 72%)',
               }}
             />
 
@@ -1151,7 +1155,11 @@ export function BeginnerHubClient() {
             ].map((mote, i) => (
               <span
                 key={i}
-                className={`absolute rounded-full bg-white/45 shadow-[0_0_10px_rgba(255,255,255,0.55)] animate-workspace-particle ${mote.size}`}
+                className={`absolute rounded-full animate-workspace-particle ${
+                  selectedLanguage === 'java'
+                    ? 'bg-[#BC6C4F]/55 shadow-[0_0_10px_rgba(188,108,79,0.55)]'
+                    : 'bg-white/45 shadow-[0_0_10px_rgba(255,255,255,0.55)]'
+                } ${mote.size}`}
                 style={{
                   left: mote.left,
                   top: mote.top,
@@ -1193,7 +1201,11 @@ export function BeginnerHubClient() {
                         transform: `translate3d(${pillIndicator.left}px, 0, 0)`,
                         width: `${pillIndicator.width}px`,
                       }}
-                      className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-gradient-to-b from-white/[0.17] to-white/[0.06] border border-white/25 shadow-[0_4px_18px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.24)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      className={`pointer-events-none absolute top-1 bottom-1 left-0 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        selectedLanguage === 'java'
+                          ? 'bg-gradient-to-b from-[#AF1E2D]/35 via-[#BC6C4F]/20 to-white/[0.06] border border-[#BC6C4F]/40 shadow-[0_4px_18px_rgba(124,33,40,0.45),inset_0_1px_0_rgba(254,240,216,0.28)]'
+                          : 'bg-gradient-to-b from-white/[0.17] to-white/[0.06] border border-white/25 shadow-[0_4px_18px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.24)]'
+                      }`}
                     />
                   )}
                   {SEQUENTIAL_STEPS.map((step) => {
@@ -1506,10 +1518,26 @@ export function BeginnerHubClient() {
                         ? 'Planner and growth panel'
                         : 'Chapter sub-topics and concept study panel'
                     }
-                    className="hidden lg:flex lg:flex-col w-[clamp(300px,24vw,390px)] shrink-0 bg-[#08080C] border border-white/[0.09] rounded-2xl overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7.5rem)]"
+                    className={`hidden lg:flex lg:flex-col w-[clamp(300px,24vw,390px)] shrink-0 rounded-2xl overflow-hidden lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7.5rem)] ${
+                      selectedLanguage === 'java'
+                        ? 'bg-[#090708] border border-[#BC6C4F]/20 shadow-[inset_0_1px_0_rgba(254,240,216,0.08)]'
+                        : 'bg-[#08080C] border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]'
+                    }`}
                   >
-                    <div className="shrink-0 px-3.5 py-2 border-b border-white/[0.07] bg-[#0A0A0F] flex items-center justify-between">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8A909A]">
+                    <div
+                      className={`shrink-0 px-3.5 py-2 border-b flex items-center justify-between ${
+                        selectedLanguage === 'java'
+                          ? 'border-[#BC6C4F]/15 bg-[#0C090A]'
+                          : 'border-white/[0.07] bg-[#0A0A0F]'
+                      }`}
+                    >
+                      <span
+                        className={`text-[11px] font-semibold uppercase tracking-wider ${
+                          selectedLanguage === 'java'
+                            ? 'text-[#99897C]'
+                            : 'text-[#8A909A]'
+                        }`}
+                      >
                         {!selectedLanguage
                           ? 'Planner & Growth'
                           : 'Chapter Outline'}
