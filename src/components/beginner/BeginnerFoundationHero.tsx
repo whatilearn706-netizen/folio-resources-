@@ -109,24 +109,8 @@ export function BeginnerFoundationHero({
                 }}
               />
 
-              {/* Outer Counter-Rotating Orbital Ring */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-1 rounded-full border border-dashed border-white/[0.09] animate-hero-orbit-reverse"
-              >
-                <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-white/45 shadow-[0_0_8px_rgba(255,255,255,0.65)]" />
-              </div>
-
-              {/* Inner Rotating Orbital Ring */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-5 rounded-full border border-white/[0.08] animate-hero-orbit"
-              >
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white/60 shadow-[0_0_10px_rgba(255,255,255,0.7)]" />
-              </div>
-
               {/* Floating High-Resolution Borderless Emblem */}
-              <div className="relative z-10 w-[72%] h-[72%] animate-hero-float transition-transform duration-300 group-hover:scale-[1.06]">
+              <div className="relative z-10 w-[76%] h-[76%] animate-hero-float transition-transform duration-300 group-hover:scale-[1.06]">
                 <TechLogo
                   id={meta.logo}
                   className="w-full h-full drop-shadow-[0_18px_38px_rgba(0,0,0,0.8)]"
