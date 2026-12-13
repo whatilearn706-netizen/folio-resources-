@@ -1271,7 +1271,7 @@ export function BeginnerHubClient() {
             )}
 
             <div className="shrink-0 flex items-center justify-end gap-2">
-              {!selectedLanguage && !isDashboardActive && (
+              {!isDashboardActive && (
                 <button
                   type="button"
                   onClick={() => handleSwitchSection('planner')}

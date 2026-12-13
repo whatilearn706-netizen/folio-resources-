@@ -18,7 +18,11 @@ import {
   RotateCcw,
   Target,
   Trash2,
+  BookOpen,
+  Layers,
+  Sparkles,
 } from 'lucide-react';
+import { TechLogo } from '@/components/TechLogos';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import {
   ACTIVE_BEGINNER_LANGUAGES,
@@ -425,509 +429,671 @@ export function BeginnerGrowthPlanner({
   const ringCirc = 2 * Math.PI * ringRadius;
   const ringOffset = ringCirc - (masteryPct / 100) * ringCirc;
 
+  const [dashTab, setDashTab] = useState<
+    'overview' | 'schedule' | 'activity' | 'recall'
+  >('overview');
+
+  const recallItems = useMemo(
+    () => langPlannerItems.filter((item) => item.isRecall),
+    [langPlannerItems]
+  );
+
+  const completedSessionsCount = useMemo(
+    () => langPlannerItems.filter((item) => item.completed).length,
+    [langPlannerItems]
+  );
+
   return (
-    <div className="space-y-8 pb-6">
-      {/* Header */}
-      <ScrollReveal distancePx={14}>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
-              {meta.name} Track · Growth &amp; Planner
-            </p>
-            <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))]">
-              Streaks, Growth &amp; Study Schedule
-            </h1>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] px-3 py-1.5 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] tabular-nums self-start sm:self-auto">
-            <CalendarClock className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
-            <span>Daily Goal · {dailyStudyTime}</span>
-          </span>
-        </div>
-      </ScrollReveal>
-
-      {/* Compact Overview KPI Row */}
-      <ScrollReveal delayMs={35} distancePx={14}>
-        <section
-          aria-label="Beginner metrics overview"
-          className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+    <div className="w-full pb-10">
+      {/* ABCDE-INSPIRED 2-COLUMN PORTFOLIO DASHBOARD ARCHITECTURE */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* LEFT STICKY LEARNER PROFILE & TELEMETRY SIDEBAR (Alex Wayne Framer Aesthetic) */}
+        <aside
+          aria-label="Learner profile and studio telemetry"
+          className="xl:col-span-4 xl:sticky xl:top-4 rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] p-6 space-y-6 relative overflow-hidden"
         >
-          <div className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-4 flex items-center gap-3.5 tabular-nums">
-            <div className="w-10 h-10 rounded-xl bg-[rgba(var(--cb-accent-rgb),0.2)] border border-[rgba(var(--cb-accent-rgb),0.35)] text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center shrink-0">
-              <Flame className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">Active Streak</p>
-              <p className="text-2xl font-bold text-[rgb(var(--cb-ink-rgb))] leading-tight">
-                {currentStreak}d
-              </p>
-              <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                {weeklyTotals.thisWeek} pts this wk
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-4 flex items-center gap-3.5 tabular-nums">
-            <div className="w-10 h-10 rounded-xl bg-[rgba(var(--cb-accent-rgb),0.2)] border border-[rgba(var(--cb-accent-rgb),0.35)] text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center shrink-0">
-              <PlayCircle className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">Video Checks</p>
-              <p className="text-2xl font-bold text-[rgb(var(--cb-ink-rgb))] leading-tight">
-                {doneCheckpoints}/{totalCheckpoints}
-              </p>
-              <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                {meta.name} clips
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-4 flex items-center gap-3.5 tabular-nums">
-            <div className="w-10 h-10 rounded-xl bg-[rgba(var(--cb-accent-rgb),0.2)] border border-[rgba(var(--cb-accent-rgb),0.35)] text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center shrink-0">
-              <Target className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                Problems Solved
-              </p>
-              <p className="text-2xl font-bold text-[rgb(var(--cb-ink-rgb))] leading-tight">
-                {doneProblems}/{langProblems.length}
-              </p>
-              <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                Auto-graded
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-4 flex items-center gap-3.5 tabular-nums">
-            <div className="w-10 h-10 rounded-xl bg-[rgba(var(--cb-accent-rgb),0.2)] border border-[rgba(var(--cb-accent-rgb),0.35)] text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center shrink-0">
-              <FileCode2 className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                Saved Snippets
-              </p>
-              <p className="text-2xl font-bold text-[rgb(var(--cb-ink-rgb))] leading-tight">
-                {savedFilesCount}
-              </p>
-              <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                In-browser IDE
-              </p>
-            </div>
-          </div>
-        </section>
-      </ScrollReveal>
-
-      {/* Row 1: Paired Weekly Study Bar Chart + Track Mastery Donut + Daily Focus Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Paired Mon-Sun Bar Chart */}
-        <ScrollReveal
-          delayMs={50}
-          distancePx={16}
-          className="lg:col-span-5 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-5 sm:p-6 flex flex-col justify-between gap-5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-[rgb(var(--cb-ink-rgb))]">
-                Weekly Study Activity
-              </h2>
-              <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
-                {weeklyTotals.thisWeek} actions this week vs{' '}
-                {weeklyTotals.lastWeek} last week
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-sm bg-[rgb(var(--cb-ink-rgb))]" />
-                <span>This wk</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-sm bg-[#2A352E]" />
-                <span>Last wk</span>
-              </span>
-            </div>
-          </div>
-
+          {/* Ambient Top Spotlight */}
           <div
-            aria-label="Paired weekly study activity chart from Monday to Sunday"
-            className="h-44 flex items-end justify-between gap-2.5 pt-3 pb-1"
-          >
-            {pairedWeeklyBars.map((bar) => {
-              const thisH = Math.max(
-                10,
-                Math.round((bar.thisWeek / maxDailyScore) * 100)
-              );
-              const lastH = Math.max(
-                8,
-                Math.round((bar.lastWeek / maxDailyScore) * 100)
-              );
-              return (
-                <div
-                  key={bar.day}
-                  title={`${bar.day}: ${bar.thisWeek} this week, ${bar.lastWeek} last week`}
-                  className="flex-1 h-full flex flex-col items-center justify-end gap-2"
-                >
-                  <div className="w-full flex-1 flex items-end justify-center gap-1">
-                    <div
-                      className="w-2.5 sm:w-3 rounded-t-md bg-[rgb(var(--cb-ink-rgb))] transition-all duration-500"
-                      style={{ height: `${thisH}%` }}
-                    />
-                    <div
-                      className="w-2.5 sm:w-3 rounded-t-md bg-[#2A352E] transition-all duration-500"
-                      style={{ height: `${lastH}%` }}
-                    />
-                  </div>
-                  <span className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                    {bar.day}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </ScrollReveal>
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full blur-3xl opacity-55"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(var(--cb-orb1-rgb), 0.34) 0%, rgba(var(--cb-orb2-rgb), 0.14) 52%, transparent 76%)',
+            }}
+          />
 
-        {/* Mastery Donut + Horizontal Bar */}
-        <ScrollReveal
-          delayMs={75}
-          distancePx={16}
-          className="lg:col-span-3 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-5 sm:p-6 flex flex-col justify-between gap-4"
-        >
-          <div>
-            <h2 className="text-base font-bold text-[rgb(var(--cb-ink-rgb))]">
-              {meta.name} Mastery
-            </h2>
-            <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))]">Clips + Auto-graded labs</p>
-          </div>
-
-          <div className="relative w-28 h-28 mx-auto flex items-center justify-center">
-            <svg className="w-28 h-28 -rotate-90" viewBox="0 0 100 100">
-              <circle
-                cx="50"
-                cy="50"
-                r={ringRadius}
-                fill="none"
-                stroke="rgb(var(--cb-elevated-rgb))"
-                strokeWidth="9"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r={ringRadius}
-                fill="none"
-                stroke="rgb(var(--cb-ink-rgb))"
-                strokeWidth="9"
-                strokeLinecap="round"
-                strokeDasharray={ringCirc}
-                strokeDashoffset={ringOffset}
-              />
-            </svg>
-            <span className="absolute text-2xl font-bold text-[rgb(var(--cb-ink-rgb))] tabular-nums">
-              {masteryPct}%
-            </span>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-baseline justify-between text-xs tabular-nums">
-              <span className="text-lg font-bold text-[rgb(var(--cb-ink-rgb))]">
-                {masteryPct}%
-              </span>
-              <span className="font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                {doneUnits}/{totalUnits} units
-              </span>
-            </div>
-            <div className="h-2 w-full rounded-full bg-[rgb(var(--cb-elevated-rgb))] overflow-hidden">
+          {/* Track Emblem Centerpiece Portrait Box */}
+          <div className="relative z-10 flex flex-col items-center text-center space-y-3.5 pt-1">
+            <div className="relative w-32 h-32 rounded-2xl bg-[rgba(var(--cb-canvas-rgb),0.85)] flex items-center justify-center overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
               <div
-                className="h-full rounded-full bg-[rgb(var(--cb-ink-rgb))] transition-all duration-500"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-65"
                 style={{
-                  width: `${Math.max(masteryPct, 6)}%`,
+                  background:
+                    'radial-gradient(circle at 50% 35%, rgba(var(--cb-orb1-rgb), 0.28) 0%, transparent 72%)',
                 }}
               />
+              <TechLogo
+                id={meta.logo}
+                animated
+                className="relative z-10 w-16 h-16 drop-shadow-[0_12px_24px_rgba(0,0,0,0.65)]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <h2 className="text-xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))]">
+                {meta.name} Studio
+              </h2>
+              <div className="flex items-center justify-center gap-2 flex-wrap">
+                <span className="px-2.5 py-1 rounded-md bg-[rgba(var(--cb-elevated-rgb),0.9)] text-[11px] font-medium text-[rgb(var(--cb-ink2-rgb))]">
+                  {masteryPct}% Mastery
+                </span>
+                <span className="px-2.5 py-1 rounded-md bg-[rgba(var(--cb-orb1-rgb),0.2)] text-[11px] font-semibold text-[rgb(var(--cb-ink-rgb))]">
+                  {currentStreak}d Streak
+                </span>
+              </div>
             </div>
           </div>
-        </ScrollReveal>
 
-        {/* Focus Window Card */}
-        <ScrollReveal delayMs={100} distancePx={16} className="lg:col-span-4">
-          <section className="h-full rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-5 sm:p-6 flex flex-col justify-between gap-5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
-                Daily Focus Window
+          <div className="h-px bg-[rgba(var(--cb-ink-rgb),0.1)]" />
+
+          {/* Stacked Telemetry Rows (Icon Tiles + Label/Value) */}
+          <div className="relative z-10 space-y-3.5">
+            <div className="flex items-center gap-3.5">
+              <span className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] flex items-center justify-center shrink-0">
+                <Clock className="w-4 h-4 text-[rgb(var(--cb-accent-bright-rgb))]" />
               </span>
-              <BadgeCheck className="w-5 h-5 text-[rgb(var(--cb-ink-rgb))]" />
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
-                <svg className="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="rgb(var(--cb-elevated-rgb))"
-                    strokeWidth="6"
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-[rgb(var(--cb-ink-muted-rgb))]">
+                  Daily Goal
+                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                    {dailyStudyTime} focus window
+                  </span>
+                  <input
+                    type="time"
+                    value={dailyStudyTime}
+                    onChange={(e) => onChangeDailyStudyTime(e.target.value)}
+                    aria-label="Daily reminder time"
+                    className="rounded-md bg-[rgba(var(--cb-canvas-rgb),0.7)] px-2 py-0.5 text-[11px] font-mono text-[rgb(var(--cb-ink-rgb))] focus:outline-none cursor-pointer"
                   />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="rgb(var(--cb-ink2-rgb))"
-                    strokeWidth="6"
-                    strokeLinecap="round"
-                    strokeDasharray="115 240"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="rgb(var(--cb-ink2-rgb))"
-                    strokeWidth="6"
-                    strokeLinecap="round"
-                    strokeDasharray="65 240"
-                    strokeDashoffset="-130"
-                  />
-                </svg>
-                <div className="absolute text-center tabular-nums">
-                  <p className="text-sm font-bold text-[rgb(var(--cb-ink-rgb))]">
-                    {dailyStudyTime}
-                  </p>
-                  <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">Goal</p>
                 </div>
               </div>
-
-              <label className="block space-y-1.5 flex-1 min-w-0">
-                <span className="text-xs font-medium text-[rgb(var(--cb-ink-rgb))] flex items-center gap-1.5">
-                  <CalendarClock className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
-                  <span>Target Time</span>
-                </span>
-                <input
-                  type="time"
-                  value={dailyStudyTime}
-                  onChange={(e) => {
-                    onChangeDailyStudyTime(e.target.value);
-                    setScheduledTime(e.target.value);
-                  }}
-                  className="w-full rounded-xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] focus:border-[rgba(var(--cb-ink-rgb),0.45)] px-2.5 py-1.5 text-xs font-medium text-[rgb(var(--cb-ink-rgb))] tabular-nums focus:outline-none transition-colors [color-scheme:dark]"
-                />
-              </label>
             </div>
 
+            <div className="flex items-center gap-3.5">
+              <span className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] flex items-center justify-center shrink-0">
+                <PlayCircle className="w-4 h-4 text-[rgb(var(--cb-accent-bright-rgb))]" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-[rgb(var(--cb-ink-muted-rgb))]">
+                  Video Clips
+                </p>
+                <p className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                  {doneCheckpoints}/{totalCheckpoints} watched
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3.5">
+              <span className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] flex items-center justify-center shrink-0">
+                <Target className="w-4 h-4 text-[rgb(var(--cb-accent-bright-rgb))]" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-[rgb(var(--cb-ink-muted-rgb))]">
+                  Coding Labs
+                </p>
+                <p className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                  {doneProblems}/{langProblems.length} solved
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3.5">
+              <span className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] flex items-center justify-center shrink-0">
+                <FileCode2 className="w-4 h-4 text-[rgb(var(--cb-accent-bright-rgb))]" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-[rgb(var(--cb-ink-muted-rgb))]">
+                  Saved Workspace Files
+                </p>
+                <p className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                  {savedFilesCount} snapshots saved
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="h-px bg-[rgba(var(--cb-ink-rgb),0.1)]" />
+
+          {/* Bottom Quick-Action Pill Squares (matching left rail bottom social icon bar) */}
+          <div className="relative z-10 flex items-center justify-center gap-2.5">
             <button
               type="button"
-              onClick={() => onGenerateSpacedRecall(language)}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              onClick={() => {
+                onGenerateSpacedRecall(language);
+                setDashTab('recall');
+              }}
+              title="Generate spaced recall drills"
+              aria-label="Generate spaced recall drills"
+              className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] hover:bg-[rgba(var(--cb-orb1-rgb),0.26)] text-[rgb(var(--cb-accent-bright-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Schedule Spaced Recall Drill</span>
+              <RotateCcw className="w-4 h-4" />
             </button>
-          </section>
-        </ScrollReveal>
-      </div>
-
-      {/* Row 2: Chapter Readiness Pill-Bars + Recent Study Feed */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <ScrollReveal
-          delayMs={40}
-          distancePx={16}
-          className="lg:col-span-5 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-5 sm:p-6 flex flex-col justify-between gap-5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-bold text-[rgb(var(--cb-ink-rgb))]">
-                Chapter Completion Bars
-              </h2>
-              <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))]">
-                Click any chapter bar to open it
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
-              {modules.length} chapters
-            </span>
-          </div>
-
-          <div className="h-44 flex items-end justify-between gap-2.5 pt-2">
-            {chapterPillBars.map((ch) => {
-              const barH = Math.max(24, ch.pct);
-              const hasProgress = ch.pct > 0;
-              return (
-                <button
-                  key={ch.id}
-                  type="button"
-                  onClick={() => onOpenTopic(ch.id)}
-                  title={`${ch.title}: ${ch.done}/${ch.total} completed`}
-                  className="flex-1 h-full flex flex-col items-center justify-end gap-2 group cursor-pointer"
-                >
-                  <div className="w-full flex-1 flex items-end">
-                    <div
-                      className={`w-full rounded-xl flex items-end justify-center pb-2 text-xs font-bold transition-all duration-300 group-hover:scale-[1.03] tabular-nums ${
-                        hasProgress
-                          ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
-                          : 'bg-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-muted-rgb))] group-hover:bg-[#2A352E]'
-                      }`}
-                      style={{ height: `${barH}%` }}
-                    >
-                      {ch.pct}%
-                    </div>
-                  </div>
-                  <span className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] group-hover:text-[rgb(var(--cb-ink-rgb))] transition-colors">
-                    {ch.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </ScrollReveal>
-
-        {/* Recent Study Activity Feed */}
-        <ScrollReveal
-          delayMs={70}
-          distancePx={16}
-          className="lg:col-span-7 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-5 sm:p-6 flex flex-col justify-between gap-4"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[rgb(var(--cb-ink-rgb))]">
-              Recent {meta.name} Activity
-            </h2>
-            <span className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
-              {activityFeed.length} updates
-            </span>
-          </div>
-
-          <div className="space-y-1.5">
-            {activityFeed.map((entry) => (
-              <div
-                key={entry.id}
-                className="px-3 py-2.5 rounded-xl hover:bg-[rgb(var(--cb-elevated-rgb))] transition-colors flex items-center justify-between gap-3"
+            <button
+              type="button"
+              onClick={() => setDashTab('schedule')}
+              title="Weekly Study Schedule"
+              aria-label="Weekly Study Schedule"
+              className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] hover:bg-[rgba(var(--cb-orb1-rgb),0.26)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <CalendarClock className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setDashTab('activity')}
+              title="Activity & Consistency Matrix"
+              aria-label="Activity & Consistency Matrix"
+              className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] hover:bg-[rgba(var(--cb-orb1-rgb),0.26)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <Flame className="w-4 h-4" />
+            </button>
+            {modules[0] && (
+              <button
+                type="button"
+                onClick={() => onOpenTopic(modules[0].id)}
+                title={`Jump to ${meta.name} Chapters`}
+                aria-label={`Jump to ${meta.name} Chapters`}
+                className="w-9 h-9 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:brightness-110 text-[rgb(var(--cb-canvas-rgb))] flex items-center justify-center transition-all cursor-pointer"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-accent-rgb),0.2)] border border-[rgba(var(--cb-accent-rgb),0.35)] text-[rgb(var(--cb-ink-rgb))] text-xs font-bold flex items-center justify-center shrink-0">
-                    {entry.badge}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-semibold text-[rgb(var(--cb-ink-rgb))] truncate">
-                      {entry.title}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </aside>
+
+        {/* RIGHT MAIN DASHBOARD CANVAS */}
+        <div className="xl:col-span-8 space-y-5 min-w-0">
+          {/* TOP HORIZONTAL NAVIGATION BAR CARD (matching About | Resume | Publications | Projects | Contact) */}
+          <nav
+            aria-label="Dashboard sections"
+            className="rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] px-4 sm:px-6 py-3 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar"
+          >
+            <div className="flex items-center gap-1 sm:gap-2">
+              {(
+                [
+                  { id: 'overview', label: 'Overview' },
+                  { id: 'schedule', label: 'Weekly Schedule' },
+                  { id: 'activity', label: 'Activity & Mastery' },
+                  { id: 'recall', label: `Recall Queue (${recallItems.length})` },
+                ] as const
+              ).map((tab) => {
+                const active = dashTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setDashTab(tab.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs sm:text-[13px] transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'text-[rgb(var(--cb-accent-bright-rgb))] font-semibold bg-[rgba(var(--cb-orb1-rgb),0.14)]'
+                        : 'text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] font-medium hover:bg-[rgba(var(--cb-ink-rgb),0.05)]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {savedToast && (
+              <span className="text-[11px] font-semibold text-[rgb(var(--cb-accent-bright-rgb))] whitespace-nowrap">
+                {savedToast}
+              </span>
+            )}
+          </nav>
+
+          {/* OVERVIEW HERO + 4-COLUMN TELEMETRY BENTO (shown on Overview or Activity) */}
+          {(dashTab === 'overview' || dashTab === 'activity') && (
+            <>
+              {/* Hero Summary Card with Short Signature Underline Accent + Ambient Radial Wash */}
+              <section className="rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] p-6 space-y-4 relative overflow-hidden">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-24 left-1/2 -translate-x-1/2 w-[520px] h-56 rounded-full blur-3xl opacity-45"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(var(--cb-orb1-rgb), 0.35) 0%, rgba(var(--cb-orb2-rgb), 0.16) 48%, transparent 76%)',
+                  }}
+                />
+                <div className="relative z-10 space-y-2">
+                  <span className="block w-9 h-[3px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]" />
+                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))]">
+                    Learning Dashboard
+                  </h1>
+                  <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink2-rgb))] leading-relaxed max-w-3xl">
+                    Track your daily study rhythm, chapter mastery, and spaced
+                    recall queue across {meta.name}. Complete video checkpoints,
+                    solve practice labs, and lock in your daily coding window in
+                    one seamless studio.
+                  </p>
+                </div>
+              </section>
+
+              {/* 4-COLUMN METRIC STATS BENTO (Research Stars Inspired: Bold Figures + Micro Labels) */}
+              <section
+                aria-label="Key learning telemetry"
+                className="rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] p-6 space-y-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-base sm:text-lg font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
+                    Coding Milestones
+                  </h2>
+                  <span className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))]">
+                    {completedSessionsCount}/{langPlannerItems.length} sessions done
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                  <div className="rounded-xl bg-[rgba(var(--cb-surface-rgb),0.85)] p-5 text-center space-y-1.5">
+                    <p className="text-2xl sm:text-3xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                      {currentStreak}d
                     </p>
-                    <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] truncate">
-                      {entry.subtitle} · {entry.tag}
+                    <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
+                      Current Streak
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-[rgba(var(--cb-surface-rgb),0.85)] p-5 text-center space-y-1.5">
+                    <p className="text-2xl sm:text-3xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                      {doneUnits}/{totalUnits}
+                    </p>
+                    <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
+                      Units Mastered
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-[rgba(var(--cb-surface-rgb),0.85)] p-5 text-center space-y-1.5">
+                    <p className="text-2xl sm:text-3xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                      {weeklyTotals.thisWeek}
+                    </p>
+                    <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
+                      Weekly Actions
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-[rgba(var(--cb-surface-rgb),0.85)] p-5 text-center space-y-1.5">
+                    <p className="text-2xl sm:text-3xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                      {savedFilesCount}
+                    </p>
+                    <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
+                      Code Snapshots
                     </p>
                   </div>
                 </div>
+              </section>
 
-                {entry.topicId && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenTopic(entry.topicId!)}
-                    className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.12)] border border-[rgb(var(--cb-elevated-rgb))] hover:border-[rgba(var(--cb-accent-rgb),0.55)] px-3 py-1 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
-                  >
-                    <span>Open</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                )}
+              {/* 2-COLUMN FOCUS & UPCOMING MISSIONS CARDS (Data Science / Mentorship Aesthetic) */}
+              <section className="rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] p-6 space-y-4">
+                <div className="space-y-1.5">
+                  <h2 className="text-base sm:text-lg font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
+                    Next Missions &amp; Track Readiness
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Left Sub-Card: Track Mastery Ring + Chapter Bars */}
+                  <div className="rounded-xl bg-[rgba(var(--cb-surface-rgb),0.85)] p-5 space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-orb1-rgb),0.18)] flex items-center justify-center shrink-0">
+                          <Layers className="w-4 h-4 text-[rgb(var(--cb-accent-bright-rgb))]" />
+                        </span>
+                        <div>
+                          <h3 className="text-sm font-semibold text-[rgb(var(--cb-ink-rgb))]">
+                            Chapter Readiness
+                          </h3>
+                          <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))]">
+                            Overall {masteryPct}% complete
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
+                        <svg className="w-14 h-14 -rotate-90" viewBox="0 0 96 96">
+                          <circle
+                            cx="48"
+                            cy="48"
+                            r={ringRadius}
+                            fill="none"
+                            stroke="rgba(var(--cb-ink-rgb), 0.1)"
+                            strokeWidth="6"
+                          />
+                          <circle
+                            cx="48"
+                            cy="48"
+                            r={ringRadius}
+                            fill="none"
+                            stroke="rgb(var(--cb-accent-bright-rgb))"
+                            strokeWidth="6"
+                            strokeDasharray={ringCirc}
+                            strokeDashoffset={ringOffset}
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                        <span className="absolute text-[11px] font-bold text-[rgb(var(--cb-ink-rgb))] tabular-nums">
+                          {masteryPct}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {chapterPillBars.map((bar) => (
+                        <button
+                          key={bar.id}
+                          type="button"
+                          onClick={() => onOpenTopic(bar.id)}
+                          className="w-full text-left group cursor-pointer space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="font-medium text-[rgb(var(--cb-ink2-rgb))] group-hover:text-[rgb(var(--cb-ink-rgb))] truncate">
+                              {bar.label}. {bar.title}
+                            </span>
+                            <span className="font-mono text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums shrink-0">
+                              {bar.pct}%
+                            </span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-[rgba(var(--cb-ink-rgb),0.08)] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[rgb(var(--cb-accent-bright-rgb))] transition-all duration-500"
+                              style={{ width: `${bar.pct}%` }}
+                            />
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right Sub-Card: Activity Feed & Recommended Next Jumps */}
+                  <div className="rounded-xl bg-[rgba(var(--cb-surface-rgb),0.85)] p-5 space-y-4">
+                    <div className="flex items-center gap-3">
+                      <span className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-orb1-rgb),0.18)] flex items-center justify-center shrink-0">
+                        <Sparkles className="w-4 h-4 text-[rgb(var(--cb-accent-bright-rgb))]" />
+                      </span>
+                      <div>
+                        <h3 className="text-sm font-semibold text-[rgb(var(--cb-ink-rgb))]">
+                          Activity &amp; Next Steps
+                        </h3>
+                        <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))]">
+                          Jump straight back into momentum
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="divide-y divide-[rgba(var(--cb-ink-rgb),0.08)]">
+                      {activityFeed.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => item.topicId && onOpenTopic(item.topicId)}
+                          className="w-full py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[rgba(var(--cb-ink-rgb),0.03)] px-1.5 transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-7 h-7 rounded-lg bg-[rgba(var(--cb-orb1-rgb),0.18)] text-[10px] font-mono font-bold text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center shrink-0">
+                              {item.badge}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-medium text-[rgb(var(--cb-ink-rgb))] truncate">
+                                {item.title}
+                              </p>
+                              <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] truncate">
+                                {item.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="px-2 py-0.5 rounded-md bg-[rgba(var(--cb-ink-rgb),0.08)] text-[10px] font-medium text-[rgb(var(--cb-ink2-rgb))] shrink-0">
+                            {item.tag}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </>
+          )}
+
+          {/* WEEKLY CONSISTENCY GRAPH + 70-DAY HEATMAP */}
+          {(dashTab === 'overview' || dashTab === 'activity') && (
+            <section className="rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <span className="block w-8 h-[3px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]" />
+                  <h2 className="text-base sm:text-lg font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
+                    Weekly Output &amp; 70-Day Consistency
+                  </h2>
+                </div>
+                <span className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
+                  This week: {weeklyTotals.thisWeek} · Last week: {weeklyTotals.lastWeek}
+                </span>
               </div>
-            ))}
-          </div>
-        </ScrollReveal>
-      </div>
 
-      {/* Row 3: This Week Agenda + Day Timeline + Time-Wheel Session Editor */}
-      <ScrollReveal delayMs={40} distancePx={16}>
-        <section
-          aria-label={`${meta.name} weekly schedule and time wheel`}
-          className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] overflow-hidden"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[rgb(var(--cb-elevated-rgb))]">
-            {/* LEFT 5 COLS: "This Week" Editorial Agenda */}
-            <div className="lg:col-span-5 bg-[#121815] p-5 sm:p-6 space-y-5">
-              <div className="flex items-center justify-between gap-2">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                {/* Mon-Sun Paired Comparison Bars */}
+                <div className="lg:col-span-5 rounded-xl bg-[rgba(var(--cb-surface-rgb),0.85)] p-4 space-y-3">
+                  <p className="text-xs font-medium text-[rgb(var(--cb-ink2-rgb))]">
+                    Mon–Sun Focus Pace
+                  </p>
+                  <div className="h-28 flex items-end justify-between gap-2 pt-2">
+                    {pairedWeeklyBars.map((b) => {
+                      const hThis = Math.max(
+                        8,
+                        Math.round((b.thisWeek / maxDailyScore) * 100)
+                      );
+                      const hLast = Math.max(
+                        6,
+                        Math.round((b.lastWeek / maxDailyScore) * 100)
+                      );
+                      return (
+                        <div
+                          key={b.day}
+                          className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
+                        >
+                          <div className="w-full flex items-end justify-center gap-1 flex-1">
+                            <span
+                              title={`Last ${b.day}: ${b.lastWeek}`}
+                              className="w-2 rounded-t bg-[rgba(var(--cb-ink-rgb),0.14)]"
+                              style={{ height: `${hLast}%` }}
+                            />
+                            <span
+                              title={`This ${b.day}: ${b.thisWeek}`}
+                              className="w-2 rounded-t bg-[rgb(var(--cb-accent-bright-rgb))]"
+                              style={{ height: `${hThis}%` }}
+                            />
+                          </div>
+                          <span className="text-[10px] font-mono text-[rgb(var(--cb-ink-muted-rgb))]">
+                            {b.day.slice(0, 1)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 70-Day Contribution Grid */}
+                <div className="lg:col-span-7 rounded-xl bg-[rgba(var(--cb-surface-rgb),0.85)] p-4 space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[rgb(var(--cb-ink2-rgb))]">
+                      70-Day Practice Heatmap
+                    </span>
+                    <span className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))]">
+                      Active days highlighted
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-14 sm:grid-cols-14 gap-1.5" style={{ gridTemplateColumns: 'repeat(14, minmax(0, 1fr))' }}>
+                    {heatmapDays.map((cell) => {
+                      const bgClass =
+                        cell.count >= 4
+                          ? 'bg-[rgb(var(--cb-accent-bright-rgb))]'
+                          : cell.count >= 2
+                          ? 'bg-[rgba(var(--cb-orb1-rgb),0.55)]'
+                          : cell.count >= 1
+                          ? 'bg-[rgba(var(--cb-orb1-rgb),0.28)]'
+                          : 'bg-[rgba(var(--cb-ink-rgb),0.07)]';
+                      return (
+                        <span
+                          key={cell.key}
+                          title={`${cell.key}: ${cell.count} actions`}
+                          className={`aspect-square rounded-[3px] ${bgClass}`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* WEEKLY SCHEDULE & INTERACTIVE DIAL SECTION (Overview + Schedule + Recall) */}
+          {(dashTab === 'overview' || dashTab === 'schedule' || dashTab === 'recall') && (
+            <section
+              aria-label="Weekly planner and session builder"
+              className="rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] p-6 space-y-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1.5">
+                  <span className="block w-8 h-[3px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]" />
+                  <h2 className="text-base sm:text-lg font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
+                    {dashTab === 'recall'
+                      ? 'Spaced Recall Queue'
+                      : `Weekly Schedule · ${monthHeading}`}
+                  </h2>
+                </div>
+
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setWeekOffset((w) => w - 1)}
                     aria-label="Previous week"
-                    className="w-7 h-7 rounded-lg bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-7 h-7 rounded-full bg-[rgba(var(--cb-surface-rgb),0.85)] hover:bg-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink2-rgb))] flex items-center justify-center cursor-pointer"
                   >
-                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <ChevronLeft className="w-4 h-4" />
                   </button>
-                  <span className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] min-w-[116px] text-center">
-                    {monthHeading}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setWeekOffset(0)}
+                    className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[rgba(var(--cb-surface-rgb),0.85)] hover:bg-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink2-rgb))] cursor-pointer"
+                  >
+                    Today
+                  </button>
                   <button
                     type="button"
                     onClick={() => setWeekOffset((w) => w + 1)}
                     aria-label="Next week"
-                    className="w-7 h-7 rounded-lg bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-7 h-7 rounded-full bg-[rgba(var(--cb-surface-rgb),0.85)] hover:bg-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink2-rgb))] flex items-center justify-center cursor-pointer"
                   >
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ChevronRight className="w-4 h-4" />
                   </button>
-                </div>
-
-                {weekOffset !== 0 && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setWeekOffset(0);
-                      setSelectedDay(todayDayKey);
-                    }}
-                    className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:underline cursor-pointer"
+                    onClick={() => startNewSessionDraft(selectedDay)}
+                    className="inline-flex items-center gap-1 rounded-full bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-3 py-1.5 text-xs font-semibold cursor-pointer"
                   >
-                    Today
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>New Block</span>
                   </button>
-                )}
+                </div>
               </div>
 
-              <h2 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))]">
-                <span className="font-normal text-[rgb(var(--cb-ink-muted-rgb))]">This </span>
-                <span>Week</span>
-              </h2>
-
-              <div className="space-y-1.5">
+              {/* Mon-Sun Day Selector Row */}
+              <div className="grid grid-cols-7 gap-2">
                 {weekDaysMeta.map((d) => {
-                  const dayItems = langPlannerItems
-                    .filter((i) => i.dayOfWeek === d.day)
-                    .sort((a, b) =>
-                      a.scheduledTime.localeCompare(b.scheduledTime)
-                    );
-                  const isSelected = selectedDay === d.day;
-
+                  const active = d.day === selectedDay;
+                  const count = langPlannerItems.filter(
+                    (i) => i.dayOfWeek === d.day
+                  ).length;
                   return (
                     <button
                       key={d.day}
                       type="button"
                       onClick={() => setSelectedDay(d.day)}
-                      className={`w-full text-left rounded-xl p-3 border transition-colors cursor-pointer flex items-start gap-3.5 ${
-                        d.isToday
-                          ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)]'
-                          : isSelected
-                          ? 'bg-[rgb(var(--cb-elevated-rgb))] border-[rgba(var(--cb-ink-rgb),0.35)]'
-                          : 'bg-transparent border-transparent hover:bg-[rgba(var(--cb-elevated-rgb),0.7)]'
+                      className={`rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[rgba(var(--cb-orb1-rgb),0.26)] text-[rgb(var(--cb-ink-rgb))] font-semibold'
+                          : 'bg-[rgba(var(--cb-surface-rgb),0.8)] hover:bg-[rgba(var(--cb-elevated-rgb),0.9)] text-[rgb(var(--cb-ink2-rgb))]'
                       }`}
                     >
-                      <div className="w-11 shrink-0 space-y-0.5">
-                        {d.isToday && (
-                          <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-[rgb(var(--cb-ink-rgb))]">
-                            Today
-                          </span>
-                        )}
-                        <p className="text-xl font-bold text-[rgb(var(--cb-ink-rgb))] leading-none">
-                          {d.initial}
-                        </p>
-                        <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
-                          {d.ordinal}
-                        </p>
-                      </div>
+                      <span className="text-[10px] font-mono uppercase">
+                        {d.day}
+                      </span>
+                      <span className="text-sm font-bold tabular-nums">
+                        {d.dateNum}
+                      </span>
+                      {count > 0 && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
 
-                      <div className="flex-1 min-w-0 space-y-1.5 pt-0.5">
-                        {dayItems.length === 0 ? (
-                          <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))]">
-                            Open focus slot
-                          </p>
-                        ) : (
-                          dayItems.slice(0, 2).map((item) => (
-                            <div key={item.id} className="space-y-0.5">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                {/* Selected Day Sessions List (or Recall Queue) */}
+                <div className="lg:col-span-7 rounded-xl bg-[rgba(var(--cb-surface-rgb),0.85)] p-4 space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[rgb(var(--cb-ink-rgb))]">
+                      {dashTab === 'recall'
+                        ? `Spaced Recall (${recallItems.length})`
+                        : `${selectedDayMeta.fullName} · ${selectedDayMeta.ordinal}`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onGenerateSpacedRecall(language)}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[rgb(var(--cb-accent-bright-rgb))] hover:underline cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Auto-Fill Recall</span>
+                    </button>
+                  </div>
+
+                  {(() => {
+                    const list =
+                      dashTab === 'recall' ? recallItems : selectedDayItems;
+                    if (list.length === 0) {
+                      return (
+                        <p className="py-6 text-center text-xs text-[rgb(var(--cb-ink-muted-rgb))]">
+                          No sessions scheduled here yet. Create a study block →
+                        </p>
+                      );
+                    }
+                    return (
+                      <div className="divide-y divide-[rgba(var(--cb-ink-rgb),0.08)]">
+                        {list.map((item) => (
+                          <div
+                            key={item.id}
+                            className="py-2.5 flex items-center justify-between gap-2.5"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => onTogglePlannerItem(item.id)}
+                              aria-label={
+                                item.completed
+                                  ? 'Mark incomplete'
+                                  : 'Mark complete'
+                              }
+                              className="shrink-0 cursor-pointer text-[rgb(var(--cb-accent-bright-rgb))]"
+                            >
+                              {item.completed ? (
+                                <CheckCircle2 className="w-4 h-4" />
+                              ) : (
+                                <Circle className="w-4 h-4 text-[rgb(var(--cb-ink-muted-rgb))]" />
+                              )}
+                            </button>
+
+                            <div className="min-w-0 flex-1">
                               <p
-                                className={`text-xs font-semibold truncate ${
+                                className={`text-xs font-medium truncate ${
                                   item.completed
                                     ? 'line-through text-[rgb(var(--cb-ink-muted-rgb))]'
                                     : 'text-[rgb(var(--cb-ink-rgb))]'
@@ -935,150 +1101,17 @@ export function BeginnerGrowthPlanner({
                               >
                                 {item.title}
                               </p>
-                              <div className="flex items-center gap-2 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
-                                <span>{item.scheduledTime}</span>
-                                <span
-                                  aria-hidden="true"
-                                  className="flex-1 h-px bg-[rgb(var(--cb-elevated-rgb))] max-w-[44px]"
-                                />
-                                <span>{item.durationMin}m</span>
-                              </div>
-                            </div>
-                          ))
-                        )}
-                        {dayItems.length > 2 && (
-                          <p className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))]">
-                            +{dayItems.length - 2} more
-                          </p>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* RIGHT 7 COLS: Selected Day Timeline + Dark Time-Wheel Editor */}
-            <div className="lg:col-span-7 bg-[rgb(var(--cb-card-rgb))] p-5 sm:p-7 space-y-6 flex flex-col justify-between">
-              <div className="space-y-5">
-                {/* Day Header */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))]">
-                      <span className="font-normal text-[rgb(var(--cb-ink-muted-rgb))]">
-                        {selectedDayMeta.ordinal},{' '}
-                      </span>
-                      <span>{selectedDayMeta.fullName}</span>
-                    </h3>
-                    <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] mt-0.5 tabular-nums">
-                      {meta.name} · {selectedDayItems.length} scheduled block
-                      {selectedDayItems.length === 1 ? '' : 's'}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => startNewSessionDraft(selectedDay)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                    <span>Add Session</span>
-                  </button>
-                </div>
-
-                {/* Live Target Marker Line */}
-                <div className="flex items-center gap-3 text-xs font-semibold tabular-nums">
-                  <span className="text-sm font-bold text-[rgb(var(--cb-ink-rgb))]">
-                    {dailyStudyTime}
-                  </span>
-                  <span className="flex-1 h-px bg-[rgb(var(--cb-elevated-rgb))]" />
-                  <span className="text-[rgb(var(--cb-ink-muted-rgb))]">Daily focus window</span>
-                </div>
-
-                {/* Session Blocks */}
-                <div className="space-y-2">
-                  {selectedDayItems.length === 0 ? (
-                    <div className="rounded-2xl bg-[rgb(var(--cb-surface-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-5 text-center space-y-1.5">
-                      <p className="text-sm font-medium text-[rgb(var(--cb-ink-rgb))]">
-                        No study sessions scheduled for{' '}
-                        {selectedDayMeta.fullName}.
-                      </p>
-                      <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))]">
-                        Use the Time-Wheel Editor below to add a {meta.name}{' '}
-                        study block or spaced recall drill.
-                      </p>
-                    </div>
-                  ) : (
-                    selectedDayItems.map((item) => {
-                      const isEditingThis = editingId === item.id;
-                      const itemEnd = addMinutesToTime(
-                        item.scheduledTime,
-                        item.durationMin
-                      );
-                      return (
-                        <div
-                          key={item.id}
-                          className={`rounded-xl border p-4 transition-colors ${
-                            item.isRecall
-                              ? 'bg-amber-500/10 border-amber-500/25'
-                              : isEditingThis
-                              ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)]'
-                              : 'bg-[rgb(var(--cb-surface-rgb))] border-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))]'
-                          } ${item.completed ? 'opacity-60' : ''}`}
-                        >
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div className="flex items-start gap-3 min-w-0">
-                              <button
-                                type="button"
-                                onClick={() => onTogglePlannerItem(item.id)}
-                                aria-label={
-                                  item.completed
-                                    ? 'Mark incomplete'
-                                    : 'Mark complete'
-                                }
-                                className="pt-0.5 shrink-0 cursor-pointer"
-                              >
-                                {item.completed ? (
-                                  <CheckCircle2 className="w-5 h-5 text-[rgb(var(--cb-ink-rgb))]" />
-                                ) : (
-                                  <Circle className="w-5 h-5 text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))]" />
-                                )}
-                              </button>
-
-                              <div className="min-w-0 space-y-0.5">
-                                <p
-                                  className={`text-sm font-semibold ${
-                                    item.completed
-                                      ? 'line-through text-[rgb(var(--cb-ink-muted-rgb))]'
-                                      : 'text-[rgb(var(--cb-ink-rgb))]'
-                                  }`}
-                                >
-                                  {item.title}
-                                </p>
-                                <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
-                                  {item.scheduledTime} – {itemEnd} ·{' '}
-                                  {item.durationMin}m
-                                  {item.isRecall ? ' · Spaced Recall' : ''}
-                                </p>
-                              </div>
+                              <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
+                                {item.dayOfWeek} · {item.scheduledTime} · {item.durationMin}m
+                              </p>
                             </div>
 
-                            <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                              {item.topicId && (
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenTopic(item.topicId!)}
-                                  className="inline-flex items-center gap-1 rounded-lg bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.12)] border border-[rgb(var(--cb-elevated-rgb))] px-2.5 py-1 text-xs font-medium text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
-                                >
-                                  <span>Open</span>
-                                  <ArrowRight className="w-3 h-3" />
-                                </button>
-                              )}
+                            <div className="flex items-center gap-1 shrink-0">
                               <button
                                 type="button"
                                 onClick={() => loadSessionIntoEditor(item)}
-                                aria-label={`Edit ${item.title}`}
-                                className="w-7 h-7 rounded-lg text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] flex items-center justify-center transition-colors cursor-pointer"
+                                aria-label="Edit session"
+                                className="w-7 h-7 rounded-lg hover:bg-[rgba(var(--cb-ink-rgb),0.08)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center cursor-pointer"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>
@@ -1086,283 +1119,127 @@ export function BeginnerGrowthPlanner({
                                 type="button"
                                 onClick={() => onDeletePlannerItem(item.id)}
                                 aria-label="Delete session"
-                                className="w-7 h-7 rounded-lg text-[rgb(var(--cb-ink-muted-rgb))] hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center transition-colors cursor-pointer"
+                                className="w-7 h-7 rounded-lg hover:bg-[rgba(var(--cb-ink-rgb),0.08)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </div>
                           </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-
-              {/* TIME-WHEEL SESSION EDITOR */}
-              <form
-                onSubmit={handleSaveSession}
-                className="rounded-2xl bg-[rgb(var(--cb-surface-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-5 space-y-5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))] inline-flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
-                    <span>
-                      {editingId ? 'Edit Selected Block' : 'New Study Block'}
-                    </span>
-                  </span>
-
-                  <div className="flex items-center gap-3">
-                    {savedToast && (
-                      <span className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))]">
-                        {savedToast}
-                      </span>
-                    )}
-                    {editingId && (
-                      <button
-                        type="button"
-                        onClick={() => startNewSessionDraft(selectedDay)}
-                        className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] cursor-pointer"
-                      >
-                        + Create new instead
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-                  {/* Left 7 cols: Title + Day + Repeat Mode + Duration Chips */}
-                  <div className="md:col-span-7 space-y-4">
-                    <label className="block space-y-1.5">
-                      <span className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                        Title
-                      </span>
-                      <input
-                        type="text"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        placeholder={`${meta.name} focused practice...`}
-                        aria-label="Study session title"
-                        className="w-full bg-transparent border-b border-[#2A352E] focus:border-[rgba(var(--cb-ink-rgb),0.45)] pb-1.5 text-sm sm:text-base font-semibold text-[rgb(var(--cb-ink-rgb))] placeholder:text-[rgb(var(--cb-ink-muted-rgb))] focus:outline-none transition-colors"
-                      />
-                    </label>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <label className="block space-y-1">
-                        <span className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                          Day
-                        </span>
-                        <select
-                          value={dayOfWeek}
-                          onChange={(e) =>
-                            setDayOfWeek(
-                              e.target.value as PlannerItem['dayOfWeek']
-                            )
-                          }
-                          aria-label="Study day"
-                          className="w-full rounded-xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] focus:border-[rgba(var(--cb-ink-rgb),0.45)] px-2.5 py-1.5 text-xs font-medium text-[rgb(var(--cb-ink-rgb))] focus:outline-none [color-scheme:dark]"
-                        >
-                          {DAYS.map((d) => (
-                            <option
-                              key={d}
-                              value={d}
-                              className="bg-[rgb(var(--cb-card-rgb))] text-[rgb(var(--cb-ink-rgb))]"
-                            >
-                              {FULL_DAY_NAMES[d]}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="block space-y-1">
-                        <span className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                          Repeat / Type
-                        </span>
-                        <select
-                          value={isRecallMode ? 'recall' : 'study'}
-                          onChange={(e) =>
-                            setIsRecallMode(e.target.value === 'recall')
-                          }
-                          aria-label="Session type"
-                          className="w-full rounded-xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] focus:border-[rgba(var(--cb-ink-rgb),0.45)] px-2.5 py-1.5 text-xs font-medium text-[rgb(var(--cb-ink-rgb))] focus:outline-none [color-scheme:dark]"
-                        >
-                          <option
-                            value="study"
-                            className="bg-[rgb(var(--cb-card-rgb))] text-[rgb(var(--cb-ink-rgb))]"
-                          >
-                            Weekly Study
-                          </option>
-                          <option
-                            value="recall"
-                            className="bg-[rgb(var(--cb-card-rgb))] text-[rgb(var(--cb-ink-rgb))]"
-                          >
-                            Spaced Recall
-                          </option>
-                        </select>
-                      </label>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <span className="block text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                        Duration
-                      </span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {[15, 25, 30, 45, 60].map((mins) => (
-                          <button
-                            key={mins}
-                            type="button"
-                            onClick={() => setDurationMin(mins)}
-                            className={`px-3 py-1 rounded-lg text-xs font-semibold border tabular-nums transition-colors cursor-pointer ${
-                              durationMin === mins
-                                ? 'bg-[rgb(var(--cb-ink-rgb))] border-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
-                                : 'bg-[rgb(var(--cb-card-rgb))] border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))]'
-                            }`}
-                          >
-                            {mins}m
-                          </button>
                         ))}
                       </div>
-                    </div>
-                  </div>
+                    );
+                  })()}
+                </div>
 
-                  {/* Right 5 cols: Interactive Circular Clock Time-Wheel Dial */}
-                  <div className="md:col-span-5 flex flex-col items-center gap-3">
-                    <span className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] self-start md:self-center">
-                      Time
+                {/* Session Editor + Focus Dial */}
+                <form
+                  onSubmit={handleSaveSession}
+                  className="lg:col-span-5 rounded-xl bg-[rgba(var(--cb-surface-rgb),0.85)] p-4 space-y-3.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))]">
+                      {editingId ? 'Edit Study Block' : 'New Study Block'}
                     </span>
-
-                    <div className="relative w-28 h-28 flex items-center justify-center">
-                      <svg className="w-28 h-28" viewBox="0 0 112 112">
+                    <div className="relative w-12 h-12 flex items-center justify-center">
+                      <svg className="w-12 h-12" viewBox="0 0 112 112">
                         <circle
                           cx="56"
                           cy="56"
                           r="44"
                           fill="none"
-                          stroke="rgb(var(--cb-elevated-rgb))"
-                          strokeWidth="7"
+                          stroke="rgba(var(--cb-ink-rgb), 0.1)"
+                          strokeWidth="6"
                         />
                         <circle
                           cx="56"
                           cy="56"
                           r="44"
                           fill="none"
-                          stroke="#1D3328"
-                          strokeWidth="7"
-                          strokeLinecap="round"
-                          strokeDasharray={`42 ${dialCircumference}`}
-                          transform="rotate(40 56 56)"
-                        />
-                        <circle
-                          cx="56"
-                          cy="56"
-                          r="44"
-                          fill="none"
-                          stroke="#0F4D34"
-                          strokeWidth="7"
-                          strokeLinecap="round"
-                          strokeDasharray={`34 ${dialCircumference}`}
-                          transform="rotate(140 56 56)"
-                        />
-                        <circle
-                          cx="56"
-                          cy="56"
-                          r="44"
-                          fill="none"
-                          stroke="rgb(var(--cb-ink-rgb))"
-                          strokeWidth="8"
-                          strokeLinecap="round"
+                          stroke="rgb(var(--cb-accent-bright-rgb))"
+                          strokeWidth="6"
                           strokeDasharray={`${activeArcLen} ${dialCircumference}`}
+                          strokeLinecap="round"
                           transform={`rotate(${dialRotationDeg} 56 56)`}
                         />
                       </svg>
-                      <div className="absolute text-center tabular-nums leading-tight">
-                        <p className="text-sm font-bold text-[rgb(var(--cb-ink-rgb))]">
-                          {scheduledTime}
-                        </p>
-                        <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                          till {endTimeLabel}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="w-full flex items-center justify-between gap-2 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
-                      <label className="flex items-center gap-1.5">
-                        <span>From</span>
-                        <input
-                          type="time"
-                          value={scheduledTime}
-                          onChange={(e) => setScheduledTime(e.target.value)}
-                          aria-label="Session start time"
-                          className="rounded-lg bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] focus:border-[rgba(var(--cb-ink-rgb),0.45)] px-1.5 py-0.5 text-xs font-medium text-[rgb(var(--cb-ink-rgb))] tabular-nums focus:outline-none [color-scheme:dark]"
-                        />
-                      </label>
-                      <span>To {endTimeLabel}</span>
+                      <span className="absolute text-[10px] font-mono font-bold text-[rgb(var(--cb-ink-rgb))]">
+                        {durationMin}m
+                      </span>
                     </div>
                   </div>
-                </div>
 
-                <button
-                  type="submit"
-                  className="w-full rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] py-2.5 px-4 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-                >
-                  {editingId ? 'Update Session' : 'Add Session'}
-                </button>
-              </form>
-            </div>
-          </div>
-        </section>
-      </ScrollReveal>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder={`${meta.name} topic or drill...`}
+                    className="w-full rounded-lg bg-[rgba(var(--cb-canvas-rgb),0.75)] px-3 py-2 text-xs text-[rgb(var(--cb-ink-rgb))] placeholder:text-[rgb(var(--cb-ink-muted-rgb))] focus:outline-none"
+                  />
 
-      {/* Row 4: 10-Week Consistency Grid */}
-      <ScrollReveal delayMs={50} distancePx={16}>
-        <section
-          aria-label="10-Week practice consistency"
-          className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-5 sm:p-6 space-y-4"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-bold text-[rgb(var(--cb-ink-rgb))]">
-                10-Week Practice Grid
-              </h2>
-              <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))]">
-                Last 70 days of coding activity across {meta.name}
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-              <span>Less</span>
-              <span className="w-2.5 h-2.5 rounded-sm bg-[rgb(var(--cb-elevated-rgb))]" />
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#0F4D34]" />
-              <span className="w-2.5 h-2.5 rounded-sm bg-[rgb(var(--cb-ink-muted-rgb))]" />
-              <span className="w-2.5 h-2.5 rounded-sm bg-[rgb(var(--cb-ink-rgb))]" />
-              <span>More</span>
-            </div>
-          </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <select
+                      value={dayOfWeek}
+                      onChange={(e) =>
+                        setDayOfWeek(e.target.value as PlannerItem['dayOfWeek'])
+                      }
+                      aria-label="Session day"
+                      className="rounded-lg bg-[rgba(var(--cb-canvas-rgb),0.75)] px-2 py-1.5 text-xs text-[rgb(var(--cb-ink-rgb))] focus:outline-none"
+                    >
+                      {DAYS.map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="time"
+                      value={scheduledTime}
+                      onChange={(e) => setScheduledTime(e.target.value)}
+                      aria-label="Session start time"
+                      className="rounded-lg bg-[rgba(var(--cb-canvas-rgb),0.75)] px-2 py-1.5 text-xs text-[rgb(var(--cb-ink-rgb))] focus:outline-none"
+                    />
+                    <select
+                      value={durationMin}
+                      onChange={(e) => setDurationMin(Number(e.target.value))}
+                      aria-label="Session duration"
+                      className="rounded-lg bg-[rgba(var(--cb-canvas-rgb),0.75)] px-2 py-1.5 text-xs text-[rgb(var(--cb-ink-rgb))] focus:outline-none"
+                    >
+                      {[15, 25, 30, 45, 60, 90].map((m) => (
+                        <option key={m} value={m}>
+                          {m} min
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-          <div
-            aria-label="Last 70 days practice heatmap"
-            className="grid grid-cols-10 sm:grid-cols-[repeat(14,minmax(0,1fr))] gap-1.5"
-          >
-            {heatmapDays.map((day) => {
-              const cellBg =
-                day.count === 0
-                  ? '#241C0F'
-                  : day.count === 1
-                  ? '#0F4D34'
-                  : day.count <= 3
-                  ? '#D7BAA6'
-                  : '#EFD9CA';
-              return (
-                <div
-                  key={day.key}
-                  title={`${day.key}: ${day.count} actions`}
-                  style={{ backgroundColor: cellBg }}
-                  className="aspect-square rounded-[4px]"
-                />
-              );
-            })}
-          </div>
-        </section>
-      </ScrollReveal>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <label className="inline-flex items-center gap-1.5 text-[rgb(var(--cb-ink2-rgb))] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isRecallMode}
+                        onChange={(e) => setIsRecallMode(e.target.checked)}
+                        className="rounded"
+                      />
+                      <span>Spaced recall block</span>
+                    </label>
+                    <span className="font-mono text-[rgb(var(--cb-ink-muted-rgb))]">
+                      Ends {endTimeLabel}
+                    </span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:brightness-110 text-[rgb(var(--cb-canvas-rgb))] py-2 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <BadgeCheck className="w-3.5 h-3.5" />
+                    <span>{editingId ? 'Save Changes' : 'Add to Schedule'}</span>
+                  </button>
+                </form>
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
