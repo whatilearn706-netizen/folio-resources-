@@ -1217,17 +1217,6 @@ export function BeginnerHubClient() {
                   <ChevronLeft className="w-5 h-5" />
                 </button>
               )}
-
-              {!selectedLanguage && !isDashboardActive && (
-                <button
-                  type="button"
-                  onClick={() => handleSwitchSection('planner')}
-                  className="inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.08)] transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <LayoutDashboard className="w-4 h-4 text-[rgb(var(--cb-accent-bright-rgb))]" />
-                  <span>Dashboard</span>
-                </button>
-              )}
             </div>
 
             {!isDashboardActive && selectedLanguage ? (
@@ -1281,7 +1270,19 @@ export function BeginnerHubClient() {
               <div className="flex-1" />
             )}
 
-            <div ref={searchBoxRef} className="relative shrink-0 flex items-center justify-end">
+            <div className="shrink-0 flex items-center justify-end gap-2">
+              {!selectedLanguage && !isDashboardActive && (
+                <button
+                  type="button"
+                  onClick={() => handleSwitchSection('planner')}
+                  className="inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.08)] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <LayoutDashboard className="w-4 h-4 text-[rgb(var(--cb-accent-bright-rgb))]" />
+                  <span>Dashboard</span>
+                </button>
+              )}
+
+              <div ref={searchBoxRef} className="relative shrink-0 flex items-center justify-end">
               <div
                 className={`h-10 rounded-full flex items-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${
                   searchFocused
@@ -1392,6 +1393,7 @@ export function BeginnerHubClient() {
                   )}
                 </div>
               )}
+              </div>
             </div>
           </div>
 
