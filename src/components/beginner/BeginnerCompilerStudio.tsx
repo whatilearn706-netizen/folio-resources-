@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -64,24 +64,23 @@ export function BeginnerCompilerStudio({
 }: BeginnerCompilerStudioProps) {
   const meta = getCourseTrackMeta(language);
   const trackModules = useMemo(() => getCourseModules(language), [language]);
-  const isNotebookLang = language === 'java' || language === 'python';
 
   const langSnippets = useMemo(
-    () => (isNotebookLang ? snippets.filter((s) => s.language === language) : []),
-    [snippets, language, isNotebookLang]
+    () => snippets.filter((s) => s.language === language),
+    [snippets, language]
   );
 
   const defaultFileName =
     language === 'java' ? 'Main.java' : `main${meta.fileExt}`;
 
   const [activeId, setActiveId] = useState<string>(
-    langSnippets[0]?.id || `draft-${language}`
+    langSnippets[0]?.id || `snip-${language}-init`
   );
   const [fileName, setFileName] = useState<string>(
     langSnippets[0]?.title || defaultFileName
   );
   const [topicId, setTopicId] = useState<string | null>(
-    langSnippets[0]?.topicId || null
+    langSnippets[0]?.topicId ?? trackModules[0]?.id ?? null
   );
   const [code, setCode] = useState<string>(
     langSnippets[0]?.code ||
@@ -96,39 +95,38 @@ export function BeginnerCompilerStudio({
   const [showRawError, setShowRawError] = useState(false);
 
   useEffect(() => {
-    if (isNotebookLang) {
-      const first = snippets.find((s) => s.language === language);
-      if (first) {
-        setActiveId(first.id);
-        setFileName(first.title);
-        setTopicId(first.topicId);
-        setCode(first.code);
-      } else {
-        setActiveId(`snip-${language}-${Date.now()}`);
-        setFileName(defaultFileName);
-        setTopicId(null);
-        setCode(DEFAULT_TEMPLATE[language]);
-      }
+    const first = snippets.find((s) => s.language === language);
+    const fallbackCode =
+      trackModules[0]?.starterCode || DEFAULT_TEMPLATE[language];
+    const nextCode = first ? first.code : fallbackCode;
+    if (first) {
+      setActiveId(first.id);
+      setFileName(first.title);
+      setTopicId(first.topicId);
+      setCode(first.code);
     } else {
-      setActiveId(`draft-${language}`);
+      setActiveId(`snip-${language}-${Date.now()}`);
       setFileName(defaultFileName);
       setTopicId(trackModules[0]?.id || null);
-      const initialCode =
-        trackModules[0]?.starterCode || DEFAULT_TEMPLATE[language];
-      setCode(initialCode);
-      if (meta.runnableMode === 'html-css') {
-        setPreviewHtml(buildHtmlCssPreview(language, initialCode));
-      } else {
-        setPreviewHtml(null);
-      }
+      setCode(fallbackCode);
+    }
+    if (meta.runnableMode === 'html-css') {
+      setPreviewHtml(buildHtmlCssPreview(language, nextCode));
+    } else {
+      setPreviewHtml(null);
     }
     setResult(null);
     setShowRawError(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 
+  const lastAppliedNonceRef = useRef<number | null>(null);
+
   useEffect(() => {
-    if (!incomingDraft) return;
+    if (!incomingDraft || lastAppliedNonceRef.current === incomingDraft.nonce) {
+      return;
+    }
+    lastAppliedNonceRef.current = incomingDraft.nonce;
     setActiveId(`snip-${language}-${incomingDraft.nonce}`);
     setFileName(incomingDraft.title);
     setTopicId(incomingDraft.topicId);
@@ -147,6 +145,9 @@ export function BeginnerCompilerStudio({
     setCode(snip.code);
     setResult(null);
     setShowRawError(false);
+    if (meta.runnableMode === 'html-css') {
+      setPreviewHtml(buildHtmlCssPreview(language, snip.code));
+    }
   };
 
   const handleNewFile = () => {
@@ -156,16 +157,19 @@ export function BeginnerCompilerStudio({
         ? `Practice${nextIdx}.java`
         : `practice_${nextIdx}${meta.fileExt}`;
     const newId = `snip-${language}-${Date.now()}`;
+    const templateCode = DEFAULT_TEMPLATE[language];
     setActiveId(newId);
     setFileName(defaultName);
     setTopicId(null);
-    setCode(DEFAULT_TEMPLATE[language]);
+    setCode(templateCode);
     setResult(null);
     setShowRawError(false);
+    if (meta.runnableMode === 'html-css') {
+      setPreviewHtml(buildHtmlCssPreview(language, templateCode));
+    }
   };
 
   const handleSave = () => {
-    if (!isNotebookLang) return;
     const cleanName = fileName.trim() || defaultFileName;
     const saved = onSaveSnippet({
       id: activeId,
@@ -230,7 +234,6 @@ export function BeginnerCompilerStudio({
       e.preventDefault();
       handleRun();
     } else if (
-      isNotebookLang &&
       (e.metaKey || e.ctrlKey) &&
       e.key.toLowerCase() === 's'
     ) {
@@ -280,30 +283,36 @@ export function BeginnerCompilerStudio({
         <ScrollReveal
           delayMs={35}
           distancePx={14}
-          className="lg:col-span-4 space-y-3.5"
+          className="lg:col-span-4 space-y-5"
         >
-          {isNotebookLang ? (
-            <>
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
-                    Saved Files
-                  </p>
-                  <h2 className="text-base font-bold text-[rgb(var(--cb-ink-rgb))]">
-                    {meta.name} Notebook ({langSnippets.length})
-                  </h2>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleNewFile}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] px-3 py-1.5 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
-                  <span>New</span>
-                </button>
+          <div className="space-y-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
+                  Saved Files
+                </p>
+                <h2 className="text-base font-bold text-[rgb(var(--cb-ink-rgb))]">
+                  {meta.name} Notebook ({langSnippets.length})
+                </h2>
               </div>
 
+              <button
+                type="button"
+                onClick={handleNewFile}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.14)] border border-[rgb(var(--cb-elevated-rgb))] px-3 py-1.5 text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
+                <span>New</span>
+              </button>
+            </div>
+
+            {langSnippets.length === 0 ? (
+              <p className="rounded-xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] px-3.5 py-3 text-xs text-[rgb(var(--cb-ink-muted-rgb))]">
+                No saved snapshots yet. Click{' '}
+                <strong className="text-[rgb(var(--cb-ink-rgb))]">Save</strong>{' '}
+                to bookmark your current {meta.name} file.
+              </p>
+            ) : (
               <div className="space-y-1.5">
                 {langSnippets.map((snip) => {
                   const isSelected = snip.id === activeId;
@@ -336,7 +345,8 @@ export function BeginnerCompilerStudio({
                         </div>
                       </button>
 
-                      {langSnippets.length > 1 && (
+                      {(langSnippets.length > 1 ||
+                        (language !== 'java' && language !== 'python')) && (
                         <button
                           type="button"
                           onClick={() => {
@@ -345,7 +355,11 @@ export function BeginnerCompilerStudio({
                               const fallback = langSnippets.find(
                                 (s) => s.id !== snip.id
                               );
-                              if (fallback) handleSelectSnippet(fallback);
+                              if (fallback) {
+                                handleSelectSnippet(fallback);
+                              } else {
+                                handleNewFile();
+                              }
                             }
                           }}
                           aria-label={`Delete ${snip.title}`}
@@ -358,26 +372,29 @@ export function BeginnerCompilerStudio({
                   );
                 })}
               </div>
-            </>
-          ) : (
-            <>
+            )}
+          </div>
+
+          {language !== 'java' && language !== 'python' && (
+            <div className="space-y-3 pt-2 border-t border-[rgba(var(--cb-ink-rgb),0.1)]">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--cb-ink-muted-rgb))]">
                   Chapter Starters
                 </p>
-                <h2 className="text-base font-bold text-[rgb(var(--cb-ink-rgb))]">
+                <h3 className="text-sm font-bold text-[rgb(var(--cb-ink-rgb))]">
                   {meta.name} Templates ({trackModules.length})
-                </h2>
+                </h3>
               </div>
 
               <div className="space-y-1.5">
                 {trackModules.map((mod) => {
-                  const active = topicId === mod.id;
+                  const active = topicId === mod.id && activeId.startsWith('draft-');
                   return (
                     <button
                       key={mod.id}
                       type="button"
                       onClick={() => {
+                        setActiveId(`draft-${mod.id}`);
                         setTopicId(mod.id);
                         setFileName(
                           `chapter_${mod.indexLabel}${meta.fileExt}`
@@ -414,7 +431,7 @@ export function BeginnerCompilerStudio({
                   );
                 })}
               </div>
-            </>
+            </div>
           )}
         </ScrollReveal>
 
@@ -474,29 +491,27 @@ export function BeginnerCompilerStudio({
                   )}
                 </button>
 
-                {isNotebookLang && (
-                  <button
-                    type="button"
-                    onClick={handleSave}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                      savedNotice
-                        ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)] text-[rgb(var(--cb-ink-rgb))]'
-                        : 'bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
-                    }`}
-                  >
-                    {savedNotice ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
-                        <span>Saved</span>
-                      </>
-                    ) : (
-                      <>
-                        <Save className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-muted-rgb))]" />
-                        <span>Save</span>
-                      </>
-                    )}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    savedNotice
+                      ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)] text-[rgb(var(--cb-ink-rgb))]'
+                      : 'bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.14)] border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
+                  }`}
+                >
+                  {savedNotice ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-rgb))]" />
+                      <span>Saved</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-muted-rgb))]" />
+                      <span>Save</span>
+                    </>
+                  )}
+                </button>
 
                 {meta.runnableMode !== 'notes-only' && (
                   <button
@@ -544,7 +559,7 @@ export function BeginnerCompilerStudio({
                 {meta.runnableMode !== 'notes-only'
                   ? ' · Ctrl/Cmd + Enter = Run'
                   : ''}
-                {isNotebookLang ? ' · Ctrl/Cmd + S = Save' : ''}
+                {' · Ctrl/Cmd + S = Save'}
               </span>
               <span>
                 {canExecuteInWorker

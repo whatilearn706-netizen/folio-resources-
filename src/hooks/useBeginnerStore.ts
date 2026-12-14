@@ -1,12 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { BeginnerLanguage } from '@/lib/beginnerRunner';
-import { getModulesForLanguage } from '@/data/beginnerCurriculum';
+import {
+  type CourseLanguageId,
+  getCourseModules,
+} from '@/data/beginnerCurriculum';
 
 export interface SavedSnippet {
   id: string;
-  language: BeginnerLanguage;
+  language: CourseLanguageId;
   title: string;
   topicId: string | null;
   code: string;
@@ -15,7 +17,7 @@ export interface SavedSnippet {
 
 export interface PlannerItem {
   id: string;
-  language: BeginnerLanguage;
+  language: CourseLanguageId;
   dayOfWeek: 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
   scheduledTime: string;
   title: string;
@@ -225,6 +227,29 @@ export function useBeginnerStore() {
     });
   }, []);
 
+  const toggleCheckpointComplete = useCallback((checkpointId: string) => {
+    setState((prev) => {
+      const exists = prev.completedCheckpoints.includes(checkpointId);
+      if (exists) {
+        return {
+          ...prev,
+          completedCheckpoints: prev.completedCheckpoints.filter(
+            (id) => id !== checkpointId
+          ),
+        };
+      }
+      const key = todayKey(0);
+      return {
+        ...prev,
+        completedCheckpoints: [...prev.completedCheckpoints, checkpointId],
+        activityByDate: {
+          ...prev.activityByDate,
+          [key]: (prev.activityByDate[key] || 0) + 2,
+        },
+      };
+    });
+  }, []);
+
   const markProblemSolved = useCallback(
     (problemId: string, topicId: string, struggled: boolean) => {
       setState((prev) => {
@@ -338,10 +363,11 @@ export function useBeginnerStore() {
   }, []);
 
   const generateSpacedRecall = useCallback(
-    (language: BeginnerLanguage) => {
-      const modules = getModulesForLanguage(language);
+    (language: CourseLanguageId) => {
+      const modules = getCourseModules(language);
       const candidate =
         modules.find((m) => state.struggledTopics.includes(m.id)) || modules[0];
+      if (!candidate) return;
       const days: PlannerItem['dayOfWeek'][] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const todayDay = days[new Date().getDay()];
       addPlannerItem({
@@ -393,6 +419,7 @@ export function useBeginnerStore() {
     setFocusMode,
     setDailyStudyTime,
     markCheckpointComplete,
+    toggleCheckpointComplete,
     markProblemSolved,
     toggleExternalSolved,
     saveSnippet,

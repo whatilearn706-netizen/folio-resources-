@@ -253,7 +253,7 @@ export function LanguagePickerStage({
             <div
               role="group"
               aria-label="Filter course sections by language"
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-1 sm:pb-0"
+              className="flex items-center flex-wrap gap-1.5 max-w-full"
             >
               <button
                 type="button"

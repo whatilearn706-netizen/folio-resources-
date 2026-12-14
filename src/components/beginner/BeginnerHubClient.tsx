@@ -425,6 +425,7 @@ export function BeginnerHubClient() {
     const targetMod = mods.find((m) => m.id === targetModId) || mods[0];
     setSelectedLanguage(lang);
     setActiveSection(section);
+    setIncomingDraft(null);
     setSelectedModuleId(targetModId);
     setSelectedSubTopicId(targetMod?.subTopics[0]?.id || '');
     setFullViewModuleId(fullViewId);
@@ -590,10 +591,9 @@ export function BeginnerHubClient() {
     ? getCourseTrackMeta(selectedLanguage)
     : null;
 
-  const langSnippetsCount =
-    selectedLanguage === 'java' || selectedLanguage === 'python'
-      ? state.savedSnippets.filter((s) => s.language === selectedLanguage).length
-      : 0;
+  const langSnippetsCount = state.savedSnippets.filter(
+    (s) => s.language === (selectedLanguage || 'python')
+  ).length;
 
   const trackHeroStats = useMemo(() => {
     const mods = companionModules;
@@ -1238,7 +1238,7 @@ export function BeginnerHubClient() {
             ref={mainScrollRef}
             className="relative z-10 flex-1 min-w-0 min-h-0 lg:overflow-y-auto no-scrollbar pt-1 bg-transparent"
           >
-            <div className="w-full lg:pb-24">
+            <div className="w-full lg:pb-28">
               {!isDashboardActive && selectedLanguage && (
                 <nav
                   aria-label="Learning workflow sections"
@@ -1330,6 +1330,7 @@ export function BeginnerHubClient() {
                           completedCheckpoints={state.completedCheckpoints}
                           solvedProblems={state.solvedProblems}
                           onCompleteCheckpoint={store.markCheckpointComplete}
+                          onToggleCheckpoint={store.toggleCheckpointComplete}
                           onOpenVideos={handleOpenVideosForModule}
                           onOpenCompiler={handleOpenCompilerWithStarter}
                           onOpenProblem={handleOpenPracticeProblem}
@@ -1344,6 +1345,7 @@ export function BeginnerHubClient() {
                           onSelectModule={setSelectedModuleId}
                           completedCheckpoints={state.completedCheckpoints}
                           onCompleteCheckpoint={store.markCheckpointComplete}
+                          onToggleCheckpoint={store.toggleCheckpointComplete}
                           onOpenNotes={handleOpenNotesForModule}
                         />
                       ) : activeSection === 'notes' ? (
@@ -1373,18 +1375,14 @@ export function BeginnerHubClient() {
                           onProblemSolved={store.markProblemSolved}
                           onToggleExternalSolved={store.toggleExternalSolved}
                           onCompleteCheckpoint={store.markCheckpointComplete}
+                          onToggleCheckpoint={store.toggleCheckpointComplete}
                           onSelectLanguage={(lang) =>
                             handleSelectLanguage(lang, 'practice')
                           }
                         />
                       ) : (
                         <BeginnerGrowthPlanner
-                          language={
-                            selectedLanguage === 'java' ||
-                            selectedLanguage === 'python'
-                              ? selectedLanguage
-                              : 'python'
-                          }
+                          language={selectedLanguage || 'python'}
                           currentStreak={currentStreak}
                           dailyStudyTime={state.dailyStudyTime}
                           completedCheckpoints={state.completedCheckpoints}

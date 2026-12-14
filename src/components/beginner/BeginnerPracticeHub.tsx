@@ -40,6 +40,7 @@ interface BeginnerPracticeHubProps {
   onProblemSolved: (problemId: string, topicId: string, struggled: boolean) => void;
   onToggleExternalSolved: (externalId: string) => void;
   onCompleteCheckpoint?: (checkpointId: string) => void;
+  onToggleCheckpoint?: (checkpointId: string) => void;
   onSelectLanguage?: (lang: CourseLanguageId) => void;
 }
 
@@ -57,6 +58,7 @@ export function BeginnerPracticeHub({
   onProblemSolved,
   onToggleExternalSolved,
   onCompleteCheckpoint,
+  onToggleCheckpoint,
   onSelectLanguage,
 }: BeginnerPracticeHubProps) {
   const meta = getCourseTrackMeta(language);
@@ -121,6 +123,7 @@ export function BeginnerPracticeHub({
         language={language}
         completedCheckpoints={completedCheckpoints}
         onCompleteCheckpoint={onCompleteCheckpoint}
+        onToggleCheckpoint={onToggleCheckpoint}
         onSelectLanguage={onSelectLanguage}
       />
     );
@@ -682,19 +685,22 @@ function ExtendedTrackPracticeView({
   language,
   completedCheckpoints,
   onCompleteCheckpoint,
+  onToggleCheckpoint,
   onSelectLanguage,
 }: {
   language: CourseLanguageId;
   completedCheckpoints: string[];
   onCompleteCheckpoint?: (checkpointId: string) => void;
+  onToggleCheckpoint?: (checkpointId: string) => void;
   onSelectLanguage?: (lang: CourseLanguageId) => void;
 }) {
   const meta = getCourseTrackMeta(language);
-  const modules = getCourseModules(language);
+  const modules = useMemo(() => getCourseModules(language), [language]);
   const [selectedModId, setSelectedModId] = useState(modules[0]?.id || '');
 
   const activeMod = modules.find((m) => m.id === selectedModId) || modules[0];
   const cp = activeMod?.videoCheckpoints[0];
+  const cpDone = cp ? completedCheckpoints.includes(cp.id) : false;
 
   const [code, setCode] = useState(cp?.microTask.starterCode || '');
   const [running, setRunning] = useState(false);
@@ -703,9 +709,9 @@ function ExtendedTrackPracticeView({
   const [showNudge, setShowNudge] = useState(false);
 
   useEffect(() => {
-    const firstId = modules[0]?.id || '';
-    setSelectedModId(firstId);
-  }, [language, modules]);
+    const mods = getCourseModules(language);
+    setSelectedModId(mods[0]?.id || '');
+  }, [language]);
 
   useEffect(() => {
     setCode(cp?.microTask.starterCode || '');
@@ -738,7 +744,28 @@ function ExtendedTrackPracticeView({
       onCompleteCheckpoint?.(cp.id);
       return;
     }
-    onCompleteCheckpoint?.(cp.id);
+    if (onToggleCheckpoint) {
+      onToggleCheckpoint(cp.id);
+    } else {
+      onCompleteCheckpoint?.(cp.id);
+    }
+  };
+
+  const handleDrillKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const target = e.currentTarget;
+      const start = target.selectionStart;
+      const end = target.selectionEnd;
+      const next = `${code.slice(0, start)}  ${code.slice(end)}`;
+      setCode(next);
+      window.requestAnimationFrame(() => {
+        target.selectionStart = target.selectionEnd = start + 2;
+      });
+    } else if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      handleRun();
+    }
   };
 
   return (
@@ -857,13 +884,17 @@ function ExtendedTrackPracticeView({
               <textarea
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
+                onKeyDown={handleDrillKeyDown}
                 spellCheck={false}
                 rows={7}
                 aria-label="Chapter practice drill editor"
                 className="w-full bg-transparent p-4 font-mono text-xs sm:text-sm text-[rgb(var(--cb-ink-rgb))] leading-6 focus:outline-none resize-y"
               />
 
-              <div className="px-4 py-2.5 bg-[#101512] border-t border-[rgb(var(--cb-elevated-rgb))] flex justify-end">
+              <div className="px-4 py-2.5 bg-[#101512] border-t border-[rgb(var(--cb-elevated-rgb))] flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
+                  Ctrl/Cmd + Enter
+                </span>
                 <button
                   type="button"
                   onClick={handleRun}
@@ -878,6 +909,8 @@ function ExtendedTrackPracticeView({
                       ? 'Run Check'
                       : meta.runnableMode === 'html-css'
                       ? 'Render Preview'
+                      : cpDone
+                      ? 'Completed (Click to Undo)'
                       : 'Mark Exercise Complete'}
                   </span>
                 </button>
@@ -906,11 +939,33 @@ function ExtendedTrackPracticeView({
                     {jsResult.error.plainEnglish}
                   </p>
                 ) : (
-                  <pre className="font-mono text-xs text-[rgb(var(--cb-ink-rgb))] whitespace-pre-wrap">
-                    {jsResult.logs.join('\n') || '(no output)'}
-                  </pre>
+                  <>
+                    <pre className="font-mono text-xs text-[rgb(var(--cb-ink-rgb))] whitespace-pre-wrap">
+                      {jsResult.logs.join('\n') || '(no output)'}
+                    </pre>
+                    {jsResult.logs.join('\n').trim() ===
+                    cp.microTask.expectedOutput.trim() ? (
+                      <p className="text-xs font-medium text-[rgb(var(--cb-ink-rgb))] flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Matched! Exercise completed.</span>
+                      </p>
+                    ) : (
+                      <p className="text-xs text-amber-300">
+                        Expected {cp.microTask.expectedOutput}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
+            )}
+
+            {meta.runnableMode === 'notes-only' && cpDone && (
+              <p className="rounded-xl bg-[rgba(var(--cb-accent-rgb),0.15)] border border-[rgba(var(--cb-accent-rgb),0.35)] px-3.5 py-2.5 text-xs font-medium text-[rgb(var(--cb-ink-rgb))] flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>
+                  Chapter {activeMod.indexLabel} exercise marked complete.
+                </span>
+              </p>
             )}
           </div>
         )}

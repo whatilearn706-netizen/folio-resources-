@@ -34,6 +34,7 @@ interface BeginnerVideosViewProps {
   onSelectModule: (moduleId: string) => void;
   completedCheckpoints: string[];
   onCompleteCheckpoint: (checkpointId: string) => void;
+  onToggleCheckpoint?: (checkpointId: string) => void;
   onOpenNotes: (moduleId: string) => void;
 }
 
@@ -44,6 +45,7 @@ export function BeginnerVideosView({
   onSelectModule,
   completedCheckpoints,
   onCompleteCheckpoint,
+  onToggleCheckpoint,
   onOpenNotes,
 }: BeginnerVideosViewProps) {
   const meta = getCourseTrackMeta(language);
@@ -434,6 +436,13 @@ export function BeginnerVideosView({
                         />
                       )}
 
+                      {meta.runnableMode === 'notes-only' && cpDone && (
+                        <p className="text-xs font-medium text-[rgb(var(--cb-ink-rgb))] flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Verified! Clip completed.</span>
+                        </p>
+                      )}
+
                       {canRunCode && result && (
                         <div className="space-y-1.5">
                           {result.error ? (
@@ -473,7 +482,11 @@ export function BeginnerVideosView({
                 <div className="flex items-center justify-between gap-2 pt-3 border-t border-[rgb(var(--cb-elevated-rgb))]">
                   <button
                     type="button"
-                    onClick={() => onCompleteCheckpoint(checkpoint.id)}
+                    onClick={() =>
+                      (onToggleCheckpoint || onCompleteCheckpoint)(
+                        checkpoint.id
+                      )
+                    }
                     className="text-xs font-semibold text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
                   >
                     {cpDone ? 'Completed' : 'Mark Clip Watched'}

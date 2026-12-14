@@ -49,6 +49,7 @@ interface BeginnerChaptersSequenceProps {
   completedCheckpoints: string[];
   solvedProblems: string[];
   onCompleteCheckpoint: (checkpointId: string) => void;
+  onToggleCheckpoint?: (checkpointId: string) => void;
   onOpenVideos: (moduleId: string) => void;
   onOpenCompiler: (code: string, title: string, topicId: string) => void;
   onOpenProblem: (problemId: string) => void;
@@ -68,6 +69,7 @@ export function BeginnerChaptersSequence({
   completedCheckpoints,
   solvedProblems,
   onCompleteCheckpoint,
+  onToggleCheckpoint,
   onOpenVideos,
   onOpenCompiler,
   onOpenProblem,
@@ -139,6 +141,7 @@ export function BeginnerChaptersSequence({
         completedCheckpoints={completedCheckpoints}
         solvedProblems={solvedProblems}
         onCompleteCheckpoint={onCompleteCheckpoint}
+        onToggleCheckpoint={onToggleCheckpoint}
         onOpenCompiler={onOpenCompiler}
         onOpenProblem={onOpenProblem}
       />
@@ -604,7 +607,11 @@ export function BeginnerChaptersSequence({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onCompleteCheckpoint(checkpoint.id)}
+                        onClick={() =>
+                          (onToggleCheckpoint || onCompleteCheckpoint)(
+                            checkpoint.id
+                          )
+                        }
                         className="font-semibold text-[11px] text-[rgb(var(--cb-accent-bright-rgb))] hover:underline cursor-pointer"
                       >
                         {cpDone ? 'Watched' : 'Mark Watched'}
@@ -808,6 +815,7 @@ interface FullChapterWorkspaceProps {
   completedCheckpoints: string[];
   solvedProblems: string[];
   onCompleteCheckpoint: (checkpointId: string) => void;
+  onToggleCheckpoint?: (checkpointId: string) => void;
   onOpenCompiler: (code: string, title: string, topicId: string) => void;
   onOpenProblem: (problemId: string) => void;
 }
@@ -822,6 +830,7 @@ function FullChapterWorkspace({
   completedCheckpoints,
   solvedProblems,
   onCompleteCheckpoint,
+  onToggleCheckpoint,
   onOpenCompiler,
   onOpenProblem,
 }: FullChapterWorkspaceProps) {
@@ -949,7 +958,9 @@ function FullChapterWorkspace({
             {checkpoint && (
               <button
                 type="button"
-                onClick={() => onCompleteCheckpoint(checkpoint.id)}
+                onClick={() =>
+                  (onToggleCheckpoint || onCompleteCheckpoint)(checkpoint.id)
+                }
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                   cpDone
                     ? 'bg-[rgba(var(--cb-accent-rgb),0.2)] border-[rgba(var(--cb-accent-rgb),0.55)] text-[rgb(var(--cb-ink-rgb))]'

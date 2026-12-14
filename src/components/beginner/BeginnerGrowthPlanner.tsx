@@ -25,15 +25,15 @@ import {
 import { TechLogo } from '@/components/TechLogos';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import {
-  ACTIVE_BEGINNER_LANGUAGES,
+  type CourseLanguageId,
   getAllProblemsForLanguage,
-  getModulesForLanguage,
+  getCourseModules,
+  getCourseTrackMeta,
 } from '@/data/beginnerCurriculum';
 import type { PlannerItem } from '@/hooks/useBeginnerStore';
-import type { BeginnerLanguage } from '@/lib/beginnerRunner';
 
 interface BeginnerGrowthPlannerProps {
-  language: BeginnerLanguage;
+  language: CourseLanguageId;
   currentStreak: number;
   dailyStudyTime: string;
   completedCheckpoints: string[];
@@ -49,7 +49,7 @@ interface BeginnerGrowthPlannerProps {
   ) => void;
   onTogglePlannerItem: (id: string) => void;
   onDeletePlannerItem: (id: string) => void;
-  onGenerateSpacedRecall: (lang: BeginnerLanguage) => void;
+  onGenerateSpacedRecall: (lang: CourseLanguageId) => void;
   onOpenTopic: (topicId: string) => void;
 }
 
@@ -130,11 +130,12 @@ export function BeginnerGrowthPlanner({
   onGenerateSpacedRecall,
   onOpenTopic,
 }: BeginnerGrowthPlannerProps) {
-  const meta =
-    ACTIVE_BEGINNER_LANGUAGES.find((l) => l.id === language) ||
-    ACTIVE_BEGINNER_LANGUAGES[0];
-  const modules = getModulesForLanguage(language);
-  const langProblems = getAllProblemsForLanguage(language);
+  const meta = getCourseTrackMeta(language);
+  const modules = getCourseModules(language);
+  const langProblems =
+    language === 'java' || language === 'python'
+      ? getAllProblemsForLanguage(language)
+      : [];
 
   const totalCheckpoints = modules.reduce(
     (sum, m) => sum + m.videoCheckpoints.length,
