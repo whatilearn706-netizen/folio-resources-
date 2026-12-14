@@ -159,6 +159,7 @@ export function BeginnerHubClient() {
   const [languagesExpanded, setLanguagesExpanded] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
+  const [bottomDockOpen, setBottomDockOpen] = useState(true);
   const [mobileCompanionOpen, setMobileCompanionOpen] = useState(false);
   const [reviewedSubTopics, setReviewedSubTopics] = useState<string[]>([]);
   const [hoveredRailTooltip, setHoveredRailTooltip] = useState<{
@@ -1467,20 +1468,26 @@ export function BeginnerHubClient() {
               </div>
             </div>
           </div>
-          {/* Subtle bottom atmospheric fade behind the floating glass dock */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none hidden lg:block absolute inset-x-0 bottom-0 h-20 z-20"
-            style={{
-              background:
-                'linear-gradient(to top, rgba(var(--cb-surface-rgb), 0.9) 0%, rgba(var(--cb-surface-rgb), 0.35) 55%, rgba(var(--cb-surface-rgb), 0) 100%)',
-            }}
-          />
+          {/* Subtle bottom fade behind dock when open */}
+          {bottomDockOpen && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden lg:block fixed inset-x-0 bottom-0 h-20 z-20"
+              style={{
+                background:
+                  'linear-gradient(to top, rgba(var(--cb-surface-rgb), 0.85) 0%, rgba(var(--cb-surface-rgb), 0.3) 55%, rgba(var(--cb-surface-rgb), 0) 100%)',
+              }}
+            />
+          )}
 
           {/* FLOATING BOTTOM ARCHITECTURAL LANGUAGE DOCK (Desktop lg+) */}
           <nav
             aria-label="All tracks and programming languages"
-            className="hidden lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-40 items-center gap-1 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.12)] px-2.5 py-2 shadow-[0_14px_34px_rgba(0,0,0,0.55)] select-none"
+            className={`hidden lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-40 items-center gap-1 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.12)] px-2.5 py-2 shadow-[0_14px_34px_rgba(0,0,0,0.55)] select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              bottomDockOpen
+                ? 'opacity-100 translate-y-0 pointer-events-auto'
+                : 'opacity-0 translate-y-8 pointer-events-none'
+            }`}
           >
             {/* All Tracks */}
             <button
@@ -1595,7 +1602,37 @@ export function BeginnerHubClient() {
                 />
               )}
             </button>
+
+            <div className="w-px h-6 bg-[rgba(var(--cb-ink-rgb),0.1)] mx-1 shrink-0" />
+
+            {/* Circular Chevron Button to Collapse Bottom Language Dock */}
+            <button
+              type="button"
+              onClick={() => {
+                hideRailTooltip();
+                setBottomDockOpen(false);
+              }}
+              onMouseEnter={(e) => showRailTooltip(e, 'Hide Language Bar')}
+              onMouseLeave={hideRailTooltip}
+              aria-label="Hide language bar"
+              className="w-8 h-8 rounded-full bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.14)] border border-[rgba(var(--cb-ink-rgb),0.1)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-all cursor-pointer shrink-0"
+            >
+              <ChevronDown className="w-4 h-4" />
+            </button>
           </nav>
+
+          {/* Compact Circular Expand Chevron when Bottom Language Dock is Collapsed */}
+          {!bottomDockOpen && (
+            <button
+              type="button"
+              onClick={() => setBottomDockOpen(true)}
+              title="Show language bar"
+              aria-label="Show language bar"
+              className="hidden lg:flex fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-10 h-10 rounded-full bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgba(var(--cb-ink-rgb),0.14)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] items-center justify-center shadow-[0_10px_28px_rgba(0,0,0,0.55)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+            >
+              <ChevronDown className="w-4 h-4 rotate-180" />
+            </button>
+          )}
         </section>
 
         {/* MOBILE / TABLET SLIDE-OVER LEFT NAVIGATION DRAWER (< lg) */}
