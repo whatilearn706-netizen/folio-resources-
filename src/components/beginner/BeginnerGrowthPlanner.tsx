@@ -447,32 +447,14 @@ export function BeginnerGrowthPlanner({
     <div className="w-full pb-10">
       {/* ABCDE-INSPIRED 2-COLUMN PORTFOLIO DASHBOARD ARCHITECTURE */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* LEFT STICKY LEARNER PROFILE & TELEMETRY SIDEBAR (Alex Wayne Framer Aesthetic) */}
+        {/* LEFT STICKY LEARNER PROFILE & TELEMETRY SIDEBAR */}
         <aside
           aria-label="Learner profile and studio telemetry"
-          className="xl:col-span-4 xl:sticky xl:top-4 rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] p-6 space-y-6 relative overflow-hidden"
+          className="xl:col-span-4 xl:sticky xl:top-4 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.09)] p-6 space-y-6 relative overflow-hidden"
         >
-          {/* Ambient Top Spotlight */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full blur-3xl opacity-55"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(var(--cb-orb1-rgb), 0.34) 0%, rgba(var(--cb-orb2-rgb), 0.14) 52%, transparent 76%)',
-            }}
-          />
-
           {/* Track Emblem Centerpiece Portrait Box */}
           <div className="relative z-10 flex flex-col items-center text-center space-y-3.5 pt-1">
-            <div className="relative w-32 h-32 rounded-2xl bg-[rgba(var(--cb-canvas-rgb),0.85)] flex items-center justify-center overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-65"
-                style={{
-                  background:
-                    'radial-gradient(circle at 50% 35%, rgba(var(--cb-orb1-rgb), 0.28) 0%, transparent 72%)',
-                }}
-              />
+            <div className="relative w-32 h-32 rounded-2xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgba(var(--cb-ink-rgb),0.1)] flex items-center justify-center overflow-hidden">
               <TechLogo
                 id={meta.logo}
                 animated
@@ -657,16 +639,8 @@ export function BeginnerGrowthPlanner({
           {/* OVERVIEW HERO + 4-COLUMN TELEMETRY BENTO (shown on Overview or Activity) */}
           {(dashTab === 'overview' || dashTab === 'activity') && (
             <>
-              {/* Hero Summary Card with Short Signature Underline Accent + Ambient Radial Wash */}
-              <section className="rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] p-6 space-y-4 relative overflow-hidden">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-24 left-1/2 -translate-x-1/2 w-[520px] h-56 rounded-full blur-3xl opacity-45"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(var(--cb-orb1-rgb), 0.35) 0%, rgba(var(--cb-orb2-rgb), 0.16) 48%, transparent 76%)',
-                  }}
-                />
+              {/* Hero Summary Card with Short Signature Underline Accent */}
+              <section className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.09)] p-6 space-y-4 relative overflow-hidden">
                 <div className="relative z-10 space-y-2">
                   <span className="block w-9 h-[3px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]" />
                   <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))]">

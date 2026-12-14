@@ -115,24 +115,19 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
 
           {/* Large Borderless Emblem (left slot) + Full-Width Narrative */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-11">
-            <div className="group relative w-40 h-40 sm:w-48 sm:h-48 lg:w-56 lg:h-56 shrink-0 flex items-center justify-center">
-              {/* Breathing Dual-Harmonic Silk Halo */}
+            <div className="group relative w-40 h-40 sm:w-48 sm:h-48 lg:w-52 lg:h-52 shrink-0 flex items-center justify-center">
+              {/* Crisp Matte Specimen Plinth (no blurry glow blobs) */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-1 rounded-full blur-2xl animate-ambient-breathe transition-opacity duration-700 ${
+                className={`pointer-events-none absolute inset-3 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.09)] transition-opacity duration-500 ${
                   textVisible ? 'opacity-100' : 'opacity-0'
                 }`}
-                style={{
-                  background: `radial-gradient(circle at 42% 42%, ${ambientColor} 0%, rgba(${atmosphere.orb2Rgb}, 0.16) 46%, rgba(${atmosphere.surfaceRgb}, 0) 74%)`,
-                }}
               />
 
               {/* Settled Left Emblem Slot */}
               <div
                 ref={logoSlotRef}
-                className={`relative z-10 w-[76%] h-[76%] transition-all duration-300 group-hover:scale-[1.05] ${
-                  meta.id === 'java' ? '' : 'animate-hero-float'
-                } ${
+                className={`relative z-10 w-[64%] h-[64%] transition-all duration-300 group-hover:scale-[1.04] ${
                   meta.id === 'java' && !logoArrived
                     ? 'opacity-0'
                     : 'opacity-100'
@@ -140,8 +135,8 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
               >
                 <TechLogo
                   id={meta.logo}
-                  animated
-                  className="w-full h-full drop-shadow-[0_18px_38px_rgba(0,0,0,0.68)]"
+                  animated={false}
+                  className="w-full h-full"
                 />
               </div>
             </div>

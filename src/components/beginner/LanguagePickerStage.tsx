@@ -137,13 +137,8 @@ export function LanguagePickerStage({
 
           <section
             aria-label="Learning roadmap"
-            style={{
-              ...getTrackCssVars(roadmapAtmosphere),
-              background:
-                'radial-gradient(ellipse 72% 110% at 12% 0%, rgba(var(--cb-orb1-rgb), 0.2) 0%, rgba(var(--cb-orb2-rgb), 0.09) 46%, rgba(var(--cb-card-rgb), 0.94) 88%)',
-              borderColor: 'rgba(var(--cb-accent-rgb), 0.22)',
-            }}
-            className="rounded-2xl border p-5 sm:p-6 space-y-5 transition-all duration-500"
+            style={getTrackCssVars(roadmapAtmosphere)}
+            className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.1)] p-5 sm:p-6 space-y-5 transition-colors duration-300"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-baseline gap-2.5">
@@ -310,30 +305,13 @@ export function LanguagePickerStage({
                 <section
                   key={track.id}
                   aria-label={`${track.name} Foundation section`}
-                  className="rounded-2xl overflow-hidden transition-colors duration-300"
-                  style={{
-                    ...getTrackCssVars(trackAtmo),
-                    backgroundColor: `rgba(${trackAtmo.surfaceRgb}, 0.92)`,
-                    border: `1px solid rgba(${trackAtmo.accentRgb}, 0.2)`,
-                  }}
+                  className="rounded-2xl overflow-hidden transition-colors duration-200 bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.1)]"
+                  style={getTrackCssVars(trackAtmo)}
                 >
-                  {/* Language Header Strip with Signature Track Color Blend */}
-                  <div
-                    className="relative px-5 py-5 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 overflow-hidden"
-                    style={{
-                      background: `radial-gradient(ellipse 68% 150% at 8% 0%, rgba(${trackAtmo.orb1Rgb}, 0.26) 0%, rgba(${trackAtmo.orb2Rgb}, 0.12) 48%, rgba(${trackAtmo.cardRgb}, 0.86) 100%)`,
-                      borderBottom: `1px solid rgba(${trackAtmo.accentRgb}, 0.16)`,
-                    }}
-                  >
+                  {/* Crisp Flat Architectural Language Header Strip */}
+                  <div className="relative px-5 py-5 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[rgb(var(--cb-card-rgb))] border-b border-[rgba(var(--cb-ink-rgb),0.09)]">
                     <div className="flex items-start gap-4 min-w-0">
-                      <div
-                        className="w-12 h-12 shrink-0 mt-0.5 rounded-xl p-2.5 flex items-center justify-center"
-                        style={{
-                          backgroundColor: `rgba(${trackAtmo.elevatedRgb}, 0.85)`,
-                          border: `1px solid rgba(${trackAtmo.accentRgb}, 0.26)`,
-                          boxShadow: `0 6px 20px rgba(${trackAtmo.orb1Rgb}, 0.18)`,
-                        }}
-                      >
+                      <div className="w-12 h-12 shrink-0 mt-0.5 rounded-xl p-2.5 flex items-center justify-center bg-[rgb(var(--cb-canvas-rgb))] border border-[rgba(var(--cb-ink-rgb),0.1)]">
                         <TechLogo id={track.logo} className="w-full h-full" />
                       </div>
                       <div className="min-w-0 space-y-1">

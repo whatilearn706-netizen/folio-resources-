@@ -1008,75 +1008,19 @@ export function BeginnerHubClient() {
               }}
             />
 
-            {/* Floating Tinted Dot-Matrix Constellation */}
+            {/* Precision Architectural Drafting Grid (zero blurry AI blobs) */}
             <div
-              className="absolute -inset-6 opacity-30 animate-workspace-grid"
+              className="absolute inset-x-0 top-0 h-[520px] opacity-40"
               style={{
                 backgroundImage:
-                  'radial-gradient(rgba(var(--cb-ink-rgb), 0.18) 1px, transparent 1px)',
-                backgroundSize: '28px 28px',
+                  'linear-gradient(to right, rgba(var(--cb-ink-rgb), 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--cb-ink-rgb), 0.03) 1px, transparent 1px)',
+                backgroundSize: '48px 48px',
                 maskImage:
-                  'radial-gradient(ellipse 90% 90% at 55% 42%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.25) 70%, rgba(0,0,0,0) 100%)',
+                  'linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0) 100%)',
                 WebkitMaskImage:
-                  'radial-gradient(ellipse 90% 90% at 55% 42%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.25) 70%, rgba(0,0,0,0) 100%)',
+                  'linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0) 100%)',
               }}
             />
-
-            {/* Primary Signature Color Orb (Top-Left behind Foundation Emblem) */}
-            <div
-              className="absolute -top-32 -left-20 w-[720px] h-[520px] rounded-full blur-3xl animate-ambient-breathe transition-all duration-700 ease-out"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(var(--cb-orb1-rgb), 0.28) 0%, rgba(var(--cb-orb1-rgb), 0.12) 42%, rgba(var(--cb-surface-rgb), 0) 74%)',
-              }}
-            />
-
-            {/* Complementary Undertone Counter-Orb (Top-Right Silk Depth) */}
-            <div
-              className="absolute -top-24 -right-16 w-[520px] h-[420px] rounded-full blur-3xl animate-ambient-breathe transition-all duration-700 ease-out"
-              style={{
-                animationDelay: '-2.6s',
-                background:
-                  'radial-gradient(circle, rgba(var(--cb-orb2-rgb), 0.18) 0%, rgba(var(--cb-orb1-rgb), 0.06) 46%, rgba(var(--cb-surface-rgb), 0) 74%)',
-              }}
-            />
-
-            {/* Lower-Right Ambient Drift Counter-Glow */}
-            <div
-              className="absolute -bottom-24 -right-12 w-[560px] h-[420px] rounded-full blur-3xl animate-ambient-breathe transition-all duration-700 ease-out"
-              style={{
-                animationDelay: '-4.2s',
-                background:
-                  'radial-gradient(circle, rgba(var(--cb-orb2-rgb), 0.16) 0%, rgba(var(--cb-orb1-rgb), 0.08) 46%, rgba(var(--cb-surface-rgb), 0) 74%)',
-              }}
-            />
-
-            {/* Floating Luminous Theme Motes Top-to-Bottom */}
-            {[
-              { left: '12%', top: '24%', size: 'w-1.5 h-1.5', delay: '0s', dur: '8.5s' },
-              { left: '34%', top: '16%', size: 'w-1 h-1', delay: '-2.1s', dur: '10s' },
-              { left: '68%', top: '28%', size: 'w-1.5 h-1.5', delay: '-4.4s', dur: '9.2s' },
-              { left: '84%', top: '46%', size: 'w-1 h-1', delay: '-1.5s', dur: '11s' },
-              { left: '22%', top: '62%', size: 'w-1 h-1', delay: '-5.8s', dur: '9.8s' },
-              { left: '54%', top: '74%', size: 'w-1.5 h-1.5', delay: '-3.2s', dur: '8.8s' },
-              { left: '78%', top: '86%', size: 'w-1 h-1', delay: '-6.5s', dur: '10.5s' },
-              { left: '42%', top: '90%', size: 'w-1.5 h-1.5', delay: '-0.9s', dur: '9.5s' },
-            ].map((mote, i) => (
-              <span
-                key={i}
-                className={`absolute rounded-full animate-workspace-particle ${
-                  i % 2 === 0
-                    ? 'bg-[rgba(var(--cb-ink-rgb),0.45)] shadow-[0_0_10px_rgba(var(--cb-ink-rgb),0.4)]'
-                    : 'bg-[rgba(var(--cb-accent-bright-rgb),0.6)] shadow-[0_0_10px_rgba(var(--cb-orb1-rgb),0.45)]'
-                } ${mote.size}`}
-                style={{
-                  left: mote.left,
-                  top: mote.top,
-                  animationDelay: mote.delay,
-                  animationDuration: mote.dur,
-                }}
-              />
-            ))}
           </div>
 
           {/* Top Bar: Logo + Back (Left) | Pill Workflow Tabs (Center) | Dashboard + Search + Auth (Right) */}
@@ -1113,7 +1057,7 @@ export function BeginnerHubClient() {
                 <nav
                   ref={pillNavRef}
                   aria-label="Learning workflow sections"
-                  className="relative inline-flex items-center gap-1 rounded-full bg-[rgba(var(--cb-card-rgb),0.55)] p-1 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.45)]"
+                  className="relative inline-flex items-center gap-1 rounded-full bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.1)] p-1"
                 >
                   {pillIndicator && (
                     <span
@@ -1122,7 +1066,7 @@ export function BeginnerHubClient() {
                         transform: `translate3d(${pillIndicator.left}px, 0, 0)`,
                         width: `${pillIndicator.width}px`,
                       }}
-                      className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] bg-gradient-to-b from-[rgba(var(--cb-accent-bright-rgb),0.25)] via-[rgba(var(--cb-accent-rgb),0.2)] to-[rgba(var(--cb-elevated-rgb),0.85)] shadow-[0_4px_18px_rgba(14,11,4,0.45)]"
+                      className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] bg-[rgb(var(--cb-elevated-rgb))] border border-[rgba(var(--cb-ink-rgb),0.14)]"
                     />
                   )}
                   {SEQUENTIAL_STEPS.map((step) => {
@@ -1145,7 +1089,7 @@ export function BeginnerHubClient() {
                         <Icon
                           className={`w-3.5 h-3.5 transition-transform duration-200 ${
                             active
-                              ? 'text-[rgb(var(--cb-ink-rgb))] scale-110'
+                              ? 'text-[rgb(var(--cb-accent-bright-rgb))] scale-110'
                               : 'text-[rgb(var(--cb-ink-muted-rgb))]'
                           }`}
                         />
@@ -1533,10 +1477,10 @@ export function BeginnerHubClient() {
             }}
           />
 
-          {/* FLOATING BOTTOM GLASS LANGUAGE DOCK (Desktop lg+) */}
+          {/* FLOATING BOTTOM ARCHITECTURAL LANGUAGE DOCK (Desktop lg+) */}
           <nav
             aria-label="All tracks and programming languages"
-            className="hidden lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-40 items-center gap-1 rounded-2xl bg-[rgba(var(--cb-card-rgb),0.8)] backdrop-blur-2xl border border-[rgba(var(--cb-ink-rgb),0.12)] px-2.5 py-2 shadow-[0_22px_54px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(239,217,202,0.12)] select-none"
+            className="hidden lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-40 items-center gap-1 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.12)] px-2.5 py-2 shadow-[0_14px_34px_rgba(0,0,0,0.55)] select-none"
           >
             {/* All Tracks */}
             <button
@@ -1560,22 +1504,22 @@ export function BeginnerHubClient() {
               onBlur={hideRailTooltip}
               aria-label="All Tracks"
               aria-current={!selectedLanguage ? 'page' : undefined}
-              className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-110 active:scale-95 cursor-pointer shrink-0 ${
+              className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:scale-105 active:scale-95 cursor-pointer shrink-0 ${
                 !selectedLanguage
-                  ? 'bg-[rgba(var(--cb-orb1-rgb),0.22)] text-[rgb(var(--cb-ink-rgb))]'
-                  : 'bg-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.08)]'
+                  ? 'bg-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
+                  : 'bg-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.06)]'
               }`}
             >
               <LayoutGrid className="w-[19px] h-[19px] text-current" />
               {!selectedLanguage && (
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-[rgb(var(--cb-accent-bright-rgb))] shadow-[0_0_8px_rgba(var(--cb-orb1-rgb),0.95)]"
+                  className="absolute bottom-0.5 w-4 h-[2px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]"
                 />
               )}
             </button>
 
-            <div className="w-px h-6 bg-[rgba(var(--cb-ink-rgb),0.12)] mx-1 shrink-0" />
+            <div className="w-px h-6 bg-[rgba(var(--cb-ink-rgb),0.1)] mx-1 shrink-0" />
 
             {/* Programming Language Tracks */}
             {COURSE_TRACKS.map((item) => {
@@ -1604,24 +1548,24 @@ export function BeginnerHubClient() {
                   onBlur={hideRailTooltip}
                   aria-label={item.name}
                   aria-current={isSelected ? 'page' : undefined}
-                  className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-110 active:scale-95 cursor-pointer shrink-0 ${
+                  className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:scale-105 active:scale-95 cursor-pointer shrink-0 ${
                     isSelected
-                      ? 'bg-[rgba(var(--cb-orb1-rgb),0.22)]'
-                      : 'bg-transparent opacity-85 hover:opacity-100 hover:bg-[rgba(var(--cb-ink-rgb),0.08)]'
+                      ? 'bg-[rgb(var(--cb-elevated-rgb))]'
+                      : 'bg-transparent opacity-85 hover:opacity-100 hover:bg-[rgba(var(--cb-ink-rgb),0.06)]'
                   }`}
                 >
                   <TechLogo id={item.logo} className="w-[22px] h-[22px]" />
                   {isSelected && (
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-[rgb(var(--cb-accent-bright-rgb))] shadow-[0_0_8px_rgba(var(--cb-orb1-rgb),0.95)]"
+                      className="absolute bottom-0.5 w-4 h-[2px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]"
                     />
                   )}
                 </button>
               );
             })}
 
-            <div className="w-px h-6 bg-[rgba(var(--cb-ink-rgb),0.12)] mx-1 shrink-0" />
+            <div className="w-px h-6 bg-[rgba(var(--cb-ink-rgb),0.1)] mx-1 shrink-0" />
 
             {/* Growth & Planner Shortcut */}
             <button
@@ -1637,17 +1581,17 @@ export function BeginnerHubClient() {
               onBlur={hideRailTooltip}
               aria-label="Growth and Planner"
               aria-current={isDashboardActive ? 'page' : undefined}
-              className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-110 active:scale-95 cursor-pointer shrink-0 ${
+              className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:scale-105 active:scale-95 cursor-pointer shrink-0 ${
                 isDashboardActive
-                  ? 'bg-[rgba(var(--cb-orb1-rgb),0.22)] text-[rgb(var(--cb-ink-rgb))]'
-                  : 'bg-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.08)]'
+                  ? 'bg-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
+                  : 'bg-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.06)]'
               }`}
             >
               <CalendarClock className="w-[19px] h-[19px]" />
               {isDashboardActive && (
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-[rgb(var(--cb-accent-bright-rgb))] shadow-[0_0_8px_rgba(var(--cb-orb1-rgb),0.95)]"
+                  className="absolute bottom-0.5 w-4 h-[2px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]"
                 />
               )}
             </button>

@@ -533,23 +533,19 @@ export function BeginnerChaptersSequence({
 
               {checkpoint && (
                 <>
-                  {/* Iridescent Track-Aurora Video Card */}
+                  {/* Precision Technical Video Viewport Card */}
                   <button
                     type="button"
                     onClick={() => onOpenVideos(activeModule.id)}
-                    className="group/vid relative w-full aspect-[16/10] overflow-hidden text-left p-4 flex flex-col justify-between transition-transform duration-300 cursor-pointer"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 24% 24%, rgba(var(--cb-orb1-rgb), 0.42) 0%, rgba(var(--cb-orb2-rgb), 0.28) 46%, rgba(var(--cb-canvas-rgb), 0.94) 92%)',
-                    }}
+                    className="group/vid relative w-full aspect-[16/10] overflow-hidden text-left p-4 flex flex-col justify-between bg-[rgb(var(--cb-canvas-rgb))] border border-[rgba(var(--cb-ink-rgb),0.1)] hover:border-[rgba(var(--cb-accent-bright-rgb),0.4)] transition-colors duration-200 cursor-pointer"
                   >
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 opacity-25"
+                      className="pointer-events-none absolute inset-0 opacity-35"
                       style={{
                         backgroundImage:
-                          'radial-gradient(rgba(var(--cb-ink-rgb), 0.22) 1px, transparent 1px)',
-                        backgroundSize: '18px 18px',
+                          'linear-gradient(to right, rgba(var(--cb-ink-rgb), 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--cb-ink-rgb), 0.04) 1px, transparent 1px)',
+                        backgroundSize: '20px 20px',
                       }}
                     />
 
@@ -635,17 +631,8 @@ export function BeginnerChaptersSequence({
                 </button>
               </div>
 
-              {/* Luminous Concentric Dual-Ring Nebula Visual */}
+              {/* Crisp Concentric Dual-Ring Precision Instrument */}
               <div className="relative mx-auto w-44 h-44 flex items-center justify-center my-1">
-                {/* Ambient bottom nebula crescent glow inside outer sphere */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-3 rounded-full opacity-80"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 50% 82%, rgba(var(--cb-orb1-rgb), 0.45) 0%, rgba(var(--cb-orb2-rgb), 0.24) 42%, rgba(var(--cb-canvas-rgb), 0) 72%)',
-                  }}
-                />
 
                 <svg
                   className="w-44 h-44 relative z-10"
