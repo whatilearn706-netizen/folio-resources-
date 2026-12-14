@@ -164,6 +164,7 @@ export function BeginnerHubClient() {
   const [hoveredRailTooltip, setHoveredRailTooltip] = useState<{
     label: string;
     meta?: string;
+    left: number;
     top: number;
   } | null>(null);
 
@@ -185,7 +186,8 @@ export function BeginnerHubClient() {
     setHoveredRailTooltip({
       label,
       meta,
-      top: rect.top + rect.height / 2,
+      left: rect.left + rect.width / 2,
+      top: rect.top - 12,
     });
   };
 
@@ -967,136 +969,15 @@ export function BeginnerHubClient() {
           </div>
         </header>
 
-        {/* COLUMN 1: SLIM VERTICAL RAVEN ICON RAIL (Desktop lg+) */}
-        <aside
-          aria-label="CodexBase Learning Studio Navigation"
-          className="hidden lg:flex lg:w-[72px] shrink-0 bg-[rgb(var(--cb-surface-rgb))] lg:border-r lg:border-[rgba(var(--cb-ink-rgb),0.1)] h-full flex-col items-center justify-between py-3 px-2 select-none z-30 overflow-hidden"
-        >
-          {/* Top Brand Mark */}
-          <div className="shrink-0 flex flex-col items-center gap-2 w-full">
-            <Link
-              href="/"
-              aria-label="CodexBase Homepage"
-              onMouseEnter={(e) => showRailTooltip(e, 'CodexBase', 'Home')}
-              onMouseLeave={hideRailTooltip}
-              onFocus={(e) => showRailTooltip(e, 'CodexBase', 'Home')}
-              onBlur={hideRailTooltip}
-              className="flex items-center justify-center transition-transform duration-200 hover:scale-105"
-            >
-              <BrandMark className="w-11 h-11" />
-            </Link>
-          </div>
-
-          {/* Center Vertical Stack: All + Every Programming Language */}
-          <nav
-            aria-label="All tracks and programming languages"
-            onScroll={hideRailTooltip}
-            className="flex-1 min-h-0 w-full overflow-y-auto no-scrollbar py-2.5 flex flex-col items-center gap-1.5"
-          >
-            {/* All (Overview) */}
-            <button
-              type="button"
-              onClick={handleBackToOverview}
-              onMouseEnter={(e) =>
-                showRailTooltip(
-                  e,
-                  'All Tracks',
-                  `${overallStrength.done}/${overallStrength.total}`
-                )
-              }
-              onMouseLeave={hideRailTooltip}
-              onFocus={(e) =>
-                showRailTooltip(
-                  e,
-                  'All Tracks',
-                  `${overallStrength.done}/${overallStrength.total}`
-                )
-              }
-              onBlur={hideRailTooltip}
-              aria-label="All Tracks"
-              aria-current={!selectedLanguage ? 'page' : undefined}
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-all duration-150 cursor-pointer shrink-0 ${
-                !selectedLanguage
-                  ? 'bg-[rgb(var(--cb-elevated-rgb))] border-[rgba(var(--cb-ink-rgb),0.55)] text-[rgb(var(--cb-ink-rgb))] shadow-[inset_0_1px_0_rgba(239,217,202,0.14),0_8px_22px_rgba(0,0,0,0.65)]'
-                  : 'bg-transparent border-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-card-rgb))] hover:border-[rgba(var(--cb-accent-rgb),0.25)]'
-              }`}
-            >
-              <LayoutGrid className="w-5 h-5 text-current" />
-            </button>
-
-            <div className="w-5 h-px bg-[rgba(var(--cb-accent-rgb),0.2)] my-1 shrink-0" />
-
-            {/* Programming Language Tracks (Python, Java, HTML, CSS, JS, SQL, React, C++, C) */}
-            {COURSE_TRACKS.map((item) => {
-              const isSelected =
-                selectedLanguage === item.id && !isDashboardActive;
-              const progress = trackProgressMap[item.id];
-              const progressLabel = progress
-                ? `${progress.done}/${progress.total}`
-                : undefined;
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() =>
-                    handleSelectLanguage(
-                      item.id,
-                      activeSection === 'planner' ? 'chapters' : activeSection
-                    )
-                  }
-                  onMouseEnter={(e) =>
-                    showRailTooltip(e, item.name, progressLabel)
-                  }
-                  onMouseLeave={hideRailTooltip}
-                  onFocus={(e) => showRailTooltip(e, item.name, progressLabel)}
-                  onBlur={hideRailTooltip}
-                  aria-label={item.name}
-                  aria-current={isSelected ? 'page' : undefined}
-                  className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-all duration-150 cursor-pointer shrink-0 ${
-                    isSelected
-                      ? 'bg-[rgb(var(--cb-elevated-rgb))] border-[rgba(var(--cb-ink-rgb),0.55)] shadow-[inset_0_1px_0_rgba(239,217,202,0.14),0_8px_22px_rgba(0,0,0,0.65)]'
-                      : 'bg-transparent border-transparent opacity-80 hover:opacity-100 hover:bg-[rgb(var(--cb-card-rgb))] hover:border-[rgba(var(--cb-accent-rgb),0.25)]'
-                  }`}
-                >
-                  <TechLogo id={item.logo} className="w-[22px] h-[22px]" />
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Bottom-Pinned Planner Button */}
-          <div className="shrink-0 pt-2.5 border-t border-[rgba(var(--cb-accent-rgb),0.2)] w-full flex flex-col items-center">
-            <button
-              type="button"
-              onClick={() => handleSwitchSection('planner')}
-              onMouseEnter={(e) =>
-                showRailTooltip(e, 'Planner & Growth', `${currentStreak}d`)
-              }
-              onMouseLeave={hideRailTooltip}
-              onFocus={(e) =>
-                showRailTooltip(e, 'Planner & Growth', `${currentStreak}d`)
-              }
-              onBlur={hideRailTooltip}
-              aria-label="Growth and Planner"
-              aria-current={isDashboardActive ? 'page' : undefined}
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-all duration-150 cursor-pointer shrink-0 ${
-                isDashboardActive
-                  ? 'bg-[rgb(var(--cb-elevated-rgb))] border-[rgba(var(--cb-ink-rgb),0.55)] text-[rgb(var(--cb-ink-rgb))] shadow-[inset_0_1px_0_rgba(239,217,202,0.14),0_8px_22px_rgba(0,0,0,0.65)]'
-                  : 'bg-transparent border-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-card-rgb))] hover:border-[rgba(var(--cb-accent-rgb),0.25)]'
-              }`}
-            >
-              <CalendarClock className="w-5 h-5" />
-            </button>
-          </div>
-        </aside>
-
-        {/* Floating Tooltip for Slim Left Icon Rail (unclipped by scroll container) */}
+        {/* Floating Upward Glass Tooltip for Bottom Language Dock */}
         {hoveredRailTooltip && (
           <div
             role="tooltip"
-            style={{ top: hoveredRailTooltip.top }}
-            className="hidden lg:flex fixed left-[88px] -translate-y-1/2 z-50 pointer-events-none items-center gap-2 rounded-xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-accent-rgb),0.3)] px-3 py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(239,217,202,0.08)] whitespace-nowrap"
+            style={{
+              left: hoveredRailTooltip.left,
+              top: hoveredRailTooltip.top,
+            }}
+            className="hidden lg:flex fixed -translate-x-1/2 -translate-y-full z-50 pointer-events-none items-center gap-2 rounded-xl bg-[rgba(var(--cb-card-rgb),0.92)] backdrop-blur-xl border border-[rgba(var(--cb-ink-rgb),0.14)] px-3 py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.75)] whitespace-nowrap"
           >
             <span className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))]">
               {hoveredRailTooltip.label}
@@ -1198,9 +1079,17 @@ export function BeginnerHubClient() {
             ))}
           </div>
 
-          {/* Top Bar Above Foundation Banner: Back / Dashboard (Left) | Pill Workflow Tabs (Center) | Search Icon (Right) */}
+          {/* Top Bar: Logo + Back (Left) | Pill Workflow Tabs (Center) | Dashboard + Search + Auth (Right) */}
           <div className="hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-1 bg-transparent items-center justify-between gap-4 z-30 relative">
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Link
+                href="/"
+                aria-label="CodexBase Homepage"
+                className="flex items-center justify-center transition-transform duration-200 hover:scale-105 shrink-0"
+              >
+                <BrandMark className="w-10 h-10" />
+              </Link>
+
               {(canGoBack || selectedLanguage || isDashboardActive) && (
                 <button
                   type="button"
@@ -1208,7 +1097,7 @@ export function BeginnerHubClient() {
                   disabled={!canGoBack}
                   title={canGoBack ? 'Go back' : 'No previous view'}
                   aria-label="Go back"
-                  className={`inline-flex w-11 h-11 rounded-full items-center justify-center transition-colors shrink-0 ${
+                  className={`inline-flex w-10 h-10 rounded-full items-center justify-center transition-colors shrink-0 ${
                     canGoBack
                       ? 'bg-transparent text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.08)] cursor-pointer'
                       : 'bg-transparent text-[rgb(var(--cb-ink-dim-rgb))] cursor-not-allowed'
@@ -1394,6 +1283,8 @@ export function BeginnerHubClient() {
                 </div>
               )}
               </div>
+
+              <HeaderAuthMenu variant="avatar-dark" />
             </div>
           </div>
 
@@ -1402,7 +1293,7 @@ export function BeginnerHubClient() {
             ref={mainScrollRef}
             className="relative z-10 flex-1 min-w-0 min-h-0 lg:overflow-y-auto no-scrollbar pt-1 bg-transparent"
           >
-            <div className="w-full">
+            <div className="w-full lg:pb-24">
               {!isDashboardActive && selectedLanguage && (
                 <nav
                   aria-label="Learning workflow sections"
@@ -1632,6 +1523,135 @@ export function BeginnerHubClient() {
               </div>
             </div>
           </div>
+          {/* Subtle bottom atmospheric fade behind the floating glass dock */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden lg:block absolute inset-x-0 bottom-0 h-20 z-20"
+            style={{
+              background:
+                'linear-gradient(to top, rgba(var(--cb-surface-rgb), 0.9) 0%, rgba(var(--cb-surface-rgb), 0.35) 55%, rgba(var(--cb-surface-rgb), 0) 100%)',
+            }}
+          />
+
+          {/* FLOATING BOTTOM GLASS LANGUAGE DOCK (Desktop lg+) */}
+          <nav
+            aria-label="All tracks and programming languages"
+            className="hidden lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-40 items-center gap-1 rounded-2xl bg-[rgba(var(--cb-card-rgb),0.8)] backdrop-blur-2xl border border-[rgba(var(--cb-ink-rgb),0.12)] px-2.5 py-2 shadow-[0_22px_54px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(239,217,202,0.12)] select-none"
+          >
+            {/* All Tracks */}
+            <button
+              type="button"
+              onClick={handleBackToOverview}
+              onMouseEnter={(e) =>
+                showRailTooltip(
+                  e,
+                  'All Tracks',
+                  `${overallStrength.done}/${overallStrength.total}`
+                )
+              }
+              onMouseLeave={hideRailTooltip}
+              onFocus={(e) =>
+                showRailTooltip(
+                  e,
+                  'All Tracks',
+                  `${overallStrength.done}/${overallStrength.total}`
+                )
+              }
+              onBlur={hideRailTooltip}
+              aria-label="All Tracks"
+              aria-current={!selectedLanguage ? 'page' : undefined}
+              className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-110 active:scale-95 cursor-pointer shrink-0 ${
+                !selectedLanguage
+                  ? 'bg-[rgba(var(--cb-orb1-rgb),0.22)] text-[rgb(var(--cb-ink-rgb))]'
+                  : 'bg-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.08)]'
+              }`}
+            >
+              <LayoutGrid className="w-[19px] h-[19px] text-current" />
+              {!selectedLanguage && (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-[rgb(var(--cb-accent-bright-rgb))] shadow-[0_0_8px_rgba(var(--cb-orb1-rgb),0.95)]"
+                />
+              )}
+            </button>
+
+            <div className="w-px h-6 bg-[rgba(var(--cb-ink-rgb),0.12)] mx-1 shrink-0" />
+
+            {/* Programming Language Tracks */}
+            {COURSE_TRACKS.map((item) => {
+              const isSelected =
+                selectedLanguage === item.id && !isDashboardActive;
+              const progress = trackProgressMap[item.id];
+              const progressLabel = progress
+                ? `${progress.done}/${progress.total}`
+                : undefined;
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() =>
+                    handleSelectLanguage(
+                      item.id,
+                      activeSection === 'planner' ? 'chapters' : activeSection
+                    )
+                  }
+                  onMouseEnter={(e) =>
+                    showRailTooltip(e, item.name, progressLabel)
+                  }
+                  onMouseLeave={hideRailTooltip}
+                  onFocus={(e) => showRailTooltip(e, item.name, progressLabel)}
+                  onBlur={hideRailTooltip}
+                  aria-label={item.name}
+                  aria-current={isSelected ? 'page' : undefined}
+                  className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-110 active:scale-95 cursor-pointer shrink-0 ${
+                    isSelected
+                      ? 'bg-[rgba(var(--cb-orb1-rgb),0.22)]'
+                      : 'bg-transparent opacity-85 hover:opacity-100 hover:bg-[rgba(var(--cb-ink-rgb),0.08)]'
+                  }`}
+                >
+                  <TechLogo id={item.logo} className="w-[22px] h-[22px]" />
+                  {isSelected && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-[rgb(var(--cb-accent-bright-rgb))] shadow-[0_0_8px_rgba(var(--cb-orb1-rgb),0.95)]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+
+            <div className="w-px h-6 bg-[rgba(var(--cb-ink-rgb),0.12)] mx-1 shrink-0" />
+
+            {/* Growth & Planner Shortcut */}
+            <button
+              type="button"
+              onClick={() => handleSwitchSection('planner')}
+              onMouseEnter={(e) =>
+                showRailTooltip(e, 'Planner & Growth', `${currentStreak}d`)
+              }
+              onMouseLeave={hideRailTooltip}
+              onFocus={(e) =>
+                showRailTooltip(e, 'Planner & Growth', `${currentStreak}d`)
+              }
+              onBlur={hideRailTooltip}
+              aria-label="Growth and Planner"
+              aria-current={isDashboardActive ? 'page' : undefined}
+              className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-110 active:scale-95 cursor-pointer shrink-0 ${
+                isDashboardActive
+                  ? 'bg-[rgba(var(--cb-orb1-rgb),0.22)] text-[rgb(var(--cb-ink-rgb))]'
+                  : 'bg-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.08)]'
+              }`}
+            >
+              <CalendarClock className="w-[19px] h-[19px]" />
+              {isDashboardActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-[rgb(var(--cb-accent-bright-rgb))] shadow-[0_0_8px_rgba(var(--cb-orb1-rgb),0.95)]"
+                />
+              )}
+            </button>
+          </nav>
         </section>
 
         {/* MOBILE / TABLET SLIDE-OVER LEFT NAVIGATION DRAWER (< lg) */}
