@@ -1378,8 +1378,8 @@ export function BeginnerHubClient() {
             <div
               className={`hidden lg:flex shrink-0 items-center justify-center z-30 ${
                 bottomDockOpen
-                  ? 'py-2.5 px-4 border-t border-[rgba(var(--cb-ink-rgb),0.08)] bg-[rgb(var(--cb-surface-rgb))]'
-                  : 'h-7 w-full bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] transition-colors'
+                  ? 'py-[4px] px-4 border-t border-[rgba(var(--cb-ink-rgb),0.08)] bg-[rgb(var(--cb-surface-rgb))]'
+                  : 'h-9 w-full bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] transition-colors'
               }`}
             >
             {bottomDockOpen ? (
