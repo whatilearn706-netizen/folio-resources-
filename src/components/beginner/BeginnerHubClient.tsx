@@ -45,6 +45,7 @@ import { BeginnerNotesView } from '@/components/beginner/BeginnerNotesView';
 import { AllStackCardsStage } from '@/components/beginner/AllStackCardsStage';
 import { BeginnerPracticeHub } from '@/components/beginner/BeginnerPracticeHub';
 import { BeginnerVideosView } from '@/components/beginner/BeginnerVideosView';
+import { LiquidNotchBottomDock } from '@/components/beginner/LiquidNotchBottomDock';
 import type { LanguageEntrySection } from '@/components/beginner/LanguagePickerStage';
 import {
   COURSE_TRACKS,
@@ -1427,150 +1428,23 @@ export function BeginnerHubClient() {
             </div>
           </div>
 
-          {/* Dedicated Bottom Language Dock (hidden on Home overview, visible inside any track with 4px gap) */}
+          {/* Seamless Pure-Black Liquid-Notch Bottom Bar (hidden on Home overview, 4px gap) */}
           {selectedLanguage && (
-            <div
-              className={`hidden lg:flex shrink-0 items-center justify-center z-30 ${
-                bottomDockOpen
-                  ? 'pt-5 pb-2 px-4 rounded-t-xl bg-[rgb(var(--cb-canvas-rgb))]'
-                  : 'h-9 w-full rounded-t-xl bg-[rgb(var(--cb-canvas-rgb))] hover:bg-[rgb(var(--cb-card-rgb))] transition-colors'
-              }`}
-            >
-            {bottomDockOpen ? (
-              <nav
-                aria-label="Home and programming languages"
-                className="flex items-center gap-1 rounded-full bg-[#000000] px-3 py-1.5 select-none shadow-[0_14px_34px_rgba(0,0,0,0.85)]"
-              >
-                {/* Home */}
-                <button
-                  type="button"
-                  onClick={handleBackToOverview}
-                  onMouseEnter={(e) =>
-                    showRailTooltip(
-                      e,
-                      'Home',
-                      `${overallStrength.done}/${overallStrength.total}`
-                    )
-                  }
-                  onMouseLeave={hideRailTooltip}
-                  onFocus={(e) =>
-                    showRailTooltip(
-                      e,
-                      'Home',
-                      `${overallStrength.done}/${overallStrength.total}`
-                    )
-                  }
-                  onBlur={hideRailTooltip}
-                  aria-label="Home"
-                  aria-current={!selectedLanguage ? 'page' : undefined}
-                  className={`relative flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer shrink-0 ${
-                    !selectedLanguage
-                      ? 'w-11 h-11 -translate-y-4 rounded-full bg-[#000000] ring-[5px] ring-[rgb(var(--cb-canvas-rgb))] text-white shadow-[0_-4px_14px_rgba(0,0,0,0.9)] z-20'
-                      : 'w-9 h-9 rounded-full bg-transparent text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <Home className="w-[18px] h-[18px] text-current" />
-                </button>
-
-                <div className="w-px h-5 bg-white/[0.12] mx-1 shrink-0" />
-
-                {/* Programming Language Tracks */}
-                {COURSE_TRACKS.map((item) => {
-                  const isSelected =
-                    selectedLanguage === item.id && !isDashboardActive;
-                  const progress = trackProgressMap[item.id];
-                  const progressLabel = progress
-                    ? `${progress.done}/${progress.total}`
-                    : undefined;
-
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() =>
-                        handleSelectLanguage(
-                          item.id,
-                          activeSection === 'planner' ? 'chapters' : activeSection
-                        )
-                      }
-                      onMouseEnter={(e) =>
-                        showRailTooltip(e, item.name, progressLabel)
-                      }
-                      onMouseLeave={hideRailTooltip}
-                      onFocus={(e) =>
-                        showRailTooltip(e, item.name, progressLabel)
-                      }
-                      onBlur={hideRailTooltip}
-                      aria-label={item.name}
-                      aria-current={isSelected ? 'page' : undefined}
-                      className={`relative flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer shrink-0 ${
-                        isSelected
-                          ? 'w-11 h-11 -translate-y-4 rounded-full bg-[#000000] ring-[5px] ring-[rgb(var(--cb-canvas-rgb))] shadow-[0_-4px_14px_rgba(0,0,0,0.9)] z-20 scale-105'
-                          : 'w-9 h-9 rounded-full bg-transparent opacity-80 hover:opacity-100 hover:-translate-y-0.5'
-                      }`}
-                    >
-                      <TechLogo
-                        id={item.logo}
-                        className={isSelected ? 'w-[22px] h-[22px]' : 'w-5 h-5'}
-                      />
-                    </button>
-                  );
-                })}
-
-                <div className="w-px h-5 bg-white/[0.12] mx-1 shrink-0" />
-
-                {/* Growth & Planner Shortcut */}
-                <button
-                  type="button"
-                  onClick={() => handleSwitchSection('planner')}
-                  onMouseEnter={(e) =>
-                    showRailTooltip(e, 'Planner & Growth', `${currentStreak}d`)
-                  }
-                  onMouseLeave={hideRailTooltip}
-                  onFocus={(e) =>
-                    showRailTooltip(e, 'Planner & Growth', `${currentStreak}d`)
-                  }
-                  onBlur={hideRailTooltip}
-                  aria-label="Growth and Planner"
-                  aria-current={isDashboardActive ? 'page' : undefined}
-                  className={`relative flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer shrink-0 ${
-                    isDashboardActive
-                      ? 'w-11 h-11 -translate-y-4 rounded-full bg-[#000000] ring-[5px] ring-[rgb(var(--cb-canvas-rgb))] text-white shadow-[0_-4px_14px_rgba(0,0,0,0.9)] z-20'
-                      : 'w-9 h-9 rounded-full bg-transparent text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <CalendarClock className="w-[18px] h-[18px]" />
-                </button>
-
-                <div className="w-px h-5 bg-white/[0.12] mx-1 shrink-0" />
-
-                {/* Minimal Chevron Button to Collapse Bottom Language Bar */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    hideRailTooltip();
-                    setBottomDockOpen(false);
-                  }}
-                  onMouseEnter={(e) => showRailTooltip(e, 'Hide Language Bar')}
-                  onMouseLeave={hideRailTooltip}
-                  aria-label="Hide language bar"
-                  className="w-8 h-8 rounded-full bg-transparent hover:bg-white/[0.1] text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                >
-                  <ChevronDown className="w-4 h-4" />
-                </button>
-              </nav>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setBottomDockOpen(true)}
-                title="Show language bar"
-                aria-label="Show language bar"
-                className="w-full h-full flex items-center justify-center text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
-              >
-                <ChevronDown className="w-4 h-4 rotate-180" />
-              </button>
-            )}
-            </div>
+            <LiquidNotchBottomDock
+              selectedLanguage={selectedLanguage}
+              isDashboardActive={isDashboardActive}
+              activeSection={activeSection}
+              bottomDockOpen={bottomDockOpen}
+              onSetBottomDockOpen={setBottomDockOpen}
+              onBackToOverview={handleBackToOverview}
+              onSelectLanguage={(lang, sec) => handleSelectLanguage(lang, sec)}
+              onOpenPlanner={() => handleSwitchSection('planner')}
+              trackProgressMap={trackProgressMap}
+              overallStrength={overallStrength}
+              currentStreak={currentStreak}
+              showRailTooltip={showRailTooltip}
+              hideRailTooltip={hideRailTooltip}
+            />
           )}
         </section>
 
