@@ -976,7 +976,7 @@ export function BeginnerHubClient() {
         <section
           aria-label="Learning Studio Workspace"
           className={`flex-1 min-w-0 min-h-0 lg:h-full bg-[#000000] flex flex-col relative overflow-hidden ${
-            selectedLanguage ? 'lg:px-[2px] lg:pt-[2px] lg:pb-0 lg:gap-2 gap-[4px]' : 'gap-[4px]'
+            selectedLanguage ? 'lg:px-[3.5px] lg:pt-[3.5px] lg:pb-0 lg:gap-2 gap-[4px]' : 'gap-[4px]'
           }`}
         >
           {/* Whole Scrollable Page Container (2px outer frame, 6px curve, 8px black gap above bottom bar) */}
