@@ -40,7 +40,7 @@
 
 1. **Clone or open the project folder**:
    ```bash
-   cd /Users/velith.exe/Downloads/CAREPLUS+
+   cd /Users/velith.exe/Downloads/folio-resources
    ```
 
 2. **Install dependencies**:
