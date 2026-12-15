@@ -976,13 +976,13 @@ export function BeginnerHubClient() {
         <section
           aria-label="Learning Studio Workspace"
           className={`flex-1 min-w-0 min-h-0 lg:h-full bg-[#000000] flex flex-col relative overflow-hidden ${
-            selectedLanguage ? 'lg:px-2 lg:pt-2 lg:pb-0 lg:gap-2 gap-[4px]' : 'gap-[4px]'
+            selectedLanguage ? 'lg:p-0 lg:gap-2 gap-[4px]' : 'gap-[4px]'
           }`}
         >
           {/* Whole Scrollable Page Container (separated from bottom bar by Spotify-style 8px black gutter) */}
           <div
             className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[rgb(var(--cb-surface-rgb))] ${
-              selectedLanguage ? 'lg:rounded-[10px]' : ''
+              selectedLanguage ? 'lg:rounded-b-[10px]' : ''
             }`}
           >
             {/* Full-Height Silk Aurora Wash + Dual-Harmonic Mesh + Tinted Constellation (Zero Hard Cutoff) */}
