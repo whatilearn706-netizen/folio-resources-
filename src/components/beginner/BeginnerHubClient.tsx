@@ -975,12 +975,14 @@ export function BeginnerHubClient() {
         {/* COLUMN 2: FLUID CENTRAL GLOSSY RAVEN WORKSPACE PANEL */}
         <section
           aria-label="Learning Studio Workspace"
-          className="flex-1 min-w-0 min-h-0 lg:h-full bg-[#000000] flex flex-col gap-[4px] relative overflow-hidden"
+          className={`flex-1 min-w-0 min-h-0 lg:h-full bg-[#000000] flex flex-col relative overflow-hidden ${
+            selectedLanguage ? 'lg:p-2 lg:gap-2 gap-[4px]' : 'gap-[4px]'
+          }`}
         >
-          {/* Whole Scrollable Page Container (separated from bottom bar by exact 4px gap) */}
+          {/* Whole Scrollable Page Container (separated from bottom bar by Spotify-style 8px black gutter) */}
           <div
             className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[rgb(var(--cb-surface-rgb))] ${
-              selectedLanguage ? 'lg:rounded-b-xl' : ''
+              selectedLanguage ? 'lg:rounded-[10px]' : ''
             }`}
           >
             {/* Full-Height Silk Aurora Wash + Dual-Harmonic Mesh + Tinted Constellation (Zero Hard Cutoff) */}

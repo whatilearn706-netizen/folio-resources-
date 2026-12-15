@@ -30,32 +30,52 @@ interface LiquidNotchBottomDockProps {
 }
 
 const BAR_HEIGHT = 56;
+const BAR_RADIUS = 10;
 const NOTCH_HALF_WIDTH = 42;
 const NOTCH_DEPTH = 28;
 
 function buildNotchedBarPath(width: number, notchX: number | null): string {
-  const w = Math.max(width, NOTCH_HALF_WIDTH * 2 + 40);
+  const w = Math.max(width, NOTCH_HALF_WIDTH * 2 + BAR_RADIUS * 2 + 20);
   const h = BAR_HEIGHT;
+  const r = BAR_RADIUS;
 
-  if (notchX === null || notchX < NOTCH_HALF_WIDTH || notchX > w - NOTCH_HALF_WIDTH) {
-    return `M 0 0 L ${w} 0 L ${w} ${h} L 0 ${h} Z`;
+  if (
+    notchX === null ||
+    notchX < r + NOTCH_HALF_WIDTH ||
+    notchX > w - r - NOTCH_HALF_WIDTH
+  ) {
+    return [
+      `M 0 ${r}`,
+      `A ${r} ${r} 0 0 1 ${r} 0`,
+      `L ${w - r} 0`,
+      `A ${r} ${r} 0 0 1 ${w} ${r}`,
+      `L ${w} ${h - r}`,
+      `A ${r} ${r} 0 0 1 ${w - r} ${h}`,
+      `L ${r} ${h}`,
+      `A ${r} ${r} 0 0 1 0 ${h - r}`,
+      'Z',
+    ].join(' ');
   }
 
   const cx = Math.max(
-    NOTCH_HALF_WIDTH,
-    Math.min(w - NOTCH_HALF_WIDTH, notchX)
+    r + NOTCH_HALF_WIDTH,
+    Math.min(w - r - NOTCH_HALF_WIDTH, notchX)
   );
   const leftEdge = cx - NOTCH_HALF_WIDTH;
   const rightEdge = cx + NOTCH_HALF_WIDTH;
 
   return [
-    'M 0 0',
+    `M 0 ${r}`,
+    `A ${r} ${r} 0 0 1 ${r} 0`,
     `L ${leftEdge.toFixed(1)} 0`,
     `C ${(cx - 22).toFixed(1)} 0, ${(cx - 24).toFixed(1)} ${NOTCH_DEPTH}, ${cx.toFixed(1)} ${NOTCH_DEPTH}`,
     `C ${(cx + 24).toFixed(1)} ${NOTCH_DEPTH}, ${(cx + 22).toFixed(1)} 0, ${rightEdge.toFixed(1)} 0`,
-    `L ${w} 0`,
-    `L ${w} ${h}`,
-    `L 0 ${h}`,
+    `L ${w - r} 0`,
+    `A ${r} ${r} 0 0 1 ${w} ${r}`,
+    `L ${w} ${h - r}`,
+    `A ${r} ${r} 0 0 1 ${w - r} ${h}`,
+    `L ${r} ${h}`,
+    `A ${r} ${r} 0 0 1 0 ${h - r}`,
     'Z',
   ].join(' ');
 }
@@ -144,7 +164,7 @@ export function LiquidNotchBottomDock({
 
   if (!bottomDockOpen) {
     return (
-      <div className="hidden lg:flex shrink-0 items-center justify-center z-30 h-9 w-full bg-[rgb(var(--cb-canvas-rgb))] hover:bg-[rgb(var(--cb-card-rgb))] transition-colors">
+      <div className="hidden lg:flex shrink-0 items-center justify-center z-30 h-9 w-full rounded-[10px] bg-[rgb(var(--cb-surface-rgb))] hover:bg-[rgb(var(--cb-card-rgb))] transition-colors">
         <button
           type="button"
           onClick={() => onSetBottomDockOpen(true)}
@@ -167,14 +187,14 @@ export function LiquidNotchBottomDock({
         aria-label="Home and programming languages"
         className="relative w-full flex items-center justify-center gap-2 px-4 h-[56px] select-none"
       >
-        {/* Full-Width Seamless Bottom Bar (zero outer pill boundary, zero divider lines) */}
+        {/* Full-Width Rounded Card Bottom Bar (Spotify-style 8px pure-black gap) */}
         <svg
           aria-hidden="true"
           viewBox={`0 0 ${barWidth} ${BAR_HEIGHT}`}
           preserveAspectRatio="none"
           className="pointer-events-none absolute inset-0 w-full h-full"
         >
-          <path d={svgPath} fill="rgb(var(--cb-canvas-rgb))" />
+          <path d={svgPath} fill="rgb(var(--cb-surface-rgb))" />
         </svg>
 
         {/* Home */}
