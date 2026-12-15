@@ -12,7 +12,8 @@ export type TechLogoId =
   | 'sql'
   | 'mysql'
   | 'nodejs'
-  | 'react';
+  | 'react'
+  | 'excel';
 
 // Authentic Java programming language emblem SVG path geometry (128x128 viewBox)
 export const JAVA_LOGO_STEAM_PATHS = [
@@ -486,6 +487,27 @@ export function TechLogo({
             stroke="#61DAFB"
             strokeWidth="5.2"
             transform="rotate(120 64 64)"
+          />
+        </svg>
+      );
+
+    case 'excel':
+      // Crisp Microsoft Excel spreadsheet badge with bold X tile on transparent ground
+      return (
+        <svg viewBox="0 0 128 128" className={className} fill="none" aria-hidden="true">
+          <rect x="40" y="20" width="66" height="88" rx="10" fill="#185C37" />
+          <path d="M40 20h33v22H40V20Z" fill="#21A366" />
+          <path d="M73 20h33v22H73V20Z" fill="#33C481" />
+          <path d="M40 42h33v22H40V42Z" fill="#107C41" />
+          <path d="M73 42h33v22H73V42Z" fill="#21A366" />
+          <path d="M40 64h33v22H40V64Z" fill="#185C37" />
+          <path d="M73 64h33v22H73V64Z" fill="#107C41" />
+          <path d="M40 86h66v12a10 10 0 0 1-10 10H40V86Z" fill="#0E4728" />
+          <rect x="18" y="36" width="54" height="56" rx="10" fill="#107C41" />
+          <rect x="18.75" y="36.75" width="52.5" height="54.5" rx="9.25" stroke="#33C481" strokeOpacity="0.45" strokeWidth="1.5" />
+          <path
+            d="M34.5 50.5 45 63.8l-10.5 13.7h7.3l6.8-9.2 6.8 9.2h7.3L52.2 63.8l10.5-13.3h-7.2L48.7 59.3l-6.8-8.8h-7.4Z"
+            fill="#FFFFFF"
           />
         </svg>
       );

@@ -21,7 +21,9 @@ const CATEGORY_LINKS = [
   { id: 'python', label: 'Python' },
   { id: 'cpp', label: 'C++' },
   { id: 'c', label: 'C' },
-  { id: 'sql-mysql', label: 'SQL & MySQL' },
+  { id: 'sql', label: 'SQL' },
+  { id: 'mysql', label: 'MySQL' },
+  { id: 'excel', label: 'Excel' },
   { id: 'nodejs', label: 'Node.js' },
   { id: 'react', label: 'React' },
 ];
@@ -47,10 +49,10 @@ export function AppShell({
 
   const focusCategory = (id: string) => {
     if (window.location.pathname !== '/') {
-      if (id === 'java' || id === 'python') {
-        router.push(`/beginner?lang=${id}`);
-      } else {
+      if (id === 'nodejs') {
         router.push(`/#cat-${id}`);
+      } else {
+        router.push(`/beginner?lang=${id === 'web-dev' ? 'html' : id}`);
       }
       return;
     }

@@ -209,17 +209,45 @@ export const COMING_SOON_TRACKS: ComingSoonTrack[] = [
     ],
   },
   {
-    id: 'sql-mysql',
+    id: 'sql',
     logo: 'sql',
-    name: 'SQL & MySQL',
-    subtitle: 'Tables, Queries & Joins',
+    name: 'SQL',
+    subtitle: 'Queries, Joins & Aggregates',
     glowRgb: '56, 189, 248',
     etaLabel: 'Upcoming',
     plannedModules: [
       'SELECT, WHERE & ORDER BY Fundamentals',
       'GROUP BY, Aggregates & Filtering',
       'Primary Keys, Foreign Keys & JOINs',
-      'Capstone: Student Placement Database',
+      'Capstone: Multi-Table Analytics Queries',
+    ],
+  },
+  {
+    id: 'mysql',
+    logo: 'mysql',
+    name: 'MySQL',
+    subtitle: 'Schema Design, Indexes & Transactions',
+    glowRgb: '0, 155, 181',
+    etaLabel: 'Upcoming',
+    plannedModules: [
+      'Tables, Data Types & Constraints',
+      'Foreign Keys & InnoDB Relationships',
+      'B-Tree Indexes & EXPLAIN Query Tuning',
+      'Capstone: Production Store Schema',
+    ],
+  },
+  {
+    id: 'excel',
+    logo: 'excel',
+    name: 'Excel',
+    subtitle: 'Formulas, XLOOKUP & Pivot Tables',
+    glowRgb: '33, 163, 102',
+    etaLabel: 'Upcoming',
+    plannedModules: [
+      'Cell References, SUM, IF & Aggregates',
+      'XLOOKUP, VLOOKUP & Logical Functions',
+      'Pivot Tables, Filters & Slicers',
+      'Capstone: KPI Spreadsheet Dashboard',
     ],
   },
   {
@@ -2110,6 +2138,7 @@ export function normalizeCourseLanguageId(
 ): CourseLanguageId | null {
   if (!raw) return null;
   if (raw === 'web-dev') return 'html';
+  if (raw === 'sql-mysql') return 'sql';
   return COURSE_TRACKS.some((t) => t.id === raw)
     ? (raw as CourseLanguageId)
     : null;

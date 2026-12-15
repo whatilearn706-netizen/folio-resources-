@@ -117,13 +117,29 @@ export const TRACK_ATMOSPHERES: Record<TrackThemeKey, TrackAtmosphere> = {
     hex: '#CCA244',
     glowRgb: '204, 162, 68',
   },
-  'sql-mysql': {
-    key: 'sql-mysql',
+  sql: {
+    key: 'sql',
     ...DARK_PARCHMENT_BASE,
     orb1Rgb: '56, 158, 144',
     orb2Rgb: '84, 126, 154',
     hex: '#389E90',
     glowRgb: '56, 158, 144',
+  },
+  mysql: {
+    key: 'mysql',
+    ...DARK_PARCHMENT_BASE,
+    orb1Rgb: '0, 155, 181',
+    orb2Rgb: '242, 145, 17',
+    hex: '#009BB5',
+    glowRgb: '0, 155, 181',
+  },
+  excel: {
+    key: 'excel',
+    ...DARK_PARCHMENT_BASE,
+    orb1Rgb: '33, 163, 102',
+    orb2Rgb: '16, 124, 65',
+    hex: '#21A366',
+    glowRgb: '33, 163, 102',
   },
   react: {
     key: 'react',

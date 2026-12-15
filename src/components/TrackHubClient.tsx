@@ -8,7 +8,7 @@ import { ScrollReveal } from '@/components/ScrollReveal';
 import { PracticeEmblem, PracticeEmblemId, TechLogo, TechLogoId } from '@/components/TechLogos';
 import { TriptychHero } from '@/components/TriptychHero';
 
-type CategoryGroup = 'all' | 'languages' | 'web' | 'databases' | 'backend';
+type CategoryGroup = 'all' | 'languages' | 'web' | 'databases' | 'data' | 'backend';
 
 interface CategoryItem {
   id: string;
@@ -33,6 +33,7 @@ const LOGO_LABELS: Record<TechLogoId, string> = {
   mysql: 'MySQL',
   nodejs: 'Node.js',
   react: 'React',
+  excel: 'Excel',
 };
 
 const FILTERS: Array<{ id: CategoryGroup; label: string }> = [
@@ -40,6 +41,7 @@ const FILTERS: Array<{ id: CategoryGroup; label: string }> = [
   { id: 'languages', label: 'Languages' },
   { id: 'web', label: 'Web & UI' },
   { id: 'databases', label: 'Databases' },
+  { id: 'data', label: 'Data & Excel' },
   { id: 'backend', label: 'Backend' },
 ];
 
@@ -105,14 +107,34 @@ const CATEGORIES: CategoryItem[] = [
     glowRgb: '121, 134, 203',
   },
   {
-    id: 'sql-mysql',
-    logos: ['sql', 'mysql'],
-    name: 'SQL & MySQL',
-    subtitle: 'Queries, Joins & Relational DB',
+    id: 'sql',
+    logos: ['sql'],
+    name: 'SQL',
+    subtitle: 'Queries, Joins & Analytics',
     summary:
-      'Design normalized relational tables, write fast SQL queries, and optimize MySQL indexes.',
+      'Filter rows cleanly, summarize groups with GROUP BY, join relational tables, and write analytical CTEs.',
     group: 'databases',
     glowRgb: '56, 189, 248',
+  },
+  {
+    id: 'mysql',
+    logos: ['mysql'],
+    name: 'MySQL',
+    subtitle: 'Tables, Constraints & Indexes',
+    summary:
+      'Design normalized MySQL InnoDB schemas with foreign keys, B-Tree indexes, EXPLAIN plans, and ACID transactions.',
+    group: 'databases',
+    glowRgb: '0, 155, 181',
+  },
+  {
+    id: 'excel',
+    logos: ['excel'],
+    name: 'Excel',
+    subtitle: 'Formulas, XLOOKUP & Pivot Tables',
+    summary:
+      'Turn raw spreadsheets into clean reports using locked formulas, SUMIFS, XLOOKUP joins, Pivot Tables, and KPI sheets.',
+    group: 'data',
+    glowRgb: '33, 163, 102',
   },
   {
     id: 'nodejs',
@@ -170,7 +192,7 @@ const PRACTICE_ITEMS: Array<{
     title: 'Chapter Drills',
     subtitle: 'Interactive Syntax Checks',
     summary:
-      'Complete quick verification checks across HTML, CSS, JavaScript, SQL, React, C++, and C right alongside notes.',
+      'Complete quick verification checks across HTML, CSS, JavaScript, SQL, MySQL, Excel, React, C++, and C right alongside notes.',
     href: '/beginner?lang=html&section=practice',
     ctaLabel: 'Start Drills',
     glowRgb: '167, 139, 250',
@@ -535,7 +557,7 @@ export function TrackHubClient() {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
                 <div className="space-y-4 max-w-2xl">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">
-                    CodexBase Studio · 9 Core Tracks
+                    CodexBase Studio · 11 Core Tracks
                   </p>
                   <h2 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-white">
                     Read chapters, watch curated clips, and run code in one place.

@@ -59,12 +59,26 @@ const SPHERE_CARD_PALETTES: Record<CourseLanguageId, SphereCardPalette> = {
     muted: '#C8BFA2',
     pillBg: 'rgba(242, 220, 30, 0.14)',
   },
-  'sql-mysql': {
+  sql: {
     bg: '#B8E3D8',
     border: 'rgba(255, 255, 255, 0.4)',
     ink: '#0B1D19',
     muted: '#2C564D',
     pillBg: 'rgba(11, 29, 25, 0.1)',
+  },
+  mysql: {
+    bg: '#DCEFF3',
+    border: 'rgba(0, 155, 181, 0.42)',
+    ink: '#0A2128',
+    muted: '#2C5A68',
+    pillBg: 'rgba(10, 33, 40, 0.1)',
+  },
+  excel: {
+    bg: '#CEEBD8',
+    border: 'rgba(33, 163, 102, 0.42)',
+    ink: '#0B2315',
+    muted: '#26593C',
+    pillBg: 'rgba(11, 35, 21, 0.1)',
   },
   react: {
     bg: '#121E2B',
