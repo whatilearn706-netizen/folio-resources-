@@ -979,8 +979,12 @@ export function BeginnerHubClient() {
             selectedLanguage ? 'lg:p-0 lg:gap-2 gap-[4px]' : 'gap-[4px]'
           }`}
         >
-          {/* Whole Scrollable Page Container (straight bottom edge, 8px black gap above bottom bar) */}
-          <div className="flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[rgb(var(--cb-surface-rgb))]">
+          {/* Whole Scrollable Page Container (subtle 6px bottom curve, 8px black gap above bottom bar) */}
+          <div
+            className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[rgb(var(--cb-surface-rgb))] ${
+              selectedLanguage ? 'lg:rounded-b-[6px]' : ''
+            }`}
+          >
             {/* Full-Height Silk Aurora Wash + Dual-Harmonic Mesh + Tinted Constellation (Zero Hard Cutoff) */}
             <div
               aria-hidden="true"
