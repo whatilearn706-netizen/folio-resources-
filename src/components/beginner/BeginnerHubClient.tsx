@@ -42,6 +42,7 @@ import {
 } from '@/components/beginner/BeginnerCompilerStudio';
 import { BeginnerGrowthPlanner } from '@/components/beginner/BeginnerGrowthPlanner';
 import { BeginnerNotesView } from '@/components/beginner/BeginnerNotesView';
+import { AllStackCardsStage } from '@/components/beginner/AllStackCardsStage';
 import { BeginnerPracticeHub } from '@/components/beginner/BeginnerPracticeHub';
 import { BeginnerVideosView } from '@/components/beginner/BeginnerVideosView';
 import type { LanguageEntrySection } from '@/components/beginner/LanguagePickerStage';
@@ -1268,7 +1269,12 @@ export function BeginnerHubClient() {
                   }
                 >
                   {!selectedLanguage || !activeMeta ? (
-                    <div aria-label="Empty workspace" className="min-h-[40vh]" />
+                    <AllStackCardsStage
+                      completedCheckpoints={state.completedCheckpoints}
+                      onSelectLanguage={(lang) =>
+                        handleSelectLanguage(lang, 'chapters')
+                      }
+                    />
                   ) : (
                     <div>
                       {activeSection === 'chapters' ? (
