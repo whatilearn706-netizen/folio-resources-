@@ -47,9 +47,9 @@ export interface TrackAtmosphere {
 // Architectural Dark Parchment: Flat precision graphite surfaces + Warm Alabaster ink + Terracotta Vermilion brand accent
 const DARK_PARCHMENT_BASE = {
   canvasRgb: '13, 13, 15',
-  surfaceRgb: '17, 17, 20',
-  cardRgb: '22, 22, 26',
-  elevatedRgb: '30, 30, 36',
+  surfaceRgb: '19, 18, 23',
+  cardRgb: '24, 23, 29',
+  elevatedRgb: '32, 31, 38',
   inkRgb: '234, 229, 220',
   ink2Rgb: '164, 158, 148',
   inkMutedRgb: '116, 110, 102',

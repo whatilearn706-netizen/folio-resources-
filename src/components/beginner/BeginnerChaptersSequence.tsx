@@ -507,7 +507,7 @@ export function BeginnerChaptersSequence({
         {telemetryOpen && (
           <aside
             aria-label="Chapter video and mastery telemetry"
-            className="lg:w-[350px] xl:w-[390px] shrink-0 lg:border-l lg:border-[rgba(var(--cb-ink-rgb),0.12)] flex flex-col bg-[rgba(var(--cb-card-rgb),0.26)]"
+            className="lg:w-[350px] xl:w-[390px] shrink-0 lg:border-l lg:border-[rgba(var(--cb-ink-rgb),0.12)] flex flex-col bg-transparent"
           >
             {/* UPPER MODULE: Video Session (Sting System aesthetic) */}
             <div className="p-5 space-y-3.5">
