@@ -49,10 +49,8 @@ function buildNotchedBarPath(width: number, notchX: number | null): string {
       `A ${r} ${r} 0 0 1 ${r} 0`,
       `L ${w - r} 0`,
       `A ${r} ${r} 0 0 1 ${w} ${r}`,
-      `L ${w} ${h - r}`,
-      `A ${r} ${r} 0 0 1 ${w - r} ${h}`,
-      `L ${r} ${h}`,
-      `A ${r} ${r} 0 0 1 0 ${h - r}`,
+      `L ${w} ${h}`,
+      `L 0 ${h}`,
       'Z',
     ].join(' ');
   }
@@ -72,10 +70,8 @@ function buildNotchedBarPath(width: number, notchX: number | null): string {
     `C ${(cx + 24).toFixed(1)} ${NOTCH_DEPTH}, ${(cx + 22).toFixed(1)} 0, ${rightEdge.toFixed(1)} 0`,
     `L ${w - r} 0`,
     `A ${r} ${r} 0 0 1 ${w} ${r}`,
-    `L ${w} ${h - r}`,
-    `A ${r} ${r} 0 0 1 ${w - r} ${h}`,
-    `L ${r} ${h}`,
-    `A ${r} ${r} 0 0 1 0 ${h - r}`,
+    `L ${w} ${h}`,
+    `L 0 ${h}`,
     'Z',
   ].join(' ');
 }
@@ -164,7 +160,7 @@ export function LiquidNotchBottomDock({
 
   if (!bottomDockOpen) {
     return (
-      <div className="hidden lg:flex shrink-0 items-center justify-center z-30 h-9 w-full rounded-[10px] bg-[rgb(var(--cb-surface-rgb))] hover:bg-[rgb(var(--cb-card-rgb))] transition-colors">
+      <div className="hidden lg:flex shrink-0 items-center justify-center z-30 h-9 w-full rounded-t-[10px] bg-[rgb(var(--cb-surface-rgb))] hover:bg-[rgb(var(--cb-card-rgb))] transition-colors">
         <button
           type="button"
           onClick={() => onSetBottomDockOpen(true)}
