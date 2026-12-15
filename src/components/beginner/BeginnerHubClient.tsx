@@ -17,8 +17,8 @@ import {
   ChevronRight,
   Code2,
   FileText,
+  Home,
   LayoutDashboard,
-  LayoutGrid,
   Menu,
   PlayCircle,
   Search,
@@ -773,12 +773,12 @@ export function BeginnerHubClient() {
                 : 'font-medium text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-card-rgb))] border-transparent'
             }`}
           >
-            <LayoutGrid
+            <Home
               className={`w-[18px] h-[18px] shrink-0 ${
                 !selectedLanguage ? 'text-[rgb(var(--cb-ink-rgb))]' : 'text-[rgb(var(--cb-ink-muted-rgb))]'
               }`}
             />
-            <span className="truncate">All Tracks</span>
+            <span className="truncate">Home</span>
           </button>
         </nav>
 
@@ -974,13 +974,19 @@ export function BeginnerHubClient() {
         {/* COLUMN 2: FLUID CENTRAL GLOSSY RAVEN WORKSPACE PANEL */}
         <section
           aria-label="Learning Studio Workspace"
-          className="flex-1 min-w-0 min-h-0 lg:h-full bg-[rgb(var(--cb-surface-rgb))] flex flex-col relative overflow-hidden"
+          className="flex-1 min-w-0 min-h-0 lg:h-full bg-[#000000] flex flex-col gap-[4px] relative overflow-hidden"
         >
-          {/* Full-Height Silk Aurora Wash + Dual-Harmonic Mesh + Tinted Constellation (Zero Hard Cutoff) */}
+          {/* Whole Scrollable Page Container (separated from bottom bar by exact 4px gap) */}
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+            className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[rgb(var(--cb-surface-rgb))] ${
+              selectedLanguage ? 'lg:rounded-b-xl' : ''
+            }`}
           >
+            {/* Full-Height Silk Aurora Wash + Dual-Harmonic Mesh + Tinted Constellation (Zero Hard Cutoff) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+            >
             {/* Top-to-Bottom Continuous Atmospheric Silk Wash (Hero -> Chapters dissolve) */}
             <div
               className="absolute inset-x-0 top-0 h-[720px] transition-all duration-700 ease-out"
@@ -1098,12 +1104,25 @@ export function BeginnerHubClient() {
 
               <div ref={searchBoxRef} className="relative shrink-0 flex items-center justify-end">
               <div
-                className={`h-10 rounded-full flex items-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${
+                className={`relative h-10 rounded-full flex items-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${
                   searchFocused
-                    ? 'w-64 xl:w-72 bg-[rgba(var(--cb-card-rgb),0.65)] pl-3.5 pr-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.4)]'
-                    : 'w-10 bg-transparent hover:bg-[rgba(var(--cb-ink-rgb),0.08)] justify-center'
+                    ? 'w-72 xl:w-80 bg-[#141418] pl-2 pr-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.55)]'
+                    : 'w-auto bg-[#000000] hover:bg-[#101014] pl-2 pr-2.5 gap-1.5'
                 }`}
               >
+                {/* Warm Spotlight Cone from Desk Lamp onto Search Pill when focused */}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute left-6 inset-y-0 w-28 transition-opacity duration-300 ${
+                    searchFocused ? 'opacity-100' : 'opacity-30'
+                  }`}
+                  style={{
+                    background:
+                      'linear-gradient(105deg, rgba(250, 204, 21, 0.24) 0%, rgba(250, 204, 21, 0.06) 55%, transparent 100%)',
+                  }}
+                />
+
+                {/* Minimalist Desk Lamp Trigger (Fig 4) */}
                 <button
                   type="button"
                   onClick={() => {
@@ -1117,42 +1136,75 @@ export function BeginnerHubClient() {
                   title="Search chapters, notes"
                   aria-label="Search chapters and study notes"
                   aria-expanded={searchFocused}
-                  className="w-5 h-5 flex items-center justify-center text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer shrink-0"
+                  className="relative z-10 inline-flex items-center gap-1.5 text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer shrink-0"
                 >
-                  <Search className="w-4 h-4" />
+                  <svg
+                    viewBox="0 0 28 28"
+                    className="w-6 h-6 shrink-0"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8 24v-2c0-3 4-4 4-7.5 0-2.5-2.5-4.5-2.5-7L14 5"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M13 4.2 21.5 8.5l-3.8 5.2-6.5-3.2 1.8-6.3Z"
+                      fill="currentColor"
+                    />
+                    <circle
+                      cx="19.5"
+                      cy="12"
+                      r="2.2"
+                      fill={searchFocused ? '#FACC15' : '#D4B86A'}
+                    />
+                  </svg>
+                  {!searchFocused && (
+                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/[0.08]">
+                      <Search className="w-3.5 h-3.5" />
+                    </span>
+                  )}
                 </button>
 
                 {searchFocused && (
                   <>
-                    <input
-                      type="text"
-                      autoFocus
-                      value={globalSearch}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Escape') {
-                          setGlobalSearch('');
-                          setSearchFocused(false);
-                        }
-                      }}
-                      onChange={(e) => setGlobalSearch(e.target.value)}
-                      placeholder="Search chapters, notes..."
-                      aria-label="Search chapters and study notes"
-                      className="flex-1 min-w-0 bg-transparent pl-2.5 pr-1 text-xs font-medium text-[rgb(var(--cb-ink-rgb))] placeholder:text-[rgb(var(--cb-ink-muted-rgb))] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (globalSearch) {
-                          setGlobalSearch('');
-                        } else {
-                          setSearchFocused(false);
-                        }
-                      }}
-                      aria-label={globalSearch ? 'Clear search' : 'Close search'}
-                      className="w-6 h-6 rounded-full flex items-center justify-center text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-accent-rgb),0.2)] transition-colors cursor-pointer shrink-0"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="relative z-10 flex-1 min-w-0 flex items-center bg-[#FFFFFF] text-[#0B0B0E] rounded-full h-7 pl-3 pr-1.5 ml-1.5">
+                      <input
+                        type="text"
+                        autoFocus
+                        value={globalSearch}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') {
+                            setGlobalSearch('');
+                            setSearchFocused(false);
+                          }
+                        }}
+                        onChange={(e) => setGlobalSearch(e.target.value)}
+                        placeholder="Search..."
+                        aria-label="Search chapters and study notes"
+                        className="flex-1 min-w-0 bg-transparent text-xs font-medium text-[#0B0B0E] placeholder:text-zinc-500 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (globalSearch) {
+                            setGlobalSearch('');
+                          } else {
+                            setSearchFocused(false);
+                          }
+                        }}
+                        aria-label={globalSearch ? 'Clear search' : 'Close search'}
+                        className="w-5 h-5 rounded-full bg-zinc-200 hover:bg-zinc-300 flex items-center justify-center text-zinc-700 transition-colors cursor-pointer shrink-0"
+                      >
+                        {globalSearch ? (
+                          <X className="w-3 h-3" />
+                        ) : (
+                          <Search className="w-3 h-3" />
+                        )}
+                      </button>
+                    </div>
                   </>
                 )}
               </div>
@@ -1372,29 +1424,31 @@ export function BeginnerHubClient() {
                 </div>
               </div>
             </div>
+            </div>
           </div>
-          {/* Dedicated Bottom Language Dock (hidden on All Stack overview, visible inside any track) */}
+
+          {/* Dedicated Bottom Language Dock (hidden on Home overview, visible inside any track with 4px gap) */}
           {selectedLanguage && (
             <div
               className={`hidden lg:flex shrink-0 items-center justify-center z-30 ${
                 bottomDockOpen
-                  ? 'py-[4px] px-4 border-t border-[rgba(var(--cb-ink-rgb),0.08)] bg-[rgb(var(--cb-surface-rgb))]'
-                  : 'h-9 w-full bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] transition-colors'
+                  ? 'pt-5 pb-2 px-4 rounded-t-xl bg-[rgb(var(--cb-canvas-rgb))]'
+                  : 'h-9 w-full rounded-t-xl bg-[rgb(var(--cb-canvas-rgb))] hover:bg-[rgb(var(--cb-card-rgb))] transition-colors'
               }`}
             >
             {bottomDockOpen ? (
               <nav
-                aria-label="All tracks and programming languages"
-                className="flex items-center gap-1 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.12)] px-2.5 py-1.5 select-none"
+                aria-label="Home and programming languages"
+                className="flex items-center gap-1 rounded-full bg-[#000000] px-3 py-1.5 select-none shadow-[0_14px_34px_rgba(0,0,0,0.85)]"
               >
-                {/* All Tracks */}
+                {/* Home */}
                 <button
                   type="button"
                   onClick={handleBackToOverview}
                   onMouseEnter={(e) =>
                     showRailTooltip(
                       e,
-                      'All Tracks',
+                      'Home',
                       `${overallStrength.done}/${overallStrength.total}`
                     )
                   }
@@ -1402,29 +1456,23 @@ export function BeginnerHubClient() {
                   onFocus={(e) =>
                     showRailTooltip(
                       e,
-                      'All Tracks',
+                      'Home',
                       `${overallStrength.done}/${overallStrength.total}`
                     )
                   }
                   onBlur={hideRailTooltip}
-                  aria-label="All Tracks"
+                  aria-label="Home"
                   aria-current={!selectedLanguage ? 'page' : undefined}
-                  className={`relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                  className={`relative flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer shrink-0 ${
                     !selectedLanguage
-                      ? 'bg-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
-                      : 'bg-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.06)]'
+                      ? 'w-11 h-11 -translate-y-4 rounded-full bg-[#000000] ring-[5px] ring-[rgb(var(--cb-canvas-rgb))] text-white shadow-[0_-4px_14px_rgba(0,0,0,0.9)] z-20'
+                      : 'w-9 h-9 rounded-full bg-transparent text-zinc-400 hover:text-white'
                   }`}
                 >
-                  <LayoutGrid className="w-[18px] h-[18px] text-current" />
-                  {!selectedLanguage && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-0.5 w-4 h-[2px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]"
-                    />
-                  )}
+                  <Home className="w-[18px] h-[18px] text-current" />
                 </button>
 
-                <div className="w-px h-5 bg-[rgba(var(--cb-ink-rgb),0.1)] mx-1 shrink-0" />
+                <div className="w-px h-5 bg-white/[0.12] mx-1 shrink-0" />
 
                 {/* Programming Language Tracks */}
                 {COURSE_TRACKS.map((item) => {
@@ -1455,24 +1503,21 @@ export function BeginnerHubClient() {
                       onBlur={hideRailTooltip}
                       aria-label={item.name}
                       aria-current={isSelected ? 'page' : undefined}
-                      className={`relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                      className={`relative flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer shrink-0 ${
                         isSelected
-                          ? 'bg-[rgb(var(--cb-elevated-rgb))]'
-                          : 'bg-transparent opacity-85 hover:opacity-100 hover:bg-[rgba(var(--cb-ink-rgb),0.06)]'
+                          ? 'w-11 h-11 -translate-y-4 rounded-full bg-[#000000] ring-[5px] ring-[rgb(var(--cb-canvas-rgb))] shadow-[0_-4px_14px_rgba(0,0,0,0.9)] z-20 scale-105'
+                          : 'w-9 h-9 rounded-full bg-transparent opacity-80 hover:opacity-100 hover:-translate-y-0.5'
                       }`}
                     >
-                      <TechLogo id={item.logo} className="w-5 h-5" />
-                      {isSelected && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute bottom-0.5 w-4 h-[2px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]"
-                        />
-                      )}
+                      <TechLogo
+                        id={item.logo}
+                        className={isSelected ? 'w-[22px] h-[22px]' : 'w-5 h-5'}
+                      />
                     </button>
                   );
                 })}
 
-                <div className="w-px h-5 bg-[rgba(var(--cb-ink-rgb),0.1)] mx-1 shrink-0" />
+                <div className="w-px h-5 bg-white/[0.12] mx-1 shrink-0" />
 
                 {/* Growth & Planner Shortcut */}
                 <button
@@ -1488,24 +1533,18 @@ export function BeginnerHubClient() {
                   onBlur={hideRailTooltip}
                   aria-label="Growth and Planner"
                   aria-current={isDashboardActive ? 'page' : undefined}
-                  className={`relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                  className={`relative flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer shrink-0 ${
                     isDashboardActive
-                      ? 'bg-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
-                      : 'bg-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.06)]'
+                      ? 'w-11 h-11 -translate-y-4 rounded-full bg-[#000000] ring-[5px] ring-[rgb(var(--cb-canvas-rgb))] text-white shadow-[0_-4px_14px_rgba(0,0,0,0.9)] z-20'
+                      : 'w-9 h-9 rounded-full bg-transparent text-zinc-400 hover:text-white'
                   }`}
                 >
                   <CalendarClock className="w-[18px] h-[18px]" />
-                  {isDashboardActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-0.5 w-4 h-[2px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]"
-                    />
-                  )}
                 </button>
 
-                <div className="w-px h-5 bg-[rgba(var(--cb-ink-rgb),0.1)] mx-1 shrink-0" />
+                <div className="w-px h-5 bg-white/[0.12] mx-1 shrink-0" />
 
-                {/* Circular Chevron Button to Collapse Bottom Language Dock */}
+                {/* Minimal Chevron Button to Collapse Bottom Language Bar */}
                 <button
                   type="button"
                   onClick={() => {
@@ -1515,7 +1554,7 @@ export function BeginnerHubClient() {
                   onMouseEnter={(e) => showRailTooltip(e, 'Hide Language Bar')}
                   onMouseLeave={hideRailTooltip}
                   aria-label="Hide language bar"
-                  className="w-8 h-8 rounded-full bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.14)] border border-[rgba(var(--cb-ink-rgb),0.1)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  className="w-8 h-8 rounded-full bg-transparent hover:bg-white/[0.1] text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <ChevronDown className="w-4 h-4" />
                 </button>
