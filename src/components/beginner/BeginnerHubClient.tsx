@@ -20,9 +20,6 @@ import {
   LayoutDashboard,
   LayoutGrid,
   Menu,
-  PanelRight,
-  PanelRightClose,
-  PanelRightOpen,
   PlayCircle,
   Search,
   Terminal,
@@ -46,12 +43,8 @@ import {
 import { BeginnerGrowthPlanner } from '@/components/beginner/BeginnerGrowthPlanner';
 import { BeginnerNotesView } from '@/components/beginner/BeginnerNotesView';
 import { BeginnerPracticeHub } from '@/components/beginner/BeginnerPracticeHub';
-import { BeginnerRightCompanion } from '@/components/beginner/BeginnerRightCompanion';
 import { BeginnerVideosView } from '@/components/beginner/BeginnerVideosView';
-import {
-  LanguageEntrySection,
-  LanguagePickerStage,
-} from '@/components/beginner/LanguagePickerStage';
+import type { LanguageEntrySection } from '@/components/beginner/LanguagePickerStage';
 import {
   COURSE_TRACKS,
   type CourseLanguageId,
@@ -158,9 +151,7 @@ export function BeginnerHubClient() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [languagesExpanded, setLanguagesExpanded] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [rightPanelOpen, setRightPanelOpen] = useState(true);
   const [bottomDockOpen, setBottomDockOpen] = useState(true);
-  const [mobileCompanionOpen, setMobileCompanionOpen] = useState(false);
   const [reviewedSubTopics, setReviewedSubTopics] = useState<string[]>([]);
   const [hoveredRailTooltip, setHoveredRailTooltip] = useState<{
     label: string;
@@ -952,20 +943,6 @@ export function BeginnerHubClient() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setMobileCompanionOpen((p) => !p)}
-              aria-label="Toggle companion panel"
-              className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
-                !selectedLanguage ? '' : 'hidden'
-              } ${
-                mobileCompanionOpen
-                  ? 'bg-[rgba(var(--cb-ink-rgb),0.12)] border-[rgba(var(--cb-ink-rgb),0.4)] text-[rgb(var(--cb-ink-rgb))]'
-                  : 'bg-[rgb(var(--cb-card-rgb))] border-[rgba(var(--cb-accent-rgb),0.25)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))]'
-              }`}
-            >
-              <PanelRight className="w-4 h-4" />
-            </button>
             <HeaderAuthMenu variant="avatar-dark" />
           </div>
         </header>
@@ -1290,27 +1267,8 @@ export function BeginnerHubClient() {
                       : 'flex-1 min-w-0 px-4 sm:px-6 lg:px-7 pt-5 pb-6'
                   }
                 >
-                  {!selectedLanguage && !rightPanelOpen && (
-                    <div className="hidden lg:flex justify-end mb-2">
-                      <button
-                        type="button"
-                        onClick={() => setRightPanelOpen(true)}
-                        title="Expand panel"
-                        aria-label="Expand right panel"
-                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium bg-[rgba(var(--cb-ink-rgb),0.06)] hover:bg-[rgba(var(--cb-ink-rgb),0.12)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-all cursor-pointer"
-                      >
-                        <ChevronLeft className="w-3.5 h-3.5" />
-                        <span>Expand</span>
-                      </button>
-                    </div>
-                  )}
-
                   {!selectedLanguage || !activeMeta ? (
-                    <LanguagePickerStage
-                      completedCheckpoints={state.completedCheckpoints}
-                      solvedProblems={state.solvedProblems}
-                      onSelectLanguage={handleSelectLanguage}
-                    />
+                    <div aria-label="Empty workspace" className="min-h-[40vh]" />
                   ) : (
                     <div>
                       {activeSection === 'chapters' ? (
@@ -1402,67 +1360,6 @@ export function BeginnerHubClient() {
                     </div>
                   )}
                 </div>
-
-                {/* Parallel Right Companion Panel (All Tracks: Planner & Growth; merged into Chapters for individual languages) */}
-                {!selectedLanguage && rightPanelOpen && (
-                  <aside
-                    aria-label={
-                      !selectedLanguage
-                        ? 'Planner and growth panel'
-                        : 'Chapter sub-topics and concept study panel'
-                    }
-                    className="hidden lg:flex lg:flex-col w-[clamp(300px,24vw,390px)] shrink-0 bg-transparent lg:border-l lg:border-[rgba(var(--cb-ink-rgb),0.12)] lg:px-5 pt-3.5 pb-6"
-                  >
-                    <div className="flex justify-end mb-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setRightPanelOpen(false)}
-                        title="Collapse panel"
-                        aria-label="Collapse right panel"
-                        className="w-7 h-7 rounded-full bg-[rgba(var(--cb-ink-rgb),0.06)] hover:bg-[rgba(var(--cb-ink-rgb),0.14)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-all cursor-pointer"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                    <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                      <BeginnerRightCompanion
-                        mode={!selectedLanguage ? 'planner-growth' : 'chapter'}
-                        language={companionLang}
-                        activeModule={activeCompanionModule}
-                        selectedSubTopicId={selectedSubTopicId}
-                        reviewedSubTopics={reviewedSubTopics}
-                        onSelectSubTopic={setSelectedSubTopicId}
-                        onToggleSubTopicReviewed={handleToggleSubTopicReviewed}
-                        onMarkSubTopicsReviewed={handleMarkSubTopicsReviewed}
-                        onOpenFullChapter={(modId) => {
-                          if (!selectedLanguage) {
-                            handleSelectLanguage(
-                              companionLang,
-                              'chapters',
-                              modId,
-                              modId
-                            );
-                          } else {
-                            handleOpenFullChapter(modId);
-                            setActiveSection('chapters');
-                          }
-                        }}
-                        completedCheckpoints={state.completedCheckpoints}
-                        onCompleteCheckpoint={store.markCheckpointComplete}
-                        currentStreak={currentStreak}
-                        dailyStudyTime={state.dailyStudyTime}
-                        solvedProblems={state.solvedProblems}
-                        activityByDate={state.activityByDate}
-                        plannerItems={state.plannerItems}
-                        onTogglePlannerItem={store.togglePlannerItem}
-                        onAddPlannerItem={store.addPlannerItem}
-                        onOpenPlannerSection={(lang) =>
-                          handleSelectLanguage(lang || 'python', 'planner')
-                        }
-                      />
-                    </div>
-                  </aside>
-                )}
               </div>
             </div>
           </div>
@@ -1635,79 +1532,6 @@ export function BeginnerHubClient() {
             />
             <div className="relative z-10 w-[272px] max-w-[85vw] h-full shadow-2xl overflow-hidden">
               {renderMobileDrawerContent()}
-            </div>
-          </div>
-        )}
-
-        {/* TABLET / MOBILE SLIDE-OVER RIGHT COMPANION DRAWER (< lg, All Tracks) */}
-        {!selectedLanguage && mobileCompanionOpen && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={
-              !selectedLanguage
-                ? 'Planner and growth panel'
-                : 'Chapter sub-topics and concept study panel'
-            }
-            className="lg:hidden fixed inset-0 z-50 flex justify-end"
-          >
-            <div
-              onClick={() => setMobileCompanionOpen(false)}
-              className="absolute inset-0 bg-black/75 backdrop-blur-xs"
-            />
-            <div className="relative z-10 w-full max-w-[360px] h-full bg-[rgb(var(--cb-surface-rgb))] shadow-2xl overflow-hidden flex flex-col">
-              <div className="h-12 px-4 border-b border-[rgba(var(--cb-accent-rgb),0.2)] flex items-center justify-between shrink-0 bg-[rgb(var(--cb-surface-rgb))]">
-                <span className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))]">
-                  {!selectedLanguage ? 'Planner & Growth' : 'Chapter Outline'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setMobileCompanionOpen(false)}
-                  aria-label="Close panel"
-                  className="w-7 h-7 rounded-lg hover:bg-[rgba(var(--cb-accent-rgb),0.2)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="flex-1 overflow-hidden">
-                <BeginnerRightCompanion
-                  mode={!selectedLanguage ? 'planner-growth' : 'chapter'}
-                  language={companionLang}
-                  activeModule={activeCompanionModule}
-                  selectedSubTopicId={selectedSubTopicId}
-                  reviewedSubTopics={reviewedSubTopics}
-                  onSelectSubTopic={setSelectedSubTopicId}
-                  onToggleSubTopicReviewed={handleToggleSubTopicReviewed}
-                  onMarkSubTopicsReviewed={handleMarkSubTopicsReviewed}
-                  onOpenFullChapter={(modId) => {
-                    setMobileCompanionOpen(false);
-                    if (!selectedLanguage) {
-                      handleSelectLanguage(
-                        companionLang,
-                        'chapters',
-                        modId,
-                        modId
-                      );
-                    } else {
-                      handleOpenFullChapter(modId);
-                      setActiveSection('chapters');
-                    }
-                  }}
-                  completedCheckpoints={state.completedCheckpoints}
-                  onCompleteCheckpoint={store.markCheckpointComplete}
-                  currentStreak={currentStreak}
-                  dailyStudyTime={state.dailyStudyTime}
-                  solvedProblems={state.solvedProblems}
-                  activityByDate={state.activityByDate}
-                  plannerItems={state.plannerItems}
-                  onTogglePlannerItem={store.togglePlannerItem}
-                  onAddPlannerItem={store.addPlannerItem}
-                  onOpenPlannerSection={(lang) => {
-                    setMobileCompanionOpen(false);
-                    handleSelectLanguage(lang || 'python', 'planner');
-                  }}
-                />
-              </div>
             </div>
           </div>
         )}
