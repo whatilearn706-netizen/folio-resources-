@@ -1375,7 +1375,13 @@ export function BeginnerHubClient() {
           </div>
           {/* Dedicated Bottom Language Dock (hidden on All Stack overview, visible inside any track) */}
           {selectedLanguage && (
-            <div className="hidden lg:flex shrink-0 items-center justify-center py-2.5 px-4 border-t border-[rgba(var(--cb-ink-rgb),0.08)] bg-[rgb(var(--cb-surface-rgb))] z-30">
+            <div
+              className={`hidden lg:flex shrink-0 items-center justify-center z-30 ${
+                bottomDockOpen
+                  ? 'py-2.5 px-4 border-t border-[rgba(var(--cb-ink-rgb),0.08)] bg-[rgb(var(--cb-surface-rgb))]'
+                  : 'h-7 w-full bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] transition-colors'
+              }`}
+            >
             {bottomDockOpen ? (
               <nav
                 aria-label="All tracks and programming languages"
@@ -1520,10 +1526,9 @@ export function BeginnerHubClient() {
                 onClick={() => setBottomDockOpen(true)}
                 title="Show language bar"
                 aria-label="Show language bar"
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-[rgba(var(--cb-ink-rgb),0.14)] text-[11px] font-medium text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
+                className="w-full h-full flex items-center justify-center text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
               >
-                <ChevronDown className="w-3.5 h-3.5 rotate-180" />
-                <span>Tracks</span>
+                <ChevronDown className="w-4 h-4 rotate-180" />
               </button>
             )}
             </div>
