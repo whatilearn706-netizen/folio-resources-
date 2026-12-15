@@ -87,14 +87,12 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
           />
         )}
 
-        <div className="relative z-10 px-2 sm:px-4 lg:px-5 pt-2 sm:pt-3 pb-6 sm:pb-8 space-y-6">
+        <div className="relative z-10 px-2 sm:px-4 lg:px-5 pt-2 pb-4 sm:pb-5 space-y-3.5">
           {/* Editorial Serif Headline + Discreet Replay Control */}
           <div className="flex items-start justify-between gap-4">
             <h1
-              className={`font-display-serif text-4xl sm:text-5xl lg:text-[62px] font-normal tracking-[-0.015em] text-[rgb(var(--cb-ink-rgb))] leading-[1.04] text-balance transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                textVisible
-                  ? 'opacity-100 translate-y-0'
-                  : 'opacity-0 translate-y-2'
+              className={`font-display-serif text-3xl sm:text-4xl lg:text-[46px] font-normal tracking-[-0.015em] text-[rgb(var(--cb-ink-rgb))] leading-[1.06] text-balance transition-opacity duration-500 ease-out ${
+                textVisible ? 'opacity-100' : 'opacity-0'
               }`}
             >
               {meta.name} Foundation
@@ -106,28 +104,19 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
                 onClick={handleReplayIntro}
                 title="Replay intro animation"
                 aria-label="Replay intro animation"
-                className="mt-2 w-8 h-8 rounded-full border border-[rgba(var(--cb-accent-rgb),0.3)] bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] hover:border-[rgba(var(--cb-ink-rgb),0.4)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="mt-1 w-8 h-8 rounded-full border border-[rgba(var(--cb-accent-rgb),0.3)] bg-[rgb(var(--cb-card-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] hover:border-[rgba(var(--cb-ink-rgb),0.4)] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          {/* Large Borderless Emblem (left slot) + Full-Width Narrative */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-11">
-            <div className="group relative w-40 h-40 sm:w-48 sm:h-48 lg:w-52 lg:h-52 shrink-0 flex items-center justify-center">
-              {/* Crisp Matte Specimen Plinth (no blurry glow blobs) */}
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-3 rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.09)] transition-opacity duration-500 ${
-                  textVisible ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-
-              {/* Settled Left Emblem Slot */}
+          {/* Compact Track Emblem + Concise Intro */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-7">
+            <div className="group relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
               <div
                 ref={logoSlotRef}
-                className={`relative z-10 w-[64%] h-[64%] transition-all duration-300 group-hover:scale-[1.04] ${
+                className={`relative z-10 w-full h-full transition-transform duration-300 group-hover:scale-[1.04] ${
                   meta.id === 'java' && !logoArrived
                     ? 'opacity-0'
                     : 'opacity-100'
@@ -142,13 +131,11 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
             </div>
 
             <div
-              className={`min-w-0 flex-1 transition-all duration-700 delay-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                textVisible
-                  ? 'opacity-100 translate-y-0'
-                  : 'opacity-0 translate-y-2'
+              className={`min-w-0 flex-1 transition-opacity duration-500 delay-100 ease-out ${
+                textVisible ? 'opacity-100' : 'opacity-0'
               }`}
             >
-              <p className="font-display-serif text-[16px] sm:text-[19px] lg:text-[20px] leading-[1.72] text-[rgb(var(--cb-ink2-rgb))] max-w-3xl">
+              <p className="font-display-serif text-[15px] sm:text-[17px] leading-[1.6] text-[rgb(var(--cb-ink2-rgb))] max-w-3xl">
                 {meta.history}
               </p>
             </div>

@@ -48,103 +48,8 @@ function todayKey(offsetDays = 0): string {
   return d.toISOString().slice(0, 10);
 }
 
-function buildSeedActivity(): Record<string, number> {
-  const offsets = [-13, -11, -9, -7, -5, -4, -2, -1];
-  const counts = [2, 1, 3, 2, 3, 2, 4, 2];
-  const map: Record<string, number> = {};
-  offsets.forEach((off, idx) => {
-    map[todayKey(off)] = counts[idx];
-  });
-  return map;
-}
-
-const DEFAULT_SNIPPETS: SavedSnippet[] = [
-  {
-    id: 'snip-java-welcome',
-    language: 'java',
-    title: 'Main.java',
-    topicId: 'java-variables',
-    code: `public class Main {\n  public static void main(String[] args) {\n    String track = "Java Beginner";\n    int minutes = 30;\n    minutes += 10;\n    System.out.println(track + " · Studied " + minutes + " mins");\n  }\n}`,
-    updatedAt: '2026-12-10T10:00:00.000Z',
-  },
-  {
-    id: 'snip-py-welcome',
-    language: 'python',
-    title: 'warmup.py',
-    topicId: 'py-variables',
-    code: `# Saved directly in CodexBase — zero VS Code setup\ntrack = "Python Beginner"\nminutes = 25\nminutes += 15\nprint(f"{track} · Studied {minutes} mins")`,
-    updatedAt: '2026-12-10T10:00:00.000Z',
-  },
-];
-
-const DEFAULT_PLANNER: PlannerItem[] = [
-  {
-    id: 'plan-java-1',
-    language: 'java',
-    dayOfWeek: 'Mon',
-    scheduledTime: '19:00',
-    title: '01. Java Variables & Types — Video Clip + Micro-Task',
-    durationMin: 30,
-    isRecall: false,
-    completed: true,
-    topicId: 'java-variables',
-  },
-  {
-    id: 'plan-java-2',
-    language: 'java',
-    dayOfWeek: 'Tue',
-    scheduledTime: '19:00',
-    title: '02. Conditionals & Guard Clauses + Grade Classifier',
-    durationMin: 35,
-    isRecall: false,
-    completed: false,
-    topicId: 'java-conditionals',
-  },
-  {
-    id: 'plan-java-3',
-    language: 'java',
-    dayOfWeek: 'Wed',
-    scheduledTime: '19:00',
-    title: 'Quick Recall: Java Semicolons & Strong Types',
-    durationMin: 10,
-    isRecall: true,
-    completed: false,
-    topicId: 'java-variables',
-  },
-  {
-    id: 'plan-py-1',
-    language: 'python',
-    dayOfWeek: 'Mon',
-    scheduledTime: '19:00',
-    title: '01. Python Variables & f-Strings — Clip + Micro-Task',
-    durationMin: 25,
-    isRecall: false,
-    completed: true,
-    topicId: 'py-variables',
-  },
-  {
-    id: 'plan-py-2',
-    language: 'python',
-    dayOfWeek: 'Tue',
-    scheduledTime: '19:00',
-    title: '02. Conditionals & Indentation + Streak Classifier',
-    durationMin: 30,
-    isRecall: false,
-    completed: false,
-    topicId: 'py-conditionals',
-  },
-  {
-    id: 'plan-py-3',
-    language: 'python',
-    dayOfWeek: 'Wed',
-    scheduledTime: '19:00',
-    title: 'Quick Recall: int() Type Conversion & f-Strings',
-    durationMin: 10,
-    isRecall: true,
-    completed: false,
-    topicId: 'py-variables',
-  },
-];
+const DEFAULT_SNIPPETS: SavedSnippet[] = [];
+const DEFAULT_PLANNER: PlannerItem[] = [];
 
 const INITIAL_STATE: PersistedBeginnerState = {
   focusMode: true,
@@ -152,10 +57,10 @@ const INITIAL_STATE: PersistedBeginnerState = {
   completedCheckpoints: [],
   solvedProblems: [],
   solvedExternal: [],
-  struggledTopics: ['java-variables', 'py-variables'],
+  struggledTopics: [],
   savedSnippets: DEFAULT_SNIPPETS,
   plannerItems: DEFAULT_PLANNER,
-  activityByDate: buildSeedActivity(),
+  activityByDate: {},
   waitlistTracks: [],
 };
 
@@ -171,8 +76,8 @@ export function useBeginnerStore() {
         setState({
           ...INITIAL_STATE,
           ...parsed,
-          savedSnippets: parsed.savedSnippets?.length ? parsed.savedSnippets : DEFAULT_SNIPPETS,
-          plannerItems: parsed.plannerItems?.length ? parsed.plannerItems : DEFAULT_PLANNER,
+          savedSnippets: parsed.savedSnippets || DEFAULT_SNIPPETS,
+          plannerItems: parsed.plannerItems || DEFAULT_PLANNER,
           activityByDate: parsed.activityByDate || INITIAL_STATE.activityByDate,
           waitlistTracks: parsed.waitlistTracks || [],
         });
@@ -408,7 +313,7 @@ export function useBeginnerStore() {
         break;
       }
     }
-    return Math.max(1, streak);
+    return streak;
   }, [state.activityByDate]);
 
   return {

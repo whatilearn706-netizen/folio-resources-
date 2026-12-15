@@ -325,7 +325,7 @@ export function BeginnerChaptersSequence({
               onClick={() => onOpenFullChapter(activeModule.id)}
               className="inline-flex items-center gap-1 text-xs font-medium text-[rgb(var(--cb-accent-bright-rgb))] hover:underline transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span>Open Chapter {activeModule.indexLabel}</span>
+              <span>Full Syllabus</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -622,7 +622,7 @@ export function BeginnerChaptersSequence({
               )}
             </div>
 
-            {/* LOWER MODULE: Concentric Mastery Dial (Bell Composition aesthetic) */}
+            {/* LOWER MODULE: Chapter Progress Ring */}
             <div className="p-5 border-t border-[rgba(var(--cb-ink-rgb),0.12)] flex-1 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[15px] font-medium text-[rgb(var(--cb-ink-rgb))] tracking-tight">
@@ -633,28 +633,21 @@ export function BeginnerChaptersSequence({
                   onClick={() => onOpenFullChapter(activeModule.id)}
                   className="inline-flex items-center gap-1 text-xs font-medium text-[rgb(var(--cb-accent-bright-rgb))] hover:underline cursor-pointer"
                 >
-                  <span>Full Chapter</span>
+                  <span>Full Syllabus</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              {/* Crisp Concentric Dual-Ring Precision Instrument */}
-              <div className="relative mx-auto w-44 h-44 flex items-center justify-center my-1">
-
-                <svg
-                  className="w-44 h-44 relative z-10"
-                  viewBox="0 0 160 160"
-                >
-                  {/* Outer Orbital Track */}
+              <div className="relative mx-auto w-36 h-36 flex items-center justify-center my-1">
+                <svg className="w-36 h-36 relative z-10" viewBox="0 0 160 160">
                   <circle
                     cx="80"
                     cy="80"
                     r={ringRadius}
                     fill="none"
                     stroke="rgba(var(--cb-ink-rgb), 0.12)"
-                    strokeWidth="1.5"
+                    strokeWidth="4"
                   />
-                  {/* Live Mastery Arc */}
                   <circle
                     cx="80"
                     cy="80"
@@ -662,38 +655,16 @@ export function BeginnerChaptersSequence({
                     transform="rotate(-90 80 80)"
                     fill="none"
                     stroke="rgb(var(--cb-accent-bright-rgb))"
-                    strokeWidth="2.5"
+                    strokeWidth="4"
                     strokeDasharray={ringCircumference}
                     strokeDashoffset={ringOffset}
                     strokeLinecap="round"
-                    className="transition-all duration-700 ease-out"
-                  />
-                  {/* Upper Inner Concentric Orbit (matching Bell Composition dual circle) */}
-                  <circle
-                    cx="80"
-                    cy="54"
-                    r="26"
-                    fill="none"
-                    stroke="rgba(var(--cb-ink-rgb), 0.16)"
-                    strokeWidth="1"
+                    className="transition-all duration-500 ease-out"
                   />
                 </svg>
 
-                {/* Upper Inner Ring Readout (Labs / Notes centered inside top orbit) */}
-                <div className="absolute top-[36px] inset-x-0 flex flex-col items-center justify-center text-center z-20 pointer-events-none">
-                  <span className="text-[11px] font-medium text-[rgb(var(--cb-ink-rgb))] tabular-nums">
-                    {activeModule.problems.length > 0
-                      ? `${modSolved}/${activeModule.problems.length}`
-                      : `${activeModule.notes.length}`}
-                  </span>
-                  <span className="text-[10px] text-[rgb(var(--cb-ink-muted-rgb))]">
-                    {activeModule.problems.length > 0 ? 'Labs' : 'Notes'}
-                  </span>
-                </div>
-
-                {/* Lower Dominant Ring Readout (Understood %) */}
-                <div className="absolute bottom-[28px] inset-x-0 flex flex-col items-center justify-center text-center z-20 pointer-events-none">
-                  <span className="text-lg font-medium text-[rgb(var(--cb-ink-rgb))] tabular-nums leading-tight">
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center z-20 pointer-events-none">
+                  <span className="text-xl font-semibold text-[rgb(var(--cb-ink-rgb))] tabular-nums leading-tight">
                     {masteryPct}%
                   </span>
                   <span className="text-[11px] text-[rgb(var(--cb-ink2-rgb))]">
@@ -702,9 +673,12 @@ export function BeginnerChaptersSequence({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] pt-1">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] pt-1 tabular-nums">
                 <span>
-                  {shownCount} of {totalSubs} concepts reviewed
+                  {shownCount}/{totalSubs} concepts ·{' '}
+                  {activeModule.problems.length > 0
+                    ? `${modSolved}/${activeModule.problems.length} labs`
+                    : `${activeModule.notes.length} notes`}
                 </span>
                 {activeModule.problems[0] && (
                   <button

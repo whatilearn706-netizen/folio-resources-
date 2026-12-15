@@ -109,7 +109,7 @@ export function BeginnerNotesView({
 
       {/* Hairline Chapter Sequence Strip */}
       <ScrollReveal delayMs={35} distancePx={12}>
-        <div className="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-[rgb(var(--cb-elevated-rgb))]">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[rgb(var(--cb-elevated-rgb))] pb-1">
           {modules.map((mod) => {
             const active = !showAllChapters && mod.id === selectedModuleId;
             return (
@@ -120,7 +120,7 @@ export function BeginnerNotesView({
                   setShowAllChapters(false);
                   onSelectModule(mod.id);
                 }}
-                className={`shrink-0 pb-3 pt-1 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`pb-2.5 pt-1 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer text-left ${
                   active
                     ? 'border-[rgba(var(--cb-ink-rgb),0.45)] text-[rgb(var(--cb-ink-rgb))]'
                     : 'border-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))]'

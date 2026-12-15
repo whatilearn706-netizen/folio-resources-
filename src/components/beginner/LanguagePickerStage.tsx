@@ -41,10 +41,7 @@ export function LanguagePickerStage({
   completedCheckpoints,
   onSelectLanguage,
 }: LanguagePickerStageProps) {
-  const [roadmapLang, setRoadmapLang] = useState<CourseLanguageId>('python');
-  const [directoryFilter, setDirectoryFilter] = useState<
-    'all' | CourseLanguageId
-  >('all');
+  const [roadmapLang, setRoadmapLang] = useState<CourseLanguageId>('java');
 
   const roadmapMeta = useMemo(
     () => getCourseTrackMeta(roadmapLang),
@@ -70,14 +67,6 @@ export function LanguagePickerStage({
         m.videoCheckpoints.every((cp) => completedCheckpoints.includes(cp.id))
       ).length,
     [roadmapModules, completedCheckpoints]
-  );
-
-  const displayedTracks = useMemo(
-    () =>
-      directoryFilter === 'all'
-        ? COURSE_TRACKS
-        : COURSE_TRACKS.filter((t) => t.id === directoryFilter),
-    [directoryFilter]
   );
 
   const roadmapAtmosphere = useMemo(
@@ -222,7 +211,7 @@ export function LanguagePickerStage({
                       </span>
                     </div>
 
-                    <p className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] leading-snug line-clamp-2">
+                    <p className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] leading-snug">
                       {mod.title}
                     </p>
                   </button>
@@ -234,62 +223,22 @@ export function LanguagePickerStage({
       </ScrollReveal>
 
       {/* DEDICATED LANGUAGE SECTIONS — Chapters, Lessons & Videos Organised by Language */}
-      <ScrollReveal delayMs={40} distancePx={14}>
-        <section
-          aria-label="Courses organized by language"
-          className="space-y-6"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[rgb(var(--cb-elevated-rgb))] pb-4">
-            <div className="space-y-1">
-              <h2 className="text-lg sm:text-xl font-semibold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
-                Courses &amp; Video Tracks by Language
-              </h2>
-              <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink-muted-rgb))]">
-                Browse each language’s dedicated chapters, ordered lessons, and
-                curated video sessions.
-              </p>
-            </div>
+      <section
+        aria-label="Courses organized by language"
+        className="space-y-6"
+      >
+        <div className="border-b border-[rgb(var(--cb-elevated-rgb))] pb-4 space-y-1">
+          <h2 className="text-lg sm:text-xl font-semibold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
+            Courses &amp; Video Tracks by Language
+          </h2>
+          <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink-muted-rgb))]">
+            Browse each language’s dedicated chapters, ordered lessons, and
+            curated video sessions.
+          </p>
+        </div>
 
-            <div
-              role="group"
-              aria-label="Filter course sections by language"
-              className="flex items-center flex-wrap gap-1.5 max-w-full"
-            >
-              <button
-                type="button"
-                onClick={() => setDirectoryFilter('all')}
-                aria-pressed={directoryFilter === 'all'}
-                className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  directoryFilter === 'all'
-                    ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
-                    : 'bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))]'
-                }`}
-              >
-                All Technologies
-              </button>
-              {COURSE_TRACKS.map((track) => {
-                const active = directoryFilter === track.id;
-                return (
-                  <button
-                    key={`filter-${track.id}`}
-                    type="button"
-                    onClick={() => setDirectoryFilter(track.id)}
-                    aria-pressed={active}
-                    className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
-                        : 'bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))]'
-                    }`}
-                  >
-                    {track.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-7">
-            {displayedTracks.map((track) => {
+        <div className="space-y-7">
+          {COURSE_TRACKS.map((track) => {
               const mods = getCourseModules(track.id);
               const trackAtmo = getTrackAtmosphere(track.id);
               const totalLessons = mods.reduce(
@@ -372,7 +321,13 @@ export function LanguagePickerStage({
                   </div>
 
                   {/* Chapters -> Lessons & Videos inside this Language Section */}
-                  <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+                  <div
+                    className={`p-5 sm:p-6 grid grid-cols-1 gap-4 ${
+                      mods.length === 4
+                        ? 'md:grid-cols-2 xl:grid-cols-4'
+                        : 'md:grid-cols-2 xl:grid-cols-3'
+                    }`}
+                  >
                     {mods.map((mod) => {
                       const cp = mod.videoCheckpoints[0];
                       const cpDone = cp
@@ -403,7 +358,7 @@ export function LanguagePickerStage({
                                 </span>
                                 <span>{mod.estimatedMinutes}m</span>
                               </div>
-                              <h4 className="text-sm font-semibold text-[rgb(var(--cb-ink-rgb))] group-hover:text-[rgb(var(--cb-ink-rgb))] transition-colors leading-snug line-clamp-2">
+                              <h4 className="text-sm font-semibold text-[rgb(var(--cb-ink-rgb))] group-hover:text-[rgb(var(--cb-ink-rgb))] transition-colors leading-snug">
                                 {mod.title}
                               </h4>
                             </button>
@@ -460,9 +415,8 @@ export function LanguagePickerStage({
                 </section>
               );
             })}
-          </div>
-        </section>
-      </ScrollReveal>
+        </div>
+      </section>
     </div>
   );
 }

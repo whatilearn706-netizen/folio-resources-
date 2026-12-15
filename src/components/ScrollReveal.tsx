@@ -48,9 +48,11 @@ export function ScrollReveal({
       });
     };
 
-    // Wait until elements inside viewport actually paint their hidden frame before revealing
     const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.88 && rect.bottom > 0) {
+    if (
+      rect.height > window.innerHeight * 0.65 ||
+      (rect.top < window.innerHeight + 60 && rect.bottom > -40)
+    ) {
       triggerSmooth();
       return () => {
         if (rafA) window.cancelAnimationFrame(rafA);
@@ -61,7 +63,10 @@ export function ScrollReveal({
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
+          if (
+            entry.isIntersecting ||
+            entry.boundingClientRect.height > window.innerHeight * 0.65
+          ) {
             setVisible(true);
             observer.disconnect();
             break;
@@ -69,8 +74,8 @@ export function ScrollReveal({
         }
       },
       {
-        threshold: 0.12,
-        rootMargin: '0px 0px -64px 0px',
+        threshold: 0.01,
+        rootMargin: '80px 0px 80px 0px',
       }
     );
 
@@ -82,17 +87,19 @@ export function ScrollReveal({
     };
   }, []);
 
+  const cappedDistance = Math.min(distancePx, 16);
+  const cappedDelay = Math.min(delayMs, 120);
+
   return (
     <div
       ref={ref}
-      className={`transition-[opacity,transform,filter] duration-[820ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] ${className}`}
+      className={`transition-[opacity,transform] duration-300 ease-out ${className}`}
       style={{
         opacity: visible ? 1 : 0,
         transform: visible
-          ? 'translate3d(0, 0, 0) scale(1)'
-          : `translate3d(0, ${distancePx}px, 0) scale(0.94)`,
-        filter: visible ? 'blur(0px)' : 'blur(4px)',
-        transitionDelay: `${visible ? delayMs : 0}ms`,
+          ? 'translate3d(0, 0, 0)'
+          : `translate3d(0, ${cappedDistance}px, 0)`,
+        transitionDelay: `${visible ? cappedDelay : 0}ms`,
       }}
     >
       {children}

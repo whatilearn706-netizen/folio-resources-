@@ -490,9 +490,9 @@ export function BeginnerGrowthPlanner({
                 <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-[rgb(var(--cb-ink-muted-rgb))]">
                   Daily Goal
                 </p>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] tabular-nums">
-                    {dailyStudyTime} focus window
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <span className="text-xs font-medium text-[rgb(var(--cb-ink2-rgb))]">
+                    Target window
                   </span>
                   <input
                     type="time"
@@ -542,7 +542,8 @@ export function BeginnerGrowthPlanner({
                   Saved Workspace Files
                 </p>
                 <p className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))] tabular-nums">
-                  {savedFilesCount} snapshots saved
+                  {savedFilesCount}{' '}
+                  {savedFilesCount === 1 ? 'snapshot' : 'snapshots'} saved
                 </p>
               </div>
             </div>
@@ -550,47 +551,47 @@ export function BeginnerGrowthPlanner({
 
           <div className="h-px bg-[rgba(var(--cb-ink-rgb),0.1)]" />
 
-          {/* Bottom Quick-Action Pill Squares (matching left rail bottom social icon bar) */}
-          <div className="relative z-10 flex items-center justify-center gap-2.5">
+          {/* Quick Actions with Readable Labels */}
+          <div className="relative z-10 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => {
                 onGenerateSpacedRecall(language);
                 setDashTab('recall');
               }}
-              title="Generate spaced recall drills"
               aria-label="Generate spaced recall drills"
-              className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] hover:bg-[rgba(var(--cb-orb1-rgb),0.26)] text-[rgb(var(--cb-accent-bright-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] hover:bg-[rgba(var(--cb-orb1-rgb),0.22)] text-xs font-medium text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3.5 h-3.5 text-[rgb(var(--cb-accent-bright-rgb))]" />
+              <span>Recall</span>
             </button>
             <button
               type="button"
               onClick={() => setDashTab('schedule')}
-              title="Weekly Study Schedule"
               aria-label="Weekly Study Schedule"
-              className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] hover:bg-[rgba(var(--cb-orb1-rgb),0.26)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] hover:bg-[rgba(var(--cb-orb1-rgb),0.22)] text-xs font-medium text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <CalendarClock className="w-4 h-4" />
+              <CalendarClock className="w-3.5 h-3.5" />
+              <span>Schedule</span>
             </button>
             <button
               type="button"
               onClick={() => setDashTab('activity')}
-              title="Activity & Consistency Matrix"
               aria-label="Activity & Consistency Matrix"
-              className="w-9 h-9 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] hover:bg-[rgba(var(--cb-orb1-rgb),0.26)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-[rgba(var(--cb-elevated-rgb),0.85)] hover:bg-[rgba(var(--cb-orb1-rgb),0.22)] text-xs font-medium text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Flame className="w-4 h-4" />
+              <Flame className="w-3.5 h-3.5" />
+              <span>Activity</span>
             </button>
             {modules[0] && (
               <button
                 type="button"
                 onClick={() => onOpenTopic(modules[0].id)}
-                title={`Jump to ${meta.name} Chapters`}
                 aria-label={`Jump to ${meta.name} Chapters`}
-                className="w-9 h-9 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:brightness-110 text-[rgb(var(--cb-canvas-rgb))] flex items-center justify-center transition-all cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:brightness-110 text-xs font-semibold text-[rgb(var(--cb-canvas-rgb))] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
-                <ArrowRight className="w-4 h-4" />
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Chapters</span>
               </button>
             )}
           </div>
@@ -598,12 +599,12 @@ export function BeginnerGrowthPlanner({
 
         {/* RIGHT MAIN DASHBOARD CANVAS */}
         <div className="xl:col-span-8 space-y-5 min-w-0">
-          {/* TOP HORIZONTAL NAVIGATION BAR CARD (matching About | Resume | Publications | Projects | Contact) */}
+          {/* TOP HORIZONTAL NAVIGATION BAR */}
           <nav
             aria-label="Dashboard sections"
-            className="rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] px-4 sm:px-6 py-3 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar"
+            className="rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2"
           >
-            <div className="flex items-center gap-1 sm:gap-2">
+            <div className="flex flex-wrap items-center gap-1 sm:gap-2">
               {(
                 [
                   { id: 'overview', label: 'Overview' },
@@ -640,20 +641,14 @@ export function BeginnerGrowthPlanner({
           {/* OVERVIEW HERO + 4-COLUMN TELEMETRY BENTO (shown on Overview or Activity) */}
           {(dashTab === 'overview' || dashTab === 'activity') && (
             <>
-              {/* Hero Summary Card with Short Signature Underline Accent */}
-              <section className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.09)] p-6 space-y-4 relative overflow-hidden">
-                <div className="relative z-10 space-y-2">
-                  <span className="block w-9 h-[3px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]" />
-                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))]">
-                    Learning Dashboard
-                  </h1>
-                  <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink2-rgb))] leading-relaxed max-w-3xl">
-                    Track your daily study rhythm, chapter mastery, and spaced
-                    recall queue across {meta.name}. Complete video checkpoints,
-                    solve practice labs, and lock in your daily coding window in
-                    one seamless studio.
-                  </p>
-                </div>
+              <section className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.09)] p-6 space-y-2">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))]">
+                  {meta.name} Dashboard
+                </h1>
+                <p className="text-xs sm:text-sm text-[rgb(var(--cb-ink2-rgb))] leading-relaxed max-w-3xl">
+                  Track video checkpoints, coding labs, study blocks, and spaced
+                  recall items for {meta.name}.
+                </p>
               </section>
 
               {/* 4-COLUMN METRIC STATS BENTO (Research Stars Inspired: Bold Figures + Micro Labels) */}
@@ -843,12 +838,9 @@ export function BeginnerGrowthPlanner({
           {(dashTab === 'overview' || dashTab === 'activity') && (
             <section className="rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <span className="block w-8 h-[3px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]" />
-                  <h2 className="text-base sm:text-lg font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
-                    Weekly Output &amp; 70-Day Consistency
-                  </h2>
-                </div>
+                <h2 className="text-base sm:text-lg font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
+                  Weekly Output &amp; 70-Day Consistency
+                </h2>
                 <span className="text-xs text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
                   This week: {weeklyTotals.thisWeek} · Last week: {weeklyTotals.lastWeek}
                 </span>
@@ -937,14 +929,11 @@ export function BeginnerGrowthPlanner({
               className="rounded-2xl bg-[rgba(var(--cb-card-rgb),0.72)] p-6 space-y-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="space-y-1.5">
-                  <span className="block w-8 h-[3px] rounded-full bg-[rgb(var(--cb-accent-bright-rgb))]" />
-                  <h2 className="text-base sm:text-lg font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
-                    {dashTab === 'recall'
-                      ? 'Spaced Recall Queue'
-                      : `Weekly Schedule · ${monthHeading}`}
-                  </h2>
-                </div>
+                <h2 className="text-base sm:text-lg font-bold text-[rgb(var(--cb-ink-rgb))] tracking-tight">
+                  {dashTab === 'recall'
+                    ? 'Spaced Recall Queue'
+                    : `Weekly Schedule · ${monthHeading}`}
+                </h2>
 
                 <div className="flex items-center gap-2">
                   <button

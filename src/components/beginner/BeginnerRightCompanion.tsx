@@ -668,7 +668,7 @@ function AllSectionPlannerGrowthPanel({
                       {item.title}
                     </p>
                     <p className="text-[11px] font-medium text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
-                      {item.language === 'java' ? 'Java' : 'Python'} ·{' '}
+                      {getCourseTrackMeta(item.language).name} ·{' '}
                       {item.dayOfWeek} {item.scheduledTime} · {item.durationMin}
                       m
                     </p>

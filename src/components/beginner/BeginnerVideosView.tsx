@@ -13,9 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ScrollReveal } from '@/components/ScrollReveal';
-import { TechLogo } from '@/components/TechLogos';
 import {
-  COURSE_TRACKS,
   type CourseLanguageId,
   type CourseModule,
   getCourseModules,
@@ -140,54 +138,26 @@ export function BeginnerVideosView({
 
   return (
     <div className="space-y-8">
-      {/* Top Language Strip — Organizes Videos by Language */}
+      {/* Top Header */}
       <ScrollReveal distancePx={14}>
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-                Video Library by Technology · {meta.name}
-              </p>
-              <h2 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))]">
-                {meta.name} Chapter Videos &amp; Lessons
-              </h2>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onOpenNotes(activeModule.id)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto shrink-0 whitespace-nowrap"
-            >
-              <span>Next: Chapter {activeModule.indexLabel} Notes</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
+              Video Library · {meta.name}
+            </p>
+            <h2 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))]">
+              {meta.name} Chapter Videos &amp; Lessons
+            </h2>
           </div>
 
-          <div
-            role="navigation"
-            aria-label="Filter videos by programming language"
-            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
+          <button
+            type="button"
+            onClick={() => onOpenNotes(activeModule.id)}
+            className="inline-flex items-center gap-2 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto shrink-0 whitespace-nowrap"
           >
-            {COURSE_TRACKS.map((track) => {
-              const active = track.id === language;
-              return (
-                <button
-                  key={track.id}
-                  type="button"
-                  onClick={() => onSelectLanguage?.(track.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'bg-[rgb(var(--cb-ink-rgb))] border-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
-                      : 'bg-[rgb(var(--cb-card-rgb))] border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))]'
-                  }`}
-                >
-                  <TechLogo id={track.logo} className="w-4 h-4 rounded-sm" />
-                  <span>{track.shortLabel}</span>
-                </button>
-              );
-            })}
-          </div>
+            <span>Next: Chapter {activeModule.indexLabel} Notes</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </ScrollReveal>
 

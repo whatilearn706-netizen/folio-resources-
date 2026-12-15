@@ -194,69 +194,39 @@ export function TriptychHero() {
                   router.push('/beginner');
                 }
               }}
-              className={`group relative overflow-hidden rounded-2xl md:rounded-none min-h-[148px] sm:min-h-[164px] md:min-h-[100svh] px-6 py-6 md:px-3 lg:px-6 md:pb-20 lg:pb-24 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`group relative overflow-hidden rounded-2xl md:rounded-none min-h-[148px] sm:min-h-[164px] md:min-h-[100svh] px-6 py-6 md:px-3 lg:px-6 md:pb-20 lg:pb-24 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border transition-all duration-300 ease-out ${
                 idx < PANELS.length - 1 ? 'md:border-r md:border-white/[0.08]' : ''
               } ${
                 isActive
-                  ? 'z-20 scale-[1.03] md:scale-[1.022] border-white/45 md:border-white/25 shadow-[0_18px_50px_rgba(0,0,0,0.9)] md:shadow-[-22px_0_56px_rgba(0,0,0,0.92),22px_0_56px_rgba(0,0,0,0.92)]'
-                  : 'z-0 scale-100 border-white/[0.08] md:border-0'
+                  ? 'z-20 border-white/45 md:border-white/25'
+                  : 'z-0 border-white/[0.08] md:border-0'
               } cursor-pointer ${panel.orderClass}`}
             >
-              {/* Continuous Animated Artwork */}
+              {/* Subtle Motion Artwork */}
               <div
                 aria-hidden="true"
-                className={`absolute inset-0 w-full h-full animate-ken-burns transition-all duration-700 ease-out ${artworkFilterClass}`}
+                className={`absolute inset-0 w-full h-full animate-ken-burns transition-all duration-500 ease-out ${artworkFilterClass}`}
                 style={{ animationDelay: `${idx * -4.5}s` }}
               >
                 <TriptychArtwork panelId={panel.id} mode={glowMode} />
               </div>
 
-              {/* Atmospheric vignette + radial glow */}
+              {/* Clean directional scrim */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 transition-opacity duration-700"
+                className="absolute inset-0 transition-opacity duration-500"
                 style={{ background: overlayBackground }}
               />
 
-              {/* Highlight top accent hairline when popped out */}
+              {/* Mobile-only left-focused scrim leaving focal art legible */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] z-20 transition-opacity duration-500 ${
-                  isActive ? 'opacity-100' : 'opacity-0'
-                }`}
-                style={{
-                  background: `linear-gradient(90deg, transparent, rgba(${panel.accentRgb}, 0.95), transparent)`,
-                }}
+                className="md:hidden absolute inset-0 bg-gradient-to-r from-[#050608]/88 via-[#050608]/18 to-[#050608]/35"
               />
 
-              {/* Continuous breathing accent aura orb */}
+              {/* Label + Status / Arrow */}
               <div
-                aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-56 h-56 md:w-72 md:h-72 rounded-full blur-3xl animate-aura-breathe transition-opacity duration-500"
-                style={{
-                  backgroundColor: `rgba(${panel.accentRgb}, ${
-                    isActive ? 0.44 : isIdle ? 0.24 : 0.18
-                  })`,
-                  animationDelay: `${idx * 1.1}s`,
-                }}
-              />
-
-              {/* Mobile-only left-focused scrim leaving center open so Pro Door & focal art shine */}
-              <div
-                aria-hidden="true"
-                className="md:hidden absolute inset-0 bg-gradient-to-r from-[#050608]/88 via-[#050608]/12 to-[#050608]/35"
-              />
-
-              {/* Continuous gentle light sweep across mobile cards */}
-              <div
-                aria-hidden="true"
-                className="md:hidden pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-mobile-shimmer"
-                style={{ animationDelay: `${idx * 1.2}s` }}
-              />
-
-              {/* Label + Circular Arrow Button */}
-              <div
-                className={`relative z-10 w-full md:w-auto flex flex-row md:flex-col items-center justify-between md:justify-center gap-4 md:gap-0 transition-opacity duration-500 md:will-change-transform md:[transform:translate3d(0,var(--label-shift,0px),0)] ${
+                className={`relative z-10 w-full md:w-auto flex flex-row md:flex-col items-center justify-between md:justify-center gap-4 md:gap-0 transition-opacity duration-300 md:will-change-transform md:[transform:translate3d(0,var(--label-shift,0px),0)] ${
                   isDimmed ? 'opacity-80' : 'opacity-100'
                 }`}
                 style={
@@ -266,8 +236,8 @@ export function TriptychHero() {
                 }
               >
                 <div
-                  className={`flex items-center gap-3 md:block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isActive ? 'md:-translate-y-2 md:scale-[1.06]' : ''
+                  className={`flex items-center gap-3 min-w-0 md:flex-col md:gap-0 md:items-center transition-transform duration-300 ease-out ${
+                    isActive ? 'md:-translate-y-1.5' : ''
                   }`}
                 >
                   <span
@@ -275,15 +245,22 @@ export function TriptychHero() {
                     className="md:hidden w-1 h-8 rounded-full shrink-0"
                     style={{ backgroundColor: panel.accentHex }}
                   />
-                  <h2 className="font-display-serif text-3xl sm:text-4xl md:text-3xl lg:text-[42px] font-normal tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.9)]">
-                    {panel.title}
-                  </h2>
+                  <div className="flex flex-col items-start md:items-center min-w-0">
+                    <h2 className="font-display-serif text-3xl sm:text-4xl md:text-3xl lg:text-[42px] font-normal tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.9)]">
+                      {panel.title}
+                    </h2>
+                    {panel.id !== 'beginner' && selectedPanel === panel.id && (
+                      <span className="inline-flex mt-1.5 md:mt-2 items-center px-2.5 py-0.5 rounded-full bg-black/75 border border-white/25 text-[11px] font-medium text-zinc-200 whitespace-nowrap">
+                        Coming Soon
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <span
-                  className={`md:mt-4 w-11 h-11 md:w-8 md:h-8 rounded-full flex items-center justify-center shrink-0 transition-all duration-500 ease-out ${
+                  className={`md:mt-4 w-11 h-11 md:w-8 md:h-8 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ease-out ${
                     isActive
-                      ? 'bg-white border border-white text-[#050608] scale-110 shadow-[0_0_24px_rgba(255,255,255,0.5)]'
+                      ? 'bg-white border border-white text-[#050608]'
                       : 'bg-white/[0.06] md:bg-transparent border border-white/65 text-white/95'
                   }`}
                 >

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BadgeCheck, Check, ChevronRight, Play } from 'lucide-react';
+import { ArrowRight, Check, Play } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { PracticeEmblem, PracticeEmblemId, TechLogo, TechLogoId } from '@/components/TechLogos';
@@ -148,31 +148,31 @@ const PRACTICE_ITEMS: Array<{
   {
     id: 'challenges',
     title: 'Coding Challenges',
-    subtitle: 'Logic & Problem Solving',
+    subtitle: 'Java & Python Test Suites',
     summary:
-      'Solve step-by-step problems across Java, Python, C++, C, and JavaScript to build real fluency.',
+      'Solve structured algorithm problems in Java and Python with built-in test suites and step-by-step hints.',
     href: '/beginner?lang=python&section=practice',
     ctaLabel: 'Solve Challenges',
     glowRgb: '56, 189, 248',
   },
   {
     id: 'drills',
-    title: 'Topic Drills',
-    subtitle: 'Syntax, Loops & SQL Queries',
+    title: 'In-Browser Sandbox',
+    subtitle: 'Code & Live HTML/CSS',
     summary:
-      'Sharpen core fundamentals with focused drills on arrays, recursion, pointers, and MySQL joins.',
+      'Write, execute, preview, and save code snippets directly in the browser without installing local SDKs.',
     href: '/beginner?lang=python&section=compiler',
-    ctaLabel: 'Open Browser Compiler',
+    ctaLabel: 'Open Sandbox',
     glowRgb: '245, 158, 11',
   },
   {
     id: 'projects',
-    title: 'Mini Projects',
-    subtitle: 'Web, API & Full-Stack Builds',
+    title: 'Chapter Drills',
+    subtitle: 'Interactive Syntax Checks',
     summary:
-      'Apply React, Node.js, and databases together to turn concepts into working software.',
-    href: '/beginner?lang=java&section=chapters',
-    ctaLabel: 'Explore Capstones',
+      'Complete quick verification checks across HTML, CSS, JavaScript, SQL, React, C++, and C right alongside notes.',
+    href: '/beginner?lang=html&section=practice',
+    ctaLabel: 'Start Drills',
     glowRgb: '167, 139, 250',
   },
 ];
@@ -188,7 +188,6 @@ export function TrackHubClient() {
     id: string;
     nonce: number;
   } | null>(null);
-  const filterTrackRef = useRef<HTMLDivElement | null>(null);
   const popTimerRef = useRef<number | null>(null);
   const practicePopTimerRef = useRef<number | null>(null);
 
@@ -273,17 +272,6 @@ export function TrackHubClient() {
       ? CATEGORIES
       : CATEGORIES.filter((cat) => cat.group === activeFilter);
 
-  const handleScrollFiltersRight = () => {
-    const el = filterTrackRef.current;
-    if (!el) return;
-    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
-    if (atEnd) {
-      el.scrollTo({ left: 0, behavior: 'smooth' });
-    } else {
-      el.scrollBy({ left: 150, behavior: 'smooth' });
-    }
-  };
-
   return (
     <AppShell overlayHeader>
       <TriptychHero />
@@ -294,100 +282,69 @@ export function TrackHubClient() {
       >
         {/* CATEGORIES (3x3) */}
         <section className="space-y-10">
-          <ScrollReveal distancePx={36}>
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <ScrollReveal distancePx={16}>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
               <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
                 Categories
               </h2>
 
-              {/* Single-line horizontal filter bar with right arrow on mobile */}
-              <div className="flex items-center gap-2 min-w-0 max-w-full">
-                <div
-                  ref={filterTrackRef}
-                  role="group"
-                  aria-label="Filter categories"
-                  className="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth"
-                >
-                  {FILTERS.map((filter) => {
-                    const selected = activeFilter === filter.id;
-                    return (
-                      <button
-                        key={filter.id}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => setActiveFilter(filter.id)}
-                        className={`shrink-0 whitespace-nowrap min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                          selected
-                            ? 'bg-white text-black shadow-[0_6px_20px_rgba(255,255,255,0.12)]'
-                            : 'bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200'
-                        }`}
-                      >
-                        {filter.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleScrollFiltersRight}
-                  aria-label="Scroll to more categories"
-                  className="md:hidden shrink-0 w-10 h-10 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 flex items-center justify-center cursor-pointer transition-colors"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+              <div
+                role="group"
+                aria-label="Filter categories"
+                className="flex flex-wrap items-center gap-2 max-w-full"
+              >
+                {FILTERS.map((filter) => {
+                  const selected = activeFilter === filter.id;
+                  return (
+                    <button
+                      key={filter.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setActiveFilter(filter.id)}
+                      className={`shrink-0 whitespace-nowrap min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-white text-black'
+                          : 'bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200'
+                      }`}
+                    >
+                      {filter.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </ScrollReveal>
 
           <div
             aria-label="Course Categories"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-6"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch"
           >
             {visibleCategories.map((category, idx) => {
               const isPopped = poppingCategory?.id === category.id;
+              const targetHref =
+                category.id === 'nodejs'
+                  ? '/beginner'
+                  : category.id === 'web-dev'
+                  ? '/beginner?lang=html'
+                  : `/beginner?lang=${category.id}`;
 
               return (
                 <ScrollReveal
                   key={`${activeFilter}-${category.id}`}
-                  delayMs={(idx % 3) * 140}
-                  distancePx={48}
+                  delayMs={(idx % 3) * 40}
+                  distancePx={12}
                   className="h-full"
                 >
                   <div
                     id={`cat-${category.id}`}
                     onClick={() => triggerCategoryPop(category.id, false)}
-                    className={`group relative h-full overflow-hidden rounded-2xl p-6 sm:p-7 border transition-all duration-500 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] ${
+                    className={`group relative h-full flex flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7 border transition-colors duration-200 cursor-pointer ${
                       isPopped
-                        ? 'bg-[#121218] border-white/25 scale-[1.02] shadow-[0_18px_45px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                        : 'bg-[#0A0A0E] border-white/[0.08] hover:bg-[#111117] hover:border-white/[0.16]'
+                        ? 'bg-[#121218] border-white/30'
+                        : 'bg-[#0A0A0E] border-white/[0.08] hover:bg-[#101016] hover:border-white/[0.18]'
                     }`}
                   >
-                    {/* Subtle brand backlight aura on hover or active click */}
-                    <div
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute -top-12 -left-12 w-56 h-56 rounded-full transition-opacity duration-500 blur-3xl ${
-                        isPopped ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                      }`}
-                      style={{
-                        backgroundColor: `rgba(${category.glowRgb}, ${
-                          isPopped ? 0.34 : 0.16
-                        })`,
-                      }}
-                    />
-
-                    {/* Subtle top hairline brand highlight */}
-                    <div
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute inset-x-0 top-0 h-px transition-opacity duration-500 ${
-                        isPopped ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                      }`}
-                      style={{
-                        background: `linear-gradient(90deg, transparent, rgba(${category.glowRgb}, 0.85), transparent)`,
-                      }}
-                    />
-
-                    <div className="relative z-10 space-y-5 pt-4">
+                    <div className="space-y-5 pt-1">
                       <div className="inline-flex items-center gap-4">
                         {category.logos.map((logoId, logoIdx) => {
                           const logoKey = `${category.id}-${logoId}`;
@@ -422,25 +379,25 @@ export function TrackHubClient() {
                                   );
                                   triggerCategoryPop(category.id, false);
                                 }}
-                                className={`group/logo relative inline-flex items-center justify-center cursor-pointer focus:outline-none transition-transform duration-300 hover:scale-110 hover:-translate-y-0.5 ${
+                                className={`group/logo relative inline-flex items-center justify-center cursor-pointer focus:outline-none transition-transform duration-200 hover:-translate-y-0.5 ${
                                   isPopped ? 'animate-logo-pop' : ''
                                 }`}
                               >
                                 <span
                                   role="tooltip"
-                                  className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#141923] border border-white/20 text-[11px] font-mono text-white whitespace-nowrap shadow-lg transition-all duration-200 ${
+                                  className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#141923] border border-white/20 text-[11px] font-mono text-white whitespace-nowrap transition-opacity duration-150 ${
                                     isLogoSelected
-                                      ? 'opacity-100 translate-y-0'
-                                      : 'opacity-0 translate-y-1 group-hover/logo:opacity-100 group-hover/logo:translate-y-0 group-focus/logo:opacity-100 group-focus/logo:translate-y-0'
+                                      ? 'opacity-100'
+                                      : 'opacity-0 group-hover/logo:opacity-100 group-focus/logo:opacity-100'
                                   }`}
                                 >
                                   {logoLabel}
                                 </span>
                                 <div
-                                  className={`flex items-center justify-center drop-shadow-[0_10px_22px_rgba(0,0,0,0.45)] ${
+                                  className={`flex items-center justify-center ${
                                     category.logos.length > 1
-                                      ? 'w-16 h-16'
-                                      : 'w-20 h-20'
+                                      ? 'w-14 h-14'
+                                      : 'w-16 h-16'
                                   }`}
                                 >
                                   <TechLogo
@@ -455,7 +412,7 @@ export function TrackHubClient() {
                       </div>
 
                       <div>
-                        <h3 className="text-xl lg:text-2xl font-bold tracking-tight text-white">
+                        <h3 className="text-xl font-bold tracking-tight text-white">
                           {category.name}
                         </h3>
                         <p className="text-xs sm:text-sm font-medium text-zinc-400 mt-1">
@@ -466,36 +423,21 @@ export function TrackHubClient() {
                       <p className="text-sm text-zinc-300 leading-relaxed">
                         {category.summary}
                       </p>
+                    </div>
 
-                      <div className="pt-2">
-                        {category.id === 'java' || category.id === 'python' ? (
-                          <Link
-                            href={`/beginner?lang=${category.id}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-[#D4D8DF] transition-colors"
-                          >
-                            <span>Start Beginner Track</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        ) : (
-                          <Link
-                            href={
-                              category.id === 'nodejs'
-                                ? '/beginner'
-                                : `/beginner?lang=${category.id}`
-                            }
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 hover:text-white transition-colors"
-                          >
-                            <span>
-                              {category.id === 'nodejs'
-                                ? 'Explore Studio'
-                                : 'Preview Syllabus'}
-                            </span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        )}
-                      </div>
+                    <div className="pt-2 border-t border-white/[0.06]">
+                      <Link
+                        href={targetHref}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-zinc-300 transition-colors"
+                      >
+                        <span>
+                          {category.id === 'nodejs'
+                            ? 'Explore Studio'
+                            : 'Open Track'}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
                     </div>
                   </div>
                 </ScrollReveal>
@@ -506,7 +448,7 @@ export function TrackHubClient() {
 
         {/* PRACTICE SECTION */}
         <section id="practice" className="space-y-10">
-          <ScrollReveal distancePx={36}>
+          <ScrollReveal distancePx={16}>
             <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
               Practice
             </h2>
@@ -514,7 +456,7 @@ export function TrackHubClient() {
 
           <div
             aria-label="Practice Modes"
-            className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7"
+            className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7 items-stretch"
           >
             {PRACTICE_ITEMS.map((item, idx) => {
               const isPopped = poppingPractice?.id === item.id;
@@ -522,48 +464,27 @@ export function TrackHubClient() {
               return (
                 <ScrollReveal
                   key={item.id}
-                  delayMs={idx * 155}
-                  distancePx={48}
+                  delayMs={idx * 40}
+                  distancePx={12}
                   className="h-full"
                 >
                   <div
                     id={`practice-${item.id}`}
                     onClick={() => triggerPracticePop(item.id, false)}
-                    className={`group relative h-full overflow-hidden rounded-2xl p-6 sm:p-7 border transition-all duration-500 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] ${
+                    className={`group relative h-full flex flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7 border transition-colors duration-200 cursor-pointer ${
                       isPopped
-                        ? 'bg-[#121218] border-white/25 scale-[1.02] shadow-[0_18px_45px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                        : 'bg-[#0A0A0E] border-white/[0.08] hover:bg-[#111117] hover:border-white/[0.16]'
+                        ? 'bg-[#121218] border-white/30'
+                        : 'bg-[#0A0A0E] border-white/[0.08] hover:bg-[#101016] hover:border-white/[0.18]'
                     }`}
                   >
-                    <div
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute -top-12 -left-12 w-56 h-56 rounded-full transition-opacity duration-500 blur-3xl ${
-                        isPopped ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                      }`}
-                      style={{
-                        backgroundColor: `rgba(${item.glowRgb}, ${
-                          isPopped ? 0.34 : 0.16
-                        })`,
-                      }}
-                    />
-                    <div
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute inset-x-0 top-0 h-px transition-opacity duration-500 ${
-                        isPopped ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                      }`}
-                      style={{
-                        background: `linear-gradient(90deg, transparent, rgba(${item.glowRgb}, 0.85), transparent)`,
-                      }}
-                    />
-
-                    <div className="relative z-10 space-y-5 pt-2">
+                    <div className="space-y-5 pt-1">
                       <div
                         key={
                           isPopped
                             ? `${item.id}-${poppingPractice.nonce}`
                             : item.id
                         }
-                        className={`w-20 h-20 rounded-2xl overflow-hidden bg-black/50 shadow-[0_14px_30px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5 ${
+                        className={`w-16 h-16 rounded-2xl overflow-hidden bg-black/50 transition-transform duration-200 group-hover:-translate-y-0.5 ${
                           isPopped ? 'animate-logo-pop' : ''
                         }`}
                       >
@@ -574,7 +495,7 @@ export function TrackHubClient() {
                       </div>
 
                       <div>
-                        <h3 className="text-xl lg:text-2xl font-bold tracking-tight text-white">
+                        <h3 className="text-xl font-bold tracking-tight text-white">
                           {item.title}
                         </h3>
                         <p className="text-xs sm:text-sm font-medium text-zinc-400 mt-1">
@@ -585,17 +506,17 @@ export function TrackHubClient() {
                       <p className="text-sm text-zinc-300 leading-relaxed">
                         {item.summary}
                       </p>
+                    </div>
 
-                      <div className="pt-1">
-                        <Link
-                          href={item.href}
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 hover:text-white transition-colors"
-                        >
-                          <span>{item.ctaLabel}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
+                    <div className="pt-2 border-t border-white/[0.06]">
+                      <Link
+                        href={item.href}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-zinc-300 transition-colors"
+                      >
+                        <span>{item.ctaLabel}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
                     </div>
                   </div>
                 </ScrollReveal>
@@ -604,47 +525,41 @@ export function TrackHubClient() {
           </div>
         </section>
 
-        {/* GLOSSY RAVEN OBSIDIAN BEGINNER STUDIO FEATURED BANNER */}
-        <ScrollReveal distancePx={32}>
+        {/* STUDIO LAUNCH BANNER */}
+        <ScrollReveal distancePx={16}>
           <section
-            aria-label="Beginner Studio Launch"
-            className="relative overflow-hidden rounded-3xl bg-[linear-gradient(135deg,#15151C_0%,#0B0B10_48%,#050507_100%)] border border-white/[0.12] shadow-[0_24px_60px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)]"
+            aria-label="Learning Studio Launch"
+            className="rounded-2xl bg-[#0B0B0F] border border-white/[0.1]"
           >
-            <div className="relative p-7 sm:p-10">
-              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="p-7 sm:p-10">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
                 <div className="space-y-4 max-w-2xl">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C8CCD4]">
-                    Guided Beginner Studio · Java &amp; Python
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">
+                    CodexBase Studio · 9 Core Tracks
                   </p>
-                  <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white">
-                    Start coding in sequence, right in your browser.
+                  <h2 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                    Read chapters, watch curated clips, and run code in one place.
                   </h2>
-                  <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-[#D4D8DF]">
+                  <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-zinc-300">
                     <li className="inline-flex items-center gap-2">
                       <Check className="w-3.5 h-3.5 text-white shrink-0" />
-                      <span>Chapters, Timestamped Videos &amp; Key Notes</span>
+                      <span>No local SDK or editor setup required</span>
                     </li>
                     <li className="inline-flex items-center gap-2">
                       <Check className="w-3.5 h-3.5 text-white shrink-0" />
-                      <span>Built-in Compiler &amp; Weekly Time-Wheel Planner</span>
+                      <span>Chapters, notes, sandbox, and weekly schedule</span>
                     </li>
                   </ul>
                 </div>
 
-                <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-4 shrink-0">
-                  <div className="hidden lg:flex items-center justify-center w-16 h-16 rounded-2xl bg-white/[0.06] border border-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
-                    <BadgeCheck className="w-8 h-8 stroke-[1.6]" />
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Link
-                      href="/beginner"
-                      className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#E4E7EC] px-6 py-3 text-xs sm:text-sm font-bold text-[#040406] shadow-[0_10px_28px_rgba(255,255,255,0.14)] transition-all whitespace-nowrap"
-                    >
-                      <Play className="w-4 h-4 fill-current" />
-                      <span>Open Beginner Studio</span>
-                    </Link>
-                  </div>
+                <div className="shrink-0">
+                  <Link
+                    href="/beginner"
+                    className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-zinc-200 px-6 py-3 text-xs sm:text-sm font-semibold text-[#040406] transition-colors whitespace-nowrap"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>Open Studio</span>
+                  </Link>
                 </div>
               </div>
             </div>
