@@ -979,10 +979,10 @@ export function BeginnerHubClient() {
             selectedLanguage ? 'lg:px-[3.5px] lg:pt-[3.5px] lg:pb-0 lg:gap-2 gap-[4px]' : 'gap-[4px]'
           }`}
         >
-          {/* Whole Scrollable Page Container (2px outer frame, 6px curve, 8px black gap above bottom bar) */}
+          {/* Whole Scrollable Page Container (3.5px outer frame, 10px bottom curve, 8px black gap above bottom bar) */}
           <div
             className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[rgb(var(--cb-surface-rgb))] ${
-              selectedLanguage ? 'lg:rounded-[6px]' : ''
+              selectedLanguage ? 'lg:rounded-t-[6px] lg:rounded-b-[10px]' : ''
             }`}
           >
             {/* Full-Height Silk Aurora Wash + Dual-Harmonic Mesh + Tinted Constellation (Zero Hard Cutoff) */}
