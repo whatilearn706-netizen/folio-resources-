@@ -422,6 +422,7 @@ export function BeginnerHubClient() {
     setSelectedSubTopicId(targetMod?.subTopics[0]?.id || '');
     setFullViewModuleId(fullViewId);
     setSelectedProblemId(probs[0]?.id || null);
+    setHoveredRailTooltip(null);
     setMobileNavOpen(false);
     mainScrollRef.current?.scrollTo({ top: 0 });
     pushNavSnapshot({
@@ -478,6 +479,7 @@ export function BeginnerHubClient() {
     setSelectedLanguage(null);
     setActiveSection('chapters');
     setFullViewModuleId(null);
+    setHoveredRailTooltip(null);
     setMobileNavOpen(false);
     mainScrollRef.current?.scrollTo({ top: 0 });
     pushNavSnapshot({
@@ -1260,10 +1262,12 @@ export function BeginnerHubClient() {
               >
                 <div
                   className={
-                    selectedLanguage &&
-                    activeMeta &&
-                    activeSection === 'chapters' &&
-                    !fullViewModuleId
+                    !selectedLanguage || !activeMeta
+                      ? 'flex-1 min-w-0'
+                      : selectedLanguage &&
+                        activeMeta &&
+                        activeSection === 'chapters' &&
+                        !fullViewModuleId
                       ? 'flex-1 min-w-0'
                       : 'flex-1 min-w-0 px-4 sm:px-6 lg:px-7 pt-5 pb-6'
                   }
@@ -1369,8 +1373,9 @@ export function BeginnerHubClient() {
               </div>
             </div>
           </div>
-          {/* Dedicated Bottom Dock Footer Row (Desktop lg+, never overlaps workspace content) */}
-          <div className="hidden lg:flex shrink-0 items-center justify-center py-2.5 px-4 border-t border-[rgba(var(--cb-ink-rgb),0.08)] bg-[rgb(var(--cb-surface-rgb))] z-30">
+          {/* Dedicated Bottom Language Dock (hidden on All Stack overview, visible inside any track) */}
+          {selectedLanguage && (
+            <div className="hidden lg:flex shrink-0 items-center justify-center py-2.5 px-4 border-t border-[rgba(var(--cb-ink-rgb),0.08)] bg-[rgb(var(--cb-surface-rgb))] z-30">
             {bottomDockOpen ? (
               <nav
                 aria-label="All tracks and programming languages"
@@ -1521,7 +1526,8 @@ export function BeginnerHubClient() {
                 <span>Tracks</span>
               </button>
             )}
-          </div>
+            </div>
+          )}
         </section>
 
         {/* MOBILE / TABLET SLIDE-OVER LEFT NAVIGATION DRAWER (< lg) */}
