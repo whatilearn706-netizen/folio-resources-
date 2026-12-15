@@ -1106,111 +1106,51 @@ export function BeginnerHubClient() {
               )}
 
               <div ref={searchBoxRef} className="relative shrink-0 flex items-center justify-end">
-              <div
-                className={`relative h-10 rounded-full flex items-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${
-                  searchFocused
-                    ? 'w-72 xl:w-80 bg-[#141418] pl-2 pr-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.55)]'
-                    : 'w-auto bg-[#000000] hover:bg-[#101014] pl-2 pr-2.5 gap-1.5'
-                }`}
-              >
-                {/* Warm Spotlight Cone from Desk Lamp onto Search Pill when focused */}
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute left-6 inset-y-0 w-28 transition-opacity duration-300 ${
-                    searchFocused ? 'opacity-100' : 'opacity-30'
-                  }`}
-                  style={{
-                    background:
-                      'linear-gradient(105deg, rgba(250, 204, 21, 0.24) 0%, rgba(250, 204, 21, 0.06) 55%, transparent 100%)',
-                  }}
-                />
-
-                {/* Minimalist Desk Lamp Trigger (Fig 4) */}
+              {!searchFocused ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    if (searchFocused) {
-                      setGlobalSearch('');
-                      setSearchFocused(false);
-                    } else {
-                      setSearchFocused(true);
-                    }
-                  }}
+                  onClick={() => setSearchFocused(true)}
                   title="Search chapters, notes"
                   aria-label="Search chapters and study notes"
-                  aria-expanded={searchFocused}
-                  className="relative z-10 inline-flex items-center gap-1.5 text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer shrink-0"
+                  aria-expanded={false}
+                  className="w-9 h-9 rounded-full bg-[rgba(var(--cb-ink-rgb),0.06)] hover:bg-[rgba(var(--cb-ink-rgb),0.12)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
-                  <svg
-                    viewBox="0 0 28 28"
-                    className="w-6 h-6 shrink-0"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M8 24v-2c0-3 4-4 4-7.5 0-2.5-2.5-4.5-2.5-7L14 5"
-                      stroke="currentColor"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M13 4.2 21.5 8.5l-3.8 5.2-6.5-3.2 1.8-6.3Z"
-                      fill="currentColor"
-                    />
-                    <circle
-                      cx="19.5"
-                      cy="12"
-                      r="2.2"
-                      fill={searchFocused ? '#FACC15' : '#D4B86A'}
-                    />
-                  </svg>
-                  {!searchFocused && (
-                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/[0.08]">
-                      <Search className="w-3.5 h-3.5" />
-                    </span>
-                  )}
+                  <Search className="w-4 h-4" />
                 </button>
-
-                {searchFocused && (
-                  <>
-                    <div className="relative z-10 flex-1 min-w-0 flex items-center bg-[#FFFFFF] text-[#0B0B0E] rounded-full h-7 pl-3 pr-1.5 ml-1.5">
-                      <input
-                        type="text"
-                        autoFocus
-                        value={globalSearch}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Escape') {
-                            setGlobalSearch('');
-                            setSearchFocused(false);
-                          }
-                        }}
-                        onChange={(e) => setGlobalSearch(e.target.value)}
-                        placeholder="Search..."
-                        aria-label="Search chapters and study notes"
-                        className="flex-1 min-w-0 bg-transparent text-xs font-medium text-[#0B0B0E] placeholder:text-zinc-500 focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (globalSearch) {
-                            setGlobalSearch('');
-                          } else {
-                            setSearchFocused(false);
-                          }
-                        }}
-                        aria-label={globalSearch ? 'Clear search' : 'Close search'}
-                        className="w-5 h-5 rounded-full bg-zinc-200 hover:bg-zinc-300 flex items-center justify-center text-zinc-700 transition-colors cursor-pointer shrink-0"
-                      >
-                        {globalSearch ? (
-                          <X className="w-3 h-3" />
-                        ) : (
-                          <Search className="w-3 h-3" />
-                        )}
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
+              ) : (
+                <div className="h-9 w-64 xl:w-72 rounded-full bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.14)] flex items-center gap-2 pl-3 pr-2 transition-all duration-200">
+                  <Search className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-muted-rgb))] shrink-0" />
+                  <input
+                    type="text"
+                    autoFocus
+                    value={globalSearch}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        setGlobalSearch('');
+                        setSearchFocused(false);
+                      }
+                    }}
+                    onChange={(e) => setGlobalSearch(e.target.value)}
+                    placeholder="Search chapters, notes..."
+                    aria-label="Search chapters and study notes"
+                    className="flex-1 min-w-0 bg-transparent text-xs font-medium text-[rgb(var(--cb-ink-rgb))] placeholder:text-[rgb(var(--cb-ink-muted-rgb))] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (globalSearch) {
+                        setGlobalSearch('');
+                      } else {
+                        setSearchFocused(false);
+                      }
+                    }}
+                    aria-label={globalSearch ? 'Clear search' : 'Close search'}
+                    className="w-5 h-5 rounded-full hover:bg-[rgba(var(--cb-ink-rgb),0.1)] flex items-center justify-center text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
 
               {searchFocused && globalSearch.trim().length > 0 && (
                 <div className="absolute right-0 top-full mt-2 w-80 max-w-[90vw] rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-accent-rgb),0.3)] shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(239,217,202,0.08)] p-2 z-50 max-h-72 overflow-y-auto no-scrollbar">
