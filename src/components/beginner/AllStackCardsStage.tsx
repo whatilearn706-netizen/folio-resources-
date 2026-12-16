@@ -498,8 +498,8 @@ function createTrackTextureCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  // 1. Unified neutral matte charcoal backdrop matching the stage
-  ctx.fillStyle = '#131217';
+  // 1. Warm charcoal cardstock backdrop matching the outer stage
+  ctx.fillStyle = '#18171C';
   ctx.fillRect(0, 0, w, h);
 
   // 2. Quiet ambient spotlight behind the large right-centered logo
@@ -515,7 +515,7 @@ function createTrackTextureCanvas(
   );
   spot.addColorStop(0, `${bp.accentHex}22`);
   spot.addColorStop(0.45, 'rgba(255,255,255,0.032)');
-  spot.addColorStop(1, 'rgba(19,18,23,0)');
+  spot.addColorStop(1, 'rgba(24,23,28,0)');
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, w, h);
 
@@ -590,41 +590,60 @@ vec3 sampleBlended(vec2 uv, vec2 mouseOffset, float chromaOffset) {
   return mix(colA, colB, u_mix);
 }
 
+// Organic soft page-crease heightfield for tactile paper-ripple transitions
+float paperHeight(vec2 uv, float phase, float strength, vec2 localMouse) {
+  float f1 = sin(uv.x * 7.5 + uv.y * 4.2 + phase * 1.6);
+  float f2 = sin(uv.x * -11.0 + uv.y * 9.5 - phase * 1.1) * 0.55;
+  float f3 = sin((uv.x + uv.y) * 16.0 + phase * 2.1) * 0.28;
+  float creases = (f1 + f2 + f3) * strength;
+
+  float dM = length(uv - localMouse);
+  float touchPress = -exp(-dM * 6.0) * 0.18 * (0.25 + strength * 0.75);
+  return creases + touchPress;
+}
+
 void main() {
   vec2 rectMin = u_rect.xy;
   vec2 rectMax = u_rect.zw;
   vec2 rectSize = max(rectMax - rectMin, vec2(0.001));
   vec2 local = (v_uv - rectMin) / rectSize;
 
-  // Dynamic concave pincushion warp + live cursor liquid lens refraction
-  vec2 p = local - 0.5;
-  float expandPinch = sin(u_expand * 3.14159265) * 0.34;
-  float idleBreath = sin(u_time * 1.15) * 0.012;
-  float pinch = (u_warp * (1.0 - u_expand) + expandPinch + idleBreath * (1.0 - u_expand));
+  // Soft page-crease strength peaks during track switches/scrolls and irons flat at rest
+  float transPeak = sin(clamp(u_mix, 0.0, 1.0) * 3.14159265) * 0.55;
+  float expandPeak = sin(u_expand * 3.14159265) * 0.65;
+  float idleBreath = 0.035 + sin(u_time * 0.9) * 0.015;
+  float creaseStrength = clamp(
+    u_warp * 1.35 * (1.0 - u_expand) + transPeak + expandPeak + idleBreath * (1.0 - u_expand),
+    0.0,
+    1.15
+  );
 
-  vec2 q = p;
-  q.y *= 1.0 + pinch * (1.0 - 3.6 * p.x * p.x);
-  q.x *= 1.0 + pinch * 0.45 * (1.0 - 3.6 * p.y * p.y);
-  vec2 warpedLocal = q + 0.5;
-
-  float edge = 0.004;
-  float maskX = smoothstep(0.0, edge, warpedLocal.x) * (1.0 - smoothstep(1.0 - edge, 1.0, warpedLocal.x));
-  float maskY = smoothstep(0.0, edge, warpedLocal.y) * (1.0 - smoothstep(1.0 - edge, 1.0, warpedLocal.y));
-  float alpha = mix(maskX * maskY, 1.0, smoothstep(0.86, 1.0, u_expand));
-
-  // Cursor-driven subtle liquid ripple around pointer inside the frame
   vec2 localMouse = (u_mouse - rectMin) / rectSize;
-  vec2 toMouse = warpedLocal - localMouse;
-  float distM = length(toMouse);
-  float ripple = exp(-distM * 7.5) * 0.014 * (1.0 - u_expand);
-  vec2 lensUV = warpedLocal + p * (pinch * 0.1) + normalize(toMouse + vec2(0.0001)) * ripple;
+  float eps = 0.006;
+  float hC = paperHeight(local, u_time, creaseStrength, localMouse);
+  float hX = paperHeight(local + vec2(eps, 0.0), u_time, creaseStrength, localMouse);
+  float hY = paperHeight(local + vec2(0.0, eps), u_time, creaseStrength, localMouse);
+  float dHx = (hX - hC) / eps;
+  float dHy = (hY - hC) / eps;
 
-  vec2 mouseShift = (u_mouse - 0.5) * vec2(-0.022, -0.016) * (1.0 - u_expand * 0.35);
-  float liveChroma = u_chroma + ripple * 0.25;
-  vec3 texCol = sampleBlended(lensUV, mouseShift, liveChroma);
+  // Subtle physical UV bend over the paper creases
+  vec2 creaseOffset = vec2(dHx, dHy) * (0.0038 + creaseStrength * 0.0042);
+  vec2 mouseShift = (u_mouse - 0.5) * vec2(-0.016, -0.012) * (1.0 - u_expand * 0.35);
+  vec2 sampleUV = clamp(local + creaseOffset, 0.0, 1.0);
 
-  vec3 bgCol = vec3(19.0 / 255.0, 18.0 / 255.0, 23.0 / 255.0);
-  vec3 finalCol = mix(bgCol, texCol, alpha);
+  float liveChroma = u_chroma * 0.55;
+  vec3 texCol = sampleBlended(sampleUV, mouseShift, liveChroma);
+
+  // Studio directional lighting across the paper folds (valleys deepen, ridges catch warm sheen)
+  vec3 normal = normalize(vec3(-dHx * 0.14, -dHy * 0.14, 1.0));
+  vec3 lightDir = normalize(vec3(-0.42, -0.58, 0.69));
+  float ndotl = dot(normal, lightDir);
+  float flatRef = dot(vec3(0.0, 0.0, 1.0), lightDir);
+  float foldLight = (ndotl - flatRef) * (0.14 + creaseStrength * 0.12);
+
+  vec3 bgCol = vec3(24.0 / 255.0, 23.0 / 255.0, 28.0 / 255.0);
+  vec3 litCol = clamp(texCol + vec3(foldLight * 0.98, foldLight * 0.96, foldLight * 1.02), 0.0, 1.0);
+  vec3 finalCol = mix(bgCol, litCol, 1.0);
   gl_FragColor = vec4(finalCol, 1.0);
 }
 `;
@@ -1038,7 +1057,7 @@ export function AllStackCardsStage({
       } else if (ctx2d) {
         const cw = canvas.width;
         const ch = canvas.height;
-        ctx2d.fillStyle = '#131217';
+        ctx2d.fillStyle = '#18171C';
         ctx2d.fillRect(0, 0, cw, ch);
         const cA = fallbackById[trackA.id];
         const cB = fallbackById[trackB.id];
@@ -1210,7 +1229,7 @@ export function AllStackCardsStage({
       }}
       onKeyDown={handleKeyDown}
       aria-label="Interactive programming stack showcase"
-      className="relative w-full h-[calc(100dvh-64px)] min-h-[540px] flex items-center overflow-hidden select-none bg-[#131217] focus:outline-none cursor-default"
+      className="relative w-full h-[calc(100dvh-64px)] min-h-[540px] flex items-center overflow-hidden select-none bg-[#18171C] focus:outline-none cursor-default"
     >
       {/* Full-Stage Real-Time WebGL Shader Canvas */}
       <canvas
