@@ -29,18 +29,19 @@ interface LiquidNotchBottomDockProps {
   hideRailTooltip: () => void;
 }
 
-const BAR_HEIGHT = 64;
+const BAR_HEIGHT = 60;
 const BAR_RADIUS = 10;
-const NOTCH_HALF_WIDTH = 46;
-const NOTCH_DEPTH = 30;
+const NOTCH_HALF_WIDTH = 48;
+const NOTCH_DEPTH = 42;
 
 // macOS Dock magnification constants
-const BASE_SLOT_PX = 48;
-const MAX_SLOT_PX = 74;
-const EFFECT_RADIUS_PX = 136;
-const MAX_MAGNIFY_SCALE = 1.62;
-const HOVER_LIFT_PX = 14;
-const ACTIVE_LIFT_PX = 10;
+const BASE_SLOT_PX = 50;
+const ACTIVE_SLOT_PX = 64;
+const MAX_SLOT_PX = 82;
+const EFFECT_RADIUS_PX = 140;
+const MAX_MAGNIFY_SCALE = 1.6;
+const HOVER_LIFT_PX = 12;
+const ACTIVE_LIFT_PX = 9;
 
 function buildNotchedBarPath(width: number, notchX: number | null): string {
   const w = Math.max(width, NOTCH_HALF_WIDTH * 2 + BAR_RADIUS * 2 + 20);
@@ -74,8 +75,8 @@ function buildNotchedBarPath(width: number, notchX: number | null): string {
     `M 0 ${r}`,
     `A ${r} ${r} 0 0 1 ${r} 0`,
     `L ${leftEdge.toFixed(1)} 0`,
-    `C ${(cx - 24).toFixed(1)} 0, ${(cx - 26).toFixed(1)} ${NOTCH_DEPTH}, ${cx.toFixed(1)} ${NOTCH_DEPTH}`,
-    `C ${(cx + 26).toFixed(1)} ${NOTCH_DEPTH}, ${(cx + 24).toFixed(1)} 0, ${rightEdge.toFixed(1)} 0`,
+    `C ${(cx - 25).toFixed(1)} 0, ${(cx - 27).toFixed(1)} ${NOTCH_DEPTH}, ${cx.toFixed(1)} ${NOTCH_DEPTH}`,
+    `C ${(cx + 27).toFixed(1)} ${NOTCH_DEPTH}, ${(cx + 25).toFixed(1)} 0, ${rightEdge.toFixed(1)} 0`,
     `L ${w - r} 0`,
     `A ${r} ${r} 0 0 1 ${w} ${r}`,
     `L ${w} ${h}`,
@@ -142,7 +143,9 @@ export function LiquidNotchBottomDock({
       const btn = itemRefs.current[key];
       if (btn) {
         prevStyles.push([btn, btn.style.width]);
-        btn.style.width = `${BASE_SLOT_PX}px`;
+        btn.style.width = `${
+          key === activeKeyRef.current ? ACTIVE_SLOT_PX : BASE_SLOT_PX
+        }px`;
       }
     }
     const navRect = nav.getBoundingClientRect();
@@ -213,22 +216,22 @@ export function LiquidNotchBottomDock({
         }
         clickPulseRef.current[key] = pulse;
 
-        const slotWidth =
-          BASE_SLOT_PX + nextWeight * (MAX_SLOT_PX - BASE_SLOT_PX);
+        const isActive = key === activeKeyRef.current;
+        const baseSlot = isActive ? ACTIVE_SLOT_PX : BASE_SLOT_PX;
+        const slotWidth = baseSlot + nextWeight * (MAX_SLOT_PX - baseSlot);
         btn.style.width = `${slotWidth.toFixed(2)}px`;
 
-        const isActive = key === activeKeyRef.current;
-        const activeRestScale = isActive ? 1.08 : 1;
+        const activeRestScale = isActive ? 1.32 : 1;
         const hoverBoost = nextWeight * (MAX_MAGNIFY_SCALE - 1);
         const clickBoost = Math.sin(pulse * Math.PI) * 0.12;
         const finalScale = Math.max(
           activeRestScale,
-          1 + hoverBoost + clickBoost
+          activeRestScale + hoverBoost * (isActive ? 0.45 : 1) + clickBoost
         );
         const liftY =
           (isActive ? -ACTIVE_LIFT_PX : 0) -
-          nextWeight * HOVER_LIFT_PX -
-          clickBoost * 18;
+          nextWeight * (isActive ? HOVER_LIFT_PX * 0.45 : HOVER_LIFT_PX) -
+          clickBoost * 16;
 
         wrap.style.transform = `translate3d(0, ${liftY.toFixed(
           2
@@ -346,7 +349,7 @@ export function LiquidNotchBottomDock({
           pointerClientXRef.current = null;
           startAnimationLoop();
         }}
-        className="relative w-full flex items-center justify-center gap-1 px-4 h-[64px] select-none overflow-visible"
+        className="relative w-full flex items-center justify-center gap-1 px-4 h-[60px] select-none overflow-visible"
       >
         {/* Full-Width Rounded Card Bottom Bar (Spotify-style 8px pure-black gap) */}
         <svg
@@ -392,7 +395,9 @@ export function LiquidNotchBottomDock({
           onBlur={hideRailTooltip}
           aria-label="Home"
           aria-current={!selectedLanguage ? 'page' : undefined}
-          style={{ width: `${BASE_SLOT_PX}px` }}
+          style={{
+            width: `${!selectedLanguage ? ACTIVE_SLOT_PX : BASE_SLOT_PX}px`,
+          }}
           className={`relative z-10 h-12 flex items-center justify-center rounded-full cursor-pointer shrink-0 bg-transparent ${
             !selectedLanguage ? 'text-white' : 'text-zinc-400 hover:text-white'
           }`}
@@ -401,9 +406,15 @@ export function LiquidNotchBottomDock({
             ref={(el) => {
               iconWrapRefs.current.home = el;
             }}
-            className="inline-flex items-center justify-center will-change-transform origin-bottom"
+            className="inline-flex items-center justify-center will-change-transform origin-center"
           >
-            <Home className="w-[22px] h-[22px] text-current" />
+            <Home
+              className={
+                !selectedLanguage
+                  ? 'w-[26px] h-[26px] text-current'
+                  : 'w-[22px] h-[22px] text-current'
+              }
+            />
           </span>
         </button>
 
@@ -439,7 +450,9 @@ export function LiquidNotchBottomDock({
               onBlur={hideRailTooltip}
               aria-label={item.name}
               aria-current={isSelected ? 'page' : undefined}
-              style={{ width: `${BASE_SLOT_PX}px` }}
+              style={{
+                width: `${isSelected ? ACTIVE_SLOT_PX : BASE_SLOT_PX}px`,
+              }}
               className={`relative z-10 h-12 flex items-center justify-center rounded-full cursor-pointer shrink-0 bg-transparent transition-opacity duration-150 ${
                 isSelected ? 'opacity-100' : 'opacity-90 hover:opacity-100'
               }`}
@@ -448,11 +461,11 @@ export function LiquidNotchBottomDock({
                 ref={(el) => {
                   iconWrapRefs.current[item.id] = el;
                 }}
-                className="inline-flex items-center justify-center will-change-transform origin-bottom"
+                className="inline-flex items-center justify-center will-change-transform origin-center"
               >
                 <TechLogo
                   id={item.logo}
-                  className={isSelected ? 'w-[30px] h-[30px]' : 'w-7 h-7'}
+                  className={isSelected ? 'w-[34px] h-[34px]' : 'w-7 h-7'}
                 />
               </span>
             </button>
@@ -480,7 +493,9 @@ export function LiquidNotchBottomDock({
           onBlur={hideRailTooltip}
           aria-label="Growth and Planner"
           aria-current={isDashboardActive ? 'page' : undefined}
-          style={{ width: `${BASE_SLOT_PX}px` }}
+          style={{
+            width: `${isDashboardActive ? ACTIVE_SLOT_PX : BASE_SLOT_PX}px`,
+          }}
           className={`relative z-10 h-12 flex items-center justify-center rounded-full cursor-pointer shrink-0 bg-transparent ${
             isDashboardActive
               ? 'text-white'
@@ -491,9 +506,13 @@ export function LiquidNotchBottomDock({
             ref={(el) => {
               iconWrapRefs.current.planner = el;
             }}
-            className="inline-flex items-center justify-center will-change-transform origin-bottom"
+            className="inline-flex items-center justify-center will-change-transform origin-center"
           >
-            <CalendarClock className="w-[22px] h-[22px]" />
+            <CalendarClock
+              className={
+                isDashboardActive ? 'w-[26px] h-[26px]' : 'w-[22px] h-[22px]'
+              }
+            />
           </span>
         </button>
 
@@ -517,7 +536,7 @@ export function LiquidNotchBottomDock({
             ref={(el) => {
               iconWrapRefs.current.collapse = el;
             }}
-            className="inline-flex items-center justify-center will-change-transform origin-bottom"
+            className="inline-flex items-center justify-center will-change-transform origin-center"
           >
             <ChevronDown className="w-5 h-5" />
           </span>
