@@ -485,7 +485,7 @@ function drawEmblemInViewBox(
   }
 }
 
-// Dark-glass interactive IDE blueprint + glowing track emblem for WebGL sampling
+// Neutral, quiet matte canvas with only the sculpted official track logo for WebGL sampling
 function createTrackTextureCanvas(
   track: CourseTrackMeta,
   bp: TrackBlueprint
@@ -498,128 +498,51 @@ function createTrackTextureCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  // 1. Smoked dark-glass IDE backdrop
+  // 1. Neutral matte charcoal backdrop matching the outer stage
   const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, '#16151C');
-  bg.addColorStop(0.55, '#111016');
-  bg.addColorStop(1, '#0B0A0E');
+  bg.addColorStop(0, '#18171D');
+  bg.addColorStop(0.55, '#141319');
+  bg.addColorStop(1, '#0F0E13');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle architectural drafting grid lines inside the glass panel
-  ctx.strokeStyle = 'rgba(255,255,255,0.032)';
-  ctx.lineWidth = 1;
-  for (let gx = 128; gx < w; gx += 128) {
-    ctx.beginPath();
-    ctx.moveTo(gx, 0);
-    ctx.lineTo(gx, h);
-    ctx.stroke();
-  }
-  for (let gy = 128; gy < h; gy += 128) {
-    ctx.beginPath();
-    ctx.moveTo(0, gy);
-    ctx.lineTo(w, gy);
-    ctx.stroke();
-  }
-
-  // Soft track-accent spotlight strictly behind emblem on right half
-  const emblemCenterX = w * 0.78;
-  const emblemCenterY = h * 0.48;
+  // 2. Quiet ambient spotlight behind the centered logo
+  const emblemCenterX = w * 0.56;
+  const emblemCenterY = h * 0.5;
   const spot = ctx.createRadialGradient(
     emblemCenterX,
     emblemCenterY,
-    24,
+    28,
     emblemCenterX,
     emblemCenterY,
-    290
+    310
   );
-  spot.addColorStop(0, `${bp.accentHex}38`);
-  spot.addColorStop(0.55, `${bp.accentHex}12`);
+  spot.addColorStop(0, `${bp.accentHex}1A`);
+  spot.addColorStop(0.45, 'rgba(255,255,255,0.028)');
   spot.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, w, h);
 
-  // 2. IDE Window Header Bar (top chrome)
-  ctx.fillStyle = 'rgba(255,255,255,0.03)';
-  ctx.fillRect(0, 0, w, 58);
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  ctx.beginPath();
-  ctx.moveTo(0, 58);
-  ctx.lineTo(w, 58);
-  ctx.stroke();
-
-  // Right-aligned file pill & LIVE COMPILER badge in chrome bar
-  ctx.font = '500 16px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillStyle = 'rgba(255,255,255,0.62)';
-  ctx.textAlign = 'left';
-  ctx.fillText(bp.fileName, 240, 35);
-
-  // Live indicator dot + status
-  ctx.fillStyle = '#34D399';
-  ctx.beginPath();
-  ctx.arc(w - 178, 29, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillStyle = 'rgba(255,255,255,0.56)';
-  ctx.textAlign = 'right';
-  ctx.fillText('LIVE COMPILER', w - 42, 34);
-
-  // 3. Syntax-Highlighted Code Block (starts at x=240 so left-side display title stays 100% crisp)
-  const codeStartX = 240;
-  const codeStartY = 128;
-  const lineHeight = 46;
-
-  bp.lines.forEach((line, idx) => {
-    const y = codeStartY + idx * lineHeight;
-    ctx.font = '500 15px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.textAlign = 'right';
-    ctx.fillText(String(idx + 1).padStart(2, '0'), codeStartX - 20, y);
-
-    ctx.textAlign = 'left';
-    ctx.font = '500 20px ui-monospace, SFMono-Regular, Menlo, monospace';
-    let curX = codeStartX;
-    for (const tok of line.tokens) {
-      ctx.fillStyle = tok.color;
-      ctx.fillText(tok.text, curX, y);
-      curX += ctx.measureText(tok.text).width;
-    }
-  });
-
-  // 4. Sculpted Official Emblem anchored right
+  // 3. Sculpted Official Emblem only (minimal centerpiece, no text or code)
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.65)';
-  ctx.shadowBlur = 34;
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 38;
   ctx.shadowOffsetY = 14;
-  const emblemSize = 204;
+  const emblemSize = 264;
   ctx.translate(emblemCenterX - emblemSize / 2, emblemCenterY - emblemSize / 2);
   ctx.scale(emblemSize / 128, emblemSize / 128);
   drawEmblemInViewBox(ctx, track.logo);
   ctx.restore();
 
-  // 5. Execution Output Console Bar at bottom
-  ctx.fillStyle = 'rgba(0,0,0,0.34)';
-  ctx.fillRect(0, h - 68, w, 68);
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  ctx.beginPath();
-  ctx.moveTo(0, h - 68);
-  ctx.lineTo(w, h - 68);
-  ctx.stroke();
-
-  ctx.font = '500 16px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillStyle = 'rgba(167, 243, 208, 0.85)';
-  ctx.textAlign = 'left';
-  ctx.fillText(bp.outputLine, 240, h - 28);
-
-  // Subtle dark left readability gradient so large white display title overlaps cleanly
-  const leftShade = ctx.createLinearGradient(0, 0, w * 0.25, 0);
-  leftShade.addColorStop(0, 'rgba(12, 11, 16, 0.72)');
-  leftShade.addColorStop(1, 'rgba(12, 11, 16, 0)');
+  // Subtle dark left readability gradient where the large white track title overlaps
+  const leftShade = ctx.createLinearGradient(0, 0, w * 0.24, 0);
+  leftShade.addColorStop(0, 'rgba(19, 18, 23, 0.55)');
+  leftShade.addColorStop(1, 'rgba(19, 18, 23, 0)');
   ctx.fillStyle = leftShade;
-  ctx.fillRect(0, 0, w * 0.25, h);
+  ctx.fillRect(0, 0, w * 0.24, h);
 
-  // Glass border rim
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  // Quiet hairline rim
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
   ctx.lineWidth = 2;
   ctx.strokeRect(1, 1, w - 2, h - 2);
 
