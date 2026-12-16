@@ -1211,9 +1211,13 @@ export function BeginnerHubClient() {
           {/* Full-Width Independent Scrollable Raven Workspace Content */}
           <div
             ref={mainScrollRef}
-            className="relative z-10 flex-1 min-w-0 min-h-0 lg:overflow-y-auto no-scrollbar pt-1 bg-transparent"
+            className={`relative z-10 flex-1 min-w-0 min-h-0 bg-transparent ${
+              !selectedLanguage && !isDashboardActive
+                ? 'overflow-hidden pt-0'
+                : 'lg:overflow-y-auto no-scrollbar pt-1'
+            }`}
           >
-            <div className="w-full pb-4">
+            <div className={!selectedLanguage && !isDashboardActive ? 'w-full h-full' : 'w-full pb-4'}>
               {!isDashboardActive && selectedLanguage && (
                 <nav
                   aria-label="Learning workflow sections"
