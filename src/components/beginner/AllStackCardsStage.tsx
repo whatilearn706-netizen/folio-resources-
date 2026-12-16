@@ -1202,6 +1202,7 @@ export function AllStackCardsStage({
     hoveredIdx !== null && hoveredIdx < visibleTracks.length
       ? hoveredIdx
       : Math.min(activeIdx, Math.max(0, visibleTracks.length - 1));
+  const activeTrack = visibleTracks[displayActiveIdx] || visibleTracks[0];
 
   return (
     <div
@@ -1230,6 +1231,19 @@ export function AllStackCardsStage({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 w-full h-full block"
       />
+
+      {/* Clickable hit target directly over the centered official track logo */}
+      {activeTrack && !expandingId && (
+        <button
+          type="button"
+          aria-label={`Open ${activeTrack.name}`}
+          onClick={() => {
+            if (dragStateRef.current.movedPx > 8 || expandingId) return;
+            triggerOpenTrack(activeTrack, displayActiveIdx);
+          }}
+          className="absolute left-[63%] top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-[260px] h-[260px] sm:w-[360px] sm:h-[360px] rounded-full bg-transparent cursor-pointer focus:outline-none"
+        />
+      )}
 
       {/* Left-Aligned Kinetic Typographic Index (Hollow Outline -> Solid Active Fill) */}
       <div
