@@ -29,19 +29,19 @@ interface LiquidNotchBottomDockProps {
   hideRailTooltip: () => void;
 }
 
-const BAR_HEIGHT = 60;
+const BAR_HEIGHT = 68;
 const BAR_RADIUS = 10;
-const NOTCH_HALF_WIDTH = 48;
-const NOTCH_DEPTH = 42;
+const NOTCH_HALF_WIDTH = 54;
+const NOTCH_DEPTH = 48;
 
 // macOS Dock magnification constants
-const BASE_SLOT_PX = 50;
-const ACTIVE_SLOT_PX = 64;
-const MAX_SLOT_PX = 82;
-const EFFECT_RADIUS_PX = 140;
+const BASE_SLOT_PX = 58;
+const ACTIVE_SLOT_PX = 74;
+const MAX_SLOT_PX = 94;
+const EFFECT_RADIUS_PX = 155;
 const MAX_MAGNIFY_SCALE = 1.6;
 const HOVER_LIFT_PX = 12;
-const ACTIVE_LIFT_PX = 9;
+const ACTIVE_LIFT_PX = 10;
 
 function buildNotchedBarPath(width: number, notchX: number | null): string {
   const w = Math.max(width, NOTCH_HALF_WIDTH * 2 + BAR_RADIUS * 2 + 20);
@@ -411,8 +411,8 @@ export function LiquidNotchBottomDock({
             <Home
               className={
                 !selectedLanguage
-                  ? 'w-[26px] h-[26px] text-current'
-                  : 'w-[22px] h-[22px] text-current'
+                  ? 'w-8 h-8 text-current'
+                  : 'w-7 h-7 text-current'
               }
             />
           </span>
@@ -465,7 +465,7 @@ export function LiquidNotchBottomDock({
               >
                 <TechLogo
                   id={item.logo}
-                  className={isSelected ? 'w-[34px] h-[34px]' : 'w-7 h-7'}
+                  className={isSelected ? 'w-[44px] h-[44px]' : 'w-9 h-9'}
                 />
               </span>
             </button>
@@ -510,7 +510,7 @@ export function LiquidNotchBottomDock({
           >
             <CalendarClock
               className={
-                isDashboardActive ? 'w-[26px] h-[26px]' : 'w-[22px] h-[22px]'
+                isDashboardActive ? 'w-8 h-8' : 'w-7 h-7'
               }
             />
           </span>
