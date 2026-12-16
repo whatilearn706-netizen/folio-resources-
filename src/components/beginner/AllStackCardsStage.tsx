@@ -569,6 +569,7 @@ uniform float u_warp;
 uniform float u_chroma;
 uniform float u_expand;
 uniform float u_time;
+uniform float u_dir;
 uniform vec4 u_rect;
 uniform vec2 u_mouse;
 
@@ -590,16 +591,48 @@ vec3 sampleBlended(vec2 uv, vec2 mouseOffset, float chromaOffset) {
   return mix(colA, colB, u_mix);
 }
 
-// Organic soft page-crease heightfield for tactile paper-ripple transitions
-float paperHeight(vec2 uv, float phase, float strength, vec2 localMouse) {
-  float f1 = sin(uv.x * 7.5 + uv.y * 4.2 + phase * 1.6);
-  float f2 = sin(uv.x * -11.0 + uv.y * 9.5 - phase * 1.1) * 0.55;
-  float f3 = sin((uv.x + uv.y) * 16.0 + phase * 2.1) * 0.28;
-  float creases = (f1 + f2 + f3) * strength;
+// Hash for sharp angular Voronoi paper facets
+vec2 hash22(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.xx + p3.yz) * p3.zy);
+}
 
-  float dM = length(uv - localMouse);
-  float touchPress = -exp(-dM * 6.0) * 0.18 * (0.25 + strength * 0.75);
-  return creases + touchPress;
+// Returns vec4(creaseEdge, facetTiltX, facetTiltY, facetHeight)
+vec4 paperFacets(vec2 uv, float scale) {
+  vec2 st = uv * scale;
+  vec2 iSt = floor(st);
+  vec2 fSt = fract(st);
+
+  float d1 = 8.0;
+  float d2 = 8.0;
+  vec2 bestVec = vec2(0.0);
+  vec2 bestCell = vec2(0.0);
+
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec2 neighbor = vec2(float(x), float(y));
+      vec2 cell = iSt + neighbor;
+      vec2 rnd = hash22(cell);
+      vec2 pt = neighbor + 0.18 + 0.64 * rnd - fSt;
+      float dist = dot(pt, pt);
+      if (dist < d1) {
+        d2 = d1;
+        d1 = dist;
+        bestVec = pt;
+        bestCell = rnd;
+      } else if (dist < d2) {
+        d2 = dist;
+      }
+    }
+  }
+
+  float edgeDist = sqrt(d2) - sqrt(d1);
+  // Sharp angular crease ridge/valley (1.0 right on the fold line, 0.0 on flat facet)
+  float crease = 1.0 - smoothstep(0.0, 0.11, edgeDist);
+  vec2 tilt = (bestCell - 0.5) * 2.0;
+  float height = dot(bestVec, tilt) * 0.5 + (bestCell.x - 0.5) * 0.35;
+  return vec4(crease, tilt.x, tilt.y, height);
 }
 
 void main() {
@@ -608,41 +641,53 @@ void main() {
   vec2 rectSize = max(rectMax - rectMin, vec2(0.001));
   vec2 local = (v_uv - rectMin) / rectSize;
 
-  // Soft page-crease strength peaks during track switches/scrolls and irons flat at rest
-  float transPeak = sin(clamp(u_mix, 0.0, 1.0) * 3.14159265) * 0.55;
-  float expandPeak = sin(u_expand * 3.14159265) * 0.65;
-  float idleBreath = 0.035 + sin(u_time * 0.9) * 0.015;
-  float creaseStrength = clamp(
-    u_warp * 1.35 * (1.0 - u_expand) + transPeak + expandPeak + idleBreath * (1.0 - u_expand),
-    0.0,
-    1.15
-  );
+  // Transition intensity (~0.3-0.4s burst from scroll/switch, flat at rest)
+  float transPeak = sin(clamp(u_mix, 0.0, 1.0) * 3.14159265) * 0.42;
+  float expandPeak = sin(u_expand * 3.14159265) * 0.55;
+  float activity = clamp(u_warp * 1.95 * (1.0 - u_expand) + transPeak + expandPeak, 0.0, 1.0);
 
-  vec2 localMouse = (u_mouse - rectMin) / rectSize;
-  float eps = 0.006;
-  float hC = paperHeight(local, u_time, creaseStrength, localMouse);
-  float hX = paperHeight(local + vec2(eps, 0.0), u_time, creaseStrength, localMouse);
-  float hY = paperHeight(local + vec2(0.0, eps), u_time, creaseStrength, localMouse);
-  float dHx = (hX - hC) / eps;
-  float dHy = (hY - hC) / eps;
+  // Directional physics:
+  // u_dir > 0 (Sliding Down) -> sheet pinches/crumples inward into sharp angular facets
+  // u_dir < 0 (Sliding Up)   -> sheet opens/unfolds outward from creases until flat
+  float downMode = smoothstep(-0.2, 0.5, u_dir);
+  float upMode = 1.0 - downMode;
 
-  // Subtle physical UV bend over the paper creases
-  vec2 creaseOffset = vec2(dHx, dHy) * (0.0038 + creaseStrength * 0.0042);
-  vec2 mouseShift = (u_mouse - 0.5) * vec2(-0.016, -0.012) * (1.0 - u_expand * 0.35);
-  vec2 sampleUV = clamp(local + creaseOffset, 0.0, 1.0);
+  vec2 center = local - 0.5;
+  float radial = length(center);
+  float pinchFactor = (downMode * 0.11 - upMode * 0.065) * activity;
+  vec2 foldedLocal = 0.5 + center * (1.0 + pinchFactor * (0.55 + radial));
 
-  float liveChroma = u_chroma * 0.55;
+  // Two-scale angular Voronoi paper facets (coarse structural folds + crisp secondary creases)
+  vec4 fCoarse = paperFacets(foldedLocal + vec2(0.37, 0.71), 5.5);
+  vec4 fFine = paperFacets(foldedLocal + vec2(1.13, 0.42), 11.0);
+
+  float crease = clamp(fCoarse.x * 0.72 + fFine.x * 0.42, 0.0, 1.0);
+  vec2 facetTilt = fCoarse.yz * 0.7 + fFine.yz * 0.3;
+
+  // Facet-driven UV displacement so logo & cardstock visibly bend along angular creases
+  float dispStrength = activity * (0.014 + downMode * 0.014);
+  vec2 facetShift = facetTilt * dispStrength;
+  vec2 mouseShift = (u_mouse - 0.5) * vec2(-0.014, -0.010) * (1.0 - u_expand * 0.35);
+  vec2 sampleUV = clamp(foldedLocal + facetShift, 0.0, 1.0);
+
+  float liveChroma = u_chroma * 0.45;
   vec3 texCol = sampleBlended(sampleUV, mouseShift, liveChroma);
 
-  // Studio directional lighting across the paper folds (valleys deepen, ridges catch warm sheen)
-  vec3 normal = normalize(vec3(-dHx * 0.14, -dHy * 0.14, 1.0));
-  vec3 lightDir = normalize(vec3(-0.42, -0.58, 0.69));
-  float ndotl = dot(normal, lightDir);
+  // Crisp paper lighting: each polygon facet catches directional studio light,
+  // while crease lines cast sharp dark fold shadows (stronger on crumple-down, fading on unfold-up)
+  vec3 normal = normalize(vec3(-facetTilt.x * activity * 0.55, -facetTilt.y * activity * 0.55, 1.0));
+  vec3 lightDir = normalize(vec3(-0.45, -0.58, 0.68));
   float flatRef = dot(vec3(0.0, 0.0, 1.0), lightDir);
-  float foldLight = (ndotl - flatRef) * (0.14 + creaseStrength * 0.12);
+  float facetLight = (dot(normal, lightDir) - flatRef) * (0.19 * activity);
+  float creaseShadow = -crease * activity * (0.085 + downMode * 0.055);
+  float ridgeSpec = pow(max(0.0, crease * dot(normal, lightDir)), 2.0) * activity * 0.055;
 
+  // Slight outer edge vignette during crumple-down so it feels like a physical sheet compressing
+  float edgeShadow = -smoothstep(0.36, 0.78, radial) * activity * downMode * 0.08;
+
+  float totalShade = facetLight + creaseShadow + ridgeSpec + edgeShadow;
   vec3 bgCol = vec3(24.0 / 255.0, 23.0 / 255.0, 28.0 / 255.0);
-  vec3 litCol = clamp(texCol + vec3(foldLight * 0.98, foldLight * 0.96, foldLight * 1.02), 0.0, 1.0);
+  vec3 litCol = clamp(texCol + vec3(totalShade * 0.98, totalShade * 0.96, totalShade * 1.02), 0.0, 1.0);
   vec3 finalCol = mix(bgCol, litCol, 1.0);
   gl_FragColor = vec4(finalCol, 1.0);
 }
@@ -687,6 +732,7 @@ export function AllStackCardsStage({
   const currentTexIdxRef = useRef(0);
   const prevTexIdxRef = useRef(0);
   const velocityRef = useRef(0);
+  const scrollDirRef = useRef(1);
   const warpPulseRef = useRef(0);
   const mouseNormRef = useRef<{ x: number; y: number }>({ x: 0.5, y: 0.5 });
   const cursorTargetRef = useRef<{ x: number; y: number; visible: boolean }>({
@@ -785,6 +831,7 @@ export function AllStackCardsStage({
       chroma: WebGLUniformLocation | null;
       expand: WebGLUniformLocation | null;
       time: WebGLUniformLocation | null;
+      dir: WebGLUniformLocation | null;
       rect: WebGLUniformLocation | null;
       mouse: WebGLUniformLocation | null;
     } | null = null;
@@ -830,6 +877,7 @@ export function AllStackCardsStage({
               chroma: gl.getUniformLocation(program, 'u_chroma'),
               expand: gl.getUniformLocation(program, 'u_expand'),
               time: gl.getUniformLocation(program, 'u_time'),
+              dir: gl.getUniformLocation(program, 'u_dir'),
               rect: gl.getUniformLocation(program, 'u_rect'),
               mouse: gl.getUniformLocation(program, 'u_mouse'),
             };
@@ -950,6 +998,11 @@ export function AllStackCardsStage({
       velocityRef.current +=
         (rawVel - velocityRef.current) * Math.min(1, dt * 14);
       if (Math.abs(velocityRef.current) < 0.01) velocityRef.current = 0;
+      if (Math.abs(velocityRef.current) > 0.03) {
+        const targetDir = velocityRef.current > 0 ? 1 : -1;
+        scrollDirRef.current +=
+          (targetDir - scrollDirRef.current) * Math.min(1, dt * 18);
+      }
       warpPulseRef.current *= Math.pow(0.015, dt);
       if (warpPulseRef.current < 0.005) warpPulseRef.current = 0;
 
@@ -1046,6 +1099,7 @@ export function AllStackCardsStage({
         gl.uniform1f(uniforms.chroma, chromaAmount);
         gl.uniform1f(uniforms.expand, expandVal);
         gl.uniform1f(uniforms.time, elapsedSec);
+        gl.uniform1f(uniforms.dir, scrollDirRef.current);
         gl.uniform4f(uniforms.rect, rx0, ry0, rx1, ry1);
         gl.uniform2f(
           uniforms.mouse,
