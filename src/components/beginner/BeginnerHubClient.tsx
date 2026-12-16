@@ -999,22 +999,30 @@ export function BeginnerHubClient() {
             />
 
             {/* Precision Architectural Drafting Grid (zero blurry AI blobs) */}
-            <div
-              className="absolute inset-x-0 top-0 h-[520px] opacity-40"
-              style={{
-                backgroundImage:
-                  'linear-gradient(to right, rgba(var(--cb-ink-rgb), 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--cb-ink-rgb), 0.03) 1px, transparent 1px)',
-                backgroundSize: '48px 48px',
-                maskImage:
-                  'linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0) 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0) 100%)',
-              }}
-            />
+            {(selectedLanguage || isDashboardActive) && (
+              <div
+                className="absolute inset-x-0 top-0 h-[520px] opacity-40"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(to right, rgba(var(--cb-ink-rgb), 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--cb-ink-rgb), 0.03) 1px, transparent 1px)',
+                  backgroundSize: '48px 48px',
+                  maskImage:
+                    'linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0) 100%)',
+                  WebkitMaskImage:
+                    'linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0) 100%)',
+                }}
+              />
+            )}
           </div>
 
           {/* Top Bar: Logo + Back (Left) | Pill Workflow Tabs (Center) | Dashboard + Search + Auth (Right) */}
-          <div className="hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-1 bg-transparent items-center justify-between gap-4 z-30 relative">
+          <div
+            className={`hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-1 bg-transparent items-center justify-between gap-4 z-30 ${
+              !selectedLanguage && !isDashboardActive
+                ? 'lg:absolute lg:top-0 lg:inset-x-0'
+                : 'relative'
+            }`}
+          >
             <div className="flex items-center gap-2.5 shrink-0">
               <Link
                 href="/"
@@ -1254,6 +1262,8 @@ export function BeginnerHubClient() {
               {/* Parallel Workspace Row: Flush Horizontal Line Under Banner + Zero-Gap Thin Vertical Divider */}
               <div
                 className={`flex flex-col lg:flex-row lg:items-stretch gap-0 ${
+                  !selectedLanguage && !isDashboardActive ? 'h-full' : ''
+                } ${
                   showFoundationHero
                     ? 'border-t border-[rgba(var(--cb-ink-rgb),0.12)]'
                     : ''
@@ -1262,7 +1272,7 @@ export function BeginnerHubClient() {
                 <div
                   className={
                     !selectedLanguage || !activeMeta
-                      ? 'flex-1 min-w-0'
+                      ? 'flex-1 min-w-0 h-full'
                       : selectedLanguage &&
                         activeMeta &&
                         activeSection === 'chapters' &&

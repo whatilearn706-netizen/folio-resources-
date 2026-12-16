@@ -1222,7 +1222,7 @@ export function AllStackCardsStage({
       }}
       onKeyDown={handleKeyDown}
       aria-label="Interactive programming stack showcase"
-      className="relative w-full h-[calc(100dvh-64px)] min-h-[540px] flex items-center overflow-hidden select-none bg-[#141318] focus:outline-none cursor-default"
+      className="relative w-full h-full min-h-[540px] flex items-center overflow-hidden select-none bg-[#141318] focus:outline-none cursor-default"
     >
       {/* Full-Stage Real-Time WebGL Shader Canvas */}
       <canvas
