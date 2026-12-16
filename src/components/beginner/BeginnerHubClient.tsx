@@ -181,7 +181,7 @@ export function BeginnerHubClient() {
       label,
       meta,
       left: rect.left + rect.width / 2,
-      top: rect.top - 12,
+      top: Math.max(12, rect.top - 26),
     });
   };
 

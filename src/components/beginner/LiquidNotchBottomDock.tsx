@@ -29,10 +29,18 @@ interface LiquidNotchBottomDockProps {
   hideRailTooltip: () => void;
 }
 
-const BAR_HEIGHT = 56;
+const BAR_HEIGHT = 64;
 const BAR_RADIUS = 10;
-const NOTCH_HALF_WIDTH = 42;
-const NOTCH_DEPTH = 28;
+const NOTCH_HALF_WIDTH = 46;
+const NOTCH_DEPTH = 30;
+
+// macOS Dock magnification constants
+const BASE_SLOT_PX = 48;
+const MAX_SLOT_PX = 74;
+const EFFECT_RADIUS_PX = 136;
+const MAX_MAGNIFY_SCALE = 1.62;
+const HOVER_LIFT_PX = 14;
+const ACTIVE_LIFT_PX = 10;
 
 function buildNotchedBarPath(width: number, notchX: number | null): string {
   const w = Math.max(width, NOTCH_HALF_WIDTH * 2 + BAR_RADIUS * 2 + 20);
@@ -66,8 +74,8 @@ function buildNotchedBarPath(width: number, notchX: number | null): string {
     `M 0 ${r}`,
     `A ${r} ${r} 0 0 1 ${r} 0`,
     `L ${leftEdge.toFixed(1)} 0`,
-    `C ${(cx - 22).toFixed(1)} 0, ${(cx - 24).toFixed(1)} ${NOTCH_DEPTH}, ${cx.toFixed(1)} ${NOTCH_DEPTH}`,
-    `C ${(cx + 24).toFixed(1)} ${NOTCH_DEPTH}, ${(cx + 22).toFixed(1)} 0, ${rightEdge.toFixed(1)} 0`,
+    `C ${(cx - 24).toFixed(1)} 0, ${(cx - 26).toFixed(1)} ${NOTCH_DEPTH}, ${cx.toFixed(1)} ${NOTCH_DEPTH}`,
+    `C ${(cx + 26).toFixed(1)} ${NOTCH_DEPTH}, ${(cx + 24).toFixed(1)} 0, ${rightEdge.toFixed(1)} 0`,
     `L ${w - r} 0`,
     `A ${r} ${r} 0 0 1 ${w} ${r}`,
     `L ${w} ${h}`,
@@ -92,71 +100,217 @@ export function LiquidNotchBottomDock({
   hideRailTooltip,
 }: LiquidNotchBottomDockProps) {
   const navRef = useRef<HTMLElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const svgPathRef = useRef<SVGPathElement | null>(null);
   const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const iconWrapRefs = useRef<Record<string, HTMLSpanElement | null>>({});
+
+  // Dock wave & notch animation refs (120fps DOM-driven, zero react re-renders on pointer move)
+  const pointerClientXRef = useRef<number | null>(null);
+  const weightsRef = useRef<Record<string, number>>({});
+  const restCentersRef = useRef<Record<string, number>>({});
+  const notchXRef = useRef<number | null>(null);
+  const barWidthRef = useRef<number>(1280);
+  const clickPulseRef = useRef<Record<string, number>>({});
+  const rafRef = useRef<number | null>(null);
 
   const activeKey = !selectedLanguage
     ? 'home'
     : isDashboardActive
     ? 'planner'
     : selectedLanguage;
+  const activeKeyRef = useRef<string>(activeKey);
+  activeKeyRef.current = activeKey;
 
-  const [barWidth, setBarWidth] = useState(1280);
-  const [targetNotchX, setTargetNotchX] = useState<number | null>(null);
-  const [renderedNotchX, setRenderedNotchX] = useState<number | null>(null);
-  const animNotchRef = useRef<number | null>(null);
+  const [initialSvgWidth, setInitialSvgWidth] = useState(1280);
+  const [initialNotchX, setInitialNotchX] = useState<number | null>(null);
 
-  useLayoutEffect(() => {
-    const measure = () => {
-      const nav = navRef.current;
-      const btn = itemRefs.current[activeKey];
-      if (!nav) return;
-      setBarWidth(nav.offsetWidth || 1280);
-      if (btn) {
-        setTargetNotchX(btn.offsetLeft + btn.offsetWidth / 2);
-      }
-    };
-    measure();
+  const dockKeys = [
+    'home',
+    ...COURSE_TRACKS.map((t) => t.id),
+    'planner',
+    'collapse',
+  ];
+
+  // Capture each button's unscaled resting center X inside the viewport
+  const captureRestLayout = () => {
     const nav = navRef.current;
-    const ro =
-      typeof ResizeObserver !== 'undefined' && nav
-        ? new ResizeObserver(measure)
-        : null;
-    if (ro && nav) ro.observe(nav);
-    window.addEventListener('resize', measure);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [activeKey, bottomDockOpen]);
-
-  // Glide the curved notch smoothly whenever active track changes
-  useEffect(() => {
-    if (targetNotchX === null) return;
-    if (animNotchRef.current === null) {
-      animNotchRef.current = targetNotchX;
-      setRenderedNotchX(targetNotchX);
-      return;
+    if (!nav) return;
+    barWidthRef.current = nav.offsetWidth || 1280;
+    const prevStyles: Array<[HTMLButtonElement, string]> = [];
+    for (const key of dockKeys) {
+      const btn = itemRefs.current[key];
+      if (btn) {
+        prevStyles.push([btn, btn.style.width]);
+        btn.style.width = `${BASE_SLOT_PX}px`;
+      }
     }
+    const navRect = nav.getBoundingClientRect();
+    const nextCenters: Record<string, number> = {};
+    for (const key of dockKeys) {
+      const btn = itemRefs.current[key];
+      if (btn) {
+        nextCenters[key] = btn.offsetLeft + btn.offsetWidth / 2 + navRect.left;
+      }
+    }
+    restCentersRef.current = nextCenters;
+    for (const [btn, prevW] of prevStyles) {
+      btn.style.width = prevW;
+    }
+  };
 
-    let rafId = 0;
-    const step = () => {
-      const cur = animNotchRef.current ?? targetNotchX;
-      const diff = targetNotchX - cur;
-      if (Math.abs(diff) < 0.4) {
-        animNotchRef.current = targetNotchX;
-        setRenderedNotchX(targetNotchX);
+  const startAnimationLoop = () => {
+    if (rafRef.current !== null) return;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const tick = () => {
+      const nav = navRef.current;
+      if (!nav || !bottomDockOpen) {
+        rafRef.current = null;
         return;
       }
-      const next = cur + diff * 0.24;
-      animNotchRef.current = next;
-      setRenderedNotchX(next);
-      rafId = window.requestAnimationFrame(step);
+
+      const pointerX = pointerClientXRef.current;
+      let anyMoving = false;
+      const lerp = reducedMotion ? 1 : 0.24;
+
+      // 1. Update each button's horizontal slot width and icon scale/lift
+      for (const key of dockKeys) {
+        const btn = itemRefs.current[key];
+        const wrap = iconWrapRefs.current[key];
+        if (!btn || !wrap) continue;
+
+        let targetWeight = 0;
+        if (pointerX !== null && !reducedMotion) {
+          const restCenter = restCentersRef.current[key];
+          if (restCenter !== undefined) {
+            const dist = Math.abs(pointerX - restCenter);
+            if (dist < EFFECT_RADIUS_PX) {
+              targetWeight =
+                0.5 * (1 + Math.cos((Math.PI * dist) / EFFECT_RADIUS_PX));
+            }
+          }
+        }
+
+        const curWeight = weightsRef.current[key] ?? 0;
+        let nextWeight = curWeight + (targetWeight - curWeight) * lerp;
+        if (Math.abs(targetWeight - nextWeight) < 0.002) {
+          nextWeight = targetWeight;
+        } else {
+          anyMoving = true;
+        }
+        weightsRef.current[key] = nextWeight;
+
+        // Click bounce decay
+        let pulse = clickPulseRef.current[key] ?? 0;
+        if (pulse > 0.002) {
+          pulse *= 0.82;
+          anyMoving = true;
+        } else {
+          pulse = 0;
+        }
+        clickPulseRef.current[key] = pulse;
+
+        const slotWidth =
+          BASE_SLOT_PX + nextWeight * (MAX_SLOT_PX - BASE_SLOT_PX);
+        btn.style.width = `${slotWidth.toFixed(2)}px`;
+
+        const isActive = key === activeKeyRef.current;
+        const activeRestScale = isActive ? 1.08 : 1;
+        const hoverBoost = nextWeight * (MAX_MAGNIFY_SCALE - 1);
+        const clickBoost = Math.sin(pulse * Math.PI) * 0.12;
+        const finalScale = Math.max(
+          activeRestScale,
+          1 + hoverBoost + clickBoost
+        );
+        const liftY =
+          (isActive ? -ACTIVE_LIFT_PX : 0) -
+          nextWeight * HOVER_LIFT_PX -
+          clickBoost * 18;
+
+        wrap.style.transform = `translate3d(0, ${liftY.toFixed(
+          2
+        )}px, 0) scale(${finalScale.toFixed(4)})`;
+      }
+
+      // 2. Keep SVG width and concave notch smoothly tracking the active button
+      const navWidth = nav.offsetWidth || barWidthRef.current;
+      barWidthRef.current = navWidth;
+      if (svgRef.current) {
+        svgRef.current.setAttribute('viewBox', `0 0 ${navWidth} ${BAR_HEIGHT}`);
+      }
+
+      const activeBtn = itemRefs.current[activeKeyRef.current];
+      if (activeBtn && svgPathRef.current) {
+        const targetNotchX = activeBtn.offsetLeft + activeBtn.offsetWidth / 2;
+        const curNotchX = notchXRef.current ?? targetNotchX;
+        let nextNotchX = curNotchX + (targetNotchX - curNotchX) * 0.28;
+        if (Math.abs(targetNotchX - nextNotchX) < 0.25 || reducedMotion) {
+          nextNotchX = targetNotchX;
+        } else {
+          anyMoving = true;
+        }
+        notchXRef.current = nextNotchX;
+        svgPathRef.current.setAttribute(
+          'd',
+          buildNotchedBarPath(navWidth, nextNotchX)
+        );
+      }
+
+      if (anyMoving || pointerX !== null) {
+        rafRef.current = window.requestAnimationFrame(tick);
+      } else {
+        rafRef.current = null;
+      }
     };
-    rafId = window.requestAnimationFrame(step);
+
+    rafRef.current = window.requestAnimationFrame(tick);
+  };
+
+  useLayoutEffect(() => {
+    if (!bottomDockOpen) return;
+    captureRestLayout();
+    const nav = navRef.current;
+    const activeBtn = itemRefs.current[activeKey];
+    if (nav) {
+      setInitialSvgWidth(nav.offsetWidth || 1280);
+    }
+    if (activeBtn) {
+      const target = activeBtn.offsetLeft + activeBtn.offsetWidth / 2;
+      if (notchXRef.current === null) {
+        notchXRef.current = target;
+      }
+      setInitialNotchX(notchXRef.current);
+      startAnimationLoop();
+    }
+
+    const onResize = () => {
+      captureRestLayout();
+      startAnimationLoop();
+    };
+    const ro =
+      typeof ResizeObserver !== 'undefined' && nav
+        ? new ResizeObserver(onResize)
+        : null;
+    if (ro && nav) ro.observe(nav);
+    window.addEventListener('resize', onResize);
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      window.removeEventListener('resize', onResize);
     };
-  }, [targetNotchX]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeKey, bottomDockOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, []);
 
   if (!bottomDockOpen) {
     return (
@@ -174,23 +328,39 @@ export function LiquidNotchBottomDock({
     );
   }
 
-  const svgPath = buildNotchedBarPath(barWidth, renderedNotchX);
+  const initialSvgPath = buildNotchedBarPath(initialSvgWidth, initialNotchX);
 
   return (
     <div className="hidden lg:flex shrink-0 items-center justify-center z-30 w-full bg-transparent overflow-visible">
       <nav
         ref={navRef}
         aria-label="Home and programming languages"
-        className="relative w-full flex items-center justify-center gap-2 px-4 h-[56px] select-none"
+        onMouseMove={(e) => {
+          if (pointerClientXRef.current === null) {
+            captureRestLayout();
+          }
+          pointerClientXRef.current = e.clientX;
+          startAnimationLoop();
+        }}
+        onMouseLeave={() => {
+          pointerClientXRef.current = null;
+          startAnimationLoop();
+        }}
+        className="relative w-full flex items-center justify-center gap-1 px-4 h-[64px] select-none overflow-visible"
       >
         {/* Full-Width Rounded Card Bottom Bar (Spotify-style 8px pure-black gap) */}
         <svg
+          ref={svgRef}
           aria-hidden="true"
-          viewBox={`0 0 ${barWidth} ${BAR_HEIGHT}`}
+          viewBox={`0 0 ${initialSvgWidth} ${BAR_HEIGHT}`}
           preserveAspectRatio="none"
           className="pointer-events-none absolute inset-0 w-full h-full"
         >
-          <path d={svgPath} fill="rgb(var(--cb-surface-rgb))" />
+          <path
+            ref={svgPathRef}
+            d={initialSvgPath}
+            fill="rgb(var(--cb-surface-rgb))"
+          />
         </svg>
 
         {/* Home */}
@@ -199,7 +369,11 @@ export function LiquidNotchBottomDock({
             itemRefs.current.home = el;
           }}
           type="button"
-          onClick={onBackToOverview}
+          onClick={() => {
+            clickPulseRef.current.home = 1;
+            startAnimationLoop();
+            onBackToOverview();
+          }}
           onMouseEnter={(e) =>
             showRailTooltip(
               e,
@@ -218,16 +392,22 @@ export function LiquidNotchBottomDock({
           onBlur={hideRailTooltip}
           aria-label="Home"
           aria-current={!selectedLanguage ? 'page' : undefined}
-          className={`relative z-10 w-10 h-10 flex items-center justify-center rounded-full cursor-pointer shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] bg-transparent ${
-            !selectedLanguage
-              ? '-translate-y-2.5 text-white scale-105'
-              : 'text-zinc-400 hover:text-white hover:-translate-y-0.5'
+          style={{ width: `${BASE_SLOT_PX}px` }}
+          className={`relative z-10 h-12 flex items-center justify-center rounded-full cursor-pointer shrink-0 bg-transparent ${
+            !selectedLanguage ? 'text-white' : 'text-zinc-400 hover:text-white'
           }`}
         >
-          <Home className="w-[18px] h-[18px] text-current" />
+          <span
+            ref={(el) => {
+              iconWrapRefs.current.home = el;
+            }}
+            className="inline-flex items-center justify-center will-change-transform origin-bottom"
+          >
+            <Home className="w-[22px] h-[22px] text-current" />
+          </span>
         </button>
 
-        {/* Language Tracks (zero divider lines, zero boundaries) */}
+        {/* Language Tracks (macOS Dock wave magnification + larger emblems) */}
         {COURSE_TRACKS.map((item) => {
           const isSelected =
             selectedLanguage === item.id && !isDashboardActive;
@@ -243,12 +423,14 @@ export function LiquidNotchBottomDock({
                 itemRefs.current[item.id] = el;
               }}
               type="button"
-              onClick={() =>
+              onClick={() => {
+                clickPulseRef.current[item.id] = 1;
+                startAnimationLoop();
                 onSelectLanguage(
                   item.id,
                   activeSection === 'planner' ? 'chapters' : activeSection
-                )
-              }
+                );
+              }}
               onMouseEnter={(e) =>
                 showRailTooltip(e, item.name, progressLabel)
               }
@@ -257,16 +439,22 @@ export function LiquidNotchBottomDock({
               onBlur={hideRailTooltip}
               aria-label={item.name}
               aria-current={isSelected ? 'page' : undefined}
-              className={`relative z-10 w-10 h-10 flex items-center justify-center rounded-full cursor-pointer shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] bg-transparent ${
-                isSelected
-                  ? '-translate-y-2.5 scale-110'
-                  : 'opacity-85 hover:opacity-100 hover:-translate-y-0.5'
+              style={{ width: `${BASE_SLOT_PX}px` }}
+              className={`relative z-10 h-12 flex items-center justify-center rounded-full cursor-pointer shrink-0 bg-transparent transition-opacity duration-150 ${
+                isSelected ? 'opacity-100' : 'opacity-90 hover:opacity-100'
               }`}
             >
-              <TechLogo
-                id={item.logo}
-                className={isSelected ? 'w-[22px] h-[22px]' : 'w-5 h-5'}
-              />
+              <span
+                ref={(el) => {
+                  iconWrapRefs.current[item.id] = el;
+                }}
+                className="inline-flex items-center justify-center will-change-transform origin-bottom"
+              >
+                <TechLogo
+                  id={item.logo}
+                  className={isSelected ? 'w-[30px] h-[30px]' : 'w-7 h-7'}
+                />
+              </span>
             </button>
           );
         })}
@@ -277,7 +465,11 @@ export function LiquidNotchBottomDock({
             itemRefs.current.planner = el;
           }}
           type="button"
-          onClick={onOpenPlanner}
+          onClick={() => {
+            clickPulseRef.current.planner = 1;
+            startAnimationLoop();
+            onOpenPlanner();
+          }}
           onMouseEnter={(e) =>
             showRailTooltip(e, 'Planner & Growth', `${currentStreak}d`)
           }
@@ -288,17 +480,28 @@ export function LiquidNotchBottomDock({
           onBlur={hideRailTooltip}
           aria-label="Growth and Planner"
           aria-current={isDashboardActive ? 'page' : undefined}
-          className={`relative z-10 w-10 h-10 flex items-center justify-center rounded-full cursor-pointer shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] bg-transparent ${
+          style={{ width: `${BASE_SLOT_PX}px` }}
+          className={`relative z-10 h-12 flex items-center justify-center rounded-full cursor-pointer shrink-0 bg-transparent ${
             isDashboardActive
-              ? '-translate-y-2.5 text-white scale-105'
-              : 'text-zinc-400 hover:text-white hover:-translate-y-0.5'
+              ? 'text-white'
+              : 'text-zinc-400 hover:text-white'
           }`}
         >
-          <CalendarClock className="w-[18px] h-[18px]" />
+          <span
+            ref={(el) => {
+              iconWrapRefs.current.planner = el;
+            }}
+            className="inline-flex items-center justify-center will-change-transform origin-bottom"
+          >
+            <CalendarClock className="w-[22px] h-[22px]" />
+          </span>
         </button>
 
-        {/* Hide Language Bar Chevron (no borders or divider line) */}
+        {/* Hide Language Bar Chevron (participates smoothly in dock wave) */}
         <button
+          ref={(el) => {
+            itemRefs.current.collapse = el;
+          }}
           type="button"
           onClick={() => {
             hideRailTooltip();
@@ -307,9 +510,17 @@ export function LiquidNotchBottomDock({
           onMouseEnter={(e) => showRailTooltip(e, 'Hide Language Bar')}
           onMouseLeave={hideRailTooltip}
           aria-label="Hide language bar"
-          className="relative z-10 w-9 h-9 rounded-full bg-transparent hover:bg-white/[0.08] text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          style={{ width: `${BASE_SLOT_PX}px` }}
+          className="relative z-10 h-12 rounded-full bg-transparent text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
         >
-          <ChevronDown className="w-4 h-4" />
+          <span
+            ref={(el) => {
+              iconWrapRefs.current.collapse = el;
+            }}
+            className="inline-flex items-center justify-center will-change-transform origin-bottom"
+          >
+            <ChevronDown className="w-5 h-5" />
+          </span>
         </button>
       </nav>
     </div>
