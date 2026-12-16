@@ -598,7 +598,7 @@ void main() {
   vec2 rectSize = max(rectMax - rectMin, vec2(0.001));
   vec2 local = (v_uv - rectMin) / rectSize;
 
-  // Pure Studio Halo: quiet matte canvas with ultra-soft breathing studio spotlight behind the logo
+  // Subtle Architectural Dot Matrix + Pure Studio Halo
   float swell = u_warp * (1.0 - u_expand) * 0.55 + sin(clamp(u_mix, 0.0, 1.0) * 3.14159265) * 0.18;
   vec2 p = local - 0.5;
   float dirSign = u_dir >= 0.0 ? 1.0 : -1.0;
@@ -612,11 +612,21 @@ void main() {
   float liveChroma = u_chroma * 0.3;
   vec3 texCol = sampleBlended(sampleUV, mouseShift, liveChroma);
 
-  // Subtle breathing studio halo centered behind the right-side logo
-  float dHalo = length((local - vec2(0.63, 0.5)) * vec2(1.0, 0.72));
-  float breath = 0.5 + 0.5 * sin(u_time * 1.1);
-  float haloGlow = exp(-dHalo * dHalo * 7.5) * (0.014 + breath * 0.014);
-  vec3 finalCol = clamp(texCol + vec3(haloGlow), 0.0, 1.0);
+  // Precision dot grid that gently bends around cursor & scroll transitions
+  vec2 localMouse = (u_mouse - rectMin) / rectSize;
+  vec2 toMouse = local - localMouse;
+  float distM = length(toMouse * vec2(1.777, 1.0));
+  float cursorPush = exp(-distM * 4.5) * 0.018 * (1.0 - u_expand);
+  vec2 gridCoord = (sampleUV + normalize(toMouse + vec2(0.0001)) * cursorPush) * vec2(38.0, 21.375);
+  vec2 cell = fract(gridCoord) - 0.5;
+  float dotMask = 1.0 - smoothstep(0.06, 0.11, length(cell));
+
+  // Keep dots strictly on the dark background (never speckle over crisp logos)
+  float bgMask = smoothstep(0.32, 0.10, max(texCol.r, max(texCol.g, texCol.b)));
+  float cursorBoost = exp(-distM * 3.2) * 0.055;
+  float dotAlpha = dotMask * bgMask * (0.042 + cursorBoost + swell * 0.03) * (1.0 - u_expand * 0.7);
+
+  vec3 finalCol = clamp(texCol + vec3(dotAlpha * 0.96, dotAlpha * 0.96, dotAlpha * 1.04), 0.0, 1.0);
   gl_FragColor = vec4(finalCol, 1.0);
 }
 `;
