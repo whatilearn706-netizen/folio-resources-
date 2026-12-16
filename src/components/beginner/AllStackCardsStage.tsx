@@ -498,24 +498,25 @@ function createTrackTextureCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  // 1. Warm charcoal cardstock backdrop matching the outer stage
-  ctx.fillStyle = '#18171C';
+  // 1. Deep liquid obsidian backdrop matching the outer stage
+  ctx.fillStyle = '#121116';
   ctx.fillRect(0, 0, w, h);
 
-  // 2. Quiet ambient spotlight behind the large right-centered logo
+  // 2. Soft logo-matched studio aura behind the right-centered emblem
   const emblemCenterX = w * 0.63;
   const emblemCenterY = h * 0.5;
   const spot = ctx.createRadialGradient(
     emblemCenterX,
     emblemCenterY,
-    36,
+    24,
     emblemCenterX,
     emblemCenterY,
-    420
+    520
   );
-  spot.addColorStop(0, `${bp.accentHex}22`);
-  spot.addColorStop(0.45, 'rgba(255,255,255,0.032)');
-  spot.addColorStop(1, 'rgba(24,23,28,0)');
+  spot.addColorStop(0, `${bp.accentHex}34`);
+  spot.addColorStop(0.32, `${bp.accentHex}16`);
+  spot.addColorStop(0.62, 'rgba(255,255,255,0.025)');
+  spot.addColorStop(1, 'rgba(18,17,22,0)');
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, w, h);
 
@@ -597,23 +598,35 @@ void main() {
   vec2 rectSize = max(rectMax - rectMin, vec2(0.001));
   vec2 local = (v_uv - rectMin) / rectSize;
 
-  // Clean, smooth directional glide & subtle concave bend (no Voronoi/stone texture)
-  float transPeak = sin(clamp(u_mix, 0.0, 1.0) * 3.14159265) * 0.16;
-  float expandPeak = sin(u_expand * 3.14159265) * 0.28;
-  float pinch = u_warp * (1.0 - u_expand) * 0.55 + transPeak + expandPeak;
+  // Silky Liquid Obsidian fluid light-sweep (domain-warped low-frequency silk waves)
+  float t = u_time * 0.28;
+  float swell = u_warp * (1.0 - u_expand) * 0.85 + sin(clamp(u_mix, 0.0, 1.0) * 3.14159265) * 0.28;
+  vec2 flow = local * vec2(2.4, 1.8) + (u_mouse - 0.5) * 0.22;
+  flow.x += 0.35 * sin(flow.y * 1.9 + t);
+  flow.y += 0.35 * cos(flow.x * 1.7 - t * 0.85);
 
+  float wave1 = sin(flow.x * 2.2 + flow.y * 1.6 + t);
+  float wave2 = cos(flow.x * 1.3 - flow.y * 2.4 - t * 0.7);
+  float silk = (wave1 * 0.6 + wave2 * 0.4) * 0.5 + 0.5;
+  float sheen = pow(silk, 2.2) * (0.032 + swell * 0.038);
+
+  // Ultra-gentle liquid glide on transitions (keeps logos razor-sharp)
   vec2 p = local - 0.5;
   float dirSign = u_dir >= 0.0 ? 1.0 : -1.0;
+  float bend = (swell * 0.38 + sin(u_expand * 3.14159265) * 0.22) * dirSign;
   vec2 q = p;
-  q.y *= 1.0 + pinch * dirSign * 0.25 * (1.0 - 2.6 * p.x * p.x);
-  q.x *= 1.0 + pinch * dirSign * 0.12 * (1.0 - 2.6 * p.y * p.y);
+  q.y *= 1.0 + bend * 0.18 * (1.0 - 2.4 * p.x * p.x);
+  q.x *= 1.0 + bend * 0.08 * (1.0 - 2.4 * p.y * p.y);
   vec2 sampleUV = clamp(q + 0.5, 0.0, 1.0);
 
-  vec2 mouseShift = (u_mouse - 0.5) * vec2(-0.014, -0.010) * (1.0 - u_expand * 0.35);
-  float liveChroma = u_chroma * 0.45;
+  vec2 mouseShift = (u_mouse - 0.5) * vec2(-0.015, -0.011) * (1.0 - u_expand * 0.35);
+  float liveChroma = u_chroma * 0.35;
   vec3 texCol = sampleBlended(sampleUV, mouseShift, liveChroma);
 
-  gl_FragColor = vec4(texCol, 1.0);
+  // Blend velvety liquid obsidian sheen cleanly into the dark backdrop
+  vec3 silkTint = vec3(sheen * 0.94, sheen * 0.93, sheen * 1.05);
+  vec3 finalCol = clamp(texCol + silkTint, 0.0, 1.0);
+  gl_FragColor = vec4(finalCol, 1.0);
 }
 `;
 
@@ -1035,7 +1048,7 @@ export function AllStackCardsStage({
       } else if (ctx2d) {
         const cw = canvas.width;
         const ch = canvas.height;
-        ctx2d.fillStyle = '#18171C';
+        ctx2d.fillStyle = '#121116';
         ctx2d.fillRect(0, 0, cw, ch);
         const cA = fallbackById[trackA.id];
         const cB = fallbackById[trackB.id];
@@ -1207,7 +1220,7 @@ export function AllStackCardsStage({
       }}
       onKeyDown={handleKeyDown}
       aria-label="Interactive programming stack showcase"
-      className="relative w-full h-[calc(100dvh-64px)] min-h-[540px] flex items-center overflow-hidden select-none bg-[#18171C] focus:outline-none cursor-default"
+      className="relative w-full h-[calc(100dvh-64px)] min-h-[540px] flex items-center overflow-hidden select-none bg-[#121116] focus:outline-none cursor-default"
     >
       {/* Full-Stage Real-Time WebGL Shader Canvas */}
       <canvas
