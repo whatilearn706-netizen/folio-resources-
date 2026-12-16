@@ -963,21 +963,6 @@ export function AllStackCardsStage({
         setActiveIdx(nearest);
       }
 
-      const ring = cursorRingRef.current;
-      if (ring && !prefersReduced) {
-        const ct = cursorTargetRef.current;
-        const cr = cursorRenderRef.current;
-        cr.x += (ct.x - cr.x) * Math.min(1, dt * 18);
-        cr.y += (ct.y - cr.y) * Math.min(1, dt * 18);
-        const targetScale = curHover !== null ? 1.32 : 1;
-        cr.scale += (targetScale - cr.scale) * Math.min(1, dt * 14);
-        ring.style.transform = `translate3d(${cr.x.toFixed(1)}px, ${cr.y.toFixed(
-          1
-        )}px, 0) translate(-50%, -50%) scale(${cr.scale.toFixed(3)})`;
-        ring.style.opacity =
-          ct.visible && expandProgressRef.current < 0.15 ? '1' : '0';
-      }
-
       const stageW = stage.clientWidth || 1200;
       const stageH = stage.clientHeight || 680;
       const isCompact = stageW < 640;
@@ -1224,12 +1209,6 @@ export function AllStackCardsStage({
     hoveredIdx !== null && hoveredIdx < visibleTracks.length
       ? hoveredIdx
       : Math.min(activeIdx, Math.max(0, visibleTracks.length - 1));
-  const activeTrack = visibleTracks[displayActiveIdx] || visibleTracks[0];
-  const activeStats = activeTrack ? trackStatsMap[activeTrack.id] : null;
-  const activeProgressPct =
-    visibleTracks.length > 0
-      ? ((displayActiveIdx + 1) / visibleTracks.length) * 100
-      : 100;
 
   return (
     <div
@@ -1259,42 +1238,6 @@ export function AllStackCardsStage({
         className="pointer-events-none absolute inset-0 w-full h-full block"
       />
 
-      {/* Custom Trailing Circular Cursor Ring */}
-      <div
-        ref={cursorRingRef}
-        aria-hidden="true"
-        className="hidden lg:block pointer-events-none absolute top-0 left-0 z-30 w-10 h-10 rounded-full border border-white/75 opacity-0 transition-opacity duration-200 will-change-transform"
-      />
-
-      {/* Editorial Perimeter Frame: Top-Left Category Filter Pills */}
-      {!expandingId && (
-        <div
-          role="tablist"
-          aria-label="Filter stacks by discipline"
-          className="absolute top-4 left-6 sm:left-[10%] lg:left-[11.5%] z-30 inline-flex items-center gap-1 rounded-full bg-white/[0.04] border border-white/[0.08] p-1 backdrop-blur-md"
-        >
-          {CATEGORY_TABS.map((tab) => {
-            const isTabActive = category === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isTabActive}
-                onClick={() => handleSelectCategory(tab.id)}
-                className={`px-3 py-1 rounded-full text-[11px] font-medium tracking-wide transition-colors cursor-pointer ${
-                  isTabActive
-                    ? 'bg-white text-[#111015]'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
       {/* Left-Aligned Kinetic Typographic Index (Hollow Outline -> Solid Active Fill) */}
       <div
         role="listbox"
@@ -1304,7 +1247,6 @@ export function AllStackCardsStage({
         {visibleTracks.map((track, idx) => {
           const isCurrent = idx === displayActiveIdx;
           const isExpanding = expandingId === track.id;
-          const stats = trackStatsMap[track.id] || { modules: 0, completed: 0 };
 
           return (
             <button
@@ -1348,19 +1290,6 @@ export function AllStackCardsStage({
               }}
               className="group absolute left-6 sm:left-[10%] lg:left-[11.5%] top-1/2 origin-left text-left cursor-pointer focus:outline-none will-change-transform transition-colors duration-200"
             >
-              {/* Eyebrow Metadata (index + outcome + modules) */}
-              <span
-                className={`block font-mono text-[11px] uppercase tracking-[0.18em] mb-1.5 transition-all duration-300 ${
-                  isCurrent
-                    ? 'opacity-80 translate-y-0 text-white/75'
-                    : 'opacity-0 translate-y-1 pointer-events-none'
-                }`}
-                style={{ WebkitTextStroke: '0px transparent' }}
-              >
-                {String(idx + 1).padStart(2, '0')} · {TRACK_BLUEPRINTS[track.id].eyebrow} ·{' '}
-                {stats.completed}/{stats.modules} ch
-              </span>
-
               <span className="inline-flex items-center gap-3 text-5xl sm:text-7xl lg:text-[78px] font-bold tracking-[-0.03em] leading-[1.0]">
                 <span>{track.name}</span>
                 {isCurrent && !isExpanding && (
@@ -1374,30 +1303,6 @@ export function AllStackCardsStage({
           );
         })}
       </div>
-
-      {/* Editorial Bottom Perimeter Bar: Outcome Meta + Progress Hairline + Index */}
-      {!expandingId && activeTrack && activeStats && (
-        <div className="pointer-events-none absolute inset-x-6 sm:inset-x-[10%] lg:inset-x-[11.5%] bottom-5 z-20 flex items-center justify-between gap-6 text-[11px] font-mono tracking-[0.14em] uppercase text-white/45">
-          <div className="hidden sm:flex items-center gap-3 truncate">
-            <span className="text-white/75">{activeTrack.name} Track</span>
-            <span aria-hidden="true" className="text-white/25">·</span>
-            <span>{activeStats.modules} Modules · Live Compiler · Practice Labs</span>
-          </div>
-
-          <div className="flex items-center gap-3 ml-auto shrink-0">
-            <div className="w-20 h-[2px] bg-white/15 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-white/80 transition-all duration-300"
-                style={{ width: `${activeProgressPct}%` }}
-              />
-            </div>
-            <span className="tabular-nums text-white/85">
-              {String(displayActiveIdx + 1).padStart(2, '0')} /{' '}
-              {String(visibleTracks.length).padStart(2, '0')}
-            </span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
