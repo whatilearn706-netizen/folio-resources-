@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import {
   COURSE_TRACKS,
   type CourseLanguageId,
   type CourseTrackMeta,
+  getCourseModules,
 } from '@/data/beginnerCurriculum';
 
 interface AllStackCardsStageProps {
@@ -12,33 +14,212 @@ interface AllStackCardsStageProps {
   onSelectLanguage: (lang: CourseLanguageId) => void;
 }
 
-const TRACK_EYEBROWS: Record<CourseLanguageId, string> = {
-  java: 'Java · Backend & OOP',
-  python: 'Python · Automation & AI',
-  html: 'HTML · Document Architecture',
-  css: 'CSS · Layout & Motion',
-  javascript: 'JavaScript · Async Runtime',
-  sql: 'SQL · Relational Queries',
-  mysql: 'MySQL · Schema & Joins',
-  excel: 'Excel · Formulas & Models',
-  react: 'React · State & Components',
-  cpp: 'C++ · Memory & Systems',
-  c: 'C · Pointers & Core',
+type TrackCategory = 'all' | 'backend' | 'web' | 'data' | 'systems';
+
+const CATEGORY_TABS: Array<{ id: TrackCategory; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'backend', label: 'Backend' },
+  { id: 'web', label: 'Web' },
+  { id: 'data', label: 'Data' },
+  { id: 'systems', label: 'Systems' },
+];
+
+const TRACK_CATEGORY: Record<CourseLanguageId, Exclude<TrackCategory, 'all'>> = {
+  java: 'backend',
+  python: 'backend',
+  html: 'web',
+  css: 'web',
+  javascript: 'web',
+  react: 'web',
+  sql: 'data',
+  mysql: 'data',
+  excel: 'data',
+  cpp: 'systems',
+  c: 'systems',
 };
 
-const TOTAL_TRACKS = COURSE_TRACKS.length;
+interface TrackBlueprint {
+  eyebrow: string;
+  fileName: string;
+  accentHex: string;
+  outputLine: string;
+  lines: Array<{ tokens: Array<{ text: string; color: string }> }>;
+}
+
+const C_KW = '#E58A6E';
+const C_FN = '#7AB8F5';
+const C_STR = '#9FD696';
+const C_TY = '#E8C56E';
+const C_TX = '#E6E4EC';
+const C_CM = '#6E6D7A';
+
+const TRACK_BLUEPRINTS: Record<CourseLanguageId, TrackBlueprint> = {
+  java: {
+    eyebrow: 'Backend · Strongly Typed OOP',
+    fileName: 'Lesson01.java',
+    accentHex: '#D95B38',
+    outputLine: '> Compiled · Output: Hello CodexBase (4ms)',
+    lines: [
+      { tokens: [{ text: 'public class ', color: C_KW }, { text: 'Main', color: C_TY }, { text: ' {', color: C_TX }] },
+      { tokens: [{ text: '  public static void ', color: C_KW }, { text: 'main', color: C_FN }, { text: '(String[] args) {', color: C_TX }] },
+      { tokens: [{ text: '    int ', color: C_KW }, { text: 'streak = ', color: C_TX }, { text: '7', color: C_TY }, { text: ';', color: C_TX }] },
+      { tokens: [{ text: '    System.out.', color: C_TX }, { text: 'println', color: C_FN }, { text: '("Hello CodexBase");', color: C_STR }] },
+      { tokens: [{ text: '  }', color: C_TX }] },
+      { tokens: [{ text: '}', color: C_TX }] },
+    ],
+  },
+  python: {
+    eyebrow: 'Automation · AI & Scripting',
+    fileName: 'pipeline.py',
+    accentHex: '#4E88CC',
+    outputLine: '> Executed · [2, 4, 6, 8] · 0 errors',
+    lines: [
+      { tokens: [{ text: 'def ', color: C_KW }, { text: 'scale_batch', color: C_FN }, { text: '(nums: list[int]):', color: C_TX }] },
+      { tokens: [{ text: '    # Clean list comprehension', color: C_CM }] },
+      { tokens: [{ text: '    return ', color: C_KW }, { text: '[x * ', color: C_TX }, { text: '2', color: C_TY }, { text: ' for x in nums]', color: C_TX }] },
+      { tokens: [{ text: '', color: C_TX }] },
+      { tokens: [{ text: 'result = ', color: C_TX }, { text: 'scale_batch', color: C_FN }, { text: '([1, 2, 3, 4])', color: C_TX }] },
+      { tokens: [{ text: 'print', color: C_FN }, { text: '(f"Batch: {result}")', color: C_STR }] },
+    ],
+  },
+  html: {
+    eyebrow: 'Web Structure · Semantic DOM',
+    fileName: 'index.html',
+    accentHex: '#E35B2B',
+    outputLine: '> DOM Ready · 100% Accessible Landmark',
+    lines: [
+      { tokens: [{ text: '<main ', color: C_KW }, { text: 'class=', color: C_TY }, { text: '"studio-shell"', color: C_STR }, { text: '>', color: C_KW }] },
+      { tokens: [{ text: '  <header>', color: C_KW }] },
+      { tokens: [{ text: '    <h1>', color: C_KW }, { text: 'Build Semantic UI', color: C_TX }, { text: '</h1>', color: C_KW }] },
+      { tokens: [{ text: '  </header>', color: C_KW }] },
+      { tokens: [{ text: '  <section ', color: C_KW }, { text: 'aria-label=', color: C_TY }, { text: '"Lessons"', color: C_STR }, { text: ' />', color: C_KW }] },
+      { tokens: [{ text: '</main>', color: C_KW }] },
+    ],
+  },
+  css: {
+    eyebrow: 'Visual Systems · Layout & Motion',
+    fileName: 'studio.css',
+    accentHex: '#3B97D8',
+    outputLine: '> Layout · Subgrid 60fps Composite',
+    lines: [
+      { tokens: [{ text: '.studio-grid ', color: C_TY }, { text: '{', color: C_TX }] },
+      { tokens: [{ text: '  display: ', color: C_FN }, { text: 'grid', color: C_STR }, { text: ';', color: C_TX }] },
+      { tokens: [{ text: '  grid-template-columns: ', color: C_FN }, { text: 'repeat(3, 1fr)', color: C_TY }, { text: ';', color: C_TX }] },
+      { tokens: [{ text: '  gap: ', color: C_FN }, { text: '1.25rem', color: C_TY }, { text: ';', color: C_TX }] },
+      { tokens: [{ text: '  transition: ', color: C_FN }, { text: 'transform 280ms ease', color: C_STR }, { text: ';', color: C_TX }] },
+      { tokens: [{ text: '}', color: C_TX }] },
+    ],
+  },
+  javascript: {
+    eyebrow: 'Interactive Web · Async Runtime',
+    fileName: 'runtime.js',
+    accentHex: '#E0C722',
+    outputLine: '> Resolved · 6 modules loaded (11ms)',
+    lines: [
+      { tokens: [{ text: 'async function ', color: C_KW }, { text: 'loadTrack', color: C_FN }, { text: '(id) {', color: C_TX }] },
+      { tokens: [{ text: '  const ', color: C_KW }, { text: 'res = ', color: C_TX }, { text: 'await ', color: C_KW }, { text: 'fetch', color: C_FN }, { text: '(`/api/${id}`);', color: C_STR }] },
+      { tokens: [{ text: '  const ', color: C_KW }, { text: 'data = ', color: C_TX }, { text: 'await ', color: C_KW }, { text: 'res.json();', color: C_TX }] },
+      { tokens: [{ text: '  return ', color: C_KW }, { text: 'data.modules;', color: C_TX }] },
+      { tokens: [{ text: '}', color: C_TX }] },
+    ],
+  },
+  sql: {
+    eyebrow: 'Relational Data · Query Engine',
+    fileName: 'queries.sql',
+    accentHex: '#38BDF8',
+    outputLine: '> 3 rows returned · Index Scan (1.2ms)',
+    lines: [
+      { tokens: [{ text: 'SELECT ', color: C_KW }, { text: 'track, COUNT(*) ', color: C_TX }, { text: 'AS ', color: C_KW }, { text: 'total', color: C_TY }] },
+      { tokens: [{ text: 'FROM ', color: C_KW }, { text: 'chapters', color: C_FN }] },
+      { tokens: [{ text: 'WHERE ', color: C_KW }, { text: 'mastered = ', color: C_TX }, { text: 'TRUE', color: C_TY }] },
+      { tokens: [{ text: 'GROUP BY ', color: C_KW }, { text: 'track', color: C_TX }] },
+      { tokens: [{ text: 'ORDER BY ', color: C_KW }, { text: 'total ', color: C_TX }, { text: 'DESC', color: C_KW }, { text: ';', color: C_TX }] },
+    ],
+  },
+  mysql: {
+    eyebrow: 'Database Engine · Schema & Joins',
+    fileName: 'schema.sql',
+    accentHex: '#009BB5',
+    outputLine: '> Query OK · Joined 48 rows (0.9ms)',
+    lines: [
+      { tokens: [{ text: 'SELECT ', color: C_KW }, { text: 'u.name, p.score', color: C_TX }] },
+      { tokens: [{ text: 'FROM ', color: C_KW }, { text: 'learners u', color: C_FN }] },
+      { tokens: [{ text: 'INNER JOIN ', color: C_KW }, { text: 'progress p', color: C_FN }] },
+      { tokens: [{ text: '  ON ', color: C_KW }, { text: 'p.user_id = u.id', color: C_TX }] },
+      { tokens: [{ text: 'WHERE ', color: C_KW }, { text: 'p.streak >= ', color: C_TX }, { text: '5', color: C_TY }, { text: ';', color: C_TX }] },
+    ],
+  },
+  excel: {
+    eyebrow: 'Analytics · Formulas & Models',
+    fileName: 'forecast.xlsx',
+    accentHex: '#21A366',
+    outputLine: '> Cell D12: $148,200 · Formula Valid',
+    lines: [
+      { tokens: [{ text: '// Dynamic Lookup & Cohort Sum', color: C_CM }] },
+      { tokens: [{ text: '=XLOOKUP', color: C_FN }, { text: '(A2, Tracks[Key], Tracks[Hours])', color: C_TX }] },
+      { tokens: [{ text: '=SUMIFS', color: C_FN }, { text: '(Revenue, Region, ', color: C_TX }, { text: '"APAC"', color: C_STR }, { text: ')', color: C_TX }] },
+      { tokens: [{ text: '=IFERROR', color: C_FN }, { text: '(B4 / C4, ', color: C_TX }, { text: '0', color: C_TY }, { text: ')', color: C_TX }] },
+    ],
+  },
+  react: {
+    eyebrow: 'Component UI · State & Hooks',
+    fileName: 'App.tsx',
+    accentHex: '#61DAFB',
+    outputLine: '> Fast Refresh · Mounted in 3ms',
+    lines: [
+      { tokens: [{ text: 'export function ', color: C_KW }, { text: 'TrackCard', color: C_TY }, { text: '({ name }) {', color: C_TX }] },
+      { tokens: [{ text: '  const ', color: C_KW }, { text: '[done, setDone] = ', color: C_TX }, { text: 'useState', color: C_FN }, { text: '(false);', color: C_TY }] },
+      { tokens: [{ text: '  return (', color: C_KW }] },
+      { tokens: [{ text: '    <button ', color: C_KW }, { text: 'onClick=', color: C_TY }, { text: '{() => setDone(true)}', color: C_TX }, { text: '>', color: C_KW }] },
+      { tokens: [{ text: '      {name}', color: C_STR }] },
+      { tokens: [{ text: '    </button>', color: C_KW }] },
+      { tokens: [{ text: '  );', color: C_TX }] },
+      { tokens: [{ text: '}', color: C_TX }] },
+    ],
+  },
+  cpp: {
+    eyebrow: 'Systems · Memory & Speed',
+    fileName: 'graph.cpp',
+    accentHex: '#659AD2',
+    outputLine: '> g++ -O2 · Binary Ready (0.4ms)',
+    lines: [
+      { tokens: [{ text: '#include ', color: C_KW }, { text: '<vector>', color: C_STR }] },
+      { tokens: [{ text: 'int ', color: C_KW }, { text: 'fastSum', color: C_FN }, { text: '(const std::vector<int>& v) {', color: C_TX }] },
+      { tokens: [{ text: '  int ', color: C_KW }, { text: 'acc = ', color: C_TX }, { text: '0', color: C_TY }, { text: ';', color: C_TX }] },
+      { tokens: [{ text: '  for ', color: C_KW }, { text: '(int x : v) acc += x;', color: C_TX }] },
+      { tokens: [{ text: '  return ', color: C_KW }, { text: 'acc;', color: C_TX }] },
+      { tokens: [{ text: '}', color: C_TX }] },
+    ],
+  },
+  c: {
+    eyebrow: 'Low-Level · Pointers & Core',
+    fileName: 'buffer.c',
+    accentHex: '#5C77D4',
+    outputLine: '> gcc -Wall · 0 warnings · 0 leaks',
+    lines: [
+      { tokens: [{ text: '#include ', color: C_KW }, { text: '<stdio.h>', color: C_STR }] },
+      { tokens: [{ text: 'int ', color: C_KW }, { text: 'main', color: C_FN }, { text: '(void) {', color: C_TX }] },
+      { tokens: [{ text: '  int ', color: C_KW }, { text: 'vals[3] = {10, 20, 30};', color: C_TX }] },
+      { tokens: [{ text: '  int ', color: C_KW }, { text: '*ptr = vals;', color: C_TX }] },
+      { tokens: [{ text: '  printf', color: C_FN }, { text: '("%d\\n", *(ptr + 1));', color: C_STR }] },
+      { tokens: [{ text: '  return ', color: C_KW }, { text: '0', color: C_TY }, { text: ';', color: C_TX }] },
+      { tokens: [{ text: '}', color: C_TX }] },
+    ],
+  },
+};
 
 function wrapDelta(idx: number, center: number, count: number): number {
+  if (count <= 0) return 0;
   let d = (((idx - center) % count) + count) % count;
   if (d > count / 2) d -= count;
   return d;
 }
 
 function normalizeIdx(raw: number, count: number): number {
+  if (count <= 0) return 0;
   return ((raw % count) + count) % count;
 }
 
-// Draw official full-color emblem geometry onto an offscreen texture (128x128 viewBox space)
 function drawEmblemInViewBox(
   ctx: CanvasRenderingContext2D,
   logoId: CourseTrackMeta['logo']
@@ -304,9 +485,11 @@ function drawEmblemInViewBox(
   }
 }
 
-// Photographic warm-stone & limestone studio backdrop matching animmasterlib.dev/webgl,
-// leaving only the official language emblem in vivid natural color.
-function createTrackTextureCanvas(track: CourseTrackMeta): HTMLCanvasElement {
+// Dark-glass interactive IDE blueprint + glowing track emblem for WebGL sampling
+function createTrackTextureCanvas(
+  track: CourseTrackMeta,
+  bp: TrackBlueprint
+): HTMLCanvasElement {
   const w = 1024;
   const h = 640;
   const canvas = document.createElement('canvas');
@@ -315,91 +498,132 @@ function createTrackTextureCanvas(track: CourseTrackMeta): HTMLCanvasElement {
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  const horizonY = Math.round(h * 0.67);
+  // 1. Smoked dark-glass IDE backdrop
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#16151C');
+  bg.addColorStop(0.55, '#111016');
+  bg.addColorStop(1, '#0B0A0E');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
 
-  // 1. Matte warm taupe-grey concrete gallery wall (exact neutral tone from animmasterlib.dev/webgl)
-  const wallGrad = ctx.createLinearGradient(0, 0, w, horizonY);
-  wallGrad.addColorStop(0, '#5A5852');
-  wallGrad.addColorStop(0.58, '#4F4E48');
-  wallGrad.addColorStop(1, '#262522');
-  ctx.fillStyle = wallGrad;
-  ctx.fillRect(0, 0, w, horizonY);
+  // Subtle architectural drafting grid lines inside the glass panel
+  ctx.strokeStyle = 'rgba(255,255,255,0.032)';
+  ctx.lineWidth = 1;
+  for (let gx = 128; gx < w; gx += 128) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, h);
+    ctx.stroke();
+  }
+  for (let gy = 128; gy < h; gy += 128) {
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(w, gy);
+    ctx.stroke();
+  }
 
-  // Gentle studio softbox falloff behind right focal area (strictly warm neutral daylight, zero colored glow)
-  const softLight = ctx.createRadialGradient(
-    w * 0.52,
-    h * 0.42,
-    20,
-    w * 0.56,
-    h * 0.46,
-    w * 0.48
+  // Soft track-accent spotlight strictly behind emblem on right half
+  const emblemCenterX = w * 0.78;
+  const emblemCenterY = h * 0.48;
+  const spot = ctx.createRadialGradient(
+    emblemCenterX,
+    emblemCenterY,
+    24,
+    emblemCenterX,
+    emblemCenterY,
+    290
   );
-  softLight.addColorStop(0, 'rgba(255, 253, 248, 0.14)');
-  softLight.addColorStop(0.55, 'rgba(235, 232, 224, 0.04)');
-  softLight.addColorStop(1, 'rgba(18, 17, 15, 0.25)');
-  ctx.fillStyle = softLight;
-  ctx.fillRect(0, 0, w, horizonY);
+  spot.addColorStop(0, `${bp.accentHex}38`);
+  spot.addColorStop(0.55, `${bp.accentHex}12`);
+  spot.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = spot;
+  ctx.fillRect(0, 0, w, h);
 
-  // Subtle left darkening only on far-left margin so solid white typography reads with razor contrast
-  const leftReadability = ctx.createLinearGradient(0, 0, w * 0.26, 0);
-  leftReadability.addColorStop(0, 'rgba(38, 37, 34, 0.34)');
-  leftReadability.addColorStop(1, 'rgba(38, 37, 34, 0)');
-  ctx.fillStyle = leftReadability;
-  ctx.fillRect(0, 0, w * 0.26, horizonY);
-
-  // 2. Matte light stone / porcelain tabletop pedestal along lower third
-  const stoneGrad = ctx.createLinearGradient(0, horizonY, w, h);
-  stoneGrad.addColorStop(0, '#D9D9D7');
-  stoneGrad.addColorStop(0.55, '#CFCFCC');
-  stoneGrad.addColorStop(1, '#AEAEAB');
-  ctx.fillStyle = stoneGrad;
-  ctx.fillRect(0, horizonY, w, h - horizonY);
-
-  // Soft natural shadow transition where back wall meets stone pedestal
-  const seamShadow = ctx.createLinearGradient(0, horizonY - 12, 0, horizonY + 14);
-  seamShadow.addColorStop(0, 'rgba(32, 31, 28, 0)');
-  seamShadow.addColorStop(0.48, 'rgba(32, 31, 28, 0.24)');
-  seamShadow.addColorStop(1, 'rgba(32, 31, 28, 0)');
-  ctx.fillStyle = seamShadow;
-  ctx.fillRect(0, horizonY - 12, w, 26);
-
-  // 3. Soft realistic directional contact shadow on the stone pedestal beneath the emblem
-  const logoX = Math.round(w * 0.67);
-  const logoCenterY = Math.round(h * 0.44);
-  const emblemSize = 276;
-
-  ctx.save();
-  const contactShadow = ctx.createRadialGradient(
-    logoX + 12,
-    horizonY + 26,
-    12,
-    logoX + 12,
-    horizonY + 26,
-    155
-  );
-  contactShadow.addColorStop(0, 'rgba(28, 28, 26, 0.36)');
-  contactShadow.addColorStop(0.55, 'rgba(28, 28, 26, 0.14)');
-  contactShadow.addColorStop(1, 'rgba(28, 28, 26, 0)');
-  ctx.translate(0, (horizonY + 26) * 0.62);
-  ctx.scale(1, 0.38);
-  ctx.fillStyle = contactShadow;
+  // 2. IDE Window Header Bar (top chrome)
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  ctx.fillRect(0, 0, w, 58);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
   ctx.beginPath();
-  ctx.arc(logoX + 12, horizonY + 26, 155, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  ctx.moveTo(0, 58);
+  ctx.lineTo(w, 58);
+  ctx.stroke();
 
-  // 4. Official full-color emblem resting in crisp sculpted lighting
+  // Right-aligned file pill & LIVE COMPILER badge in chrome bar
+  ctx.font = '500 16px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillStyle = 'rgba(255,255,255,0.62)';
+  ctx.textAlign = 'left';
+  ctx.fillText(bp.fileName, 240, 35);
+
+  // Live indicator dot + status
+  ctx.fillStyle = '#34D399';
+  ctx.beginPath();
+  ctx.arc(w - 178, 29, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillStyle = 'rgba(255,255,255,0.56)';
+  ctx.textAlign = 'right';
+  ctx.fillText('LIVE COMPILER', w - 42, 34);
+
+  // 3. Syntax-Highlighted Code Block (starts at x=240 so left-side display title stays 100% crisp)
+  const codeStartX = 240;
+  const codeStartY = 128;
+  const lineHeight = 46;
+
+  bp.lines.forEach((line, idx) => {
+    const y = codeStartY + idx * lineHeight;
+    ctx.font = '500 15px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(idx + 1).padStart(2, '0'), codeStartX - 20, y);
+
+    ctx.textAlign = 'left';
+    ctx.font = '500 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+    let curX = codeStartX;
+    for (const tok of line.tokens) {
+      ctx.fillStyle = tok.color;
+      ctx.fillText(tok.text, curX, y);
+      curX += ctx.measureText(tok.text).width;
+    }
+  });
+
+  // 4. Sculpted Official Emblem anchored right
   ctx.save();
-  ctx.shadowColor = 'rgba(20, 19, 17, 0.42)';
-  ctx.shadowBlur = 32;
-  ctx.shadowOffsetX = 10;
-  ctx.shadowOffsetY = 18;
-  ctx.translate(logoX - emblemSize / 2, logoCenterY - emblemSize / 2);
+  ctx.shadowColor = 'rgba(0,0,0,0.65)';
+  ctx.shadowBlur = 34;
+  ctx.shadowOffsetY = 14;
+  const emblemSize = 204;
+  ctx.translate(emblemCenterX - emblemSize / 2, emblemCenterY - emblemSize / 2);
   ctx.scale(emblemSize / 128, emblemSize / 128);
   drawEmblemInViewBox(ctx, track.logo);
   ctx.restore();
 
-  // 5. Isotropic fine organic film grain (xorshift32 prevents vertical striping)
+  // 5. Execution Output Console Bar at bottom
+  ctx.fillStyle = 'rgba(0,0,0,0.34)';
+  ctx.fillRect(0, h - 68, w, 68);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath();
+  ctx.moveTo(0, h - 68);
+  ctx.lineTo(w, h - 68);
+  ctx.stroke();
+
+  ctx.font = '500 16px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillStyle = 'rgba(167, 243, 208, 0.85)';
+  ctx.textAlign = 'left';
+  ctx.fillText(bp.outputLine, 240, h - 28);
+
+  // Subtle dark left readability gradient so large white display title overlaps cleanly
+  const leftShade = ctx.createLinearGradient(0, 0, w * 0.25, 0);
+  leftShade.addColorStop(0, 'rgba(12, 11, 16, 0.72)');
+  leftShade.addColorStop(1, 'rgba(12, 11, 16, 0)');
+  ctx.fillStyle = leftShade;
+  ctx.fillRect(0, 0, w * 0.25, h);
+
+  // Glass border rim
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, w - 2, h - 2);
+
+  // Fine isotropic film grain (xorshift32)
   const imgData = ctx.getImageData(0, 0, w, h);
   const pixels = imgData.data;
   let seed = 0x9e3779b9;
@@ -407,7 +631,7 @@ function createTrackTextureCanvas(track: CourseTrackMeta): HTMLCanvasElement {
     seed ^= seed << 13;
     seed ^= seed >>> 17;
     seed ^= seed << 5;
-    const grain = (((seed >>> 24) & 0xff) / 255 - 0.5) * 9;
+    const grain = (((seed >>> 24) & 0xff) / 255 - 0.5) * 6;
     pixels[i] = Math.max(0, Math.min(255, pixels[i] + grain));
     pixels[i + 1] = Math.max(0, Math.min(255, pixels[i + 1] + grain));
     pixels[i + 2] = Math.max(0, Math.min(255, pixels[i + 2] + grain));
@@ -437,6 +661,7 @@ uniform float u_mix;
 uniform float u_warp;
 uniform float u_chroma;
 uniform float u_expand;
+uniform float u_time;
 uniform vec4 u_rect;
 uniform vec2 u_mouse;
 
@@ -464,10 +689,12 @@ void main() {
   vec2 rectSize = max(rectMax - rectMin, vec2(0.001));
   vec2 local = (v_uv - rectMin) / rectSize;
 
-  // Two-stage warp: concave pincushion pinch on scroll/click-start -> smooth full-bleed settle
+  // Dynamic concave pincushion warp + live cursor liquid lens refraction
   vec2 p = local - 0.5;
   float expandPinch = sin(u_expand * 3.14159265) * 0.34;
-  float pinch = (u_warp * (1.0 - u_expand) + expandPinch);
+  float idleBreath = sin(u_time * 1.15) * 0.012;
+  float pinch = (u_warp * (1.0 - u_expand) + expandPinch + idleBreath * (1.0 - u_expand));
+
   vec2 q = p;
   q.y *= 1.0 + pinch * (1.0 - 3.6 * p.x * p.x);
   q.x *= 1.0 + pinch * 0.45 * (1.0 - 3.6 * p.y * p.y);
@@ -478,11 +705,17 @@ void main() {
   float maskY = smoothstep(0.0, edge, warpedLocal.y) * (1.0 - smoothstep(1.0 - edge, 1.0, warpedLocal.y));
   float alpha = mix(maskX * maskY, 1.0, smoothstep(0.86, 1.0, u_expand));
 
-  vec2 lensUV = warpedLocal + p * (pinch * 0.12);
-  vec2 mouseShift = (u_mouse - 0.5) * vec2(-0.02, -0.015) * (1.0 - u_expand * 0.35);
-  vec3 texCol = sampleBlended(lensUV, mouseShift, u_chroma);
+  // Cursor-driven subtle liquid ripple around pointer inside the frame
+  vec2 localMouse = (u_mouse - rectMin) / rectSize;
+  vec2 toMouse = warpedLocal - localMouse;
+  float distM = length(toMouse);
+  float ripple = exp(-distM * 7.5) * 0.014 * (1.0 - u_expand);
+  vec2 lensUV = warpedLocal + p * (pinch * 0.1) + normalize(toMouse + vec2(0.0001)) * ripple;
 
-  // Clean obsidian surround matching --cb-surface-rgb (19, 18, 23)
+  vec2 mouseShift = (u_mouse - 0.5) * vec2(-0.022, -0.016) * (1.0 - u_expand * 0.35);
+  float liveChroma = u_chroma + ripple * 0.25;
+  vec3 texCol = sampleBlended(lensUV, mouseShift, liveChroma);
+
   vec3 bgCol = vec3(19.0 / 255.0, 18.0 / 255.0, 23.0 / 255.0);
   vec3 finalCol = mix(bgCol, texCol, alpha);
   gl_FragColor = vec4(finalCol, 1.0);
@@ -490,6 +723,7 @@ void main() {
 `;
 
 export function AllStackCardsStage({
+  completedCheckpoints,
   onSelectLanguage,
 }: AllStackCardsStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -497,9 +731,30 @@ export function AllStackCardsStage({
   const cursorRingRef = useRef<HTMLDivElement | null>(null);
   const titleRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
+  const [category, setCategory] = useState<TrackCategory>('all');
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [expandingId, setExpandingId] = useState<CourseLanguageId | null>(null);
+
+  const visibleTracks = useMemo(() => {
+    if (category === 'all') return COURSE_TRACKS;
+    return COURSE_TRACKS.filter((t) => TRACK_CATEGORY[t.id] === category);
+  }, [category]);
+
+  const visibleTracksRef = useRef<CourseTrackMeta[]>(visibleTracks);
+  visibleTracksRef.current = visibleTracks;
+
+  const trackStatsMap = useMemo(() => {
+    const map: Record<string, { modules: number; completed: number }> = {};
+    COURSE_TRACKS.forEach((t) => {
+      const mods = getCourseModules(t.id);
+      const completed = mods.filter((m) =>
+        m.videoCheckpoints.every((cp) => completedCheckpoints.includes(cp.id))
+      ).length;
+      map[t.id] = { modules: mods.length, completed };
+    });
+    return map;
+  }, [completedCheckpoints]);
 
   const targetFloatIdxRef = useRef(0);
   const currentFloatIdxRef = useRef(0);
@@ -530,10 +785,25 @@ export function AllStackCardsStage({
     movedPx: number;
   }>({ active: false, lastY: 0, movedPx: 0 });
 
+  const handleSelectCategory = (nextCat: TrackCategory) => {
+    if (expandingId) return;
+    setCategory(nextCat);
+    setActiveIdx(0);
+    activeIdxRef.current = 0;
+    setHoveredIdx(null);
+    hoveredIdxRef.current = null;
+    targetFloatIdxRef.current = 0;
+    currentFloatIdxRef.current = 0;
+    currentTexIdxRef.current = 0;
+    prevTexIdxRef.current = 0;
+    warpPulseRef.current = 0.65;
+  };
+
   const focusTrackByIndex = (idx: number, pulseStrength = 0.72) => {
+    const count = visibleTracksRef.current.length;
     const cur = targetFloatIdxRef.current;
-    const baseMod = normalizeIdx(Math.round(cur), TOTAL_TRACKS);
-    const delta = wrapDelta(idx, baseMod, TOTAL_TRACKS);
+    const baseMod = normalizeIdx(Math.round(cur), count);
+    const delta = wrapDelta(idx, baseMod, count);
     targetFloatIdxRef.current = Math.round(cur) + delta;
     warpPulseRef.current = Math.max(warpPulseRef.current, pulseStrength);
   };
@@ -580,7 +850,7 @@ export function AllStackCardsStage({
     });
 
     let program: WebGLProgram | null = null;
-    const textures: WebGLTexture[] = [];
+    const textureById: Record<string, WebGLTexture> = {};
     let uniforms: {
       texA: WebGLUniformLocation | null;
       texB: WebGLUniformLocation | null;
@@ -588,6 +858,7 @@ export function AllStackCardsStage({
       warp: WebGLUniformLocation | null;
       chroma: WebGLUniformLocation | null;
       expand: WebGLUniformLocation | null;
+      time: WebGLUniformLocation | null;
       rect: WebGLUniformLocation | null;
       mouse: WebGLUniformLocation | null;
     } | null = null;
@@ -632,35 +903,23 @@ export function AllStackCardsStage({
               warp: gl.getUniformLocation(program, 'u_warp'),
               chroma: gl.getUniformLocation(program, 'u_chroma'),
               expand: gl.getUniformLocation(program, 'u_expand'),
+              time: gl.getUniformLocation(program, 'u_time'),
               rect: gl.getUniformLocation(program, 'u_rect'),
               mouse: gl.getUniformLocation(program, 'u_mouse'),
             };
 
             COURSE_TRACKS.forEach((track) => {
-              const texCanvas = createTrackTextureCanvas(track);
+              const texCanvas = createTrackTextureCanvas(
+                track,
+                TRACK_BLUEPRINTS[track.id]
+              );
               const tex = gl.createTexture();
               if (!tex) return;
               gl.bindTexture(gl.TEXTURE_2D, tex);
-              gl.texParameteri(
-                gl.TEXTURE_2D,
-                gl.TEXTURE_WRAP_S,
-                gl.CLAMP_TO_EDGE
-              );
-              gl.texParameteri(
-                gl.TEXTURE_2D,
-                gl.TEXTURE_WRAP_T,
-                gl.CLAMP_TO_EDGE
-              );
-              gl.texParameteri(
-                gl.TEXTURE_2D,
-                gl.TEXTURE_MIN_FILTER,
-                gl.LINEAR
-              );
-              gl.texParameteri(
-                gl.TEXTURE_2D,
-                gl.TEXTURE_MAG_FILTER,
-                gl.LINEAR
-              );
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
               gl.texImage2D(
                 gl.TEXTURE_2D,
                 0,
@@ -669,18 +928,24 @@ export function AllStackCardsStage({
                 gl.UNSIGNED_BYTE,
                 texCanvas
               );
-              textures.push(tex);
+              textureById[track.id] = tex;
             });
           }
         }
       }
     }
 
-    const fallbackCanvases =
-      !gl || !program || textures.length === 0
-        ? COURSE_TRACKS.map((t) => createTrackTextureCanvas(t))
-        : [];
-    const ctx2d = fallbackCanvases.length > 0 ? canvas.getContext('2d') : null;
+    const fallbackById: Record<string, HTMLCanvasElement> = {};
+    if (!gl || !program || Object.keys(textureById).length === 0) {
+      COURSE_TRACKS.forEach((t) => {
+        fallbackById[t.id] = createTrackTextureCanvas(
+          t,
+          TRACK_BLUEPRINTS[t.id]
+        );
+      });
+    }
+    const ctx2d =
+      Object.keys(fallbackById).length > 0 ? canvas.getContext('2d') : null;
 
     const syncCanvasResolution = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -706,10 +971,15 @@ export function AllStackCardsStage({
 
     let rafId = 0;
     let lastNow = performance.now();
+    const startClock = lastNow;
 
     const frame = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.004, (now - lastNow) / 1000));
       lastNow = now;
+      const elapsedSec = prefersReduced ? 0 : (now - startClock) / 1000;
+
+      const list = visibleTracksRef.current;
+      const count = Math.max(1, list.length);
 
       const smooth = prefersReduced ? 1 : Math.min(1, dt * 13);
       const diffIdx = targetFloatIdxRef.current - currentFloatIdxRef.current;
@@ -721,21 +991,21 @@ export function AllStackCardsStage({
 
       let targetTexIdx = currentFloatIdxRef.current;
       const curHover = hoveredIdxRef.current;
-      if (curHover !== null) {
+      if (curHover !== null && curHover < count) {
         const curTexMod = normalizeIdx(
           Math.round(currentTexIdxRef.current),
-          TOTAL_TRACKS
+          count
         );
-        const texDelta = wrapDelta(curHover, curTexMod, TOTAL_TRACKS);
+        const texDelta = wrapDelta(curHover, curTexMod, count);
         targetTexIdx = Math.round(currentTexIdxRef.current) + texDelta;
       } else {
-        while (targetTexIdx - currentTexIdxRef.current > TOTAL_TRACKS / 2) {
-          currentTexIdxRef.current += TOTAL_TRACKS;
-          prevTexIdxRef.current += TOTAL_TRACKS;
+        while (targetTexIdx - currentTexIdxRef.current > count / 2) {
+          currentTexIdxRef.current += count;
+          prevTexIdxRef.current += count;
         }
-        while (targetTexIdx - currentTexIdxRef.current < -TOTAL_TRACKS / 2) {
-          currentTexIdxRef.current -= TOTAL_TRACKS;
-          prevTexIdxRef.current -= TOTAL_TRACKS;
+        while (targetTexIdx - currentTexIdxRef.current < -count / 2) {
+          currentTexIdxRef.current -= count;
+          prevTexIdxRef.current -= count;
         }
       }
 
@@ -764,16 +1034,12 @@ export function AllStackCardsStage({
         expandProgressRef.current += diffExpand * Math.min(1, dt * 7.5);
       }
 
-      const nearest = normalizeIdx(
-        Math.round(currentFloatIdxRef.current),
-        TOTAL_TRACKS
-      );
+      const nearest = normalizeIdx(Math.round(currentFloatIdxRef.current), count);
       if (nearest !== activeIdxRef.current) {
         activeIdxRef.current = nearest;
         setActiveIdx(nearest);
       }
 
-      // Smooth trailing circular outline cursor matching animmasterlib.dev/webgl
       const ring = cursorRingRef.current;
       if (ring && !prefersReduced) {
         const ct = cursorTargetRef.current;
@@ -785,39 +1051,36 @@ export function AllStackCardsStage({
         ring.style.transform = `translate3d(${cr.x.toFixed(1)}px, ${cr.y.toFixed(
           1
         )}px, 0) translate(-50%, -50%) scale(${cr.scale.toFixed(3)})`;
-        ring.style.opacity = ct.visible && expandProgressRef.current < 0.15 ? '1' : '0';
+        ring.style.opacity =
+          ct.visible && expandProgressRef.current < 0.15 ? '1' : '0';
       }
 
-      // Vertical conveyor spacing matching Barcelona / Málaga / Pamplona (3-4 titles visible at once)
       const stageW = stage.clientWidth || 1200;
       const stageH = stage.clientHeight || 680;
       const isCompact = stageW < 640;
       const rowSpacing = isCompact
-        ? 112
-        : Math.min(198, Math.max(138, stageH * 0.24));
+        ? 108
+        : Math.min(176, Math.max(128, stageH * 0.21));
       const expandVal = expandProgressRef.current;
-      const displayedFocus =
-        curHover !== null ? curHover : activeIdxRef.current;
 
-      COURSE_TRACKS.forEach((track, i) => {
+      list.forEach((track, i) => {
         const el = titleRefs.current[track.id];
         if (!el) return;
 
         const baseFloor = Math.floor(currentFloatIdxRef.current);
-        const curMod = normalizeIdx(baseFloor, TOTAL_TRACKS);
+        const curMod = normalizeIdx(baseFloor, count);
         const frac = currentFloatIdxRef.current - baseFloor;
-        const delta = wrapDelta(i, curMod, TOTAL_TRACKS) - frac;
+        const delta = wrapDelta(i, curMod, count) - frac;
 
         const yOffset = delta * rowSpacing;
         const absDelta = Math.abs(delta);
-        const isCurrent = i === displayedFocus;
         const isExpandedTarget = pendingSelectRef.current === track.id;
 
         const opacity = isExpandedTarget
           ? 1
           : expandVal > 0.02
           ? Math.max(0, 1 - expandVal * 2.4)
-          : Math.max(0, 1 - Math.max(0, absDelta - 0.95) * 1.1);
+          : Math.max(0, 1 - Math.max(0, absDelta - 1.0) * 1.05);
 
         el.style.transform = `translate3d(0, calc(-50% + ${yOffset.toFixed(
           1
@@ -830,8 +1093,10 @@ export function AllStackCardsStage({
       const floatVal = currentTexIdxRef.current;
       const floorIdx = Math.floor(floatVal);
       const texMix = floatVal - floorIdx;
-      const idxA = normalizeIdx(floorIdx, TOTAL_TRACKS);
-      const idxB = normalizeIdx(floorIdx + 1, TOTAL_TRACKS);
+      const idxA = normalizeIdx(floorIdx, count);
+      const idxB = normalizeIdx(floorIdx + 1, count);
+      const trackA = list[idxA] || COURSE_TRACKS[0];
+      const trackB = list[idxB] || trackA;
 
       const warpAmount = prefersReduced
         ? 0
@@ -848,28 +1113,31 @@ export function AllStackCardsStage({
               expandVal * (1 - expandVal) * 0.034
           );
 
-      // Centered showcase frame matching animmasterlib.dev/webgl dimensions (~59% width, ~50% height)
       const baseRect = isCompact
-        ? [0.1, 0.26, 0.94, 0.72]
-        : [0.205, 0.23, 0.805, 0.74];
+        ? [0.08, 0.25, 0.95, 0.72]
+        : [0.195, 0.21, 0.855, 0.77];
       const rx0 = baseRect[0] * (1 - expandVal);
       const ry0 = baseRect[1] * (1 - expandVal);
       const rx1 = baseRect[2] + (1 - baseRect[2]) * expandVal;
       const ry1 = baseRect[3] + (1 - baseRect[3]) * expandVal;
 
-      if (gl && program && uniforms && textures.length === TOTAL_TRACKS) {
+      const texA = textureById[trackA.id];
+      const texB = textureById[trackB.id];
+
+      if (gl && program && uniforms && texA && texB) {
         gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, textures[idxA]);
+        gl.bindTexture(gl.TEXTURE_2D, texA);
         gl.uniform1i(uniforms.texA, 0);
 
         gl.activeTexture(gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, textures[idxB]);
+        gl.bindTexture(gl.TEXTURE_2D, texB);
         gl.uniform1i(uniforms.texB, 1);
 
         gl.uniform1f(uniforms.mix, texMix);
         gl.uniform1f(uniforms.warp, warpAmount);
         gl.uniform1f(uniforms.chroma, chromaAmount);
         gl.uniform1f(uniforms.expand, expandVal);
+        gl.uniform1f(uniforms.time, elapsedSec);
         gl.uniform4f(uniforms.rect, rx0, ry0, rx1, ry1);
         gl.uniform2f(
           uniforms.mouse,
@@ -878,21 +1146,25 @@ export function AllStackCardsStage({
         );
 
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      } else if (ctx2d && fallbackCanvases.length === TOTAL_TRACKS) {
+      } else if (ctx2d) {
         const cw = canvas.width;
         const ch = canvas.height;
         ctx2d.fillStyle = '#131217';
         ctx2d.fillRect(0, 0, cw, ch);
-        const x = rx0 * cw;
-        const y = ry0 * ch;
-        const rw = (rx1 - rx0) * cw;
-        const rh = (ry1 - ry0) * ch;
-        ctx2d.save();
-        ctx2d.globalAlpha = 1 - texMix;
-        ctx2d.drawImage(fallbackCanvases[idxA], x, y, rw, rh);
-        ctx2d.globalAlpha = texMix;
-        ctx2d.drawImage(fallbackCanvases[idxB], x, y, rw, rh);
-        ctx2d.restore();
+        const cA = fallbackById[trackA.id];
+        const cB = fallbackById[trackB.id];
+        if (cA && cB) {
+          const x = rx0 * cw;
+          const y = ry0 * ch;
+          const rw = (rx1 - rx0) * cw;
+          const rh = (ry1 - ry0) * ch;
+          ctx2d.save();
+          ctx2d.globalAlpha = 1 - texMix;
+          ctx2d.drawImage(cA, x, y, rw, rh);
+          ctx2d.globalAlpha = texMix;
+          ctx2d.drawImage(cB, x, y, rw, rh);
+          ctx2d.restore();
+        }
       }
 
       rafId = window.requestAnimationFrame(frame);
@@ -906,7 +1178,7 @@ export function AllStackCardsStage({
       }
       ro?.disconnect();
       if (gl) {
-        textures.forEach((t) => gl.deleteTexture(t));
+        Object.values(textureById).forEach((t) => gl.deleteTexture(t));
         if (program) gl.deleteProgram(program);
       }
     };
@@ -995,23 +1267,19 @@ export function AllStackCardsStage({
       if (expandingId) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const count = visibleTracksRef.current.length;
+      if (count === 0) return;
 
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         hoveredIdxRef.current = null;
         setHoveredIdx(null);
-        focusTrackByIndex(
-          normalizeIdx(activeIdxRef.current + 1, TOTAL_TRACKS),
-          0.78
-        );
+        focusTrackByIndex(normalizeIdx(activeIdxRef.current + 1, count), 0.78);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         hoveredIdxRef.current = null;
         setHoveredIdx(null);
-        focusTrackByIndex(
-          normalizeIdx(activeIdxRef.current - 1, TOTAL_TRACKS),
-          0.78
-        );
+        focusTrackByIndex(normalizeIdx(activeIdxRef.current - 1, count), 0.78);
       }
     };
     window.addEventListener('keydown', onWindowKeyDown);
@@ -1024,12 +1292,21 @@ export function AllStackCardsStage({
     if (e.key === 'Enter') {
       e.preventDefault();
       const idx = hoveredIdx ?? activeIdx;
-      const track = COURSE_TRACKS[idx];
+      const track = visibleTracks[idx];
       if (track) triggerOpenTrack(track, idx);
     }
   };
 
-  const displayActiveIdx = hoveredIdx ?? activeIdx;
+  const displayActiveIdx =
+    hoveredIdx !== null && hoveredIdx < visibleTracks.length
+      ? hoveredIdx
+      : Math.min(activeIdx, Math.max(0, visibleTracks.length - 1));
+  const activeTrack = visibleTracks[displayActiveIdx] || visibleTracks[0];
+  const activeStats = activeTrack ? trackStatsMap[activeTrack.id] : null;
+  const activeProgressPct =
+    visibleTracks.length > 0
+      ? ((displayActiveIdx + 1) / visibleTracks.length) * 100
+      : 100;
 
   return (
     <div
@@ -1059,12 +1336,41 @@ export function AllStackCardsStage({
         className="pointer-events-none absolute inset-0 w-full h-full block"
       />
 
-      {/* Minimalist Custom Circular Cursor Ring matching animmasterlib.dev/webgl */}
+      {/* Custom Trailing Circular Cursor Ring */}
       <div
         ref={cursorRingRef}
         aria-hidden="true"
         className="hidden lg:block pointer-events-none absolute top-0 left-0 z-30 w-10 h-10 rounded-full border border-white/75 opacity-0 transition-opacity duration-200 will-change-transform"
       />
+
+      {/* Editorial Perimeter Frame: Top-Left Category Filter Pills */}
+      {!expandingId && (
+        <div
+          role="tablist"
+          aria-label="Filter stacks by discipline"
+          className="absolute top-4 left-6 sm:left-[10%] lg:left-[11.5%] z-30 inline-flex items-center gap-1 rounded-full bg-white/[0.04] border border-white/[0.08] p-1 backdrop-blur-md"
+        >
+          {CATEGORY_TABS.map((tab) => {
+            const isTabActive = category === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isTabActive}
+                onClick={() => handleSelectCategory(tab.id)}
+                className={`px-3 py-1 rounded-full text-[11px] font-medium tracking-wide transition-colors cursor-pointer ${
+                  isTabActive
+                    ? 'bg-white text-[#111015]'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Left-Aligned Kinetic Typographic Index (Hollow Outline -> Solid Active Fill) */}
       <div
@@ -1072,9 +1378,10 @@ export function AllStackCardsStage({
         aria-label="Choose a programming track"
         className="relative z-20 w-full h-full pointer-events-none"
       >
-        {COURSE_TRACKS.map((track, idx) => {
+        {visibleTracks.map((track, idx) => {
           const isCurrent = idx === displayActiveIdx;
           const isExpanding = expandingId === track.id;
+          const stats = trackStatsMap[track.id] || { modules: 0, completed: 0 };
 
           return (
             <button
@@ -1114,29 +1421,60 @@ export function AllStackCardsStage({
                 color: isCurrent ? '#FFFFFF' : 'transparent',
                 WebkitTextStroke: isCurrent
                   ? '0px transparent'
-                  : '1.35px rgba(232, 232, 236, 0.72)',
+                  : '1.35px rgba(232, 232, 236, 0.62)',
               }}
               className="group absolute left-6 sm:left-[10%] lg:left-[11.5%] top-1/2 origin-left text-left cursor-pointer focus:outline-none will-change-transform transition-colors duration-200"
             >
-              {/* Eyebrow Label appears only when clicking/expanding (matching "Spain / Navarre" on expand) */}
+              {/* Eyebrow Metadata (index + outcome + modules) */}
               <span
-                className={`block text-xs sm:text-sm font-medium tracking-[0.02em] mb-2 transition-all duration-300 ${
-                  isExpanding
-                    ? 'opacity-90 translate-y-0 text-white/85'
+                className={`block font-mono text-[11px] uppercase tracking-[0.18em] mb-1.5 transition-all duration-300 ${
+                  isCurrent
+                    ? 'opacity-80 translate-y-0 text-white/75'
                     : 'opacity-0 translate-y-1 pointer-events-none'
                 }`}
                 style={{ WebkitTextStroke: '0px transparent' }}
               >
-                {TRACK_EYEBROWS[track.id]}
+                {String(idx + 1).padStart(2, '0')} · {TRACK_BLUEPRINTS[track.id].eyebrow} ·{' '}
+                {stats.completed}/{stats.modules} ch
               </span>
 
-              <span className="block text-5xl sm:text-7xl lg:text-[84px] font-bold tracking-[-0.03em] leading-[1.0]">
-                {track.name}
+              <span className="inline-flex items-center gap-3 text-5xl sm:text-7xl lg:text-[78px] font-bold tracking-[-0.03em] leading-[1.0]">
+                <span>{track.name}</span>
+                {isCurrent && !isExpanding && (
+                  <ArrowUpRight
+                    style={{ WebkitTextStroke: '0px transparent' }}
+                    className="w-6 h-6 sm:w-8 sm:h-8 text-white/75 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200"
+                  />
+                )}
               </span>
             </button>
           );
         })}
       </div>
+
+      {/* Editorial Bottom Perimeter Bar: Outcome Meta + Progress Hairline + Index */}
+      {!expandingId && activeTrack && activeStats && (
+        <div className="pointer-events-none absolute inset-x-6 sm:inset-x-[10%] lg:inset-x-[11.5%] bottom-5 z-20 flex items-center justify-between gap-6 text-[11px] font-mono tracking-[0.14em] uppercase text-white/45">
+          <div className="hidden sm:flex items-center gap-3 truncate">
+            <span className="text-white/75">{activeTrack.name} Track</span>
+            <span aria-hidden="true" className="text-white/25">·</span>
+            <span>{activeStats.modules} Modules · Live Compiler · Practice Labs</span>
+          </div>
+
+          <div className="flex items-center gap-3 ml-auto shrink-0">
+            <div className="w-20 h-[2px] bg-white/15 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-white/80 transition-all duration-300"
+                style={{ width: `${activeProgressPct}%` }}
+              />
+            </div>
+            <span className="tabular-nums text-white/85">
+              {String(displayActiveIdx + 1).padStart(2, '0')} /{' '}
+              {String(visibleTracks.length).padStart(2, '0')}
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
