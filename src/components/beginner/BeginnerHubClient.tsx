@@ -981,39 +981,26 @@ export function BeginnerHubClient() {
         >
           {/* Whole Scrollable Page Container (3.5px side frame, flush top, 10px bottom curve, 8px black gap above bottom bar) */}
           <div
-            className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[rgb(var(--cb-surface-rgb))] ${
+            className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[#141318] ${
               selectedLanguage ? 'lg:rounded-b-[10px]' : ''
             }`}
           >
-            {/* Full-Height Silk Aurora Wash + Dual-Harmonic Mesh + Tinted Constellation (Zero Hard Cutoff) */}
+            {/* Unified Home Matte #141318 + Full-Height Architectural Hairline Square Grid */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
             >
-            {/* Top-to-Bottom Continuous Atmospheric Silk Wash (Hero -> Chapters dissolve) */}
-            <div
-              className="absolute inset-x-0 top-0 h-[720px] transition-all duration-700 ease-out"
-              style={{
-                background: `linear-gradient(180deg, ${activeAtmosphere.washTopRgba} 0%, ${activeAtmosphere.washMidRgba} 32%, rgba(var(--cb-surface-rgb), 0.14) 58%, rgba(var(--cb-surface-rgb), 0) 84%)`,
-              }}
-            />
-
-            {/* Precision Architectural Drafting Grid (zero blurry AI blobs) */}
-            {(selectedLanguage || isDashboardActive) && (
-              <div
-                className="absolute inset-x-0 top-0 h-[520px] opacity-40"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(to right, rgba(var(--cb-ink-rgb), 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--cb-ink-rgb), 0.03) 1px, transparent 1px)',
-                  backgroundSize: '48px 48px',
-                  maskImage:
-                    'linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0) 100%)',
-                  WebkitMaskImage:
-                    'linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0) 100%)',
-                }}
-              />
-            )}
-          </div>
+              {(selectedLanguage || isDashboardActive) && (
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)',
+                    backgroundSize: '108px 108px',
+                  }}
+                />
+              )}
+            </div>
 
           {/* Top Bar: Logo + Back (Left) | Pill Workflow Tabs (Center) | Dashboard + Search + Auth (Right) */}
           <div
