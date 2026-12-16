@@ -591,105 +591,29 @@ vec3 sampleBlended(vec2 uv, vec2 mouseOffset, float chromaOffset) {
   return mix(colA, colB, u_mix);
 }
 
-// Hash for sharp angular Voronoi paper facets
-vec2 hash22(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.xx + p3.yz) * p3.zy);
-}
-
-// Returns vec4(creaseEdge, facetTiltX, facetTiltY, facetHeight)
-vec4 paperFacets(vec2 uv, float scale) {
-  vec2 st = uv * scale;
-  vec2 iSt = floor(st);
-  vec2 fSt = fract(st);
-
-  float d1 = 8.0;
-  float d2 = 8.0;
-  vec2 bestVec = vec2(0.0);
-  vec2 bestCell = vec2(0.0);
-
-  for (int y = -1; y <= 1; y++) {
-    for (int x = -1; x <= 1; x++) {
-      vec2 neighbor = vec2(float(x), float(y));
-      vec2 cell = iSt + neighbor;
-      vec2 rnd = hash22(cell);
-      vec2 pt = neighbor + 0.18 + 0.64 * rnd - fSt;
-      float dist = dot(pt, pt);
-      if (dist < d1) {
-        d2 = d1;
-        d1 = dist;
-        bestVec = pt;
-        bestCell = rnd;
-      } else if (dist < d2) {
-        d2 = dist;
-      }
-    }
-  }
-
-  float edgeDist = sqrt(d2) - sqrt(d1);
-  // Sharp angular crease ridge/valley (1.0 right on the fold line, 0.0 on flat facet)
-  float crease = 1.0 - smoothstep(0.0, 0.11, edgeDist);
-  vec2 tilt = (bestCell - 0.5) * 2.0;
-  float height = dot(bestVec, tilt) * 0.5 + (bestCell.x - 0.5) * 0.35;
-  return vec4(crease, tilt.x, tilt.y, height);
-}
-
 void main() {
   vec2 rectMin = u_rect.xy;
   vec2 rectMax = u_rect.zw;
   vec2 rectSize = max(rectMax - rectMin, vec2(0.001));
   vec2 local = (v_uv - rectMin) / rectSize;
 
-  // Transition intensity (~0.3-0.4s burst from scroll/switch, flat at rest)
-  float transPeak = sin(clamp(u_mix, 0.0, 1.0) * 3.14159265) * 0.42;
-  float expandPeak = sin(u_expand * 3.14159265) * 0.55;
-  float activity = clamp(u_warp * 1.95 * (1.0 - u_expand) + transPeak + expandPeak, 0.0, 1.0);
+  // Clean, smooth directional glide & subtle concave bend (no Voronoi/stone texture)
+  float transPeak = sin(clamp(u_mix, 0.0, 1.0) * 3.14159265) * 0.16;
+  float expandPeak = sin(u_expand * 3.14159265) * 0.28;
+  float pinch = u_warp * (1.0 - u_expand) * 0.55 + transPeak + expandPeak;
 
-  // Directional physics:
-  // u_dir > 0 (Sliding Down) -> sheet pinches/crumples inward into sharp angular facets
-  // u_dir < 0 (Sliding Up)   -> sheet opens/unfolds outward from creases until flat
-  float downMode = smoothstep(-0.2, 0.5, u_dir);
-  float upMode = 1.0 - downMode;
+  vec2 p = local - 0.5;
+  float dirSign = u_dir >= 0.0 ? 1.0 : -1.0;
+  vec2 q = p;
+  q.y *= 1.0 + pinch * dirSign * 0.25 * (1.0 - 2.6 * p.x * p.x);
+  q.x *= 1.0 + pinch * dirSign * 0.12 * (1.0 - 2.6 * p.y * p.y);
+  vec2 sampleUV = clamp(q + 0.5, 0.0, 1.0);
 
-  vec2 center = local - 0.5;
-  float radial = length(center);
-  float pinchFactor = (downMode * 0.11 - upMode * 0.065) * activity;
-  vec2 foldedLocal = 0.5 + center * (1.0 + pinchFactor * (0.55 + radial));
-
-  // Two-scale angular Voronoi paper facets (coarse structural folds + crisp secondary creases)
-  vec4 fCoarse = paperFacets(foldedLocal + vec2(0.37, 0.71), 5.5);
-  vec4 fFine = paperFacets(foldedLocal + vec2(1.13, 0.42), 11.0);
-
-  float crease = clamp(fCoarse.x * 0.72 + fFine.x * 0.42, 0.0, 1.0);
-  vec2 facetTilt = fCoarse.yz * 0.7 + fFine.yz * 0.3;
-
-  // Facet-driven UV displacement so logo & cardstock visibly bend along angular creases
-  float dispStrength = activity * (0.014 + downMode * 0.014);
-  vec2 facetShift = facetTilt * dispStrength;
   vec2 mouseShift = (u_mouse - 0.5) * vec2(-0.014, -0.010) * (1.0 - u_expand * 0.35);
-  vec2 sampleUV = clamp(foldedLocal + facetShift, 0.0, 1.0);
-
   float liveChroma = u_chroma * 0.45;
   vec3 texCol = sampleBlended(sampleUV, mouseShift, liveChroma);
 
-  // Crisp paper lighting: each polygon facet catches directional studio light,
-  // while crease lines cast sharp dark fold shadows (stronger on crumple-down, fading on unfold-up)
-  vec3 normal = normalize(vec3(-facetTilt.x * activity * 0.55, -facetTilt.y * activity * 0.55, 1.0));
-  vec3 lightDir = normalize(vec3(-0.45, -0.58, 0.68));
-  float flatRef = dot(vec3(0.0, 0.0, 1.0), lightDir);
-  float facetLight = (dot(normal, lightDir) - flatRef) * (0.19 * activity);
-  float creaseShadow = -crease * activity * (0.085 + downMode * 0.055);
-  float ridgeSpec = pow(max(0.0, crease * dot(normal, lightDir)), 2.0) * activity * 0.055;
-
-  // Slight outer edge vignette during crumple-down so it feels like a physical sheet compressing
-  float edgeShadow = -smoothstep(0.36, 0.78, radial) * activity * downMode * 0.08;
-
-  float totalShade = facetLight + creaseShadow + ridgeSpec + edgeShadow;
-  vec3 bgCol = vec3(24.0 / 255.0, 23.0 / 255.0, 28.0 / 255.0);
-  vec3 litCol = clamp(texCol + vec3(totalShade * 0.98, totalShade * 0.96, totalShade * 1.02), 0.0, 1.0);
-  vec3 finalCol = mix(bgCol, litCol, 1.0);
-  gl_FragColor = vec4(finalCol, 1.0);
+  gl_FragColor = vec4(texCol, 1.0);
 }
 `;
 
