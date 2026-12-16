@@ -612,21 +612,22 @@ void main() {
   float liveChroma = u_chroma * 0.3;
   vec3 texCol = sampleBlended(sampleUV, mouseShift, liveChroma);
 
-  // Precision dot grid that gently bends around cursor & scroll transitions
+  // Architectural hairline square grid that gently flexes around cursor & transitions
   vec2 localMouse = (u_mouse - rectMin) / rectSize;
   vec2 toMouse = local - localMouse;
   float distM = length(toMouse * vec2(1.777, 1.0));
-  float cursorPush = exp(-distM * 4.5) * 0.018 * (1.0 - u_expand);
-  vec2 gridCoord = (sampleUV + normalize(toMouse + vec2(0.0001)) * cursorPush) * vec2(38.0, 21.375);
-  vec2 cell = fract(gridCoord) - 0.5;
-  float dotMask = 1.0 - smoothstep(0.06, 0.11, length(cell));
+  float cursorPush = exp(-distM * 4.5) * 0.012 * (1.0 - u_expand);
+  vec2 gridCoord = (sampleUV + normalize(toMouse + vec2(0.0001)) * cursorPush) * vec2(12.0, 6.75);
+  vec2 cell = abs(fract(gridCoord) - 0.5);
+  float lineDist = min(0.5 - cell.x, 0.5 - cell.y);
+  float lineMask = 1.0 - smoothstep(0.0, 0.013, lineDist);
 
-  // Keep dots strictly on the dark background (never speckle over crisp logos)
+  // Keep hairline grid strictly on the dark background (never over crisp logos)
   float bgMask = smoothstep(0.32, 0.10, max(texCol.r, max(texCol.g, texCol.b)));
-  float cursorBoost = exp(-distM * 3.2) * 0.055;
-  float dotAlpha = dotMask * bgMask * (0.042 + cursorBoost + swell * 0.03) * (1.0 - u_expand * 0.7);
+  float cursorBoost = exp(-distM * 3.0) * 0.028;
+  float lineAlpha = lineMask * bgMask * (0.028 + cursorBoost + swell * 0.022) * (1.0 - u_expand * 0.7);
 
-  vec3 finalCol = clamp(texCol + vec3(dotAlpha * 0.96, dotAlpha * 0.96, dotAlpha * 1.04), 0.0, 1.0);
+  vec3 finalCol = clamp(texCol + vec3(lineAlpha * 0.96, lineAlpha * 0.96, lineAlpha * 1.02), 0.0, 1.0);
   gl_FragColor = vec4(finalCol, 1.0);
 }
 `;
