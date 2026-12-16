@@ -485,66 +485,50 @@ function drawEmblemInViewBox(
   }
 }
 
-// Neutral, quiet matte canvas with only the sculpted official track logo for WebGL sampling
+// Full-bleed neutral matte canvas with a large sculpted official track logo for WebGL sampling
 function createTrackTextureCanvas(
   track: CourseTrackMeta,
   bp: TrackBlueprint
 ): HTMLCanvasElement {
-  const w = 1024;
-  const h = 640;
+  const w = 1280;
+  const h = 720;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  // 1. Neutral matte charcoal backdrop matching the outer stage
-  const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, '#18171D');
-  bg.addColorStop(0.55, '#141319');
-  bg.addColorStop(1, '#0F0E13');
-  ctx.fillStyle = bg;
+  // 1. Unified neutral matte charcoal backdrop matching the stage
+  ctx.fillStyle = '#131217';
   ctx.fillRect(0, 0, w, h);
 
-  // 2. Quiet ambient spotlight behind the centered logo
-  const emblemCenterX = w * 0.56;
+  // 2. Quiet ambient spotlight behind the large right-centered logo
+  const emblemCenterX = w * 0.63;
   const emblemCenterY = h * 0.5;
   const spot = ctx.createRadialGradient(
     emblemCenterX,
     emblemCenterY,
-    28,
+    36,
     emblemCenterX,
     emblemCenterY,
-    310
+    420
   );
-  spot.addColorStop(0, `${bp.accentHex}1A`);
-  spot.addColorStop(0.45, 'rgba(255,255,255,0.028)');
-  spot.addColorStop(1, 'rgba(0,0,0,0)');
+  spot.addColorStop(0, `${bp.accentHex}22`);
+  spot.addColorStop(0.45, 'rgba(255,255,255,0.032)');
+  spot.addColorStop(1, 'rgba(19,18,23,0)');
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, w, h);
 
-  // 3. Sculpted Official Emblem only (minimal centerpiece, no text or code)
+  // 3. Large Sculpted Official Emblem only (minimal full-stage centerpiece)
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.55)';
-  ctx.shadowBlur = 38;
-  ctx.shadowOffsetY = 14;
-  const emblemSize = 264;
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = 48;
+  ctx.shadowOffsetY = 18;
+  const emblemSize = 360;
   ctx.translate(emblemCenterX - emblemSize / 2, emblemCenterY - emblemSize / 2);
   ctx.scale(emblemSize / 128, emblemSize / 128);
   drawEmblemInViewBox(ctx, track.logo);
   ctx.restore();
-
-  // Subtle dark left readability gradient where the large white track title overlaps
-  const leftShade = ctx.createLinearGradient(0, 0, w * 0.24, 0);
-  leftShade.addColorStop(0, 'rgba(19, 18, 23, 0.55)');
-  leftShade.addColorStop(1, 'rgba(19, 18, 23, 0)');
-  ctx.fillStyle = leftShade;
-  ctx.fillRect(0, 0, w * 0.24, h);
-
-  // Quiet hairline rim
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(1, 1, w - 2, h - 2);
 
   // Fine isotropic film grain (xorshift32)
   const imgData = ctx.getImageData(0, 0, w, h);
@@ -1021,13 +1005,10 @@ export function AllStackCardsStage({
               expandVal * (1 - expandVal) * 0.034
           );
 
-      const baseRect = isCompact
-        ? [0.08, 0.25, 0.95, 0.72]
-        : [0.195, 0.21, 0.855, 0.77];
-      const rx0 = baseRect[0] * (1 - expandVal);
-      const ry0 = baseRect[1] * (1 - expandVal);
-      const rx1 = baseRect[2] + (1 - baseRect[2]) * expandVal;
-      const ry1 = baseRect[3] + (1 - baseRect[3]) * expandVal;
+      const rx0 = 0;
+      const ry0 = 0;
+      const rx1 = 1;
+      const ry1 = 1;
 
       const texA = textureById[trackA.id];
       const texB = textureById[trackB.id];
