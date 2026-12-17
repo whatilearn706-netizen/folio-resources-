@@ -985,20 +985,35 @@ export function BeginnerHubClient() {
               selectedLanguage ? 'lg:rounded-b-[10px]' : ''
             }`}
           >
-            {/* Unified Old Paper #EBC99D + Full-Height Deep Umber Hairline Square Grid */}
+            {/* Unified Old Paper #EBC99D + Full-Height Even 12x7 Deep Umber Hairline Grid */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
             >
               {(selectedLanguage || isDashboardActive) && (
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    backgroundImage:
-                      'linear-gradient(to right, rgba(65, 30, 4, 0.075) 1px, transparent 1px), linear-gradient(to bottom, rgba(65, 30, 4, 0.075) 1px, transparent 1px)',
-                    backgroundSize: '108px 108px',
-                  }}
-                />
+                <svg
+                  className="w-full h-full block"
+                  viewBox="0 0 1200 700"
+                  preserveAspectRatio="none"
+                >
+                  <defs>
+                    <pattern
+                      id="cb-paper-grid"
+                      width="100"
+                      height="100"
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <path
+                        d="M 100 0 L 0 0 0 100"
+                        fill="none"
+                        stroke="rgba(65, 30, 4, 0.08)"
+                        strokeWidth="1"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </pattern>
+                  </defs>
+                  <rect width="1200" height="700" fill="url(#cb-paper-grid)" />
+                </svg>
               )}
             </div>
 
