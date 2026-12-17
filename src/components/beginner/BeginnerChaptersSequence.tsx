@@ -540,30 +540,30 @@ export function BeginnerChaptersSequence({
                   <button
                     type="button"
                     onClick={() => onOpenVideos(activeModule.id)}
-                    className="group/vid relative w-full aspect-[16/10] overflow-hidden text-left p-4 flex flex-col justify-between bg-[rgb(var(--cb-canvas-rgb))] border border-[rgba(var(--cb-ink-rgb),0.1)] hover:border-[rgba(var(--cb-accent-bright-rgb),0.4)] transition-colors duration-200 cursor-pointer"
+                    className="group/vid relative w-full aspect-[16/10] overflow-hidden text-left p-4 flex flex-col justify-between bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.22)] hover:border-[rgb(var(--cb-accent-rgb))] transition-colors duration-200 cursor-pointer"
                   >
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 opacity-35"
+                      className="pointer-events-none absolute inset-0 opacity-60"
                       style={{
                         backgroundImage:
-                          'linear-gradient(to right, rgba(var(--cb-ink-rgb), 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--cb-ink-rgb), 0.04) 1px, transparent 1px)',
+                          'linear-gradient(to right, rgba(65, 30, 4, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(65, 30, 4, 0.06) 1px, transparent 1px)',
                         backgroundSize: '20px 20px',
                       }}
                     />
 
                     <div className="relative z-10 flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[rgb(var(--cb-ink-rgb))]">
-                        <PlayCircle className="w-3.5 h-3.5" />
+                        <PlayCircle className="w-3.5 h-3.5 text-[#0B5CD5]" />
                         <span>Clip {activeModule.indexLabel}</span>
                       </span>
                       {cpDone && (
-                        <CheckCircle2 className="w-4 h-4 text-[rgb(var(--cb-ink-rgb))]" />
+                        <CheckCircle2 className="w-4 h-4 text-[#0B5CD5]" />
                       )}
                     </div>
 
                     <div className="relative z-10 flex items-center gap-3 my-auto py-1">
-                      <span className="w-10 h-10 rounded-full bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))] group-hover/vid:scale-105 transition-transform flex items-center justify-center shrink-0 shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+                      <span className="w-10 h-10 rounded-full bg-[#0B5CD5] text-[#FFF8EF] group-hover/vid:scale-105 transition-transform flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(11,92,213,0.28)]">
                         <Play className="w-4 h-4 fill-current ml-0.5" />
                       </span>
                       <p className="text-xs sm:text-[13px] font-semibold text-[rgb(var(--cb-ink-rgb))] leading-snug line-clamp-2">
@@ -571,12 +571,12 @@ export function BeginnerChaptersSequence({
                       </p>
                     </div>
 
-                    {/* Crisp Floating Micro-Tags (bottom-right inspired by ref) */}
+                    {/* Crisp Floating Micro-Tags */}
                     <div className="relative z-10 flex items-center justify-end gap-1.5">
-                      <span className="px-2 py-0.5 text-[10px] font-medium bg-[rgba(var(--cb-canvas-rgb),0.72)] text-[rgb(var(--cb-ink-rgb))] backdrop-blur-sm">
+                      <span className="px-2 py-0.5 text-[10px] font-medium bg-[rgba(var(--cb-elevated-rgb),0.92)] text-[rgb(var(--cb-ink-rgb))] border border-[rgba(var(--cb-ink-rgb),0.14)] backdrop-blur-sm">
                         {checkpoint.durationLabel}
                       </span>
-                      <span className="px-2 py-0.5 text-[10px] font-medium bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]">
+                      <span className="px-2 py-0.5 text-[10px] font-medium bg-[#0B5CD5] text-[#FFF8EF]">
                         {cpDone ? 'Watched' : 'Watch Clip'}
                       </span>
                     </div>
