@@ -437,22 +437,22 @@ export function BeginnerCompilerStudio({
           )}
         </ScrollReveal>
 
-        {/* Right: Forest-Charcoal Editor + Output / Live Preview */}
+        {/* Right: Ruled Manuscript Editor + Output Folio */}
         <ScrollReveal
           delayMs={60}
           distancePx={16}
           className="lg:col-span-8 space-y-5 min-w-0"
         >
-          <div className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] overflow-hidden">
-            <div className="px-4 py-3 bg-[#121815] border-b border-[rgb(var(--cb-elevated-rgb))] flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl bg-[#F3D6B0] border border-[rgba(65,30,4,0.24)] shadow-[0_14px_36px_rgba(65,30,4,0.08)] overflow-hidden">
+            <div className="px-4 py-3 bg-[#E3BE8F] border-b border-[rgba(65,30,4,0.18)] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <Terminal className="w-4 h-4 shrink-0 text-[rgb(var(--cb-ink-rgb))]" />
+                <Terminal className="w-4 h-4 shrink-0 text-[#411E04]" />
                 <input
                   type="text"
                   value={fileName}
                   onChange={(e) => setFileName(e.target.value)}
                   aria-label="Snippet filename"
-                  className="bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] focus:border-[rgba(var(--cb-ink-rgb),0.45)] rounded-lg px-2.5 py-1 text-xs sm:text-sm font-mono text-[rgb(var(--cb-ink-rgb))] focus:outline-none w-44 sm:w-56 transition-colors"
+                  className="bg-[#F3D6B0] border border-[rgba(65,30,4,0.22)] focus:border-[#0B5CD5] rounded-lg px-2.5 py-1 text-xs sm:text-sm font-mono text-[#411E04] focus:outline-none w-44 sm:w-56 transition-colors"
                 />
               </div>
 
@@ -520,7 +520,7 @@ export function BeginnerCompilerStudio({
                     type="button"
                     onClick={handleRun}
                     disabled={running}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] disabled:opacity-60 text-[rgb(var(--cb-canvas-rgb))] text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#0B5CD5] hover:bg-[#0847A6] disabled:opacity-60 text-[#FFF8EF] text-xs font-semibold transition-colors cursor-pointer shadow-[0_4px_14px_rgba(11,92,213,0.24)]"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>
@@ -535,10 +535,18 @@ export function BeginnerCompilerStudio({
               </div>
             </div>
 
-            <div className="flex min-h-[340px] xl:min-h-[420px] max-h-[56vh] overflow-auto bg-[rgb(var(--cb-canvas-rgb))]">
+            <div
+              className="flex min-h-[340px] xl:min-h-[420px] max-h-[56vh] overflow-auto bg-[#F3D6B0]"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to bottom, transparent 23px, rgba(65, 30, 4, 0.075) 24px)',
+                backgroundSize: '100% 24px',
+                backgroundPosition: '0 16px',
+              }}
+            >
               <div
                 aria-hidden="true"
-                className="select-none py-4 px-3 text-right font-mono text-xs text-[rgb(var(--cb-ink-muted-rgb))] leading-6 bg-[rgb(var(--cb-surface-rgb))] border-r border-[rgb(var(--cb-elevated-rgb))] tabular-nums"
+                className="select-none py-4 px-3 text-right font-mono text-xs text-[rgba(65,30,4,0.55)] leading-6 bg-[#E3BE8F]/65 border-r-2 border-[rgba(11,92,213,0.28)] tabular-nums"
               >
                 {Array.from({ length: lineCount }, (_, i) => (
                   <div key={i + 1}>{i + 1}</div>
@@ -551,11 +559,11 @@ export function BeginnerCompilerStudio({
                 spellCheck={false}
                 rows={lineCount}
                 aria-label={`${meta.name} code editor`}
-                className="flex-1 w-full bg-transparent py-4 px-4 font-mono text-xs sm:text-sm text-[rgb(var(--cb-ink-rgb))] leading-6 focus:outline-none resize-none"
+                className="flex-1 w-full bg-transparent py-4 px-4 font-mono text-xs sm:text-sm text-[#411E04] leading-6 focus:outline-none resize-none"
               />
             </div>
 
-            <div className="px-4 py-2.5 bg-[rgb(var(--cb-card-rgb))] border-t border-[rgb(var(--cb-elevated-rgb))] flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
+            <div className="px-4 py-2.5 bg-[#E3BE8F] border-t border-[rgba(65,30,4,0.18)] flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
               <span>
                 Tab = 2 spaces
                 {meta.runnableMode !== 'notes-only'
@@ -583,7 +591,7 @@ export function BeginnerCompilerStudio({
                 title={`${meta.name} sandboxed live preview`}
                 sandbox=""
                 srcDoc={previewHtml || buildHtmlCssPreview(language, code)}
-                className="w-full h-56 rounded-2xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))]"
+                className="w-full h-56 rounded-2xl bg-[#F3D6B0] border border-[rgba(65,30,4,0.22)]"
               />
             </section>
           ) : meta.runnableMode === 'notes-only' ? (
@@ -630,43 +638,43 @@ export function BeginnerCompilerStudio({
               ) : (
                 <div className="space-y-3">
                   {result.logs.length > 0 && (
-                    <pre className="rounded-2xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-4 font-mono text-xs sm:text-sm text-[rgb(var(--cb-ink-rgb))] whitespace-pre-wrap overflow-x-auto">
+                    <pre className="rounded-2xl bg-[#E3BE8F] border border-[rgba(65,30,4,0.22)] p-4 font-mono text-xs sm:text-sm text-[#411E04] whitespace-pre-wrap overflow-x-auto">
                       {result.logs.join('\n')}
                     </pre>
                   )}
 
                   {!result.error && result.logs.length === 0 && (
-                    <p className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] px-4 py-3 text-xs sm:text-sm text-[rgb(var(--cb-ink-muted-rgb))]">
+                    <p className="rounded-2xl bg-[#E3BE8F] border border-[rgba(65,30,4,0.2)] px-4 py-3 text-xs sm:text-sm text-[rgb(var(--cb-ink-muted-rgb))]">
                       Finished cleanly with no errors (nothing was printed).
                     </p>
                   )}
 
                   {result.error && (
-                    <div className="rounded-2xl bg-rose-500/10 border border-rose-500/25 p-4 space-y-2">
+                    <div className="rounded-2xl bg-[#9E2A2B]/10 border border-[#9E2A2B]/35 p-4 space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 text-rose-300 text-xs font-semibold uppercase tracking-[0.12em]">
-                          <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+                        <div className="flex items-center gap-2 text-[#7F1D1D] text-xs font-semibold uppercase tracking-[0.12em]">
+                          <AlertTriangle className="w-4 h-4 shrink-0 text-[#9E2A2B]" />
                           <span>Plain-English Error Translator</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => setShowRawError((p) => !p)}
-                          className="text-xs font-medium text-rose-300 hover:text-rose-100 cursor-pointer"
+                          className="text-xs font-medium text-[#7F1D1D] hover:text-[#411E04] cursor-pointer"
                         >
                           {showRawError ? 'Hide raw error' : 'View raw error'}
                         </button>
                       </div>
-                      <p className="text-sm font-semibold text-rose-100">
+                      <p className="text-sm font-semibold text-[#411E04]">
                         {result.error.headline}
                       </p>
-                      <p className="text-xs sm:text-sm text-rose-200">
+                      <p className="text-xs sm:text-sm text-[#653816]">
                         {result.error.plainEnglish}
                       </p>
-                      <p className="text-xs sm:text-sm text-rose-100 font-semibold">
+                      <p className="text-xs sm:text-sm text-[#7F1D1D] font-semibold">
                         How to fix: {result.error.howToFix}
                       </p>
                       {showRawError && (
-                        <pre className="rounded-xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-3 font-mono text-[11px] text-rose-200 overflow-x-auto">
+                        <pre className="rounded-xl bg-[#F3D6B0] border border-[rgba(65,30,4,0.2)] p-3 font-mono text-[11px] text-[#7F1D1D] overflow-x-auto">
                           {result.error.raw}
                         </pre>
                       )}
@@ -684,7 +692,7 @@ export function BeginnerCompilerStudio({
 
 function buildHtmlCssPreview(language: CourseLanguageId, code: string): string {
   if (language === 'css') {
-    return `<!DOCTYPE html><html><head><style>body{font-family:sans-serif;background:#0E0B04;color:#EFD9CA;padding:18px;}${code}</style></head><body><div class="card"><h2>CSS Preview Card</h2><p>Styled directly from your CSS editor above.</p><button>Interactive Button</button></div></body></html>`;
+    return `<!DOCTYPE html><html><head><style>body{font-family:sans-serif;background:#F3D6B0;color:#411E04;padding:18px;}${code}</style></head><body><div class="card"><h2>CSS Preview Card</h2><p>Styled directly from your CSS editor above.</p><button>Interactive Button</button></div></body></html>`;
   }
   return code;
 }
