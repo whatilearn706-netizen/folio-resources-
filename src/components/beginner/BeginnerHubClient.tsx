@@ -164,6 +164,7 @@ export function BeginnerHubClient() {
 
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
+  const lastScrollTopRef = useRef<number>(0);
   const pillNavRef = useRef<HTMLElement | null>(null);
   const pillTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [pillIndicator, setPillIndicator] = useState<{
@@ -1221,6 +1222,18 @@ export function BeginnerHubClient() {
           {/* Full-Width Independent Scrollable Raven Workspace Content */}
           <div
             ref={mainScrollRef}
+            onScroll={(e) => {
+              if (!selectedLanguage) return;
+              const st = e.currentTarget.scrollTop;
+              const prev = lastScrollTopRef.current;
+              lastScrollTopRef.current = st;
+              if (st > 16 && st >= prev && bottomDockOpen) {
+                setHoveredRailTooltip(null);
+                setBottomDockOpen(false);
+              } else if (st <= 8 && !bottomDockOpen) {
+                setBottomDockOpen(true);
+              }
+            }}
             className={`relative z-10 flex-1 min-w-0 min-h-0 bg-transparent ${
               !selectedLanguage && !isDashboardActive
                 ? 'overflow-hidden pt-0'

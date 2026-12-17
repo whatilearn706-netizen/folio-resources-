@@ -315,9 +315,22 @@ export function LiquidNotchBottomDock({
     };
   }, []);
 
-  if (!bottomDockOpen) {
-    return (
-      <div className="hidden lg:flex shrink-0 items-center justify-center z-30 h-9 w-full rounded-t-[10px] bg-[#411E04] hover:bg-[#522708] transition-colors">
+  const initialSvgPath = buildNotchedBarPath(initialSvgWidth, initialNotchX);
+
+  return (
+    <div
+      className={`hidden lg:flex shrink-0 items-center justify-center z-30 w-full relative bg-transparent transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        bottomDockOpen ? 'h-[60px] overflow-visible' : 'h-8 overflow-hidden'
+      }`}
+    >
+      {/* Collapsed Restore Strip (slides/fades in smoothly when scrolled) */}
+      <div
+        className={`absolute inset-0 flex items-center justify-center rounded-t-[10px] bg-[#411E04] hover:bg-[#522708] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          bottomDockOpen
+            ? 'opacity-0 translate-y-2 pointer-events-none'
+            : 'opacity-100 translate-y-0 pointer-events-auto'
+        }`}
+      >
         <button
           type="button"
           onClick={() => onSetBottomDockOpen(true)}
@@ -328,17 +341,13 @@ export function LiquidNotchBottomDock({
           <ChevronDown className="w-4 h-4 rotate-180" />
         </button>
       </div>
-    );
-  }
 
-  const initialSvgPath = buildNotchedBarPath(initialSvgWidth, initialNotchX);
-
-  return (
-    <div className="hidden lg:flex shrink-0 items-center justify-center z-30 w-full bg-transparent overflow-visible">
       <nav
         ref={navRef}
         aria-label="Home and programming languages"
+        aria-hidden={!bottomDockOpen}
         onMouseMove={(e) => {
+          if (!bottomDockOpen) return;
           if (pointerClientXRef.current === null) {
             captureRestLayout();
           }
@@ -349,7 +358,11 @@ export function LiquidNotchBottomDock({
           pointerClientXRef.current = null;
           startAnimationLoop();
         }}
-        className="relative w-full flex items-center justify-center gap-1 px-4 h-[60px] select-none overflow-visible"
+        className={`relative w-full flex items-center justify-center gap-1 px-4 h-[60px] select-none overflow-visible transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          bottomDockOpen
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-5 pointer-events-none'
+        }`}
       >
         {/* Full-Width Rounded Card Bottom Bar (Spotify-style 8px pure-black gap) */}
         <svg
