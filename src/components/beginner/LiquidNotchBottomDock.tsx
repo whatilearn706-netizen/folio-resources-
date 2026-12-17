@@ -317,13 +317,13 @@ export function LiquidNotchBottomDock({
 
   if (!bottomDockOpen) {
     return (
-      <div className="hidden lg:flex shrink-0 items-center justify-center z-30 h-9 w-full rounded-t-[10px] bg-[rgb(var(--cb-surface-rgb))] hover:bg-[rgb(var(--cb-card-rgb))] transition-colors">
+      <div className="hidden lg:flex shrink-0 items-center justify-center z-30 h-9 w-full rounded-t-[10px] bg-[#411E04] hover:bg-[#522708] transition-colors">
         <button
           type="button"
           onClick={() => onSetBottomDockOpen(true)}
           title="Show language bar"
           aria-label="Show language bar"
-          className="w-full h-full flex items-center justify-center text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] transition-colors cursor-pointer"
+          className="w-full h-full flex items-center justify-center text-[#EBC99D]/75 hover:text-[#FFF8EF] transition-colors cursor-pointer"
         >
           <ChevronDown className="w-4 h-4 rotate-180" />
         </button>
@@ -362,7 +362,7 @@ export function LiquidNotchBottomDock({
           <path
             ref={svgPathRef}
             d={initialSvgPath}
-            fill="rgb(var(--cb-surface-rgb))"
+            fill="#411E04"
           />
         </svg>
 
@@ -399,7 +399,7 @@ export function LiquidNotchBottomDock({
             width: `${!selectedLanguage ? ACTIVE_SLOT_PX : BASE_SLOT_PX}px`,
           }}
           className={`relative z-10 h-12 flex items-center justify-center rounded-full cursor-pointer shrink-0 bg-transparent ${
-            !selectedLanguage ? 'text-white' : 'text-zinc-400 hover:text-white'
+            !selectedLanguage ? 'text-[#FFF8EF]' : 'text-[#EBC99D]/70 hover:text-[#FFF8EF]'
           }`}
         >
           <span
@@ -498,8 +498,8 @@ export function LiquidNotchBottomDock({
           }}
           className={`relative z-10 h-12 flex items-center justify-center rounded-full cursor-pointer shrink-0 bg-transparent ${
             isDashboardActive
-              ? 'text-white'
-              : 'text-zinc-400 hover:text-white'
+              ? 'text-[#FFF8EF]'
+              : 'text-[#EBC99D]/70 hover:text-[#FFF8EF]'
           }`}
         >
           <span
@@ -530,7 +530,7 @@ export function LiquidNotchBottomDock({
           onMouseLeave={hideRailTooltip}
           aria-label="Hide language bar"
           style={{ width: `${BASE_SLOT_PX}px` }}
-          className="relative z-10 h-12 rounded-full bg-transparent text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          className="relative z-10 h-12 rounded-full bg-transparent text-[#EBC99D]/70 hover:text-[#FFF8EF] flex items-center justify-center transition-colors cursor-pointer shrink-0"
         >
           <span
             ref={(el) => {

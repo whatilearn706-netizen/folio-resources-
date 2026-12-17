@@ -972,20 +972,20 @@ export function BeginnerHubClient() {
           </div>
         )}
 
-        {/* COLUMN 2: FLUID CENTRAL GLOSSY RAVEN WORKSPACE PANEL */}
+        {/* COLUMN 2: FLUID CENTRAL WORKSPACE PANEL (60% Old Paper · 30% Deep Umber · 10% Morpho Blue) */}
         <section
           aria-label="Learning Studio Workspace"
-          className={`flex-1 min-w-0 min-h-0 lg:h-full bg-[#000000] flex flex-col relative overflow-hidden ${
+          className={`flex-1 min-w-0 min-h-0 lg:h-full bg-[#411E04] flex flex-col relative overflow-hidden ${
             selectedLanguage ? 'lg:px-[3.5px] lg:pt-0 lg:pb-0 lg:gap-2 gap-[4px]' : 'gap-[4px]'
           }`}
         >
-          {/* Whole Scrollable Page Container (3.5px side frame, flush top, 10px bottom curve, 8px black gap above bottom bar) */}
+          {/* Whole Scrollable Page Container (3.5px Deep Umber frame, flush top, 10px bottom curve) */}
           <div
-            className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[#141318] ${
+            className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[#EBC99D] ${
               selectedLanguage ? 'lg:rounded-b-[10px]' : ''
             }`}
           >
-            {/* Unified Home Matte #141318 + Full-Height Architectural Hairline Square Grid */}
+            {/* Unified Old Paper #EBC99D + Full-Height Deep Umber Hairline Square Grid */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -995,7 +995,7 @@ export function BeginnerHubClient() {
                   className="absolute inset-0"
                   style={{
                     backgroundImage:
-                      'linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)',
+                      'linear-gradient(to right, rgba(65, 30, 4, 0.075) 1px, transparent 1px), linear-gradient(to bottom, rgba(65, 30, 4, 0.075) 1px, transparent 1px)',
                     backgroundSize: '108px 108px',
                   }}
                 />

@@ -498,33 +498,32 @@ function createTrackTextureCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  // 1. Quiet matte studio backdrop (#141318)
-  ctx.fillStyle = '#141318';
+  // 1. Old Paper backdrop (#EBC99D) matching the outer stage
+  ctx.fillStyle = '#EBC99D';
   ctx.fillRect(0, 0, w, h);
 
-  // 2. Pure Studio Halo behind the right-centered emblem
+  // 2. Soft Deep Umber + Morpho Blue studio halo behind the right-centered emblem
   const emblemCenterX = w * 0.63;
   const emblemCenterY = h * 0.5;
   const spot = ctx.createRadialGradient(
     emblemCenterX,
     emblemCenterY,
-    20,
+    24,
     emblemCenterX,
     emblemCenterY,
-    500
+    460
   );
-  spot.addColorStop(0, `${bp.accentHex}2A`);
-  spot.addColorStop(0.38, `${bp.accentHex}10`);
-  spot.addColorStop(0.68, 'rgba(255,255,255,0.018)');
-  spot.addColorStop(1, 'rgba(20,19,24,0)');
+  spot.addColorStop(0, 'rgba(65, 30, 4, 0.08)');
+  spot.addColorStop(0.42, 'rgba(11, 92, 213, 0.06)');
+  spot.addColorStop(1, 'rgba(235, 201, 157, 0)');
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, w, h);
 
-  // 3. Large Sculpted Official Emblem only (minimal full-stage centerpiece)
+  // 3. Large Sculpted Official Emblem with Deep Umber shadow so even light logos pop on Old Paper
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.6)';
-  ctx.shadowBlur = 48;
-  ctx.shadowOffsetY = 18;
+  ctx.shadowColor = 'rgba(65, 30, 4, 0.32)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetY = 12;
   const emblemSize = 360;
   ctx.translate(emblemCenterX - emblemSize / 2, emblemCenterY - emblemSize / 2);
   ctx.scale(emblemSize / 128, emblemSize / 128);
@@ -622,12 +621,14 @@ void main() {
   float lineDist = min(0.5 - cell.x, 0.5 - cell.y);
   float lineMask = 1.0 - smoothstep(0.0, 0.013, lineDist);
 
-  // Keep hairline grid strictly on the dark background (never over crisp logos)
-  float bgMask = smoothstep(0.32, 0.10, max(texCol.r, max(texCol.g, texCol.b)));
-  float cursorBoost = exp(-distM * 3.0) * 0.028;
-  float lineAlpha = lineMask * bgMask * (0.028 + cursorBoost + swell * 0.022) * (1.0 - u_expand * 0.7);
+  // Keep Deep Umber hairline grid strictly on the Old Paper background (never over logos)
+  vec3 paperCol = vec3(235.0 / 255.0, 201.0 / 255.0, 157.0 / 255.0);
+  vec3 umberCol = vec3(65.0 / 255.0, 30.0 / 255.0, 4.0 / 255.0);
+  float bgMask = 1.0 - smoothstep(0.06, 0.20, length(texCol - paperCol));
+  float cursorBoost = exp(-distM * 3.0) * 0.055;
+  float lineAlpha = lineMask * bgMask * (0.075 + cursorBoost + swell * 0.035) * (1.0 - u_expand * 0.7);
 
-  vec3 finalCol = clamp(texCol + vec3(lineAlpha * 0.96, lineAlpha * 0.96, lineAlpha * 1.02), 0.0, 1.0);
+  vec3 finalCol = mix(texCol, umberCol, lineAlpha);
   gl_FragColor = vec4(finalCol, 1.0);
 }
 `;
@@ -1050,7 +1051,7 @@ export function AllStackCardsStage({
       } else if (ctx2d) {
         const cw = canvas.width;
         const ch = canvas.height;
-        ctx2d.fillStyle = '#141318';
+        ctx2d.fillStyle = '#EBC99D';
         ctx2d.fillRect(0, 0, cw, ch);
         const cA = fallbackById[trackA.id];
         const cB = fallbackById[trackB.id];
@@ -1223,7 +1224,7 @@ export function AllStackCardsStage({
       }}
       onKeyDown={handleKeyDown}
       aria-label="Interactive programming stack showcase"
-      className="relative w-full h-full min-h-[540px] flex items-center overflow-hidden select-none bg-[#141318] focus:outline-none cursor-default"
+      className="relative w-full h-full min-h-[540px] flex items-center overflow-hidden select-none bg-[#EBC99D] focus:outline-none cursor-default"
     >
       {/* Full-Stage Real-Time WebGL Shader Canvas */}
       <canvas
@@ -1290,10 +1291,10 @@ export function AllStackCardsStage({
                 triggerOpenTrack(track, idx);
               }}
               style={{
-                color: isCurrent ? '#FFFFFF' : 'transparent',
+                color: isCurrent ? '#411E04' : 'transparent',
                 WebkitTextStroke: isCurrent
                   ? '0px transparent'
-                  : '1.35px rgba(232, 232, 236, 0.62)',
+                  : '1.35px rgba(65, 30, 4, 0.45)',
               }}
               className="group absolute left-6 sm:left-[10%] lg:left-[11.5%] top-1/2 origin-left text-left cursor-pointer focus:outline-none will-change-transform transition-colors duration-200"
             >
@@ -1302,7 +1303,7 @@ export function AllStackCardsStage({
                 {isCurrent && !isExpanding && (
                   <ArrowUpRight
                     style={{ WebkitTextStroke: '0px transparent' }}
-                    className="w-6 h-6 sm:w-8 sm:h-8 text-white/75 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200"
+                    className="w-6 h-6 sm:w-8 sm:h-8 text-[#0B5CD5] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200"
                   />
                 )}
               </span>

@@ -44,20 +44,20 @@ export interface TrackAtmosphere {
   glowRgb: string;
 }
 
-// Architectural Dark Parchment: Flat precision graphite surfaces + Warm Alabaster ink + Terracotta Vermilion brand accent
+// 60% Old Paper (#EBC99D) · 30% Deep Umber (#411E04) · 10% Morpho Blue (#0B5CD5)
 const DARK_PARCHMENT_BASE = {
-  canvasRgb: '13, 13, 15',
-  surfaceRgb: '19, 18, 23',
-  cardRgb: '24, 23, 29',
-  elevatedRgb: '32, 31, 38',
-  inkRgb: '234, 229, 220',
-  ink2Rgb: '164, 158, 148',
-  inkMutedRgb: '116, 110, 102',
-  inkDimRgb: '78, 74, 69',
-  accentRgb: '198, 92, 62',
-  accentBrightRgb: '217, 91, 56',
-  washTopRgba: 'rgba(234, 229, 220, 0.015)',
-  washMidRgba: 'rgba(234, 229, 220, 0)',
+  canvasRgb: '65, 30, 4',
+  surfaceRgb: '235, 201, 157',
+  cardRgb: '227, 190, 143',
+  elevatedRgb: '243, 214, 176',
+  inkRgb: '65, 30, 4',
+  ink2Rgb: '101, 56, 22',
+  inkMutedRgb: '128, 82, 46',
+  inkDimRgb: '166, 126, 90',
+  accentRgb: '11, 92, 213',
+  accentBrightRgb: '11, 92, 213',
+  washTopRgba: 'rgba(65, 30, 4, 0.02)',
+  washMidRgba: 'rgba(65, 30, 4, 0)',
 } as const;
 
 export const TRACK_ATMOSPHERES: Record<TrackThemeKey, TrackAtmosphere> = {
@@ -189,24 +189,24 @@ export function getTrackCssVars(atmo: TrackAtmosphere): CSSProperties {
 }
 
 export const STUDIO_UNIFIED_ACCENT: TrackAccentTokens = {
-  hex: '#EAE5DC',
-  deepHex: '#A49E94',
-  glowRgb: '217, 91, 56',
-  foreground: '#0D0D0F',
-  maroonHex: '#D95B38',
-  maroonBright: '#C65C3E',
-  maroonForeground: '#0D0D0F',
-  maroonSoft: 'rgba(217, 91, 56, 0.14)',
-  maroonBorder: 'rgba(217, 91, 56, 0.32)',
-  maroonGlowRgb: '217, 91, 56',
-  tintSoft: 'rgba(234, 229, 220, 0.06)',
-  tintMedium: 'rgba(234, 229, 220, 0.14)',
-  tintStrong: 'rgba(234, 229, 220, 0.36)',
-  borderTint: 'rgba(234, 229, 220, 0.12)',
-  panelWash: '#16161A',
-  glassSurface: '#16161A',
-  pillGradient: '#1E1E24',
-  rimGradient: '#2A2A32',
+  hex: '#0B5CD5',
+  deepHex: '#0847A6',
+  glowRgb: '11, 92, 213',
+  foreground: '#FFF8EF',
+  maroonHex: '#0B5CD5',
+  maroonBright: '#1B6EF3',
+  maroonForeground: '#FFF8EF',
+  maroonSoft: 'rgba(11, 92, 213, 0.12)',
+  maroonBorder: 'rgba(11, 92, 213, 0.34)',
+  maroonGlowRgb: '11, 92, 213',
+  tintSoft: 'rgba(65, 30, 4, 0.06)',
+  tintMedium: 'rgba(65, 30, 4, 0.14)',
+  tintStrong: 'rgba(65, 30, 4, 0.36)',
+  borderTint: 'rgba(65, 30, 4, 0.16)',
+  panelWash: '#E3BE8F',
+  glassSurface: '#E3BE8F',
+  pillGradient: '#F3D6B0',
+  rimGradient: '#C9A272',
 };
 
 export function getTrackAccentTokens(
