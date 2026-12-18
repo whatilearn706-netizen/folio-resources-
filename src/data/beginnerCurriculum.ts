@@ -2098,33 +2098,16 @@ export const BEGINNER_MODULES: Record<BeginnerLanguage, BeginnerModule[]> = {
             'Computers take instructions literally—a missing semicolon (;) or misspelled word stops the program before it can run.',
         },
         {
-          id: 'java-intro-wora',
+          id: 'java-why-java',
           indexLabel: '01.2',
-          title: 'Write Once, Run Anywhere & The JVM',
-          coversSummary: 'JDK, JVM, Bytecode, WORA',
-          items: [
-            {
-              label: 'JDK',
-              detail: 'Java Development Kit — includes the javac compiler and tools to build Java apps',
-            },
-            {
-              label: 'Bytecode',
-              detail: 'Platform-independent .class instructions generated from your .java file',
-            },
-            {
-              label: 'JVM',
-              detail: 'Java Virtual Machine — executes bytecode on Windows, macOS, or Linux',
-            },
-            {
-              label: 'WORA',
-              detail: '"Write Once, Run Anywhere" — compile once, run on any machine with a JVM',
-            },
-          ],
+          title: 'Why Java?',
+          coversSummary: 'Portability, Strong Types, Ecosystem, Careers',
+          items: [],
           explanation:
-            'Instead of compiling directly to one OS, Java compiles your .java source file into universal bytecode (.class). Each operating system has a Java Virtual Machine (JVM) that runs that same bytecode reliably.',
-          codeExample: `// Same Java code runs on Windows, macOS, and Linux\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println("Write Once, Run Anywhere!");\n  }\n}`,
+            'Java combines strong type safety, automatic memory management, and cross-platform portability through the JVM—making it a top choice for Android, enterprise backends, and DSA.',
+          codeExample: `// Java runs reliably on servers, desktops, and Android\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println("Why Java? Reliable, fast, portable.");\n  }\n}`,
           watchOut:
-            'You need the JDK (not just the JRE) to compile Java programs with javac.',
+            'Learning Java builds strong foundational habits in types and object-oriented design that transfer to any language.',
         },
       ],
       videoCheckpoints: [
