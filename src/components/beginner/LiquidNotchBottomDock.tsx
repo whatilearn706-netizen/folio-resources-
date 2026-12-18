@@ -29,19 +29,19 @@ interface LiquidNotchBottomDockProps {
   hideRailTooltip: () => void;
 }
 
-const BAR_HEIGHT = 76;
+const BAR_HEIGHT = 56;
 const BAR_RADIUS = 10;
-const NOTCH_HALF_WIDTH = 60;
-const NOTCH_DEPTH = 54;
+const NOTCH_HALF_WIDTH = 58;
+const NOTCH_DEPTH = 42;
 
 // macOS Dock magnification constants
-const BASE_SLOT_PX = 66;
-const ACTIVE_SLOT_PX = 84;
-const MAX_SLOT_PX = 104;
+const BASE_SLOT_PX = 64;
+const ACTIVE_SLOT_PX = 82;
+const MAX_SLOT_PX = 100;
 const EFFECT_RADIUS_PX = 165;
-const MAX_MAGNIFY_SCALE = 1.6;
-const HOVER_LIFT_PX = 13;
-const ACTIVE_LIFT_PX = 11;
+const MAX_MAGNIFY_SCALE = 1.55;
+const HOVER_LIFT_PX = 10;
+const ACTIVE_LIFT_PX = 8;
 
 function buildNotchedBarPath(width: number, notchX: number | null): string {
   const w = Math.max(width, NOTCH_HALF_WIDTH * 2 + BAR_RADIUS * 2 + 20);
@@ -320,7 +320,7 @@ export function LiquidNotchBottomDock({
   return (
     <div
       className={`hidden lg:flex shrink-0 items-center justify-center z-30 w-full relative bg-transparent transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        bottomDockOpen ? 'h-[76px] overflow-visible' : 'h-8 overflow-hidden'
+        bottomDockOpen ? 'h-[56px] overflow-visible' : 'h-7 overflow-hidden'
       }`}
     >
       {/* Collapsed Restore Strip (slides/fades in smoothly when scrolled) */}
@@ -358,7 +358,7 @@ export function LiquidNotchBottomDock({
           pointerClientXRef.current = null;
           startAnimationLoop();
         }}
-        className={`relative w-full flex items-center justify-center gap-1 px-4 h-[76px] select-none overflow-visible transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative w-full flex items-center justify-center gap-1 px-4 h-[56px] select-none overflow-visible transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           bottomDockOpen
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-5 pointer-events-none'
