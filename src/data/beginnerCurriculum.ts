@@ -2090,24 +2090,7 @@ export const BEGINNER_MODULES: Record<BeginnerLanguage, BeginnerModule[]> = {
           indexLabel: '01.1',
           title: 'What is Programming?',
           coversSummary: 'Instructions, Logic, Syntax, Output',
-          items: [
-            {
-              label: 'Instructions',
-              detail: 'Step-by-step commands a computer follows in exact order',
-            },
-            {
-              label: 'Programming Language',
-              detail: 'Human-readable rules (like Java) translated into machine instructions',
-            },
-            {
-              label: 'Syntax',
-              detail: 'Exact spelling and punctuation (braces {}, semicolons ;) Java expects',
-            },
-            {
-              label: 'Execution',
-              detail: 'Running your instructions to produce output or solve a problem',
-            },
-          ],
+          items: [],
           explanation:
             'Programming is writing clear, step-by-step instructions for a computer to follow. Just like a recipe, the computer executes your lines in order—and a language like Java turns your human-readable code into actions.',
           codeExample: `// A simple 2-step instruction in Java\nSystem.out.println("Step 1: Start the program");\nSystem.out.println("Step 2: Print this message");`,
