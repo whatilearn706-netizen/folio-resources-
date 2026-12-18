@@ -49,9 +49,9 @@ export function BeginnerVideosView({
   const meta = getCourseTrackMeta(language);
   const modules = getCourseModules(language);
 
-  const activeModule: CourseModule =
+  const activeModule: CourseModule | undefined =
     modules.find((m) => m.id === selectedModuleId) || modules[0];
-  const checkpoint = activeModule.videoCheckpoints[0];
+  const checkpoint = activeModule?.videoCheckpoints[0];
 
   const [videoLoadedId, setVideoLoadedId] = useState<string | null>(null);
   const [microCode, setMicroCode] = useState<string>(
@@ -66,13 +66,26 @@ export function BeginnerVideosView({
   );
 
   useEffect(() => {
-    const cp = activeModule.videoCheckpoints[0];
+    const cp = activeModule?.videoCheckpoints[0];
     setVideoLoadedId(null);
     setMicroCode(cp?.microTask.starterCode || '');
     setResult(null);
     setPreviewHtml(null);
     setShowNudge(false);
-  }, [activeModule.id, activeModule.videoCheckpoints]);
+  }, [activeModule?.id, activeModule?.videoCheckpoints]);
+
+  if (!activeModule) {
+    return (
+      <div className="px-6 sm:px-8 py-14 text-center space-y-2">
+        <p className="text-base font-semibold text-[rgb(var(--cb-ink-rgb))]">
+          No video chapters added yet for {meta.name}
+        </p>
+        <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))]">
+          Add chapters to populate video sessions in this format.
+        </p>
+      </div>
+    );
+  }
 
   const handleRunMicroTask = async () => {
     if (!checkpoint) return;

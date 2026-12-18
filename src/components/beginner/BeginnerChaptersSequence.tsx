@@ -148,6 +148,20 @@ export function BeginnerChaptersSequence({
     );
   }
 
+  if (!activeModule) {
+    return (
+      <div className="px-6 sm:px-8 py-14 text-center space-y-2 border-t border-[rgba(var(--cb-ink-rgb),0.12)]">
+        <p className="text-base font-semibold text-[rgb(var(--cb-ink-rgb))]">
+          No chapters added yet for {meta.name}
+        </p>
+        <p className="text-xs text-[rgb(var(--cb-ink-muted-rgb))]">
+          Add chapters in <code className="font-mono">src/data/beginnerCurriculum.ts</code> or{' '}
+          <code className="font-mono">src/data/extendedCourses.ts</code> and they will render in this exact format.
+        </p>
+      </div>
+    );
+  }
+
   const activeIdx = Math.max(
     0,
     modules.findIndex((m) => m.id === activeModule.id)
