@@ -1327,7 +1327,7 @@ export function BeginnerHubClient() {
                 </nav>
               )}
 
-              {showFoundationHero && activeMeta && activeCompanionModule && (
+              {showFoundationHero && activeMeta && (
                 <div className="px-4 sm:px-6 lg:px-7">
                   <BeginnerFoundationHero meta={activeMeta} />
                 </div>
