@@ -752,7 +752,7 @@ export function BeginnerChaptersSequence({
                   <span
                     className={`w-7 h-7 rounded-lg font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums ${
                       selected
-                        ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                        ? 'bg-[#0B5CD5] text-[#FFF8EF]'
                         : modDone
                         ? 'bg-[rgba(var(--cb-orb1-rgb),0.2)] text-[rgb(var(--cb-ink-rgb))]'
                         : 'bg-[rgba(var(--cb-ink-rgb),0.06)] text-[rgb(var(--cb-ink-muted-rgb))]'
