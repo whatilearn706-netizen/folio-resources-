@@ -206,7 +206,7 @@ export function BeginnerVideosView({
                   {videoLoadedId === checkpoint.id ? (
                     <iframe
                       title={checkpoint.title}
-                      src={`https://www.youtube-nocookie.com/embed/${checkpoint.youtubeId}?start=${checkpoint.startSec}&end=${checkpoint.endSec}&rel=0&autoplay=1`}
+                      src={`https://www.youtube-nocookie.com/embed/${checkpoint.youtubeId}?start=${checkpoint.startSec}${checkpoint.endSec > 0 ? `&end=${checkpoint.endSec}` : ''}&rel=0&autoplay=1`}
                       className="w-full h-full"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen

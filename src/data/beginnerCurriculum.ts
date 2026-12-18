@@ -2147,13 +2147,13 @@ export const BEGINNER_MODULES: Record<BeginnerLanguage, BeginnerModule[]> = {
       videoCheckpoints: [
         {
           id: 'cp-java-intro-1',
-          title: 'What is Java & How the JVM Works',
-          creator: 'Bro Code',
-          youtubeId: 'xk4_1vDrzzo',
+          title: 'What is Java & Programming',
+          creator: 'YouTube',
+          youtubeId: '31iJaWwoXJg',
           startSec: 0,
-          endSec: 420,
-          timeRangeLabel: '00:00–07:00',
-          durationLabel: '7 min clip',
+          endSec: 0,
+          timeRangeLabel: 'Full video',
+          durationLabel: 'Video clip',
           keyTakeaway:
             'Java compiles .java source code via javac into platform-independent bytecode (.class), which the JVM executes on any operating system.',
           microTask: {
