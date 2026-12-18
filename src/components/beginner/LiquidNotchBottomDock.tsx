@@ -29,19 +29,19 @@ interface LiquidNotchBottomDockProps {
   hideRailTooltip: () => void;
 }
 
-const BAR_HEIGHT = 68;
+const BAR_HEIGHT = 76;
 const BAR_RADIUS = 10;
-const NOTCH_HALF_WIDTH = 54;
-const NOTCH_DEPTH = 48;
+const NOTCH_HALF_WIDTH = 60;
+const NOTCH_DEPTH = 54;
 
 // macOS Dock magnification constants
-const BASE_SLOT_PX = 58;
-const ACTIVE_SLOT_PX = 74;
-const MAX_SLOT_PX = 94;
-const EFFECT_RADIUS_PX = 155;
+const BASE_SLOT_PX = 66;
+const ACTIVE_SLOT_PX = 84;
+const MAX_SLOT_PX = 104;
+const EFFECT_RADIUS_PX = 165;
 const MAX_MAGNIFY_SCALE = 1.6;
-const HOVER_LIFT_PX = 12;
-const ACTIVE_LIFT_PX = 10;
+const HOVER_LIFT_PX = 13;
+const ACTIVE_LIFT_PX = 11;
 
 function buildNotchedBarPath(width: number, notchX: number | null): string {
   const w = Math.max(width, NOTCH_HALF_WIDTH * 2 + BAR_RADIUS * 2 + 20);
@@ -320,7 +320,7 @@ export function LiquidNotchBottomDock({
   return (
     <div
       className={`hidden lg:flex shrink-0 items-center justify-center z-30 w-full relative bg-transparent transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        bottomDockOpen ? 'h-[60px] overflow-visible' : 'h-8 overflow-hidden'
+        bottomDockOpen ? 'h-[76px] overflow-visible' : 'h-8 overflow-hidden'
       }`}
     >
       {/* Collapsed Restore Strip (slides/fades in smoothly when scrolled) */}
@@ -358,7 +358,7 @@ export function LiquidNotchBottomDock({
           pointerClientXRef.current = null;
           startAnimationLoop();
         }}
-        className={`relative w-full flex items-center justify-center gap-1 px-4 h-[60px] select-none overflow-visible transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative w-full flex items-center justify-center gap-1 px-4 h-[76px] select-none overflow-visible transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           bottomDockOpen
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-5 pointer-events-none'
@@ -424,8 +424,8 @@ export function LiquidNotchBottomDock({
             <Home
               className={
                 !selectedLanguage
-                  ? 'w-8 h-8 text-current'
-                  : 'w-7 h-7 text-current'
+                  ? 'w-9 h-9 text-current'
+                  : 'w-8 h-8 text-current'
               }
             />
           </span>
@@ -478,7 +478,7 @@ export function LiquidNotchBottomDock({
               >
                 <TechLogo
                   id={item.logo}
-                  className={isSelected ? 'w-[44px] h-[44px]' : 'w-9 h-9'}
+                  className={isSelected ? 'w-[54px] h-[54px]' : 'w-[44px] h-[44px]'}
                 />
               </span>
             </button>
@@ -523,7 +523,7 @@ export function LiquidNotchBottomDock({
           >
             <CalendarClock
               className={
-                isDashboardActive ? 'w-8 h-8' : 'w-7 h-7'
+                isDashboardActive ? 'w-9 h-9' : 'w-8 h-8'
               }
             />
           </span>
