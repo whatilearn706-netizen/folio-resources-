@@ -19,7 +19,9 @@ import {
   FileText,
   Home,
   LayoutDashboard,
+  Maximize2,
   Menu,
+  Minimize2,
   PlayCircle,
   Search,
   Terminal,
@@ -154,6 +156,8 @@ export function BeginnerHubClient() {
   const [languagesExpanded, setLanguagesExpanded] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [bottomDockOpen, setBottomDockOpen] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const autoFullscreenAttemptedRef = useRef(false);
   const [reviewedSubTopics, setReviewedSubTopics] = useState<string[]>([]);
   const [hoveredRailTooltip, setHoveredRailTooltip] = useState<{
     label: string;
@@ -161,6 +165,47 @@ export function BeginnerHubClient() {
     left: number;
     top: number;
   } | null>(null);
+
+  useEffect(() => {
+    const syncFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', syncFs);
+
+    const enterFullscreenOnFirstInteraction = () => {
+      if (autoFullscreenAttemptedRef.current || document.fullscreenElement) return;
+      autoFullscreenAttemptedRef.current = true;
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    };
+
+    window.addEventListener('pointerdown', enterFullscreenOnFirstInteraction, {
+      once: true,
+      capture: true,
+    });
+    window.addEventListener('keydown', enterFullscreenOnFirstInteraction, {
+      once: true,
+      capture: true,
+    });
+
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFs);
+      window.removeEventListener(
+        'pointerdown',
+        enterFullscreenOnFirstInteraction,
+        { capture: true }
+      );
+      window.removeEventListener('keydown', enterFullscreenOnFirstInteraction, {
+        capture: true,
+      });
+    };
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      autoFullscreenAttemptedRef.current = true;
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  }, []);
 
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
@@ -1214,6 +1259,20 @@ export function BeginnerHubClient() {
                 </div>
               )}
               </div>
+
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                className="w-9 h-9 rounded-full bg-[rgba(var(--cb-ink-rgb),0.06)] hover:bg-[rgba(var(--cb-ink-rgb),0.12)] text-[rgb(var(--cb-ink2-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="w-4 h-4" />
+                ) : (
+                  <Maximize2 className="w-4 h-4" />
+                )}
+              </button>
 
               <HeaderAuthMenu variant="avatar-dark" />
             </div>
