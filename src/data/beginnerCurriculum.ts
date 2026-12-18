@@ -2075,8 +2075,8 @@ const PYTHON_MODULES: BeginnerModule[] = [
 ];
 
 export const BEGINNER_MODULES: Record<BeginnerLanguage, BeginnerModule[]> = {
-  java: JAVA_MODULES,
-  python: PYTHON_MODULES,
+  java: [],
+  python: [],
 };
 
 export function getModulesForLanguage(lang: BeginnerLanguage): BeginnerModule[] {
@@ -2148,9 +2148,6 @@ export function getCourseTrackMeta(lang: CourseLanguageId): CourseTrackMeta {
   return COURSE_TRACKS.find((t) => t.id === lang) || COURSE_TRACKS[0];
 }
 
-export function getCourseModules(lang: CourseLanguageId): CourseModule[] {
-  if (lang === 'java' || lang === 'python') {
-    return BEGINNER_MODULES[lang];
-  }
-  return EXTENDED_MODULES_MAP[lang];
+export function getCourseModules(_lang: CourseLanguageId): CourseModule[] {
+  return [];
 }
