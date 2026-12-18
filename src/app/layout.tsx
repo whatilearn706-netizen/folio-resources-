@@ -1,9 +1,65 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import {
+  IBM_Plex_Mono,
+  JetBrains_Mono,
+  Playfair_Display,
+  Plus_Jakarta_Sans,
+  Space_Grotesk,
+} from 'next/font/google';
 import './globals.css';
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-sans',
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600'],
+  display: 'swap',
+  variable: '--font-space',
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['300', '400', '500'],
+  display: 'swap',
+  variable: '--font-code-minimal',
+});
+
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-mono',
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['400', '600', '700'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-serif-display',
+});
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#040406',
+};
+
 export const metadata: Metadata = {
-  title: 'CodexBase — Built by Kollabrix',
-  description: 'Structured CS roadmaps, interactive study planners, boilerplate starter kits, and verified student developer perks.',
+  title: 'CodexBase — Beginner to Mastery Software Engineering',
+  description:
+    'A practical 3-tier Software Engineering academy (Beginner, Intermediate, Mastery) built so anyone can start from zero and grow to market-ready skills.',
+  openGraph: {
+    title: 'CodexBase — From Scratch to Skills',
+    description:
+      'Explore Beginner, Intermediate, and Mastery engineering tracks, core languages, and hands-on practice.',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
@@ -12,8 +68,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#050608] text-zinc-100 antialiased selection:bg-white/20 selection:text-white">
+    <html
+      lang="en"
+      className={`dark ${plusJakarta.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable} ${jetBrainsMono.variable} ${playfairDisplay.variable}`}
+    >
+      <body className="m-0 p-0 w-full min-h-[100dvh] overflow-x-clip bg-[#040406] font-sans text-[#F5F6F8] antialiased selection:bg-white/20 selection:text-white">
         {children}
       </body>
     </html>
