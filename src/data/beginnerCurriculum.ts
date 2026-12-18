@@ -2086,8 +2086,37 @@ export const BEGINNER_MODULES: Record<BeginnerLanguage, BeginnerModule[]> = {
         'Java powers billions of devices—from Android apps to global banking backends—because you compile your code once into bytecode and run it anywhere on the JVM.',
       subTopics: [
         {
-          id: 'java-intro-wora',
+          id: 'java-what-is-programming',
           indexLabel: '01.1',
+          title: 'What is Programming?',
+          coversSummary: 'Instructions, Logic, Syntax, Output',
+          items: [
+            {
+              label: 'Instructions',
+              detail: 'Step-by-step commands a computer follows in exact order',
+            },
+            {
+              label: 'Programming Language',
+              detail: 'Human-readable rules (like Java) translated into machine instructions',
+            },
+            {
+              label: 'Syntax',
+              detail: 'Exact spelling and punctuation (braces {}, semicolons ;) Java expects',
+            },
+            {
+              label: 'Execution',
+              detail: 'Running your instructions to produce output or solve a problem',
+            },
+          ],
+          explanation:
+            'Programming is writing clear, step-by-step instructions for a computer to follow. Just like a recipe, the computer executes your lines in order—and a language like Java turns your human-readable code into actions.',
+          codeExample: `// A simple 2-step instruction in Java\nSystem.out.println("Step 1: Start the program");\nSystem.out.println("Step 2: Print this message");`,
+          watchOut:
+            'Computers take instructions literally—a missing semicolon (;) or misspelled word stops the program before it can run.',
+        },
+        {
+          id: 'java-intro-wora',
+          indexLabel: '01.2',
           title: 'Write Once, Run Anywhere & The JVM',
           coversSummary: 'JDK, JVM, Bytecode, WORA',
           items: [
@@ -2113,64 +2142,6 @@ export const BEGINNER_MODULES: Record<BeginnerLanguage, BeginnerModule[]> = {
           codeExample: `// Same Java code runs on Windows, macOS, and Linux\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println("Write Once, Run Anywhere!");\n  }\n}`,
           watchOut:
             'You need the JDK (not just the JRE) to compile Java programs with javac.',
-        },
-        {
-          id: 'java-intro-anatomy',
-          indexLabel: '01.2',
-          title: 'Anatomy of Your First Java Program',
-          coversSummary: 'class Main, main(), println, ;',
-          items: [
-            {
-              label: 'public class Main',
-              detail: 'Every Java program lives inside a class matching its file name (Main.java)',
-            },
-            {
-              label: 'main(String[] args)',
-              detail: 'The exact entry point where the JVM starts running your program',
-            },
-            {
-              label: 'System.out.println',
-              detail: 'Prints a line of text to the console output',
-            },
-            {
-              label: ';',
-              detail: 'Semicolon required at the end of every Java statement',
-            },
-          ],
-          explanation:
-            'Java is object-oriented from line one: your code sits inside a class, and execution always begins inside public static void main(String[] args).',
-          codeExample: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello, Java!");\n  }\n}`,
-          watchOut:
-            'Java is case-sensitive: System and String must start with capital letters, and main must be lowercase.',
-        },
-        {
-          id: 'java-intro-pipeline',
-          indexLabel: '01.3',
-          title: 'How Java Compiles & Runs',
-          coversSummary: '.java -> javac -> .class -> java',
-          items: [
-            {
-              label: 'Source (.java)',
-              detail: 'Human-readable Java code you write and save',
-            },
-            {
-              label: 'javac Main.java',
-              detail: 'Checks syntax & types, then compiles into Main.class bytecode',
-            },
-            {
-              label: 'java Main',
-              detail: 'Starts the JVM to execute your compiled Main.class',
-            },
-            {
-              label: 'Compile-Time Safety',
-              detail: 'Catches typos and type mismatches before your program ever runs',
-            },
-          ],
-          explanation:
-            'Java runs in two steps: first javac checks your code and produces .class bytecode; then the java command launches the JVM to execute it.',
-          codeExample: `// Step 1: javac Main.java  -> produces Main.class\n// Step 2: java Main        -> runs on the JVM\nSystem.out.println("Compiled and running on JVM");`,
-          watchOut:
-            'Always pass the class name (java Main), not the .class extension, when running on the command line.',
         },
       ],
       videoCheckpoints: [
