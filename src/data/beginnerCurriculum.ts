@@ -2075,7 +2075,181 @@ const PYTHON_MODULES: BeginnerModule[] = [
 ];
 
 export const BEGINNER_MODULES: Record<BeginnerLanguage, BeginnerModule[]> = {
-  java: [],
+  java: [
+    {
+      id: 'java-what-is-java',
+      language: 'java',
+      indexLabel: '01',
+      title: 'What is Java?',
+      estimatedMinutes: 25,
+      whyItMatters:
+        'Java powers billions of devices—from Android apps to global banking backends—because you compile your code once into bytecode and run it anywhere on the JVM.',
+      subTopics: [
+        {
+          id: 'java-intro-wora',
+          indexLabel: '01.1',
+          title: 'Write Once, Run Anywhere & The JVM',
+          coversSummary: 'JDK, JVM, Bytecode, WORA',
+          items: [
+            {
+              label: 'JDK',
+              detail: 'Java Development Kit — includes the javac compiler and tools to build Java apps',
+            },
+            {
+              label: 'Bytecode',
+              detail: 'Platform-independent .class instructions generated from your .java file',
+            },
+            {
+              label: 'JVM',
+              detail: 'Java Virtual Machine — executes bytecode on Windows, macOS, or Linux',
+            },
+            {
+              label: 'WORA',
+              detail: '"Write Once, Run Anywhere" — compile once, run on any machine with a JVM',
+            },
+          ],
+          explanation:
+            'Instead of compiling directly to one OS, Java compiles your .java source file into universal bytecode (.class). Each operating system has a Java Virtual Machine (JVM) that runs that same bytecode reliably.',
+          codeExample: `// Same Java code runs on Windows, macOS, and Linux\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println("Write Once, Run Anywhere!");\n  }\n}`,
+          watchOut:
+            'You need the JDK (not just the JRE) to compile Java programs with javac.',
+        },
+        {
+          id: 'java-intro-anatomy',
+          indexLabel: '01.2',
+          title: 'Anatomy of Your First Java Program',
+          coversSummary: 'class Main, main(), println, ;',
+          items: [
+            {
+              label: 'public class Main',
+              detail: 'Every Java program lives inside a class matching its file name (Main.java)',
+            },
+            {
+              label: 'main(String[] args)',
+              detail: 'The exact entry point where the JVM starts running your program',
+            },
+            {
+              label: 'System.out.println',
+              detail: 'Prints a line of text to the console output',
+            },
+            {
+              label: ';',
+              detail: 'Semicolon required at the end of every Java statement',
+            },
+          ],
+          explanation:
+            'Java is object-oriented from line one: your code sits inside a class, and execution always begins inside public static void main(String[] args).',
+          codeExample: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello, Java!");\n  }\n}`,
+          watchOut:
+            'Java is case-sensitive: System and String must start with capital letters, and main must be lowercase.',
+        },
+        {
+          id: 'java-intro-pipeline',
+          indexLabel: '01.3',
+          title: 'How Java Compiles & Runs',
+          coversSummary: '.java -> javac -> .class -> java',
+          items: [
+            {
+              label: 'Source (.java)',
+              detail: 'Human-readable Java code you write and save',
+            },
+            {
+              label: 'javac Main.java',
+              detail: 'Checks syntax & types, then compiles into Main.class bytecode',
+            },
+            {
+              label: 'java Main',
+              detail: 'Starts the JVM to execute your compiled Main.class',
+            },
+            {
+              label: 'Compile-Time Safety',
+              detail: 'Catches typos and type mismatches before your program ever runs',
+            },
+          ],
+          explanation:
+            'Java runs in two steps: first javac checks your code and produces .class bytecode; then the java command launches the JVM to execute it.',
+          codeExample: `// Step 1: javac Main.java  -> produces Main.class\n// Step 2: java Main        -> runs on the JVM\nSystem.out.println("Compiled and running on JVM");`,
+          watchOut:
+            'Always pass the class name (java Main), not the .class extension, when running on the command line.',
+        },
+      ],
+      videoCheckpoints: [
+        {
+          id: 'cp-java-intro-1',
+          title: 'What is Java & How the JVM Works',
+          creator: 'Bro Code',
+          youtubeId: 'xk4_1vDrzzo',
+          startSec: 0,
+          endSec: 420,
+          timeRangeLabel: '00:00–07:00',
+          durationLabel: '7 min clip',
+          keyTakeaway:
+            'Java compiles .java source code via javac into platform-independent bytecode (.class), which the JVM executes on any operating system.',
+          microTask: {
+            id: 'mt-java-intro-1',
+            prompt: 'Complete the println statement to output Hello, Java!',
+            starterCode: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello, Java!");\n  }\n}`,
+            expectedOutput: 'Hello, Java!',
+            nudge: 'Make sure the text inside double quotes matches Hello, Java! and ends with a semicolon.',
+          },
+        },
+      ],
+      notes: [
+        {
+          heading: 'JDK vs. JRE vs. JVM',
+          explanation:
+            'The JVM runs bytecode, the JRE bundles the JVM with core libraries to run Java apps, and the JDK includes everything in the JRE plus the javac compiler for developers.',
+          codeExample: `// Check your installed Java & compiler versions:\n// java -version\n// javac -version`,
+          watchOut:
+            'On modern Java (JDK 11+), installing the JDK gives you both javac and the runtime.',
+        },
+        {
+          heading: 'Why Java Uses main(String[] args)',
+          explanation:
+            'When you launch a Java program, the JVM looks for public static void main(String[] args) as the single starting point.',
+          codeExample: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Entry point ready");\n  }\n}`,
+          watchOut:
+            'Forgetting static or writing Main instead of main prevents the JVM from starting your program.',
+        },
+      ],
+      starterCode: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello, Java!");\n  }\n}`,
+      problems: [
+        {
+          id: 'prob-java-intro-1',
+          language: 'java',
+          topicId: 'java-what-is-java',
+          title: 'Return Java Launch Year',
+          difficulty: 'Easy',
+          description:
+            'Complete javaLaunchYear() so it returns 1995 — the year Java was first released.',
+          examples: [
+            {
+              input: 'javaLaunchYear()',
+              output: '1995',
+              why: 'Java launched publicly in 1995.',
+            },
+          ],
+          starterCode: `public class Main {\n  public static int javaLaunchYear() {\n    // return 1995\n    return 0;\n  }\n}`,
+          solutionCode: `public class Main {\n  public static int javaLaunchYear() {\n    return 1995;\n  }\n}`,
+          hints: {
+            nudge: 'Replace return 0; with return 1995;.',
+            dryRun: 'javaLaunchYear() returns the integer 1995.',
+            pseudocode: 'return 1995;',
+          },
+          tests: [
+            {
+              id: 't-java-intro-1',
+              label: 'javaLaunchYear() == 1995',
+              fnName: 'javaLaunchYear',
+              args: [],
+              expected: 1995,
+            },
+          ],
+        },
+      ],
+      externalDrills: [],
+    },
+  ],
   python: [],
 };
 
@@ -2148,9 +2322,9 @@ export function getCourseTrackMeta(lang: CourseLanguageId): CourseTrackMeta {
   return COURSE_TRACKS.find((t) => t.id === lang) || COURSE_TRACKS[0];
 }
 
-// Return [] while pre-filled chapters are cleared; restore the body below when adding your own chapters:
-// if (lang === 'java' || lang === 'python') return BEGINNER_MODULES[lang];
-// return EXTENDED_MODULES_MAP[lang];
-export function getCourseModules(_lang: CourseLanguageId): CourseModule[] {
+export function getCourseModules(lang: CourseLanguageId): CourseModule[] {
+  if (lang === 'java' || lang === 'python') {
+    return BEGINNER_MODULES[lang];
+  }
   return [];
 }
