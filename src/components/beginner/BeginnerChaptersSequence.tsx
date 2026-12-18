@@ -708,6 +708,87 @@ export function BeginnerChaptersSequence({
           </aside>
         )}
       </section>
+
+      {/* FLUSH ALL-CHAPTERS INDEX STRIP BELOW SPECIMEN DOSSIER */}
+      <section
+        aria-label="All chapters index"
+        className="border-t border-[rgba(var(--cb-ink-rgb),0.12)] px-4 sm:px-6 lg:px-7 py-5 space-y-2.5"
+      >
+        <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[rgb(var(--cb-ink-muted-rgb))]">
+          All Chapters ({modules.length})
+        </p>
+
+        <div className="divide-y divide-[rgba(var(--cb-ink-rgb),0.1)]">
+          {modules.map((mod) => {
+            const selected = mod.id === activeModule.id;
+            const modDone = mod.videoCheckpoints.every((cp) =>
+              completedCheckpoints.includes(cp.id)
+            );
+            return (
+              <div
+                key={`idx-${mod.id}`}
+                role="button"
+                tabIndex={0}
+                onClick={() => onSelectModule(mod.id)}
+                onDoubleClick={() => onOpenFullChapter(mod.id)}
+                onTouchEnd={(e) => handleTouchEndRow(e, mod.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (selected) onOpenFullChapter(mod.id);
+                    else onSelectModule(mod.id);
+                  } else if (e.key === ' ') {
+                    e.preventDefault();
+                    onSelectModule(mod.id);
+                  }
+                }}
+                className={`px-3 py-3 flex items-center justify-between gap-4 transition-colors cursor-pointer ${
+                  selected
+                    ? 'bg-[rgba(var(--cb-orb1-rgb),0.14)]'
+                    : 'bg-transparent hover:bg-[rgba(var(--cb-ink-rgb),0.04)]'
+                }`}
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span
+                    className={`w-7 h-7 rounded-lg font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums ${
+                      selected
+                        ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                        : modDone
+                        ? 'bg-[rgba(var(--cb-orb1-rgb),0.2)] text-[rgb(var(--cb-ink-rgb))]'
+                        : 'bg-[rgba(var(--cb-ink-rgb),0.06)] text-[rgb(var(--cb-ink-muted-rgb))]'
+                    }`}
+                  >
+                    {mod.indexLabel}
+                  </span>
+                  <div className="min-w-0">
+                    <p
+                      className={`text-xs sm:text-[13px] truncate ${
+                        selected
+                          ? 'font-semibold text-[rgb(var(--cb-ink-rgb))]'
+                          : 'font-medium text-[rgb(var(--cb-ink2-rgb))]'
+                      }`}
+                    >
+                      {mod.title}
+                    </p>
+                    <p className="text-[11px] text-[rgb(var(--cb-ink-muted-rgb))] tabular-nums">
+                      {mod.subTopics.length} lessons · ~{mod.estimatedMinutes} min
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {selected && (
+                    <span className="hidden sm:inline-flex px-2 py-0.5 text-[10px] font-medium bg-[rgba(var(--cb-orb1-rgb),0.22)] text-[rgb(var(--cb-ink-rgb))]">
+                      Viewing
+                    </span>
+                  )}
+                  <ArrowRight className="w-3.5 h-3.5 text-[rgb(var(--cb-ink-muted-rgb))]" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }
