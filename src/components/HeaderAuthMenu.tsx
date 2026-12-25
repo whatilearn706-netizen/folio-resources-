@@ -37,6 +37,38 @@ function GoogleGlyph() {
   );
 }
 
+function GitHubGlyph() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="w-5 h-5 shrink-0 fill-current"
+      aria-hidden="true"
+    >
+      <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .5Z" />
+    </svg>
+  );
+}
+
+function DiscordGlyph() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="w-5 h-5 shrink-0 fill-[#5865F2]"
+      aria-hidden="true"
+    >
+      <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z" />
+    </svg>
+  );
+}
+
+type OAuthProviderId = 'google' | 'github' | 'discord';
+
+const PROVIDER_LABELS: Record<OAuthProviderId, string> = {
+  google: 'Google',
+  github: 'GitHub',
+  discord: 'Discord',
+};
+
 let cachedAuthResolved = false;
 let cachedAuthUser: User | null = null;
 
@@ -51,8 +83,8 @@ interface HeaderAuthMenuProps {
 }
 
 /**
- * Authentication trigger & modal linked to CodeNapkin's Supabase Google OAuth
- * via `/auth/callback`.
+ * Authentication trigger & modal linked to CodeNapkin's Supabase OAuth
+ * (Google, GitHub, Discord) via `/auth/callback`.
  */
 export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
   const configured = isSupabaseConfigured();
@@ -64,8 +96,10 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [loadingProvider, setLoadingProvider] =
+    useState<OAuthProviderId | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const isLoading = loadingProvider !== null;
 
   const menuRef = useRef<HTMLDivElement | null>(null);
   const isSidebar = variant === 'sidebar-dark' || variant === 'sidebar-light';
@@ -164,14 +198,15 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
     return () => window.removeEventListener('mousedown', onPointerDown);
   }, [isMenuOpen]);
 
-  const handleGoogleSignIn = async () => {
+  const handleOAuthSignIn = async (provider: OAuthProviderId) => {
+    const label = PROVIDER_LABELS[provider];
     setAuthError(null);
     if (!configured) {
-      setAuthError('Google sign-in is not configured in this local environment.');
+      setAuthError(`${label} sign-in is not configured in this local environment.`);
       return;
     }
 
-    setIsLoading(true);
+    setLoadingProvider(provider);
     try {
       const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -181,13 +216,13 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
         }).catch(() => null);
         if (res && res.ok) {
           const settings = (await res.json()) as {
-            external?: { google?: boolean };
+            external?: Record<string, boolean>;
           };
-          if (settings?.external?.google === false) {
+          if (settings?.external?.[provider] === false) {
             setAuthError(
-              'Google Sign-In is not enabled in Supabase yet. Please try again shortly.'
+              `${label} Sign-In is not enabled in Supabase yet. Please enable ${label} in Supabase Authentication → Providers.`
             );
-            setIsLoading(false);
+            setLoadingProvider(null);
             return;
           }
         }
@@ -198,24 +233,23 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
         nextPath || '/'
       )}`;
       const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
+        provider,
         options: {
           redirectTo,
-          queryParams: {
-            prompt: 'select_account',
-          },
+          queryParams:
+            provider === 'google' ? { prompt: 'select_account' } : undefined,
         },
       });
 
       if (error) {
         setAuthError(
-          error.message || 'Unable to start Google sign-in. Please try again.'
+          error.message || `Unable to start ${label} sign-in. Please try again.`
         );
-        setIsLoading(false);
+        setLoadingProvider(null);
       }
     } catch {
-      setAuthError('Network error while connecting to Google. Please try again.');
-      setIsLoading(false);
+      setAuthError(`Network error while connecting to ${label}. Please try again.`);
+      setLoadingProvider(null);
     }
   };
 
@@ -467,8 +501,8 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
                 Welcome to CodeNapkin
               </h2>
               <p className="text-sm leading-relaxed text-[#8A909A]">
-                Sign in with Google to save your track progress and continue
-                seamlessly across web and mobile.
+                Sign in to save your track progress and continue seamlessly
+                across web and mobile.
               </p>
             </div>
 
@@ -481,24 +515,64 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
               </div>
             )}
 
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={handleGoogleSignIn}
-              className="w-full min-h-[46px] rounded-xl bg-white hover:bg-[#E4E7EC] disabled:opacity-70 text-[#040406] font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-[0_8px_22px_rgba(255,255,255,0.12)]"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Connecting to Google...</span>
-                </>
-              ) : (
-                <>
-                  <GoogleGlyph />
-                  <span>Continue with Google</span>
-                </>
-              )}
-            </button>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => handleOAuthSignIn('google')}
+                className="w-full min-h-[46px] rounded-xl bg-white hover:bg-[#E4E7EC] disabled:opacity-70 text-[#040406] font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-[0_8px_22px_rgba(255,255,255,0.12)]"
+              >
+                {loadingProvider === 'google' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Connecting to Google...</span>
+                  </>
+                ) : (
+                  <>
+                    <GoogleGlyph />
+                    <span>Continue with Google</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => handleOAuthSignIn('github')}
+                className="w-full min-h-[46px] rounded-xl bg-[#14141B] hover:bg-[#1C1C25] border border-white/[0.12] disabled:opacity-70 text-white font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer"
+              >
+                {loadingProvider === 'github' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Connecting to GitHub...</span>
+                  </>
+                ) : (
+                  <>
+                    <GitHubGlyph />
+                    <span>Continue with GitHub</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => handleOAuthSignIn('discord')}
+                className="w-full min-h-[46px] rounded-xl bg-[#14141B] hover:bg-[#1C1C25] border border-white/[0.12] disabled:opacity-70 text-white font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer"
+              >
+                {loadingProvider === 'discord' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Connecting to Discord...</span>
+                  </>
+                ) : (
+                  <>
+                    <DiscordGlyph />
+                    <span>Continue with Discord</span>
+                  </>
+                )}
+              </button>
+            </div>
 
             <p className="text-center text-[11px] font-mono text-[#8A909A]">
               Secured by CodeNapkin Auth
