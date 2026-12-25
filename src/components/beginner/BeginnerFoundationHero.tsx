@@ -93,7 +93,7 @@ export function BeginnerFoundationHero({ meta }: BeginnerFoundationHeroProps) {
           {/* Editorial Serif Headline + Discreet Replay Control */}
           <div className="flex items-start justify-between gap-4">
             <h1
-              className={`font-display-serif text-3xl sm:text-4xl lg:text-[46px] font-normal tracking-[-0.015em] text-[#2E3A4A] leading-[1.06] text-balance transition-opacity duration-500 ease-out ${
+              className={`font-display-serif text-3xl sm:text-4xl lg:text-[46px] font-normal tracking-[-0.015em] text-[#2B1406] leading-[1.06] text-balance transition-opacity duration-500 ease-out ${
                 textVisible ? 'opacity-100' : 'opacity-0'
               }`}
             >
