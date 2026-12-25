@@ -19,21 +19,21 @@
 
 @keyframes cb-owl-blink {
   0%,
-  88%,
-  95%,
+  72%,
+  94%,
   100% {
     opacity: 0;
     transform: translateY(-23px);
   }
-  90%,
-  92% {
+  79%,
+  87% {
     opacity: 1;
     transform: translateY(0px);
   }
 }
 
 .cb-owl-eyelid {
-  animation: cb-owl-blink 5.6s ease-in-out infinite;
+  animation: cb-owl-blink 0.8s ease-in-out infinite;
   opacity: 0;
   transform: translateY(-23px);
   will-change: transform, opacity;
