@@ -4,8 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import {
   ChevronDown,
-  Eye,
-  EyeOff,
   Loader2,
   LogIn,
   LogOut,
@@ -53,8 +51,8 @@ interface HeaderAuthMenuProps {
 }
 
 /**
- * Authentication trigger & modal linked to CodeNapkin's Supabase Auth
- * (in-app Email/Password + Google OAuth via `/auth/callback`).
+ * Authentication trigger & modal linked to CodeNapkin's Supabase Google OAuth
+ * via `/auth/callback`.
  */
 export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
   const configured = isSupabaseConfigured();
@@ -66,14 +64,8 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [authMessage, setAuthMessage] = useState<string | null>(null);
 
   const menuRef = useRef<HTMLDivElement | null>(null);
   const isSidebar = variant === 'sidebar-dark' || variant === 'sidebar-light';
@@ -150,7 +142,6 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
       if (e.key === 'Escape') {
         setIsModalOpen(false);
         setAuthError(null);
-        setAuthMessage(null);
       }
     };
 
@@ -173,84 +164,8 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
     return () => window.removeEventListener('mousedown', onPointerDown);
   }, [isMenuOpen]);
 
-  const handleEmailAuth = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setAuthError(null);
-    setAuthMessage(null);
-
-    if (!configured) {
-      setAuthError('Sign-in is not configured in this local environment.');
-      return;
-    }
-
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail || !password) {
-      setAuthError('Please enter both your email and password.');
-      return;
-    }
-    if (authMode === 'signup' && password.length < 6) {
-      setAuthError('Password must be at least 6 characters.');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      if (authMode === 'signin') {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: trimmedEmail,
-          password,
-        });
-        if (error) {
-          setAuthError(
-            error.message || 'Invalid email or password. Please try again.'
-          );
-        } else if (data.user) {
-          cachedAuthUser = data.user;
-          cachedAuthResolved = true;
-          setUser(data.user);
-          setPassword('');
-          setIsModalOpen(false);
-        }
-      } else {
-        const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
-          `${window.location.pathname}${window.location.search}` || '/'
-        )}`;
-        const { data, error } = await supabase.auth.signUp({
-          email: trimmedEmail,
-          password,
-          options: {
-            emailRedirectTo: redirectTo,
-            data: fullName.trim() ? { full_name: fullName.trim() } : undefined,
-          },
-        });
-        if (error) {
-          setAuthError(
-            error.message || 'Unable to create account. Please try again.'
-          );
-        } else if (data.session && data.user) {
-          cachedAuthUser = data.user;
-          cachedAuthResolved = true;
-          setUser(data.user);
-          setPassword('');
-          setIsModalOpen(false);
-        } else {
-          setAuthMessage(
-            'Account created! Check your email inbox to confirm your address, then sign in.'
-          );
-          setAuthMode('signin');
-          setPassword('');
-        }
-      }
-    } catch {
-      setAuthError('Network error while contacting CodeNapkin Auth. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleGoogleSignIn = async () => {
     setAuthError(null);
-    setAuthMessage(null);
     if (!configured) {
       setAuthError('Google sign-in is not configured in this local environment.');
       return;
@@ -270,7 +185,7 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
           };
           if (settings?.external?.google === false) {
             setAuthError(
-              'Google Sign-In is not enabled in Supabase yet. Use Email & Password above, or enable Google in Supabase Authentication → Providers.'
+              'Google Sign-In is not enabled in Supabase yet. Please try again shortly.'
             );
             setIsLoading(false);
             return;
@@ -516,14 +431,13 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
               if (!isLoading) {
                 setIsModalOpen(false);
                 setAuthError(null);
-                setAuthMessage(null);
               }
             }}
             className="absolute inset-0 bg-black/75 backdrop-blur-sm"
           />
 
           {/* Modal Card */}
-          <div className="relative z-10 w-full max-w-sm rounded-2xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
+          <div className="relative z-10 w-full max-w-sm rounded-2xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col items-start">
                 <BrandMark className="h-12 w-auto shrink-0" />
@@ -538,7 +452,6 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
                 onClick={() => {
                   setIsModalOpen(false);
                   setAuthError(null);
-                  setAuthMessage(null);
                 }}
                 className="w-8 h-8 rounded-lg bg-[#14141B] hover:bg-[#1C1C25] border border-white/[0.1] text-[#8A909A] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
               >
@@ -546,7 +459,7 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
               </button>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <h2
                 id="codexbase-login-title"
                 className="text-xl sm:text-2xl font-bold tracking-tight text-white"
@@ -554,44 +467,9 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
                 Welcome to CodeNapkin
               </h2>
               <p className="text-sm leading-relaxed text-[#8A909A]">
-                {authMode === 'signin'
-                  ? 'Sign in right inside CodeNapkin to save your progress.'
-                  : 'Create your free CodeNapkin account in seconds.'}
+                Sign in with Google to save your track progress and continue
+                seamlessly across web and mobile.
               </p>
-            </div>
-
-            {/* Mode Switcher */}
-            <div className="grid grid-cols-2 rounded-xl bg-[#14141B] border border-white/[0.08] p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode('signin');
-                  setAuthError(null);
-                  setAuthMessage(null);
-                }}
-                className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                  authMode === 'signin'
-                    ? 'bg-white text-[#040406]'
-                    : 'text-[#8A909A] hover:text-white'
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode('signup');
-                  setAuthError(null);
-                  setAuthMessage(null);
-                }}
-                className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                  authMode === 'signup'
-                    ? 'bg-white text-[#040406]'
-                    : 'text-[#8A909A] hover:text-white'
-                }`}
-              >
-                Create Account
-              </button>
             </div>
 
             {authError && (
@@ -603,135 +481,23 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
               </div>
             )}
 
-            {authMessage && (
-              <div
-                role="status"
-                className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200 leading-relaxed"
-              >
-                {authMessage}
-              </div>
-            )}
-
-            <form onSubmit={handleEmailAuth} className="space-y-3">
-              {authMode === 'signup' && (
-                <div className="space-y-1">
-                  <label
-                    htmlFor="codenapkin-auth-name"
-                    className="block text-[11px] font-medium text-[#A3A9B3]"
-                  >
-                    Full name
-                  </label>
-                  <input
-                    id="codenapkin-auth-name"
-                    type="text"
-                    autoComplete="name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Your name"
-                    className="w-full rounded-xl bg-[#14141B] border border-white/[0.1] focus:border-white/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#5F6672] focus:outline-none transition-colors"
-                  />
-                </div>
-              )}
-
-              <div className="space-y-1">
-                <label
-                  htmlFor="codenapkin-auth-email"
-                  className="block text-[11px] font-medium text-[#A3A9B3]"
-                >
-                  Email
-                </label>
-                <input
-                  id="codenapkin-auth-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full rounded-xl bg-[#14141B] border border-white/[0.1] focus:border-white/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#5F6672] focus:outline-none transition-colors"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label
-                  htmlFor="codenapkin-auth-password"
-                  className="block text-[11px] font-medium text-[#A3A9B3]"
-                >
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="codenapkin-auth-password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    minLength={authMode === 'signup' ? 6 : undefined}
-                    autoComplete={
-                      authMode === 'signin'
-                        ? 'current-password'
-                        : 'new-password'
-                    }
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={
-                      authMode === 'signup'
-                        ? 'At least 6 characters'
-                        : 'Your password'
-                    }
-                    className="w-full rounded-xl bg-[#14141B] border border-white/[0.1] focus:border-white/35 pl-3.5 pr-10 py-2.5 text-sm text-white placeholder:text-[#5F6672] focus:outline-none transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8A909A] hover:text-white transition-colors cursor-pointer"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full min-h-[44px] rounded-xl bg-white hover:bg-[#E4E7EC] disabled:opacity-70 text-[#040406] font-semibold text-sm px-5 py-2.5 flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-[0_8px_22px_rgba(255,255,255,0.12)]"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>
-                      {authMode === 'signin'
-                        ? 'Signing in...'
-                        : 'Creating account...'}
-                    </span>
-                  </>
-                ) : (
-                  <span>
-                    {authMode === 'signin' ? 'Sign In' : 'Create Account'}
-                  </span>
-                )}
-              </button>
-            </form>
-
-            <div className="flex items-center gap-3">
-              <span className="h-px flex-1 bg-white/[0.1]" />
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6D7480]">
-                or
-              </span>
-              <span className="h-px flex-1 bg-white/[0.1]" />
-            </div>
-
             <button
               type="button"
               disabled={isLoading}
               onClick={handleGoogleSignIn}
-              className="w-full min-h-[44px] rounded-xl bg-[#14141B] hover:bg-[#1C1C25] border border-white/[0.12] disabled:opacity-70 text-white font-medium text-sm px-5 py-2.5 flex items-center justify-center gap-3 transition-colors cursor-pointer"
+              className="w-full min-h-[46px] rounded-xl bg-white hover:bg-[#E4E7EC] disabled:opacity-70 text-[#040406] font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-[0_8px_22px_rgba(255,255,255,0.12)]"
             >
-              <GoogleGlyph />
-              <span>Continue with Google</span>
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Connecting to Google...</span>
+                </>
+              ) : (
+                <>
+                  <GoogleGlyph />
+                  <span>Continue with Google</span>
+                </>
+              )}
             </button>
 
             <p className="text-center text-[11px] font-mono text-[#8A909A]">
