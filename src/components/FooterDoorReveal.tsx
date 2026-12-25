@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { BrandMark } from '@/components/BrandMark';
 
 interface FooterDoorRevealProps {
   /** Footer columns + description rendered in the footer space and acting as the top-to-bottom sliding curtain. */
@@ -242,15 +243,9 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
                 isEntranceActive ? 'animate-ambient-entrance' : ''
               }`}
             >
-              {/* Final CodeNapkin Logo Lockup (transparent background, original colors) */}
+              {/* Final CodeNapkin Logo Lockup (transparent background, original colors, blinking owl) */}
               <div className="flex flex-col items-center leading-none min-w-0 max-w-[min(860px,92vw)]">
-                <img
-                  src="/brand/codenapkin-logo-transparent.png"
-                  alt="CodeNapkin"
-                  width={1083}
-                  height={269}
-                  className="w-full h-auto max-h-[260px] object-contain select-none"
-                />
+                <BrandMark className="w-[min(860px,92vw)] h-auto max-h-[260px]" />
                 <span
                   className={`mt-2 sm:mt-4 text-[clamp(11px,2.1vw,26px)] font-mono tracking-[0.26em] text-zinc-400 whitespace-nowrap ${
                     isEntranceActive ? 'animate-ambient-mark-drift' : ''
