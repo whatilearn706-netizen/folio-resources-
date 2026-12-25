@@ -258,6 +258,26 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
 
     setIsLoading(true);
     try {
+      const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (sbUrl && sbKey) {
+        const res = await fetch(`${sbUrl}/auth/v1/settings`, {
+          headers: { apikey: sbKey },
+        }).catch(() => null);
+        if (res && res.ok) {
+          const settings = (await res.json()) as {
+            external?: { google?: boolean };
+          };
+          if (settings?.external?.google === false) {
+            setAuthError(
+              'Google Sign-In is not enabled in Supabase yet. Use Email & Password above, or enable Google in Supabase Authentication → Providers.'
+            );
+            setIsLoading(false);
+            return;
+          }
+        }
+      }
+
       const nextPath = `${window.location.pathname}${window.location.search}`;
       const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
         nextPath || '/'
