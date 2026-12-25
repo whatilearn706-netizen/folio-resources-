@@ -568,16 +568,16 @@ export function BeginnerChaptersSequence({
 
                     <div className="relative z-10 flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[rgb(var(--cb-ink-rgb))]">
-                        <PlayCircle className="w-3.5 h-3.5 text-[#0B5CD5]" />
+                        <PlayCircle className="w-3.5 h-3.5 text-[#2E3A4A]" />
                         <span>Clip {activeModule.indexLabel}</span>
                       </span>
                       {cpDone && (
-                        <CheckCircle2 className="w-4 h-4 text-[#0B5CD5]" />
+                        <CheckCircle2 className="w-4 h-4 text-[#2E3A4A]" />
                       )}
                     </div>
 
                     <div className="relative z-10 flex items-center gap-3 my-auto py-1">
-                      <span className="w-10 h-10 rounded-full bg-[#0B5CD5] text-[#FFF8EF] group-hover/vid:scale-105 transition-transform flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(11,92,213,0.28)]">
+                      <span className="w-10 h-10 rounded-full bg-[#2E3A4A] text-[#FFF8EF] group-hover/vid:scale-105 transition-transform flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(46,58,74,0.28)]">
                         <Play className="w-4 h-4 fill-current ml-0.5" />
                       </span>
                       <p className="text-xs sm:text-[13px] font-semibold text-[rgb(var(--cb-ink-rgb))] leading-snug line-clamp-2">
@@ -590,7 +590,7 @@ export function BeginnerChaptersSequence({
                       <span className="px-2 py-0.5 text-[10px] font-medium bg-[rgba(var(--cb-elevated-rgb),0.92)] text-[rgb(var(--cb-ink-rgb))] border border-[rgba(var(--cb-ink-rgb),0.14)] backdrop-blur-sm">
                         {checkpoint.durationLabel}
                       </span>
-                      <span className="px-2 py-0.5 text-[10px] font-medium bg-[#0B5CD5] text-[#FFF8EF]">
+                      <span className="px-2 py-0.5 text-[10px] font-medium bg-[#2E3A4A] text-[#FFF8EF]">
                         {cpDone ? 'Watched' : 'Watch Clip'}
                       </span>
                     </div>
@@ -752,7 +752,7 @@ export function BeginnerChaptersSequence({
                   <span
                     className={`w-7 h-7 rounded-lg font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums ${
                       selected
-                        ? 'bg-[#0B5CD5] text-[#FFF8EF]'
+                        ? 'bg-[#2E3A4A] text-[#FFF8EF]'
                         : modDone
                         ? 'bg-[rgba(var(--cb-orb1-rgb),0.2)] text-[rgb(var(--cb-ink-rgb))]'
                         : 'bg-[rgba(var(--cb-ink-rgb),0.06)] text-[rgb(var(--cb-ink-muted-rgb))]'

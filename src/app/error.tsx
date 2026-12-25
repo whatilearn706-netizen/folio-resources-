@@ -11,20 +11,17 @@ export default function GlobalSegmentError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('CodexBase runtime boundary caught error:', error);
+    console.error('CodeNapkin runtime boundary caught error:', error);
   }, [error]);
 
   return (
     <div className="min-h-screen bg-[#040406] text-zinc-100 flex flex-col items-center justify-center px-6 text-center">
       <div className="max-w-md space-y-6">
-        <div className="inline-flex items-center gap-3">
-          <BrandMark className="w-8 h-8" />
-          <div className="flex flex-col text-left leading-tight">
-            <span className="text-lg font-bold tracking-tight text-white">CodexBase</span>
-            <span className="text-[10px] font-mono tracking-wide text-zinc-400">
-              Built by Kollabrix
-            </span>
-          </div>
+        <div className="inline-flex flex-col items-center">
+          <BrandMark className="h-16 w-auto" />
+          <span className="mt-1 text-[10px] font-mono tracking-[0.16em] text-zinc-400">
+            Built by Kollabrix
+          </span>
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">

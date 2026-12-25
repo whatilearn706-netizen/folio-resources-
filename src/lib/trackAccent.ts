@@ -44,7 +44,7 @@ export interface TrackAtmosphere {
   glowRgb: string;
 }
 
-// 60% Old Paper (#EBC99D) · 30% Deep Umber (#411E04) · 10% Morpho Blue (#0B5CD5)
+// 60% Old Paper (#EBC99D) · 30% Deep Umber (#411E04) · 10% Logo Slate-Navy (#2E3A4A)
 const DARK_PARCHMENT_BASE = {
   canvasRgb: '65, 30, 4',
   surfaceRgb: '235, 201, 157',
@@ -54,8 +54,8 @@ const DARK_PARCHMENT_BASE = {
   ink2Rgb: '101, 56, 22',
   inkMutedRgb: '128, 82, 46',
   inkDimRgb: '166, 126, 90',
-  accentRgb: '11, 92, 213',
-  accentBrightRgb: '11, 92, 213',
+  accentRgb: '46, 58, 74',
+  accentBrightRgb: '46, 58, 74',
   washTopRgba: 'rgba(65, 30, 4, 0.02)',
   washMidRgba: 'rgba(65, 30, 4, 0)',
 } as const;
@@ -189,16 +189,16 @@ export function getTrackCssVars(atmo: TrackAtmosphere): CSSProperties {
 }
 
 export const STUDIO_UNIFIED_ACCENT: TrackAccentTokens = {
-  hex: '#0B5CD5',
-  deepHex: '#0847A6',
-  glowRgb: '11, 92, 213',
+  hex: '#2E3A4A',
+  deepHex: '#1F2937',
+  glowRgb: '46, 58, 74',
   foreground: '#FFF8EF',
-  maroonHex: '#0B5CD5',
-  maroonBright: '#1B6EF3',
+  maroonHex: '#2E3A4A',
+  maroonBright: '#3E4E63',
   maroonForeground: '#FFF8EF',
-  maroonSoft: 'rgba(11, 92, 213, 0.12)',
-  maroonBorder: 'rgba(11, 92, 213, 0.34)',
-  maroonGlowRgb: '11, 92, 213',
+  maroonSoft: 'rgba(46, 58, 74, 0.12)',
+  maroonBorder: 'rgba(46, 58, 74, 0.34)',
+  maroonGlowRgb: '46, 58, 74',
   tintSoft: 'rgba(65, 30, 4, 0.06)',
   tintMedium: 'rgba(65, 30, 4, 0.14)',
   tintStrong: 'rgba(65, 30, 4, 0.36)',

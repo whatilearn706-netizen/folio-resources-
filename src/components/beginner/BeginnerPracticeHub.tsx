@@ -218,7 +218,7 @@ export function BeginnerPracticeHub({
               : 'border-transparent text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))]'
           }`}
         >
-          CodexBase Runnable ({allProblems.length})
+          CodeNapkin Runnable ({allProblems.length})
         </button>
         <button
           type="button"

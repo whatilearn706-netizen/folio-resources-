@@ -116,22 +116,14 @@ export function AppShell({
                 : 'sticky top-0 z-30 border-b border-white/[0.08] bg-[#040406]/90 backdrop-blur-md'
             }
           >
-            <div className="w-full px-5 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+            <div className="w-full pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5 flex items-center justify-between gap-3 sm:gap-4">
               <a
                 href="/"
                 onClick={refreshHome}
-                title="Refresh CodexBase"
-                className="pointer-events-auto flex items-center gap-3.5 shrink-0 cursor-pointer transition-opacity hover:opacity-90 active:scale-[0.98]"
+                title="Refresh CodeNapkin"
+                className="pointer-events-auto flex items-center shrink-0 min-w-0 origin-left cursor-pointer transition-opacity hover:opacity-90 active:scale-[0.98]"
               >
-                <BrandMark className="w-8 h-8" />
-                <div className="flex flex-col leading-tight">
-                  <span className="text-base sm:text-lg font-bold tracking-tight text-white">
-                    CodexBase
-                  </span>
-                  <span className="text-[10px] font-mono tracking-wide text-zinc-400">
-                    Built by Kollabrix
-                  </span>
-                </div>
+                <BrandMark className="h-9 sm:h-12 lg:h-14 xl:h-16 w-auto max-w-[56vw] sm:max-w-none" />
               </a>
 
               <HeaderAuthMenu />
@@ -152,18 +144,13 @@ export function AppShell({
                 <a
                   href="/"
                   onClick={refreshHome}
-                  title="Refresh CodexBase"
-                  className="inline-flex items-center gap-3.5 cursor-pointer transition-opacity hover:opacity-90"
+                  title="Refresh CodeNapkin"
+                  className="inline-flex flex-col items-start cursor-pointer transition-opacity hover:opacity-90"
                 >
-                  <BrandMark className="w-9 h-9" />
-                  <div className="flex flex-col leading-tight">
-                    <span className="text-lg font-bold tracking-tight text-white">
-                      CodexBase
-                    </span>
-                    <span className="text-[10px] font-mono tracking-wide text-zinc-400">
-                      Built by Kollabrix
-                    </span>
-                  </div>
+                  <BrandMark className="h-12 sm:h-16 w-auto" />
+                  <span className="mt-0.5 pl-1 text-[10px] font-mono tracking-[0.14em] text-zinc-400">
+                    Built by Kollabrix
+                  </span>
                 </a>
 
                 <p className="text-sm text-zinc-400 leading-relaxed max-w-xs">
@@ -266,7 +253,7 @@ export function AppShell({
             </div>
 
             <div className="pt-8 border-t border-white/[0.06] flex items-center justify-between gap-3 text-xs text-zinc-400">
-              <span>© 2026 CodexBase · Built by Kollabrix</span>
+              <span>© 2026 CodeNapkin · Built by Kollabrix</span>
             </div>
           </div>
         }

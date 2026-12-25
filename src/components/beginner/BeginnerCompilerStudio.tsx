@@ -43,17 +43,17 @@ interface BeginnerCompilerStudioProps {
 }
 
 const DEFAULT_TEMPLATE: Record<CourseLanguageId, string> = {
-  java: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello from CodexBase Java!");\n  }\n}`,
-  python: `# Write and run Python right in your browser\nprint("Hello from CodexBase Python!")`,
-  javascript: `// Write and run JavaScript right in your browser\nconst track = "JavaScript";\nconsole.log(\`Hello from CodexBase \${track}!\`);`,
+  java: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello from CodeNapkin Java!");\n  }\n}`,
+  python: `# Write and run Python right in your browser\nprint("Hello from CodeNapkin Python!")`,
+  javascript: `// Write and run JavaScript right in your browser\nconst track = "JavaScript";\nconsole.log(\`Hello from CodeNapkin \${track}!\`);`,
   html: `<!DOCTYPE html>\n<html lang="en">\n  <body style="font-family: sans-serif; padding: 20px; background: #0E0B04; color: #EFD9CA;">\n    <h1>Hello HTML5</h1>\n    <p>Edit this markup and click Render Preview.</p>\n  </body>\n</html>`,
   css: `.card {\n  padding: 20px;\n  border-radius: 14px;\n  background: #1C150F;\n  border: 1px solid #3D2B1F;\n  color: #EFD9CA;\n}\nbutton {\n  margin-top: 10px;\n  padding: 8px 16px;\n  border: none;\n  border-radius: 8px;\n  background: #D7BAA6;\n  color: #ffffff;\n  font-weight: 700;\n}`,
   sql: `-- SQL Query Scratchpad\nSELECT id, title\nFROM lessons\nORDER BY id ASC;`,
   mysql: `-- MySQL Schema Scratchpad\nCREATE TABLE courses (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  title VARCHAR(100) NOT NULL\n);`,
   excel: `' Excel Formula Scratchpad\n=SUMIFS(D2:D50, B2:B50, "Java")\n=XLOOKUP(A2, Tracks!$A$2:$A$20, Tracks!$C$2:$C$20, "Not Found")`,
   react: `// React Component Scratchpad\nfunction LessonCard({ title, minutes }) {\n  return (\n    <article className="card">\n      <h3>{title}</h3>\n      <p>{minutes} min lesson</p>\n    </article>\n  );\n}`,
-  cpp: `// C++ Scratchpad (Reference & Study)\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Hello from CodexBase C++!" << endl;\n  return 0;\n}`,
-  c: `// C Scratchpad (Reference & Study)\n#include <stdio.h>\n\nint main(void) {\n  printf("Hello from CodexBase C!\\n");\n  return 0;\n}`,
+  cpp: `// C++ Scratchpad (Reference & Study)\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Hello from CodeNapkin C++!" << endl;\n  return 0;\n}`,
+  c: `// C Scratchpad (Reference & Study)\n#include <stdio.h>\n\nint main(void) {\n  printf("Hello from CodeNapkin C!\\n");\n  return 0;\n}`,
 };
 
 export function BeginnerCompilerStudio({
@@ -452,7 +452,7 @@ export function BeginnerCompilerStudio({
                   value={fileName}
                   onChange={(e) => setFileName(e.target.value)}
                   aria-label="Snippet filename"
-                  className="bg-[#F3D6B0] border border-[rgba(65,30,4,0.22)] focus:border-[#0B5CD5] rounded-lg px-2.5 py-1 text-xs sm:text-sm font-mono text-[#411E04] focus:outline-none w-44 sm:w-56 transition-colors"
+                  className="bg-[#F3D6B0] border border-[rgba(65,30,4,0.22)] focus:border-[#2E3A4A] rounded-lg px-2.5 py-1 text-xs sm:text-sm font-mono text-[#411E04] focus:outline-none w-44 sm:w-56 transition-colors"
                 />
               </div>
 
@@ -520,7 +520,7 @@ export function BeginnerCompilerStudio({
                     type="button"
                     onClick={handleRun}
                     disabled={running}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#0B5CD5] hover:bg-[#0847A6] disabled:opacity-60 text-[#FFF8EF] text-xs font-semibold transition-colors cursor-pointer shadow-[0_4px_14px_rgba(11,92,213,0.24)]"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#2E3A4A] hover:bg-[#1F2937] disabled:opacity-60 text-[#FFF8EF] text-xs font-semibold transition-colors cursor-pointer shadow-[0_4px_14px_rgba(46,58,74,0.24)]"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>
@@ -546,7 +546,7 @@ export function BeginnerCompilerStudio({
             >
               <div
                 aria-hidden="true"
-                className="select-none py-4 px-3 text-right font-mono text-xs text-[rgba(65,30,4,0.55)] leading-6 bg-[#E3BE8F]/65 border-r-2 border-[rgba(11,92,213,0.28)] tabular-nums"
+                className="select-none py-4 px-3 text-right font-mono text-xs text-[rgba(65,30,4,0.55)] leading-6 bg-[#E3BE8F]/65 border-r-2 border-[rgba(46,58,74,0.28)] tabular-nums"
               >
                 {Array.from({ length: lineCount }, (_, i) => (
                   <div key={i + 1}>{i + 1}</div>

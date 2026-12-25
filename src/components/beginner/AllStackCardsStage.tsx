@@ -58,12 +58,12 @@ const TRACK_BLUEPRINTS: Record<CourseLanguageId, TrackBlueprint> = {
     eyebrow: 'Backend · Strongly Typed OOP',
     fileName: 'Lesson01.java',
     accentHex: '#D95B38',
-    outputLine: '> Compiled · Output: Hello CodexBase (4ms)',
+    outputLine: '> Compiled · Output: Hello CodeNapkin (4ms)',
     lines: [
       { tokens: [{ text: 'public class ', color: C_KW }, { text: 'Main', color: C_TY }, { text: ' {', color: C_TX }] },
       { tokens: [{ text: '  public static void ', color: C_KW }, { text: 'main', color: C_FN }, { text: '(String[] args) {', color: C_TX }] },
       { tokens: [{ text: '    int ', color: C_KW }, { text: 'streak = ', color: C_TX }, { text: '7', color: C_TY }, { text: ';', color: C_TX }] },
-      { tokens: [{ text: '    System.out.', color: C_TX }, { text: 'println', color: C_FN }, { text: '("Hello CodexBase");', color: C_STR }] },
+      { tokens: [{ text: '    System.out.', color: C_TX }, { text: 'println', color: C_FN }, { text: '("Hello CodeNapkin");', color: C_STR }] },
       { tokens: [{ text: '  }', color: C_TX }] },
       { tokens: [{ text: '}', color: C_TX }] },
     ],
@@ -502,7 +502,7 @@ function createTrackTextureCanvas(
   ctx.fillStyle = '#EBC99D';
   ctx.fillRect(0, 0, w, h);
 
-  // 2. Soft Deep Umber + Morpho Blue studio halo behind the right-centered emblem
+  // 2. Soft Deep Umber + Logo Slate-Navy studio halo behind the right-centered emblem
   const emblemCenterX = w * 0.63;
   const emblemCenterY = h * 0.5;
   const spot = ctx.createRadialGradient(
@@ -514,7 +514,7 @@ function createTrackTextureCanvas(
     460
   );
   spot.addColorStop(0, 'rgba(65, 30, 4, 0.08)');
-  spot.addColorStop(0.42, 'rgba(11, 92, 213, 0.06)');
+  spot.addColorStop(0.42, 'rgba(46, 58, 74, 0.06)');
   spot.addColorStop(1, 'rgba(235, 201, 157, 0)');
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, w, h);
@@ -1303,7 +1303,7 @@ export function AllStackCardsStage({
                 {isCurrent && !isExpanding && (
                   <ArrowUpRight
                     style={{ WebkitTextStroke: '0px transparent' }}
-                    className="w-6 h-6 sm:w-8 sm:h-8 text-[#0B5CD5] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200"
+                    className="w-6 h-6 sm:w-8 sm:h-8 text-[#2E3A4A] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200"
                   />
                 )}
               </span>

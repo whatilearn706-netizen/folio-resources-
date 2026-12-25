@@ -419,16 +419,11 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
           {/* Modal Card */}
           <div className="relative z-10 w-full max-w-sm rounded-2xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-6">
             <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <BrandMark className="w-9 h-9 shrink-0" />
-                <div className="flex flex-col leading-tight">
-                  <span className="text-base font-bold tracking-tight text-white">
-                    CodexBase
-                  </span>
-                  <span className="text-[10px] font-mono tracking-wide text-[#8A909A]">
-                    Built by Kollabrix
-                  </span>
-                </div>
+              <div className="flex flex-col items-start">
+                <BrandMark className="h-12 w-auto shrink-0" />
+                <span className="mt-0.5 pl-1 text-[9px] font-mono tracking-[0.14em] text-[#8A909A]">
+                  Built by Kollabrix
+                </span>
               </div>
 
               <button
@@ -449,7 +444,7 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
                 id="codexbase-login-title"
                 className="text-xl sm:text-2xl font-bold tracking-tight text-white"
               >
-                Welcome to CodexBase
+                Welcome to CodeNapkin
               </h2>
               <p className="text-sm leading-relaxed text-[#8A909A]">
                 Sign in with Google to save your track progress and continue

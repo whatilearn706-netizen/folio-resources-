@@ -6,14 +6,11 @@ export default function NotFound() {
   return (
     <div className="min-h-screen bg-[#040406] text-zinc-100 flex flex-col items-center justify-center px-6 text-center">
       <div className="max-w-md space-y-6">
-        <Link href="/" className="inline-flex items-center gap-3">
-          <BrandMark className="w-8 h-8" />
-          <div className="flex flex-col text-left leading-tight">
-            <span className="text-lg font-bold tracking-tight text-white">CodexBase</span>
-            <span className="text-[10px] font-mono tracking-wide text-zinc-400">
-              Built by Kollabrix
-            </span>
-          </div>
+        <Link href="/" className="inline-flex flex-col items-center">
+          <BrandMark className="h-16 w-auto" />
+          <span className="mt-1 text-[10px] font-mono tracking-[0.16em] text-zinc-400">
+            Built by Kollabrix
+          </span>
         </Link>
 
         <div className="space-y-2">
@@ -30,7 +27,7 @@ export default function NotFound() {
           href="/"
           className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-white text-[#040406] text-sm font-semibold hover:bg-zinc-200 transition-colors"
         >
-          Return to CodexBase
+          Return to CodeNapkin
         </Link>
       </div>
     </div>

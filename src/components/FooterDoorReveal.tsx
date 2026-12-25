@@ -19,7 +19,7 @@ type DriftStyle = React.CSSProperties & {
  *  - Scrollbar terminates naturally at the bottom of the footer.
  *  - Scrolling down past the bottom smoothly slides the foreground footer
  *    curtain downward from top to bottom (translateY 0% -> 100%) inside the
- *    footer container, revealing the calm CodexBase / Built by Kollabrix logo.
+ *    footer container, revealing the calm CodeNapkin / Built by Kollabrix logo.
  *  - Scrolling upward slides the curtain back up over the footer links and
  *    locks the reveal for the rest of the page visit until refresh/revisit.
  */
@@ -242,51 +242,17 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
                 isEntranceActive ? 'animate-ambient-entrance' : ''
               }`}
             >
-              {/* BrandMark with gentle ambient halo */}
-              <div className="shrink-0 animate-ambient-halo">
-                <svg
-                  viewBox="0 0 36 36"
-                  className="w-[clamp(52px,11.5vw,165px)] h-[clamp(52px,11.5vw,165px)] overflow-visible"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <rect
-                    x="6"
-                    y="8"
-                    width="18"
-                    height="22"
-                    rx="3"
-                    stroke="#E2E8F0"
-                    strokeWidth="2.2"
-                    className={isEntranceActive ? 'animate-ambient-mark-drift' : ''}
-                    style={
-                      isEntranceActive
-                        ? ({ '--dx': '-4px', '--dy': '3px' } as DriftStyle)
-                        : undefined
-                    }
-                  />
-                  <path
-                    d="M14 5H27C28.6569 5 30 6.34315 30 8V25"
-                    stroke="#38BDF8"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    className={isEntranceActive ? 'animate-ambient-mark-drift' : ''}
-                    style={
-                      isEntranceActive
-                        ? ({ '--dx': '4px', '--dy': '-3px' } as DriftStyle)
-                        : undefined
-                    }
-                  />
-                </svg>
-              </div>
-
-              {/* Wordmark proportioned for the footer footprint */}
-              <div className="flex flex-col leading-none min-w-0">
-                <span className="text-[clamp(40px,10.5vw,148px)] leading-[0.88] font-bold tracking-[-0.035em] text-white whitespace-nowrap">
-                  CodexBase
-                </span>
+              {/* Final CodeNapkin Logo Lockup (transparent background, original colors) */}
+              <div className="flex flex-col items-center leading-none min-w-0 max-w-[min(860px,92vw)]">
+                <img
+                  src="/brand/codenapkin-logo-transparent.png"
+                  alt="CodeNapkin"
+                  width={1083}
+                  height={269}
+                  className="w-full h-auto max-h-[260px] object-contain select-none"
+                />
                 <span
-                  className={`mt-2 sm:mt-4 text-[clamp(11px,2.3vw,32px)] font-mono tracking-[0.26em] text-zinc-400 whitespace-nowrap ${
+                  className={`mt-2 sm:mt-4 text-[clamp(11px,2.1vw,26px)] font-mono tracking-[0.26em] text-zinc-400 whitespace-nowrap ${
                     isEntranceActive ? 'animate-ambient-mark-drift' : ''
                   }`}
                   style={
@@ -304,7 +270,7 @@ export function FooterDoorReveal({ doorFace }: FooterDoorRevealProps) {
 
         {/* Subtle baseline copyright matching footer rhythm */}
         <div className="relative z-20 w-full px-5 sm:px-8 lg:px-10 xl:px-12 pb-6 sm:pb-8 flex items-center justify-between text-xs text-zinc-400 shrink-0">
-          <span>© 2026 CodexBase · Built by Kollabrix</span>
+          <span>© 2026 CodeNapkin · Built by Kollabrix</span>
         </div>
       </div>
 

@@ -1842,7 +1842,7 @@ const PYTHON_MODULES: BeginnerModule[] = [
         ],
         explanation:
           'Normalize text with .lower() once, then iterate directly ("for ch in text:") and check membership ("if ch in \"aeiou\":").',
-        codeExample: `vowels = 0\nfor ch in "CodexBase".lower():\n    if ch in "aeiou":\n        vowels += 1\nprint("Vowels:", vowels)`,
+        codeExample: `vowels = 0\nfor ch in "CodeNapkin".lower():\n    if ch in "aeiou":\n        vowels += 1\nprint("Vowels:", vowels)`,
         watchOut: 'Without .lower(), uppercase vowels like A or E are skipped.',
       },
       {
@@ -1886,7 +1886,7 @@ const PYTHON_MODULES: BeginnerModule[] = [
         heading: 'Clean Loop Over Characters & Lists',
         explanation:
           'Python lets you loop directly over characters in a string ("for ch in text.lower():") and test membership with "in".',
-        codeExample: `word = "CodexBase"\nvowels = 0\nfor ch in word.lower():\n    if ch in "aeiou":\n        vowels += 1\nprint("Vowels:", vowels)`,
+        codeExample: `word = "CodeNapkin"\nvowels = 0\nfor ch in word.lower():\n    if ch in "aeiou":\n        vowels += 1\nprint("Vowels:", vowels)`,
         watchOut:
           'Normalize case once with .lower() so uppercase A/E/I/O/U are never missed.',
       },
@@ -1910,17 +1910,17 @@ const PYTHON_MODULES: BeginnerModule[] = [
         description:
           'Write `def count_vowels(text):` returning how many vowels (`a, e, i, o, u`) appear in `text`, ignoring case.',
         examples: [
-          { input: 'count_vowels("CodexBase")', output: '4', why: 'o, e, a, e -> 4 vowels.' },
+          { input: 'count_vowels("CodeNapkin")', output: '4', why: 'o, e, a, i -> 4 vowels.' },
         ],
         starterCode: `def count_vowels(text):\n    count = 0\n    # Loop through text.lower()\n    return count`,
         solutionCode: `def count_vowels(text):\n    count = 0\n    for ch in text.lower():\n        if ch in "aeiou":\n            count += 1\n    return count`,
         hints: {
           nudge: 'Call text.lower() and check `if ch in "aeiou":`.',
-          dryRun: '"CodexBase" -> "codexbase" -> hits o, e, a, e -> count = 4.',
+          dryRun: '"CodeNapkin" -> "codenapkin" -> hits o, e, a, i -> count = 4.',
           pseudocode: 'count = 0\nfor ch in text.lower():\n    if ch in "aeiou":\n        count += 1\nreturn count',
         },
         tests: [
-          { id: 't1', label: 'Mixed case', fnName: 'count_vowels', args: ['CodexBase'], expected: 4 },
+          { id: 't1', label: 'Mixed case', fnName: 'count_vowels', args: ['CodeNapkin'], expected: 4 },
           { id: 't2', label: 'No vowels', fnName: 'count_vowels', args: ['rhythm'], expected: 0 },
           { id: 't3', label: 'Uppercase', fnName: 'count_vowels', args: ['AEIOU'], expected: 5 },
         ],

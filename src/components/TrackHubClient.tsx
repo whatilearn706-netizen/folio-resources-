@@ -557,7 +557,7 @@ export function TrackHubClient() {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
                 <div className="space-y-4 max-w-2xl">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">
-                    CodexBase Studio · 11 Core Tracks
+                    CodeNapkin Studio · 11 Core Tracks
                   </p>
                   <h2 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-white">
                     Read chapters, watch curated clips, and run code in one place.

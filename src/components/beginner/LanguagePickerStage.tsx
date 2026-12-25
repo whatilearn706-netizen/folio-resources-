@@ -80,7 +80,7 @@ export function LanguagePickerStage({
       <ScrollReveal distancePx={14}>
         <section className="space-y-2 max-w-2xl">
           <p className="text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))]">
-            CodexBase · Guided Learning Studio
+            CodeNapkin · Guided Learning Studio
           </p>
           <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-[-0.02em] text-[rgb(var(--cb-ink-rgb))] leading-[1.15] text-balance">
             Pick a language, learn in sequence.

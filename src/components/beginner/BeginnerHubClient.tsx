@@ -157,7 +157,6 @@ export function BeginnerHubClient() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [bottomDockOpen, setBottomDockOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const autoFullscreenAttemptedRef = useRef(false);
   const [reviewedSubTopics, setReviewedSubTopics] = useState<string[]>([]);
   const [hoveredRailTooltip, setHoveredRailTooltip] = useState<{
     label: string;
@@ -169,32 +168,8 @@ export function BeginnerHubClient() {
   useEffect(() => {
     const syncFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', syncFs);
-
-    const enterFullscreenOnFirstInteraction = () => {
-      if (autoFullscreenAttemptedRef.current || document.fullscreenElement) return;
-      autoFullscreenAttemptedRef.current = true;
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    };
-
-    window.addEventListener('pointerdown', enterFullscreenOnFirstInteraction, {
-      once: true,
-      capture: true,
-    });
-    window.addEventListener('keydown', enterFullscreenOnFirstInteraction, {
-      once: true,
-      capture: true,
-    });
-
     return () => {
       document.removeEventListener('fullscreenchange', syncFs);
-      window.removeEventListener(
-        'pointerdown',
-        enterFullscreenOnFirstInteraction,
-        { capture: true }
-      );
-      window.removeEventListener('keydown', enterFullscreenOnFirstInteraction, {
-        capture: true,
-      });
     };
   }, []);
 
@@ -202,7 +177,6 @@ export function BeginnerHubClient() {
     if (document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => {});
     } else {
-      autoFullscreenAttemptedRef.current = true;
       document.documentElement.requestFullscreen?.().catch(() => {});
     }
   }, []);
@@ -542,8 +516,25 @@ export function BeginnerHubClient() {
     const targetLang = selectedLanguage || 'python';
     setMobileNavOpen(false);
     if (!selectedLanguage) {
-      handleSelectLanguage(targetLang, section);
+      const mods = getCourseModules(targetLang);
+      const firstModId = mods[0]?.id || null;
+      handleSelectLanguage(
+        targetLang,
+        section,
+        firstModId || undefined,
+        section === 'chapters' ? firstModId : null
+      );
       return;
+    }
+    if (section === 'chapters') {
+      const targetModId = selectedModuleId || companionModules[0]?.id || '';
+      if (targetModId) {
+        if (activeSection === 'chapters' && fullViewModuleId) return;
+        setActiveSection('chapters');
+        handleOpenFullChapter(targetModId);
+        syncBrowserUrl(`/beginner?lang=${targetLang}&section=chapters`);
+        return;
+      }
     }
     setFullViewModuleId(null);
     setActiveSection(section);
@@ -656,7 +647,9 @@ export function BeginnerHubClient() {
     Boolean(selectedLanguage) && activeSection === 'planner';
 
   const highlightedHeaderTab: LanguageEntrySection | null =
-    selectedLanguage && activeSection !== 'planner' ? activeSection : null;
+    selectedLanguage && activeSection !== 'planner' && !showFoundationHero
+      ? activeSection
+      : null;
 
   const activeThemeKey: TrackThemeKey =
     activeSection === 'planner'
@@ -700,17 +693,14 @@ export function BeginnerHubClient() {
   const renderMobileDrawerContent = () => (
     <div className="flex flex-col h-full bg-[rgb(var(--cb-canvas-rgb))] text-[rgb(var(--cb-ink-rgb))]">
       {/* Brand + Close */}
-      <div className="h-14 px-5 flex items-center justify-between gap-2 shrink-0">
+      <div className="min-h-14 pl-[max(0.75rem,env(safe-area-inset-left))] pr-4 pt-[env(safe-area-inset-top)] flex items-center justify-between gap-2 shrink-0">
         <Link
           href="/"
-          title="CodexBase Homepage"
-          aria-label="CodexBase Homepage"
-          className="flex items-center gap-2.5 min-w-0 group"
+          title="CodeNapkin Homepage"
+          aria-label="CodeNapkin Homepage"
+          className="flex items-center min-w-0 origin-left group"
         >
-          <BrandMark className="w-7 h-7 shrink-0" />
-          <span className="text-[17px] font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))] truncate">
-            CodexBase
-          </span>
+          <BrandMark className="h-9 sm:h-10 w-auto max-w-[55vw] shrink-0" />
         </Link>
 
         <button
@@ -959,8 +949,8 @@ export function BeginnerHubClient() {
         className="min-h-[100dvh] lg:h-[100dvh] lg:w-screen lg:overflow-hidden w-full bg-[rgb(var(--cb-canvas-rgb))] text-[rgb(var(--cb-ink-rgb))] flex flex-col lg:flex-row lg:p-0 lg:gap-0 relative selection:bg-[rgba(var(--cb-accent-bright-rgb),0.24)] selection:text-[rgb(var(--cb-ink-rgb))] antialiased transition-colors duration-700 ease-out"
       >
         {/* MOBILE / TABLET TOP BAR (< lg) */}
-        <header className="lg:hidden sticky top-0 z-30 h-14 px-4 bg-[rgba(var(--cb-canvas-rgb),0.95)] backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
+        <header className="lg:hidden sticky top-0 z-30 min-h-14 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] bg-[rgba(var(--cb-canvas-rgb),0.95)] backdrop-blur-md flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
@@ -983,12 +973,9 @@ export function BeginnerHubClient() {
 
             <Link
               href="/"
-              className="flex items-center gap-2 min-w-0 shrink-0"
+              className="flex items-center min-w-0 shrink-0 origin-left"
             >
-              <BrandMark className="w-7 h-7 shrink-0" />
-              <span className="text-[15px] font-bold tracking-tight text-[rgb(var(--cb-ink-rgb))] truncate">
-                CodexBase
-              </span>
+              <BrandMark className="h-8 sm:h-10 w-auto max-w-[44vw] sm:max-w-none shrink-0" />
             </Link>
           </div>
 
@@ -1034,7 +1021,7 @@ export function BeginnerHubClient() {
             {/* Unified Old Paper #EBC99D + Full-Height Even 12x7 Deep Umber Hairline Grid */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+              className="pointer-events-none absolute inset-0 z-0 overflow-hidden cb-paper-grid-mask"
             >
               {(selectedLanguage || isDashboardActive) && (
                 <svg
@@ -1065,19 +1052,19 @@ export function BeginnerHubClient() {
 
           {/* Top Bar: Logo + Back (Left) | Pill Workflow Tabs (Center) | Dashboard + Search + Auth (Right) */}
           <div
-            className={`hidden lg:flex shrink-0 px-6 lg:px-7 pt-4 pb-1 bg-transparent items-center justify-between gap-4 z-30 ${
+            className={`hidden lg:flex shrink-0 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] xl:pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] pb-1 bg-transparent items-center justify-between gap-3 xl:gap-4 z-30 ${
               !selectedLanguage && !isDashboardActive
                 ? 'lg:absolute lg:top-0 lg:inset-x-0'
                 : 'relative'
             }`}
           >
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 xl:gap-2.5 shrink-0">
               <Link
                 href="/"
-                aria-label="CodexBase Homepage"
-                className="flex items-center justify-center transition-transform duration-200 hover:scale-105 shrink-0"
+                aria-label="CodeNapkin Homepage"
+                className="flex items-center justify-center origin-left transition-opacity duration-200 hover:opacity-90 active:scale-[0.98] shrink-0"
               >
-                <BrandMark className="w-10 h-10" />
+                <BrandMark className="h-11 xl:h-12 2xl:h-14 w-auto" />
               </Link>
 
               {(canGoBack || selectedLanguage || isDashboardActive) && (

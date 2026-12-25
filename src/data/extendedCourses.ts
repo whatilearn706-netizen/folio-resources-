@@ -264,7 +264,7 @@ const HTML_MODULES: CourseModule[] = [
         ],
         explanation:
           'HTML separates page configuration (<head>) from visible page content (<body>). Always declare viewport and charset inside <head>.',
-        codeExample: `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <title>CodexBase Lesson 1</title>\n  </head>\n  <body>\n    <h1>Hello, Web!</h1>\n  </body>\n</html>`,
+        codeExample: `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <title>CodeNapkin Lesson 1</title>\n  </head>\n  <body>\n    <h1>Hello, Web!</h1>\n  </body>\n</html>`,
         watchOut: 'Never place visible paragraphs or buttons inside <head>; keep all rendered UI inside <body>.',
       },
       {
@@ -1621,7 +1621,7 @@ const MYSQL_MODULES: CourseModule[] = [
           { label: 'ENGINE=InnoDB', detail: 'Default transactional storage engine in MySQL 8+' },
         ],
         explanation: 'Use descriptive lowercase snake_case names and explicit InnoDB defaults for production tables.',
-        codeExample: `CREATE DATABASE IF NOT EXISTS codexbase;\nUSE codexbase;\nCREATE TABLE courses (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  slug VARCHAR(64) NOT NULL UNIQUE\n);`,
+        codeExample: `CREATE DATABASE IF NOT EXISTS codenapkin;\nUSE codenapkin;\nCREATE TABLE courses (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  slug VARCHAR(64) NOT NULL UNIQUE\n);`,
         watchOut: 'Avoid VARCHAR lengths larger than needed since in-memory sort buffers allocate for max width.',
       },
       {
@@ -2585,7 +2585,7 @@ const CPP_MODULES: CourseModule[] = [
         watchOut: 'Overflow triggers undefined behavior in signed C++ integers.',
       },
     ],
-    starterCode: `#include <iostream>\nint main() {\n  std::cout << "CodexBase C++ Track\\n";\n  return 0;\n}`,
+    starterCode: `#include <iostream>\nint main() {\n  std::cout << "CodeNapkin C++ Track\\n";\n  return 0;\n}`,
     problems: [],
     externalDrills: [],
   },
@@ -2873,7 +2873,7 @@ const C_MODULES: CourseModule[] = [
         watchOut: 'Never pass an unvalidated user string directly as the format string to printf(str).',
       },
     ],
-    starterCode: `#include <stdio.h>\nint main(void) {\n  printf("CodexBase C Track\\n");\n  return 0;\n}`,
+    starterCode: `#include <stdio.h>\nint main(void) {\n  printf("CodeNapkin C Track\\n");\n  return 0;\n}`,
     problems: [],
     externalDrills: [],
   },

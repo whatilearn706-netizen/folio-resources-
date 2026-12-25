@@ -50,7 +50,7 @@ export function translateBeginnerError(
       raw: 'Execution timed out after 2,000 ms',
       headline: 'Your loop ran forever (infinite loop)',
       plainEnglish:
-        'A while or for loop never reached its stop condition, so CodexBase paused it safely after 2 seconds to keep your browser smooth.',
+        'A while or for loop never reached its stop condition, so CodeNapkin paused it safely after 2 seconds to keep your browser smooth.',
       howToFix:
         'Check your loop condition and verify the counter moves toward stopping every turn (e.g., i += 1 in Python or i++ in Java).',
     };

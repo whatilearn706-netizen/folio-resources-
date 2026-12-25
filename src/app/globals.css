@@ -17,6 +17,44 @@
   --cb-ink-dim-rgb: 78, 74, 69;
 }
 
+@media (min-width: 1024px) {
+  .cb-paper-grid-mask {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 62px,
+      rgba(0, 0, 0, 0.55) 84px,
+      #000 108px
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 62px,
+      rgba(0, 0, 0, 0.55) 84px,
+      #000 108px
+    );
+  }
+}
+
+@media (min-width: 1536px) {
+  .cb-paper-grid-mask {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 70px,
+      rgba(0, 0, 0, 0.55) 94px,
+      #000 120px
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 70px,
+      rgba(0, 0, 0, 0.55) 94px,
+      #000 120px
+    );
+  }
+}
+
 html,
 body {
   margin: 0;

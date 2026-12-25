@@ -47,15 +47,16 @@ const playfairDisplay = Playfair_Display({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
   themeColor: '#040406',
 };
 
 export const metadata: Metadata = {
-  title: 'CodexBase — Beginner to Mastery Software Engineering',
+  title: 'CodeNapkin — Beginner to Mastery Software Engineering',
   description:
     'A practical 3-tier Software Engineering academy (Beginner, Intermediate, Mastery) built so anyone can start from zero and grow to market-ready skills.',
   openGraph: {
-    title: 'CodexBase — From Scratch to Skills',
+    title: 'CodeNapkin — From Scratch to Skills',
     description:
       'Explore Beginner, Intermediate, and Mastery engineering tracks, core languages, and hands-on practice.',
     type: 'website',
