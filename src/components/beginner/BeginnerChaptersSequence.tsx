@@ -232,7 +232,7 @@ export function BeginnerChaptersSequence({
 
           {/* Large Specimen Chapter Headline */}
           <div className="space-y-4">
-            <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-medium tracking-[-0.025em] leading-[1.12] text-[#2B1406] text-balance">
+            <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-medium tracking-[-0.025em] leading-[1.12] text-[#6B2323] text-balance">
               {activeModule.title}
             </h2>
 
@@ -922,7 +922,7 @@ function FullChapterWorkspace({
               <span>~{mod.estimatedMinutes} min</span>
             </div>
 
-            <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-[#2B1406] leading-[1.12]">
+            <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-[#6B2323] leading-[1.12]">
               {mod.title}
             </h1>
 
