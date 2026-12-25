@@ -54,6 +54,9 @@ export const metadata: Metadata = {
   title: 'CodeNapkin — Beginner to Mastery Software Engineering',
   description:
     'A practical 3-tier Software Engineering academy (Beginner, Intermediate, Mastery) built so anyone can start from zero and grow to market-ready skills.',
+  verification: {
+    google: 'Nip0S24l9-HxIGHXhqpB3rERUxLZfqt13oilx1UjlHY',
+  },
   openGraph: {
     title: 'CodeNapkin — From Scratch to Skills',
     description:
