@@ -33,7 +33,7 @@
 }
 
 .cb-owl-eyelid {
-  animation: cb-owl-blink 2s ease-in-out infinite;
+  animation: cb-owl-blink 2.5s ease-in-out infinite;
   opacity: 0;
   transform: translateY(-23px);
   will-change: transform, opacity;
