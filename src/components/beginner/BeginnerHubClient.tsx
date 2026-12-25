@@ -1315,7 +1315,7 @@ export function BeginnerHubClient() {
               )}
 
               {showFoundationHero && activeMeta && (
-                <div className="px-4 sm:px-6 lg:px-7">
+                <div className="relative z-20 bg-[#EBC99D] px-4 sm:px-6 lg:px-7">
                   <BeginnerFoundationHero meta={activeMeta} />
                 </div>
               )}
