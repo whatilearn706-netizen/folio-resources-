@@ -39,8 +39,31 @@
   will-change: transform, opacity;
 }
 
+@keyframes cb-owl-scarf-blink {
+  0%,
+  84%,
+  96%,
+  100% {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+  88%,
+  92% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+.cb-owl-scarf-eyelid {
+  animation: cb-owl-scarf-blink 2.5s ease-in-out infinite;
+  opacity: 0;
+  transform: translateY(-80px);
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cb-owl-eyelid {
+  .cb-owl-eyelid,
+  .cb-owl-scarf-eyelid {
     animation: none;
     opacity: 0;
   }

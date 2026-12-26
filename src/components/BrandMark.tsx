@@ -12,17 +12,61 @@ export function BrandMark({
   const rightClipId = `cb-owl-eye-r-${uid}`;
 
   if (variant === 'icon') {
+    const scarfLeftClipId = `cb-scarf-eye-l-${uid}`;
+    const scarfRightClipId = `cb-scarf-eye-r-${uid}`;
+
     return (
       <span
         className={`relative inline-block shrink-0 align-middle leading-none aspect-square ${className}`}
       >
         <img
-          src="/brand/codenapkin-owl-napkin.svg"
+          src="/brand/codenapkin-owl-scarf.png"
           alt="CodeNapkin"
           width={512}
           height={512}
           className="block h-full w-full object-contain select-none"
         />
+        <svg
+          viewBox="0 0 512 512"
+          preserveAspectRatio="xMidYMid meet"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        >
+          <defs>
+            <clipPath id={scarfLeftClipId}>
+              <circle cx="194.5" cy="152" r="36.2" />
+            </clipPath>
+            <clipPath id={scarfRightClipId}>
+              <circle cx="317.5" cy="152" r="36.2" />
+            </clipPath>
+          </defs>
+
+          <g clipPath={`url(#${scarfLeftClipId})`}>
+            <g className="cb-owl-scarf-eyelid">
+              <rect x="154" y="112" width="82" height="82" fill="#3C4754" />
+              <path
+                d="M170.5 155 Q194.5 169 218.5 155"
+                fill="none"
+                stroke="#1F2833"
+                strokeWidth="7.5"
+                strokeLinecap="round"
+              />
+            </g>
+          </g>
+
+          <g clipPath={`url(#${scarfRightClipId})`}>
+            <g className="cb-owl-scarf-eyelid">
+              <rect x="277" y="112" width="82" height="82" fill="#3C4754" />
+              <path
+                d="M293.5 155 Q317.5 169 341.5 155"
+                fill="none"
+                stroke="#1F2833"
+                strokeWidth="7.5"
+                strokeLinecap="round"
+              />
+            </g>
+          </g>
+        </svg>
       </span>
     );
   }
