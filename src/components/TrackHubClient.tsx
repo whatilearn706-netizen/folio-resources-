@@ -35,16 +35,16 @@ const NAPKIN_NOTES: Record<
     label: 'Python',
     file: 'first_note.py',
     note: 'Reads like plain English — zero boilerplate to print your first idea.',
-    code: `def greet(name):\n    return f"Welcome to CodeNapkin, {name}."\n\nfor step in ["Read", "Watch", "Run"]:\n    print(f"• {step}")\n\nprint(greet("builder"))`,
-    output: `• Read\n• Watch\n• Run\nWelcome to CodeNapkin, builder.`,
+    code: `def greet(name):\n    return f"Hi, {name}!"\n\nfor s in ["Read", "Watch", "Run"]:\n    print(f"• {s}")\n\nprint(greet("builder"))`,
+    output: `• Read\n• Watch\n• Run\nHi, builder!`,
     href: '/beginner?lang=python',
   },
   java: {
     label: 'Java',
     file: 'Main.java',
     note: 'Strong types teach you to think clearly before the code ever runs.',
-    code: `public class Main {\n  public static void main(String[] args) {\n    int lessons = 11;\n    String track = "Beginner Studio";\n    System.out.println(track + " · " + lessons + " tracks");\n  }\n}`,
-    output: `Beginner Studio · 11 tracks`,
+    code: `public class Main {\n  public static void main(String[] args) {\n    int tracks = 11;\n    System.out.println(\n      "Studio · " + tracks + " tracks"\n    );\n  }\n}`,
+    output: `Studio · 11 tracks`,
     href: '/beginner?lang=java',
   },
   sql: {
@@ -360,7 +360,7 @@ export function TrackHubClient() {
                       </span>
                     </div>
 
-                    <pre className="overflow-x-auto rounded-xl bg-[#233041] px-4 py-4 text-[12px] sm:text-[13px] leading-relaxed font-mono text-[#F7F1E3] shadow-inner">
+                    <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-xl bg-[#233041] px-4 py-4 text-[12px] sm:text-[13px] leading-relaxed font-mono text-[#F7F1E3] shadow-inner">
                       <code>{activeNapkin.code}</code>
                     </pre>
 
