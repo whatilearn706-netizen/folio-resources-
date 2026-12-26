@@ -120,6 +120,7 @@ export function AppShell({
           >
             <div className="w-full pl-[max(0.25rem,env(safe-area-inset-left))] sm:pl-[max(0.375rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.125rem,env(safe-area-inset-top))] pb-1.5 flex items-start justify-between gap-2 sm:gap-4">
               <a
+                id="cn-hero-brandmark"
                 href="/"
                 onClick={refreshHome}
                 title="Refresh CodeNapkin"

@@ -7,6 +7,7 @@ import { AppShell } from '@/components/AppShell';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { PracticeEmblem, PracticeEmblemId, TechLogo, TechLogoId } from '@/components/TechLogos';
 import { TriptychHero } from '@/components/TriptychHero';
+import { OwlStoryTour } from '@/components/OwlStoryTour';
 
 type CategoryGroup = 'all' | 'languages' | 'web' | 'databases' | 'data' | 'backend';
 
@@ -297,6 +298,7 @@ export function TrackHubClient() {
   return (
     <AppShell overlayHeader>
       <TriptychHero />
+      <OwlStoryTour />
 
       <div
         id="categories"
