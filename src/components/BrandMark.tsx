@@ -12,15 +12,15 @@ export function BrandMark({
   const rightClipId = `cb-owl-eye-r-${uid}`;
 
   if (variant === 'icon') {
-    const scarfLeftClipId = `cb-scarf-eye-l-${uid}`;
-    const scarfRightClipId = `cb-scarf-eye-r-${uid}`;
+    const noteLeftClipId = `cb-note-eye-l-${uid}`;
+    const noteRightClipId = `cb-note-eye-r-${uid}`;
 
     return (
       <span
         className={`relative inline-block shrink-0 align-middle leading-none aspect-square ${className}`}
       >
         <img
-          src="/brand/codenapkin-owl-scarf.png"
+          src="/brand/codenapkin-owl-note.png"
           alt="CodeNapkin"
           width={512}
           height={512}
@@ -33,35 +33,35 @@ export function BrandMark({
           className="pointer-events-none absolute inset-0 h-full w-full"
         >
           <defs>
-            <clipPath id={scarfLeftClipId}>
-              <circle cx="194.5" cy="152" r="36.2" />
+            <clipPath id={noteLeftClipId}>
+              <ellipse cx="196.5" cy="145.5" rx="33.8" ry="35.6" />
             </clipPath>
-            <clipPath id={scarfRightClipId}>
-              <circle cx="317.5" cy="152" r="36.2" />
+            <clipPath id={noteRightClipId}>
+              <ellipse cx="314.5" cy="145.5" rx="33.8" ry="35.6" />
             </clipPath>
           </defs>
 
-          <g clipPath={`url(#${scarfLeftClipId})`}>
+          <g clipPath={`url(#${noteLeftClipId})`}>
             <g className="cb-owl-scarf-eyelid">
-              <rect x="154" y="112" width="82" height="82" fill="#3C4754" />
+              <rect x="160" y="108" width="74" height="76" fill="#3E4854" />
               <path
-                d="M170.5 155 Q194.5 169 218.5 155"
+                d="M174.5 148.5 Q196.5 161.5 218.5 148.5"
                 fill="none"
                 stroke="#1F2833"
-                strokeWidth="7.5"
+                strokeWidth="7.2"
                 strokeLinecap="round"
               />
             </g>
           </g>
 
-          <g clipPath={`url(#${scarfRightClipId})`}>
+          <g clipPath={`url(#${noteRightClipId})`}>
             <g className="cb-owl-scarf-eyelid">
-              <rect x="277" y="112" width="82" height="82" fill="#3C4754" />
+              <rect x="278" y="108" width="74" height="76" fill="#3E4854" />
               <path
-                d="M293.5 155 Q317.5 169 341.5 155"
+                d="M292.5 148.5 Q314.5 161.5 336.5 148.5"
                 fill="none"
                 stroke="#1F2833"
-                strokeWidth="7.5"
+                strokeWidth="7.2"
                 strokeLinecap="round"
               />
             </g>
