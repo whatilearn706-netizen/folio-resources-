@@ -604,13 +604,13 @@ void main() {
   vec2 dotPos = vec2(cssPos.x - cssW * 0.5, cssPos.y);
   vec2 cell = mod(dotPos, 24.0) - vec2(12.0, 12.0);
   float distDot = length(cell);
-  float dotMask = 1.0 - smoothstep(0.95, 1.25, distDot);
+  float dotMask = 1.0 - smoothstep(1.05, 1.35, distDot);
 
   // Keep subtle espresso dots strictly behind opaque emblems
   vec3 paperCol = vec3(255.0 / 255.0, 253.0 / 255.0, 246.0 / 255.0);
   vec3 dotCol = vec3(65.0 / 255.0, 30.0 / 255.0, 4.0 / 255.0);
   float bgMask = 1.0 - smoothstep(0.04, 0.12, length(texCol - paperCol));
-  float dotAlpha = dotMask * bgMask * 0.14 * (1.0 - u_expand * 0.7);
+  float dotAlpha = dotMask * bgMask * 0.22 * (1.0 - u_expand * 0.7);
 
   vec3 finalCol = mix(texCol, dotCol, dotAlpha);
   gl_FragColor = vec4(finalCol, 1.0);
