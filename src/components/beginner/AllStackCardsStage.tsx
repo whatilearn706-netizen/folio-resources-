@@ -608,11 +608,11 @@ void main() {
   float lineY = 1.0 - step(1.0, cellY);
   float lineMask = max(lineX, lineY);
 
-  // Keep hairline grid cleanly behind opaque emblems without disturbing shadows
+  // Keep hairline grid whisper-faint and cleanly behind opaque emblems
   vec3 paperCol = vec3(255.0 / 255.0, 253.0 / 255.0, 246.0 / 255.0);
-  vec3 gridLineCol = vec3(214.0 / 255.0, 203.0 / 255.0, 182.0 / 255.0);
+  vec3 gridLineCol = vec3(182.0 / 255.0, 165.0 / 255.0, 138.0 / 255.0);
   float bgMask = 1.0 - smoothstep(0.04, 0.12, length(texCol - paperCol));
-  float lineAlpha = lineMask * bgMask * 0.28 * (1.0 - u_expand * 0.7);
+  float lineAlpha = lineMask * bgMask * 0.16 * (1.0 - u_expand * 0.7);
 
   vec3 finalCol = mix(texCol, gridLineCol, lineAlpha);
   gl_FragColor = vec4(finalCol, 1.0);

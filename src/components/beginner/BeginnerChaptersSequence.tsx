@@ -190,7 +190,7 @@ export function BeginnerChaptersSequence({
     ringCircumference - (masteryPct / 100) * ringCircumference;
 
   return (
-    <div className="w-full bg-[#FFFDF6]">
+    <div className="w-full bg-transparent">
       {/* Unified Flush Solid Cream Sheet (zero gaps between hero, chapter, video, telemetry & chapters) */}
       <section
         aria-label="Active chapter interactive workspace"
@@ -521,7 +521,7 @@ export function BeginnerChaptersSequence({
         {telemetryOpen && (
           <aside
             aria-label="Chapter video and mastery telemetry"
-            className="lg:w-[340px] xl:w-[380px] shrink-0 border-t lg:border-t-0 lg:border-l border-[rgba(65,30,4,0.1)] flex flex-col gap-0 bg-[#FFFDF6]"
+            className="lg:w-[340px] xl:w-[380px] shrink-0 border-t lg:border-t-0 lg:border-l border-[rgba(65,30,4,0.1)] flex flex-col gap-0 bg-transparent"
           >
             {/* UPPER MODULE: Video Session Pane */}
             <div className="p-5 space-y-3.5">

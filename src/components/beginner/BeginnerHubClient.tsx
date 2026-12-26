@@ -1293,18 +1293,18 @@ export function BeginnerHubClient() {
               )}
 
               {showFoundationHero && activeMeta && (
-                <div className="relative z-20 bg-[#FFFDF6] px-4 sm:px-6 lg:px-7 py-2">
+                <div className="relative z-20 bg-transparent px-4 sm:px-6 lg:px-7 py-2">
                   <BeginnerFoundationHero meta={activeMeta} />
                 </div>
               )}
 
-              {/* Parallel Workspace Row flush edge-to-edge inside studio (no outer box) */}
+              {/* Parallel Workspace Row flush edge-to-edge over ultra-subtle graph lines */}
               <div
                 className={`flex flex-col lg:flex-row lg:items-stretch gap-0 ${
                   !selectedLanguage && !isDashboardActive ? 'h-full' : ''
                 } ${
                   showFoundationHero && activeMeta
-                    ? 'bg-[#FFFDF6] border-t border-[rgba(65,30,4,0.1)]'
+                    ? 'bg-transparent border-t border-[rgba(65,30,4,0.1)]'
                     : ''
                 }`}
               >
