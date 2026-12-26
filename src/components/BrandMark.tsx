@@ -2,12 +2,30 @@ import React, { useId } from 'react';
 
 export function BrandMark({
   className = 'h-9 w-auto',
+  variant = 'full',
 }: {
   className?: string;
+  variant?: 'full' | 'icon';
 }) {
   const uid = useId().replace(/:/g, '');
   const leftClipId = `cb-owl-eye-l-${uid}`;
   const rightClipId = `cb-owl-eye-r-${uid}`;
+
+  if (variant === 'icon') {
+    return (
+      <span
+        className={`relative inline-block shrink-0 align-middle leading-none aspect-square ${className}`}
+      >
+        <img
+          src="/brand/codenapkin-owl-napkin.svg"
+          alt="CodeNapkin"
+          width={512}
+          height={512}
+          className="block h-full w-full object-contain select-none"
+        />
+      </span>
+    );
+  }
 
   return (
     <span

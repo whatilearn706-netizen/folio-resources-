@@ -700,7 +700,7 @@ export function BeginnerHubClient() {
           aria-label="CodeNapkin Homepage"
           className="flex items-center min-w-0 origin-left group"
         >
-          <BrandMark className="h-9 sm:h-10 w-auto max-w-[55vw] shrink-0" />
+          <BrandMark variant="icon" className="h-10 w-auto shrink-0" />
         </Link>
 
         <button
@@ -975,7 +975,7 @@ export function BeginnerHubClient() {
               href="/"
               className="flex items-center min-w-0 shrink-0 origin-left"
             >
-              <BrandMark className="h-8 sm:h-10 w-auto max-w-[44vw] sm:max-w-none shrink-0" />
+              <BrandMark variant="icon" className="h-9 sm:h-10 w-auto shrink-0" />
             </Link>
           </div>
 
@@ -1042,7 +1042,7 @@ export function BeginnerHubClient() {
                 aria-label="CodeNapkin Homepage"
                 className="flex items-center justify-center origin-left transition-opacity duration-200 hover:opacity-90 active:scale-[0.98] shrink-0"
               >
-                <BrandMark className="h-11 xl:h-12 2xl:h-14 w-auto" />
+                <BrandMark variant="icon" className="h-11 xl:h-12 2xl:h-14 w-auto shrink-0" />
               </Link>
 
               {(canGoBack || selectedLanguage || isDashboardActive) && (
