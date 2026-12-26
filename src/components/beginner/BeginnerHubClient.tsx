@@ -693,14 +693,14 @@ export function BeginnerHubClient() {
   const renderMobileDrawerContent = () => (
     <div className="flex flex-col h-full bg-[rgb(var(--cb-canvas-rgb))] text-[rgb(var(--cb-ink-rgb))]">
       {/* Brand + Close */}
-      <div className="min-h-14 pl-[max(0.75rem,env(safe-area-inset-left))] pr-4 pt-[env(safe-area-inset-top)] flex items-center justify-between gap-2 shrink-0">
+      <div className="min-h-16 pl-[max(0.375rem,env(safe-area-inset-left))] pr-4 pt-[env(safe-area-inset-top)] flex items-center justify-between gap-2 shrink-0">
         <Link
           href="/"
           title="CodeNapkin Homepage"
           aria-label="CodeNapkin Homepage"
           className="flex items-center min-w-0 origin-left group"
         >
-          <BrandMark variant="icon" className="h-10 w-auto shrink-0" />
+          <BrandMark variant="icon" className="h-12 w-auto shrink-0" />
         </Link>
 
         <button
@@ -949,8 +949,8 @@ export function BeginnerHubClient() {
         className="min-h-[100dvh] lg:h-[100dvh] lg:w-screen lg:overflow-hidden w-full bg-[rgb(var(--cb-canvas-rgb))] text-[rgb(var(--cb-ink-rgb))] flex flex-col lg:flex-row lg:p-0 lg:gap-0 relative selection:bg-[rgba(var(--cb-accent-bright-rgb),0.24)] selection:text-[rgb(var(--cb-ink-rgb))] antialiased transition-colors duration-700 ease-out"
       >
         {/* MOBILE / TABLET TOP BAR (< lg) */}
-        <header className="lg:hidden sticky top-0 z-30 min-h-14 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] bg-[rgba(var(--cb-canvas-rgb),0.95)] backdrop-blur-md flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <header className="lg:hidden sticky top-0 z-30 min-h-14 pl-[max(0.25rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] bg-[rgba(var(--cb-canvas-rgb),0.95)] backdrop-blur-md flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
@@ -975,7 +975,7 @@ export function BeginnerHubClient() {
               href="/"
               className="flex items-center min-w-0 shrink-0 origin-left"
             >
-              <BrandMark variant="icon" className="h-9 sm:h-10 w-auto shrink-0" />
+              <BrandMark variant="icon" className="h-11 sm:h-12 w-auto shrink-0" />
             </Link>
           </div>
 
@@ -1030,7 +1030,7 @@ export function BeginnerHubClient() {
 
           {/* Top Bar: Logo + Back (Left) | Pill Workflow Tabs (Center) | Dashboard + Search + Auth (Right) */}
           <div
-            className={`hidden lg:flex shrink-0 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] xl:pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] pb-1 bg-transparent items-center justify-between gap-3 xl:gap-4 z-30 ${
+            className={`hidden lg:flex shrink-0 pl-[max(0.25rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] xl:pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(0.125rem,env(safe-area-inset-top))] pb-1 bg-transparent items-center justify-between gap-3 xl:gap-4 z-30 ${
               !selectedLanguage && !isDashboardActive
                 ? 'lg:absolute lg:top-0 lg:inset-x-0'
                 : 'relative'
@@ -1042,7 +1042,7 @@ export function BeginnerHubClient() {
                 aria-label="CodeNapkin Homepage"
                 className="flex items-center justify-center origin-left transition-opacity duration-200 hover:opacity-90 active:scale-[0.98] shrink-0"
               >
-                <BrandMark variant="icon" className="h-11 xl:h-12 2xl:h-14 w-auto shrink-0" />
+                <BrandMark variant="icon" className="h-14 xl:h-16 2xl:h-[72px] w-auto shrink-0" />
               </Link>
 
               {(canGoBack || selectedLanguage || isDashboardActive) && (
