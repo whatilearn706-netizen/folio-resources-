@@ -37,11 +37,11 @@ export function BrandMark({
 
         <g clipPath={`url(#${leftClipId})`}>
           <g className="cb-owl-eyelid">
-            <rect x="164" y="73" width="24" height="25" fill="#1E3243" />
+            <rect x="164" y="73" width="24" height="25" fill="#2C3848" />
             <path
               d="M168.4 85.8 Q175.8 90.2 183.2 85.8"
               fill="none"
-              stroke="#0F1B26"
+              stroke="#19232E"
               strokeWidth="2.1"
               strokeLinecap="round"
             />
@@ -50,11 +50,11 @@ export function BrandMark({
 
         <g clipPath={`url(#${rightClipId})`}>
           <g className="cb-owl-eyelid">
-            <rect x="193" y="73" width="24" height="25" fill="#1E3243" />
+            <rect x="193" y="73" width="24" height="25" fill="#2C3848" />
             <path
               d="M197.3 85.8 Q204.7 90.2 212.1 85.8"
               fill="none"
-              stroke="#0F1B26"
+              stroke="#19232E"
               strokeWidth="2.1"
               strokeLinecap="round"
             />
