@@ -33,7 +33,7 @@
 }
 
 .cb-owl-eyelid {
-  animation: cb-owl-blink 2.5s ease-in-out infinite;
+  animation: cb-owl-blink 2.5s linear infinite;
   opacity: 0;
   transform: translateY(-32px);
   will-change: transform, opacity;
@@ -55,10 +55,33 @@
 }
 
 .cb-owl-scarf-eyelid {
-  animation: cb-owl-scarf-blink 2.5s ease-in-out infinite;
+  animation: cb-owl-scarf-blink 2.5s linear infinite;
   opacity: 0;
   transform: translateY(-80px);
   will-change: transform, opacity;
+}
+
+@keyframes cb-owl-lash-blink {
+  0%,
+  84%,
+  96%,
+  100% {
+    transform: translate(0px, 0px) scaleY(1);
+  }
+  86%,
+  94% {
+    transform: translate(var(--mx, 0px), var(--my, 0px)) scaleY(0.1);
+  }
+  88%,
+  92% {
+    transform: translate(var(--bx, 0px), var(--by, 0px)) scaleY(-0.95);
+  }
+}
+
+.cb-owl-lash {
+  animation: cb-owl-lash-blink 2.5s linear infinite;
+  transform-origin: 0px 0px;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -66,6 +89,10 @@
   .cb-owl-scarf-eyelid {
     animation: none;
     opacity: 0;
+  }
+  .cb-owl-lash {
+    animation: none;
+    transform: none;
   }
 }
 
