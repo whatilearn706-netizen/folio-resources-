@@ -572,6 +572,8 @@ uniform float u_time;
 uniform float u_dir;
 uniform vec4 u_rect;
 uniform vec2 u_mouse;
+uniform vec2 u_res;
+uniform float u_dpr;
 
 vec3 sampleBlended(vec2 uv, vec2 mouseOffset, float chromaOffset) {
   vec2 uvA = clamp(uv + mouseOffset + vec2(0.0, -u_mix * 0.085), 0.0, 1.0);
@@ -611,21 +613,21 @@ void main() {
   float liveChroma = u_chroma * 0.3;
   vec3 texCol = sampleBlended(sampleUV, mouseShift, liveChroma);
 
-  // Crisp square graph-paper grid matching the Home section (#FFFDF5 + rgba(210,198,174,0.48))
-  vec2 localMouse = (u_mouse - rectMin) / rectSize;
-  vec2 toMouse = local - localMouse;
-  float distM = length(toMouse * vec2(1.777, 1.0));
-  vec2 gridCoord = sampleUV * vec2(32.0, 18.0);
-  vec2 cell = abs(fract(gridCoord) - 0.5);
-  float lineDist = min(0.5 - cell.x, 0.5 - cell.y);
-  float lineMask = 1.0 - smoothstep(0.0, 0.032, lineDist);
+  // Crisp 1px pixel-locked 32x32px square graph-paper grid matching .cb-home-paper-bg
+  vec2 cssPos = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) / max(u_dpr, 1.0);
+  float cssW = u_res.x / max(u_dpr, 1.0);
+  vec2 gridPos = vec2(cssPos.x - cssW * 0.5, cssPos.y);
+  float cellX = mod(gridPos.x, 32.0);
+  float cellY = mod(gridPos.y, 32.0);
+  float lineX = 1.0 - step(1.0, cellX);
+  float lineY = 1.0 - step(1.0, cellY);
+  float lineMask = max(lineX, lineY);
 
-  // Keep hairline grid strictly on the Ivory Paper background (never over logos)
+  // Keep hairline grid cleanly behind opaque emblems without leaving a halo
   vec3 paperCol = vec3(255.0 / 255.0, 253.0 / 255.0, 245.0 / 255.0);
-  vec3 gridLineCol = vec3(210.0 / 255.0, 198.0 / 255.0, 174.0 / 255.0);
-  float bgMask = 1.0 - smoothstep(0.05, 0.18, length(texCol - paperCol));
-  float cursorBoost = exp(-distM * 3.0) * 0.14;
-  float lineAlpha = lineMask * bgMask * (0.46 + cursorBoost) * (1.0 - u_expand * 0.7);
+  vec3 gridLineCol = vec3(206.0 / 255.0, 194.0 / 255.0, 170.0 / 255.0);
+  float bgMask = 1.0 - smoothstep(0.06, 0.15, length(texCol - paperCol));
+  float lineAlpha = lineMask * bgMask * 0.50 * (1.0 - u_expand * 0.7);
 
   vec3 finalCol = mix(texCol, gridLineCol, lineAlpha);
   gl_FragColor = vec4(finalCol, 1.0);
@@ -773,6 +775,8 @@ export function AllStackCardsStage({
       dir: WebGLUniformLocation | null;
       rect: WebGLUniformLocation | null;
       mouse: WebGLUniformLocation | null;
+      res: WebGLUniformLocation | null;
+      dpr: WebGLUniformLocation | null;
     } | null = null;
 
     if (gl) {
@@ -819,6 +823,8 @@ export function AllStackCardsStage({
               dir: gl.getUniformLocation(program, 'u_dir'),
               rect: gl.getUniformLocation(program, 'u_rect'),
               mouse: gl.getUniformLocation(program, 'u_mouse'),
+              res: gl.getUniformLocation(program, 'u_res'),
+              dpr: gl.getUniformLocation(program, 'u_dpr'),
             };
 
             COURSE_TRACKS.forEach((track) => {
@@ -1045,6 +1051,8 @@ export function AllStackCardsStage({
           mouseNormRef.current.x,
           mouseNormRef.current.y
         );
+        gl.uniform2f(uniforms.res, canvas.width, canvas.height);
+        gl.uniform1f(uniforms.dpr, Math.min(2, window.devicePixelRatio || 1));
 
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       } else if (ctx2d) {

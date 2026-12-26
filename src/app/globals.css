@@ -51,16 +51,16 @@
     -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0px,
-      transparent 62px,
-      rgba(0, 0, 0, 0.55) 84px,
-      #000 108px
+      transparent 56px,
+      rgba(0, 0, 0, 0.65) 68px,
+      #000 80px
     );
     mask-image: linear-gradient(
       to bottom,
       transparent 0px,
-      transparent 62px,
-      rgba(0, 0, 0, 0.55) 84px,
-      #000 108px
+      transparent 56px,
+      rgba(0, 0, 0, 0.65) 68px,
+      #000 80px
     );
   }
 }
@@ -70,16 +70,16 @@
     -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0px,
-      transparent 70px,
-      rgba(0, 0, 0, 0.55) 94px,
-      #000 120px
+      transparent 64px,
+      rgba(0, 0, 0, 0.65) 76px,
+      #000 88px
     );
     mask-image: linear-gradient(
       to bottom,
       transparent 0px,
-      transparent 70px,
-      rgba(0, 0, 0, 0.55) 94px,
-      #000 120px
+      transparent 64px,
+      rgba(0, 0, 0, 0.65) 76px,
+      #000 88px
     );
   }
 }
@@ -116,8 +116,8 @@ body {
 .cb-home-paper-bg {
   background-color: #fffdf5;
   background-image:
-    linear-gradient(to right, rgba(210, 198, 174, 0.48) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(210, 198, 174, 0.48) 1px, transparent 1px);
+    linear-gradient(to right, rgba(206, 194, 170, 0.5) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(206, 194, 170, 0.5) 1px, transparent 1px);
   background-size: 32px 32px;
   background-position: top center;
 }

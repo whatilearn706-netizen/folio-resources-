@@ -380,8 +380,8 @@ export function BeginnerChaptersSequence({
                     key={sub.id}
                     className={`transition-colors ${
                       isSubActive || isOpen
-                        ? 'bg-[rgba(var(--cb-card-rgb),0.65)]'
-                        : 'bg-[rgba(var(--cb-card-rgb),0.22)] hover:bg-[rgba(var(--cb-card-rgb),0.45)]'
+                        ? 'bg-[#FAF5E8]/92'
+                        : 'bg-[#FFFDF5]/86 hover:bg-[#FAF5E8]/80'
                     }`}
                   >
                     <div className="px-3.5 py-3 flex items-center justify-between gap-3">
@@ -554,18 +554,8 @@ export function BeginnerChaptersSequence({
                   <button
                     type="button"
                     onClick={() => onOpenVideos(activeModule.id)}
-                    className="group/vid relative w-full aspect-[16/10] overflow-hidden text-left p-4 flex flex-col justify-between bg-[rgb(var(--cb-card-rgb))] border border-[rgba(var(--cb-ink-rgb),0.22)] hover:border-[rgb(var(--cb-accent-rgb))] transition-colors duration-200 cursor-pointer"
+                    className="group/vid relative w-full aspect-[16/10] overflow-hidden text-left p-4 flex flex-col justify-between bg-[#FAF5E8] border border-[rgba(var(--cb-ink-rgb),0.2)] hover:border-[rgb(var(--cb-accent-rgb))] transition-colors duration-200 cursor-pointer"
                   >
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 opacity-75"
-                      style={{
-                        backgroundImage:
-                          'linear-gradient(to right, rgba(210, 198, 174, 0.48) 1px, transparent 1px), linear-gradient(to bottom, rgba(210, 198, 174, 0.48) 1px, transparent 1px)',
-                        backgroundSize: '24px 24px',
-                      }}
-                    />
-
                     <div className="relative z-10 flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[rgb(var(--cb-ink-rgb))]">
                         <PlayCircle className="w-3.5 h-3.5 text-[#2E3A4A]" />
