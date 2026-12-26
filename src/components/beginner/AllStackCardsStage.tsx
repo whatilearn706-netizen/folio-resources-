@@ -498,32 +498,17 @@ function createTrackTextureCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  // 1. Warm Ivory Paper backdrop (#FFFDF5) matching the Home graph paper
-  ctx.fillStyle = '#FFFDF5';
+  // 1. Warm Soft Ivory Paper backdrop (#FFFDF6) matching Home & studio
+  ctx.fillStyle = '#FFFDF6';
   ctx.fillRect(0, 0, w, h);
 
-  // 2. Soft warm studio halo behind the right-centered emblem
+  // 2. Large Sculpted Official Emblem with soft Deep Umber shadow
   const emblemCenterX = w * 0.63;
   const emblemCenterY = h * 0.5;
-  const spot = ctx.createRadialGradient(
-    emblemCenterX,
-    emblemCenterY,
-    24,
-    emblemCenterX,
-    emblemCenterY,
-    460
-  );
-  spot.addColorStop(0, 'rgba(65, 30, 4, 0.05)');
-  spot.addColorStop(0.42, 'rgba(46, 58, 74, 0.04)');
-  spot.addColorStop(1, 'rgba(255, 253, 245, 0)');
-  ctx.fillStyle = spot;
-  ctx.fillRect(0, 0, w, h);
-
-  // 3. Large Sculpted Official Emblem with soft Deep Umber shadow so even light logos pop on Ivory Paper
   ctx.save();
-  ctx.shadowColor = 'rgba(65, 30, 4, 0.22)';
-  ctx.shadowBlur = 32;
-  ctx.shadowOffsetY = 12;
+  ctx.shadowColor = 'rgba(65, 30, 4, 0.18)';
+  ctx.shadowBlur = 28;
+  ctx.shadowOffsetY = 10;
   const emblemSize = 360;
   ctx.translate(emblemCenterX - emblemSize / 2, emblemCenterY - emblemSize / 2);
   ctx.scale(emblemSize / 128, emblemSize / 128);
@@ -613,21 +598,21 @@ void main() {
   float liveChroma = u_chroma * 0.3;
   vec3 texCol = sampleBlended(sampleUV, mouseShift, liveChroma);
 
-  // Crisp 1px pixel-locked 32x32px square graph-paper grid matching .cb-home-paper-bg
+  // Soft, airy 1px 48x48px square graph-paper grid matching .cb-home-paper-bg
   vec2 cssPos = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) / max(u_dpr, 1.0);
   float cssW = u_res.x / max(u_dpr, 1.0);
   vec2 gridPos = vec2(cssPos.x - cssW * 0.5, cssPos.y);
-  float cellX = mod(gridPos.x, 32.0);
-  float cellY = mod(gridPos.y, 32.0);
+  float cellX = mod(gridPos.x, 48.0);
+  float cellY = mod(gridPos.y, 48.0);
   float lineX = 1.0 - step(1.0, cellX);
   float lineY = 1.0 - step(1.0, cellY);
   float lineMask = max(lineX, lineY);
 
-  // Keep hairline grid cleanly behind opaque emblems without leaving a halo
-  vec3 paperCol = vec3(255.0 / 255.0, 253.0 / 255.0, 245.0 / 255.0);
-  vec3 gridLineCol = vec3(206.0 / 255.0, 194.0 / 255.0, 170.0 / 255.0);
-  float bgMask = 1.0 - smoothstep(0.06, 0.15, length(texCol - paperCol));
-  float lineAlpha = lineMask * bgMask * 0.50 * (1.0 - u_expand * 0.7);
+  // Keep hairline grid cleanly behind opaque emblems without disturbing shadows
+  vec3 paperCol = vec3(255.0 / 255.0, 253.0 / 255.0, 246.0 / 255.0);
+  vec3 gridLineCol = vec3(214.0 / 255.0, 203.0 / 255.0, 182.0 / 255.0);
+  float bgMask = 1.0 - smoothstep(0.04, 0.12, length(texCol - paperCol));
+  float lineAlpha = lineMask * bgMask * 0.28 * (1.0 - u_expand * 0.7);
 
   vec3 finalCol = mix(texCol, gridLineCol, lineAlpha);
   gl_FragColor = vec4(finalCol, 1.0);
@@ -1058,7 +1043,7 @@ export function AllStackCardsStage({
       } else if (ctx2d) {
         const cw = canvas.width;
         const ch = canvas.height;
-        ctx2d.fillStyle = '#FFFDF5';
+        ctx2d.fillStyle = '#FFFDF6';
         ctx2d.fillRect(0, 0, cw, ch);
         const cA = fallbackById[trackA.id];
         const cB = fallbackById[trackB.id];
@@ -1231,7 +1216,7 @@ export function AllStackCardsStage({
       }}
       onKeyDown={handleKeyDown}
       aria-label="Interactive programming stack showcase"
-      className="relative w-full h-full min-h-[540px] flex items-center overflow-hidden select-none bg-[#FFFDF5] focus:outline-none cursor-default"
+      className="relative w-full h-full min-h-[540px] flex items-center overflow-hidden select-none bg-[#FFFDF6] focus:outline-none cursor-default"
     >
       {/* Full-Stage Real-Time WebGL Shader Canvas */}
       <canvas

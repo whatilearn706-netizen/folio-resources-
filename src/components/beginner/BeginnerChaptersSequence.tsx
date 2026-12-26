@@ -190,14 +190,14 @@ export function BeginnerChaptersSequence({
     ringCircumference - (masteryPct / 100) * ringCircumference;
 
   return (
-    <div className="w-full">
-      {/* CHIRONEX-INSPIRED SPECIMEN SPLIT: Left Interactive Chapter Dossier | Right Collapse/Expand Telemetry */}
+    <div className="w-full px-4 sm:px-6 lg:px-7 pb-8 space-y-5">
+      {/* Clean Solid Cream Cards Floating Over Soft 48px Graph Paper (zero gridlines behind text) */}
       <section
         aria-label="Active chapter interactive workspace"
-        className="flex flex-col lg:flex-row lg:items-stretch gap-0"
+        className="flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-5"
       >
-        {/* LEFT COLUMN: Editorial Header, 3-Col Hairline Metadata, < > Stepper & Interactive Lessons */}
-        <div className="flex-1 min-w-0 px-4 sm:px-6 lg:px-7 pt-6 pb-8 space-y-6">
+        {/* LEFT COLUMN: Solid Cream Chapter Card */}
+        <div className="flex-1 min-w-0 rounded-2xl bg-[#FFFDF6] border border-[rgba(65,30,4,0.1)] shadow-[0_2px_12px_rgba(65,30,4,0.03)] p-5 sm:p-6 lg:p-7 space-y-6">
           {/* Eyebrow + Collapsed Expand Trigger */}
           <div className="flex items-center justify-between gap-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[rgb(var(--cb-ink-muted-rgb))]">
@@ -369,7 +369,7 @@ export function BeginnerChaptersSequence({
               </span>
             </div>
 
-            <div className="divide-y divide-[rgba(var(--cb-ink-rgb),0.1)]">
+            <div className="space-y-2.5">
               {activeModule.subTopics.map((sub: ChapterSubTopic) => {
                 const isSubActive = selectedSubTopicId === sub.id;
                 const isOpen = openSubIds.includes(sub.id);
@@ -378,10 +378,10 @@ export function BeginnerChaptersSequence({
                 return (
                   <div
                     key={sub.id}
-                    className={`transition-colors ${
+                    className={`rounded-xl border transition-colors ${
                       isSubActive || isOpen
-                        ? 'bg-[#FAF5E8]/92'
-                        : 'bg-[#FFFDF5]/86 hover:bg-[#FAF5E8]/80'
+                        ? 'bg-[#FAF5E8] border-[rgba(65,30,4,0.14)]'
+                        : 'bg-[#FCF8EE] border-[rgba(65,30,4,0.08)] hover:bg-[#FAF5E8] hover:border-[rgba(65,30,4,0.14)]'
                     }`}
                   >
                     <div className="px-3.5 py-3 flex items-center justify-between gap-3">
@@ -517,14 +517,14 @@ export function BeginnerChaptersSequence({
           )}
         </div>
 
-        {/* RIGHT TELEMETRY DOSSIER: Flush Split Inspired by Sting System (Top) + Bell Composition (Bottom) */}
+        {/* RIGHT TELEMETRY DOSSIER: Clean Solid Cream Cards */}
         {telemetryOpen && (
           <aside
             aria-label="Chapter video and mastery telemetry"
-            className="lg:w-[350px] xl:w-[390px] shrink-0 lg:border-l lg:border-[rgba(var(--cb-ink-rgb),0.12)] flex flex-col bg-transparent"
+            className="lg:w-[340px] xl:w-[380px] shrink-0 flex flex-col gap-4 lg:gap-5 bg-transparent"
           >
-            {/* UPPER MODULE: Video Session (Sting System aesthetic) */}
-            <div className="p-5 space-y-3.5">
+            {/* UPPER MODULE: Video Session Card */}
+            <div className="rounded-2xl bg-[#FFFDF6] border border-[rgba(65,30,4,0.1)] shadow-[0_2px_12px_rgba(65,30,4,0.03)] p-5 space-y-3.5">
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-0.5 min-w-0">
                   <h3 className="text-[15px] font-medium text-[rgb(var(--cb-ink-rgb))] tracking-tight">
@@ -550,11 +550,11 @@ export function BeginnerChaptersSequence({
 
               {checkpoint && (
                 <>
-                  {/* Precision Technical Video Viewport Card */}
+                  {/* Clean Solid Cream Video Viewport Card */}
                   <button
                     type="button"
                     onClick={() => onOpenVideos(activeModule.id)}
-                    className="group/vid relative w-full aspect-[16/10] overflow-hidden text-left p-4 flex flex-col justify-between bg-[#FAF5E8] border border-[rgba(var(--cb-ink-rgb),0.2)] hover:border-[rgb(var(--cb-accent-rgb))] transition-colors duration-200 cursor-pointer"
+                    className="group/vid relative w-full aspect-[16/10] rounded-xl overflow-hidden text-left p-4 flex flex-col justify-between bg-[#FAF5E8] border border-[rgba(65,30,4,0.14)] hover:border-[rgb(var(--cb-accent-rgb))] transition-colors duration-200 cursor-pointer"
                   >
                     <div className="relative z-10 flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[rgb(var(--cb-ink-rgb))]">
@@ -626,8 +626,8 @@ export function BeginnerChaptersSequence({
               )}
             </div>
 
-            {/* LOWER MODULE: Chapter Progress Ring */}
-            <div className="p-5 border-t border-[rgba(var(--cb-ink-rgb),0.12)] flex-1 flex flex-col justify-between gap-4">
+            {/* LOWER MODULE: Chapter Progress Ring Card */}
+            <div className="rounded-2xl bg-[#FFFDF6] border border-[rgba(65,30,4,0.1)] shadow-[0_2px_12px_rgba(65,30,4,0.03)] p-5 flex-1 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[15px] font-medium text-[rgb(var(--cb-ink-rgb))] tracking-tight">
                   Chapter Telemetry
@@ -699,10 +699,10 @@ export function BeginnerChaptersSequence({
         )}
       </section>
 
-      {/* FLUSH ALL-CHAPTERS INDEX STRIP BELOW SPECIMEN DOSSIER */}
+      {/* SOLID CREAM ALL-CHAPTERS INDEX CARD BELOW WORKSPACE */}
       <section
         aria-label="All chapters index"
-        className="border-t border-[rgba(var(--cb-ink-rgb),0.12)] px-4 sm:px-6 lg:px-7 py-5 space-y-2.5"
+        className="rounded-2xl bg-[#FFFDF6] border border-[rgba(65,30,4,0.1)] shadow-[0_2px_12px_rgba(65,30,4,0.03)] px-5 sm:px-6 py-5 space-y-2.5"
       >
         <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[rgb(var(--cb-ink-muted-rgb))]">
           All Chapters ({modules.length})

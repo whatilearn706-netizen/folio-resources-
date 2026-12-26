@@ -114,11 +114,11 @@ body {
 }
 
 .cb-home-paper-bg {
-  background-color: #fffdf5;
+  background-color: #fffdf6;
   background-image:
-    linear-gradient(to right, rgba(206, 194, 170, 0.5) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(206, 194, 170, 0.5) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(to right, rgba(214, 203, 182, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(214, 203, 182, 0.28) 1px, transparent 1px);
+  background-size: 48px 48px;
   background-position: top center;
 }
 

@@ -1014,11 +1014,11 @@ export function BeginnerHubClient() {
         >
           {/* Whole Scrollable Page Container (3.5px Deep Umber frame, flush top, 10px bottom curve) */}
           <div
-            className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[#FFFDF5] ${
+            className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[#FFFDF6] ${
               selectedLanguage ? 'lg:rounded-b-[10px]' : ''
             }`}
           >
-            {/* Unified Warm Ivory Paper #FFFDF5 + Square 32px Graph-Paper Grid matching Home */}
+            {/* Unified Warm Soft Ivory Paper #FFFDF6 + Airy 48px Graph-Paper Grid matching Home */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-0 overflow-hidden cb-paper-grid-mask"
@@ -1293,19 +1293,17 @@ export function BeginnerHubClient() {
               )}
 
               {showFoundationHero && activeMeta && (
-                <div className="relative z-20 bg-transparent px-4 sm:px-6 lg:px-7">
-                  <BeginnerFoundationHero meta={activeMeta} />
+                <div className="relative z-20 px-4 sm:px-6 lg:px-7 pt-3 pb-4">
+                  <div className="rounded-2xl bg-[#FFFDF6] border border-[rgba(65,30,4,0.1)] shadow-[0_2px_12px_rgba(65,30,4,0.03)] px-4 sm:px-6 py-2">
+                    <BeginnerFoundationHero meta={activeMeta} />
+                  </div>
                 </div>
               )}
 
-              {/* Parallel Workspace Row: Flush Horizontal Line Under Banner + Zero-Gap Thin Vertical Divider */}
+              {/* Parallel Workspace Row floating cleanly over soft graph paper */}
               <div
                 className={`flex flex-col lg:flex-row lg:items-stretch gap-0 ${
                   !selectedLanguage && !isDashboardActive ? 'h-full' : ''
-                } ${
-                  showFoundationHero
-                    ? 'border-t border-[rgba(var(--cb-ink-rgb),0.12)]'
-                    : ''
                 }`}
               >
                 <div
