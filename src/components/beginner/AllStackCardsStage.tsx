@@ -498,11 +498,11 @@ function createTrackTextureCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  // 1. Old Paper backdrop (#EBC99D) matching the outer stage
-  ctx.fillStyle = '#EBC99D';
+  // 1. Warm Ivory Paper backdrop (#FFFDF5) matching the Home graph paper
+  ctx.fillStyle = '#FFFDF5';
   ctx.fillRect(0, 0, w, h);
 
-  // 2. Soft Deep Umber + Logo Slate-Navy studio halo behind the right-centered emblem
+  // 2. Soft warm studio halo behind the right-centered emblem
   const emblemCenterX = w * 0.63;
   const emblemCenterY = h * 0.5;
   const spot = ctx.createRadialGradient(
@@ -513,15 +513,15 @@ function createTrackTextureCanvas(
     emblemCenterY,
     460
   );
-  spot.addColorStop(0, 'rgba(65, 30, 4, 0.08)');
-  spot.addColorStop(0.42, 'rgba(46, 58, 74, 0.06)');
-  spot.addColorStop(1, 'rgba(235, 201, 157, 0)');
+  spot.addColorStop(0, 'rgba(65, 30, 4, 0.05)');
+  spot.addColorStop(0.42, 'rgba(46, 58, 74, 0.04)');
+  spot.addColorStop(1, 'rgba(255, 253, 245, 0)');
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, w, h);
 
-  // 3. Large Sculpted Official Emblem with Deep Umber shadow so even light logos pop on Old Paper
+  // 3. Large Sculpted Official Emblem with soft Deep Umber shadow so even light logos pop on Ivory Paper
   ctx.save();
-  ctx.shadowColor = 'rgba(65, 30, 4, 0.32)';
+  ctx.shadowColor = 'rgba(65, 30, 4, 0.22)';
   ctx.shadowBlur = 32;
   ctx.shadowOffsetY = 12;
   const emblemSize = 360;
@@ -530,7 +530,7 @@ function createTrackTextureCanvas(
   drawEmblemInViewBox(ctx, track.logo);
   ctx.restore();
 
-  // Fine isotropic film grain (xorshift32)
+  // Ultra-subtle film grain (xorshift32)
   const imgData = ctx.getImageData(0, 0, w, h);
   const pixels = imgData.data;
   let seed = 0x9e3779b9;
@@ -538,7 +538,7 @@ function createTrackTextureCanvas(
     seed ^= seed << 13;
     seed ^= seed >>> 17;
     seed ^= seed << 5;
-    const grain = (((seed >>> 24) & 0xff) / 255 - 0.5) * 6;
+    const grain = (((seed >>> 24) & 0xff) / 255 - 0.5) * 2;
     pixels[i] = Math.max(0, Math.min(255, pixels[i] + grain));
     pixels[i + 1] = Math.max(0, Math.min(255, pixels[i + 1] + grain));
     pixels[i + 2] = Math.max(0, Math.min(255, pixels[i + 2] + grain));
@@ -611,24 +611,23 @@ void main() {
   float liveChroma = u_chroma * 0.3;
   vec3 texCol = sampleBlended(sampleUV, mouseShift, liveChroma);
 
-  // Architectural hairline square grid that gently flexes around cursor & transitions
+  // Crisp square graph-paper grid matching the Home section (#FFFDF5 + rgba(210,198,174,0.48))
   vec2 localMouse = (u_mouse - rectMin) / rectSize;
   vec2 toMouse = local - localMouse;
   float distM = length(toMouse * vec2(1.777, 1.0));
-  float cursorPush = exp(-distM * 4.5) * 0.012 * (1.0 - u_expand);
-  vec2 gridCoord = (sampleUV + normalize(toMouse + vec2(0.0001)) * cursorPush) * vec2(12.0, 6.75);
+  vec2 gridCoord = sampleUV * vec2(32.0, 18.0);
   vec2 cell = abs(fract(gridCoord) - 0.5);
   float lineDist = min(0.5 - cell.x, 0.5 - cell.y);
-  float lineMask = 1.0 - smoothstep(0.0, 0.013, lineDist);
+  float lineMask = 1.0 - smoothstep(0.0, 0.032, lineDist);
 
-  // Keep Deep Umber hairline grid strictly on the Old Paper background (never over logos)
-  vec3 paperCol = vec3(235.0 / 255.0, 201.0 / 255.0, 157.0 / 255.0);
-  vec3 umberCol = vec3(65.0 / 255.0, 30.0 / 255.0, 4.0 / 255.0);
-  float bgMask = 1.0 - smoothstep(0.06, 0.20, length(texCol - paperCol));
-  float cursorBoost = exp(-distM * 3.0) * 0.055;
-  float lineAlpha = lineMask * bgMask * (0.075 + cursorBoost + swell * 0.035) * (1.0 - u_expand * 0.7);
+  // Keep hairline grid strictly on the Ivory Paper background (never over logos)
+  vec3 paperCol = vec3(255.0 / 255.0, 253.0 / 255.0, 245.0 / 255.0);
+  vec3 gridLineCol = vec3(210.0 / 255.0, 198.0 / 255.0, 174.0 / 255.0);
+  float bgMask = 1.0 - smoothstep(0.05, 0.18, length(texCol - paperCol));
+  float cursorBoost = exp(-distM * 3.0) * 0.14;
+  float lineAlpha = lineMask * bgMask * (0.46 + cursorBoost) * (1.0 - u_expand * 0.7);
 
-  vec3 finalCol = mix(texCol, umberCol, lineAlpha);
+  vec3 finalCol = mix(texCol, gridLineCol, lineAlpha);
   gl_FragColor = vec4(finalCol, 1.0);
 }
 `;
@@ -1051,7 +1050,7 @@ export function AllStackCardsStage({
       } else if (ctx2d) {
         const cw = canvas.width;
         const ch = canvas.height;
-        ctx2d.fillStyle = '#EBC99D';
+        ctx2d.fillStyle = '#FFFDF5';
         ctx2d.fillRect(0, 0, cw, ch);
         const cA = fallbackById[trackA.id];
         const cB = fallbackById[trackB.id];
@@ -1224,7 +1223,7 @@ export function AllStackCardsStage({
       }}
       onKeyDown={handleKeyDown}
       aria-label="Interactive programming stack showcase"
-      className="relative w-full h-full min-h-[540px] flex items-center overflow-hidden select-none bg-[#EBC99D] focus:outline-none cursor-default"
+      className="relative w-full h-full min-h-[540px] flex items-center overflow-hidden select-none bg-[#FFFDF5] focus:outline-none cursor-default"
     >
       {/* Full-Stage Real-Time WebGL Shader Canvas */}
       <canvas

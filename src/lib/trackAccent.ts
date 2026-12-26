@@ -44,12 +44,12 @@ export interface TrackAtmosphere {
   glowRgb: string;
 }
 
-// 60% Old Paper (#EBC99D) · 30% Deep Umber (#411E04) · 10% Logo Slate-Navy (#2E3A4A)
+// 60% Warm Ivory Paper (#FFFDF5) · 30% Deep Umber (#411E04) · 10% Logo Slate-Navy (#2E3A4A)
 const DARK_PARCHMENT_BASE = {
   canvasRgb: '65, 30, 4',
-  surfaceRgb: '235, 201, 157',
-  cardRgb: '227, 190, 143',
-  elevatedRgb: '243, 214, 176',
+  surfaceRgb: '255, 253, 245',
+  cardRgb: '250, 245, 232',
+  elevatedRgb: '245, 238, 220',
   inkRgb: '65, 30, 4',
   ink2Rgb: '101, 56, 22',
   inkMutedRgb: '128, 82, 46',
@@ -203,10 +203,10 @@ export const STUDIO_UNIFIED_ACCENT: TrackAccentTokens = {
   tintMedium: 'rgba(65, 30, 4, 0.14)',
   tintStrong: 'rgba(65, 30, 4, 0.36)',
   borderTint: 'rgba(65, 30, 4, 0.16)',
-  panelWash: '#E3BE8F',
-  glassSurface: '#E3BE8F',
-  pillGradient: '#F3D6B0',
-  rimGradient: '#C9A272',
+  panelWash: '#FAF5E8',
+  glassSurface: '#FAF5E8',
+  pillGradient: '#F5EEDC',
+  rimGradient: '#E3DAC6',
 };
 
 export function getTrackAccentTokens(

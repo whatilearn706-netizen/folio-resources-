@@ -558,11 +558,11 @@ export function BeginnerChaptersSequence({
                   >
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 opacity-60"
+                      className="pointer-events-none absolute inset-0 opacity-75"
                       style={{
                         backgroundImage:
-                          'linear-gradient(to right, rgba(65, 30, 4, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(65, 30, 4, 0.06) 1px, transparent 1px)',
-                        backgroundSize: '20px 20px',
+                          'linear-gradient(to right, rgba(210, 198, 174, 0.48) 1px, transparent 1px), linear-gradient(to bottom, rgba(210, 198, 174, 0.48) 1px, transparent 1px)',
+                        backgroundSize: '24px 24px',
                       }}
                     />
 

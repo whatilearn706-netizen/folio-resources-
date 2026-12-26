@@ -1014,39 +1014,17 @@ export function BeginnerHubClient() {
         >
           {/* Whole Scrollable Page Container (3.5px Deep Umber frame, flush top, 10px bottom curve) */}
           <div
-            className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[#EBC99D] ${
+            className={`flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-[#FFFDF5] ${
               selectedLanguage ? 'lg:rounded-b-[10px]' : ''
             }`}
           >
-            {/* Unified Old Paper #EBC99D + Full-Height Even 12x7 Deep Umber Hairline Grid */}
+            {/* Unified Warm Ivory Paper #FFFDF5 + Square 32px Graph-Paper Grid matching Home */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-0 overflow-hidden cb-paper-grid-mask"
             >
               {(selectedLanguage || isDashboardActive) && (
-                <svg
-                  className="w-full h-full block"
-                  viewBox="0 0 1200 700"
-                  preserveAspectRatio="none"
-                >
-                  <defs>
-                    <pattern
-                      id="cb-paper-grid"
-                      width="100"
-                      height="100"
-                      patternUnits="userSpaceOnUse"
-                    >
-                      <path
-                        d="M 100 0 L 0 0 0 100"
-                        fill="none"
-                        stroke="rgba(65, 30, 4, 0.08)"
-                        strokeWidth="1"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    </pattern>
-                  </defs>
-                  <rect width="1200" height="700" fill="url(#cb-paper-grid)" />
-                </svg>
+                <div className="w-full h-full cb-home-paper-bg" />
               )}
             </div>
 
@@ -1315,7 +1293,7 @@ export function BeginnerHubClient() {
               )}
 
               {showFoundationHero && activeMeta && (
-                <div className="relative z-20 bg-[#EBC99D] px-4 sm:px-6 lg:px-7">
+                <div className="relative z-20 bg-[#FFFDF5] px-4 sm:px-6 lg:px-7">
                   <BeginnerFoundationHero meta={activeMeta} />
                 </div>
               )}
