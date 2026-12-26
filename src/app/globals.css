@@ -113,6 +113,15 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
+.cb-home-paper-bg {
+  background-color: #fffdf5;
+  background-image:
+    linear-gradient(to right, rgba(210, 198, 174, 0.48) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(210, 198, 174, 0.48) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: top center;
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

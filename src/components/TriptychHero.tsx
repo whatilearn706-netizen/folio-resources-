@@ -119,11 +119,21 @@ export function TriptychHero() {
     <section
       id="tracks"
       aria-label="Choose your engineering track"
-      className="relative w-full md:min-h-[100svh] bg-[#040406] overflow-hidden flex flex-col"
+      className="relative w-full md:min-h-[100svh] cb-home-paper-bg overflow-hidden flex flex-col"
     >
-      {/* Single H1 Header: stacked cleanly on mobile, floating upper-center on desktop */}
+      {/* Subtle warm cream fade under the top navbar matching the notebook paper look */}
       <div
-        className="pt-20 pb-6 px-5 md:p-0 md:pointer-events-none md:absolute md:inset-x-0 md:top-[16%] z-30 md:px-6 md:will-change-transform md:[transform:translate3d(0,var(--title-shift,0px),0)] md:[opacity:var(--title-opacity,1)]"
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-0 h-24 sm:h-28 z-10"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(255, 253, 245, 0.96) 0%, rgba(255, 253, 245, 0.7) 58%, rgba(255, 253, 245, 0) 100%)',
+        }}
+      />
+
+      {/* Single H1 Header perched cleanly on the warm graph paper */}
+      <div
+        className="relative z-20 pt-20 sm:pt-24 lg:pt-28 pb-6 sm:pb-8 px-5 md:px-6 md:will-change-transform md:[transform:translate3d(0,var(--title-shift,0px),0)] md:[opacity:var(--title-opacity,1)]"
         style={
           {
             '--title-shift': scrollY > 0 ? `-${titleShift}px` : '0px',
@@ -132,14 +142,14 @@ export function TriptychHero() {
         }
       >
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="font-display-serif font-normal text-white tracking-tight drop-shadow-[0_6px_32px_rgba(0,0,0,0.95)] text-4xl sm:text-6xl lg:text-[76px] leading-[1.02] md:leading-[0.98]">
+          <h1 className="font-display-serif font-normal text-[#2C3848] tracking-tight text-4xl sm:text-6xl lg:text-[72px] leading-[1.02]">
             From Scratch to Skills
           </h1>
         </div>
       </div>
 
-      {/* Mobile: Spaced App-Ready Cards (Beginner -> Intermediate -> Pro)
-          Desktop: Strictly Equal-Thirds 3-Column Triptych (Pro | Beginner | Intermediate) */}
+      {/* Mobile: Spaced App-Ready Cards (Beginner -> Intermediate -> Mastery)
+          Desktop: Framed Equal-Thirds 3-Column Triptych floating cleanly on the graph paper */}
       <div
         onMouseLeave={() => {
           if (Date.now() < ignoreHoverUntilRef.current) return;
@@ -150,7 +160,7 @@ export function TriptychHero() {
             resetTimerRef.current = null;
           }
         }}
-        className="px-4 pb-8 gap-3.5 md:p-0 md:gap-0 flex-1 grid grid-cols-1 md:grid-cols-3 md:min-h-[100svh]"
+        className="relative z-20 px-4 pb-8 gap-3.5 md:px-8 lg:px-12 md:pb-12 md:gap-5 flex-1 grid grid-cols-1 md:grid-cols-3 md:min-h-[62svh]"
       >
         {PANELS.map((panel, idx) => {
           const glowMode: ArtworkGlowMode =
@@ -194,12 +204,10 @@ export function TriptychHero() {
                   router.push('/beginner');
                 }
               }}
-              className={`group relative overflow-hidden rounded-2xl md:rounded-none min-h-[148px] sm:min-h-[164px] md:min-h-[100svh] px-6 py-6 md:px-3 lg:px-6 md:pb-20 lg:pb-24 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border transition-all duration-300 ease-out ${
-                idx < PANELS.length - 1 ? 'md:border-r md:border-white/[0.08]' : ''
-              } ${
+              className={`group relative overflow-hidden rounded-2xl md:rounded-3xl bg-[#040406] min-h-[148px] sm:min-h-[164px] md:min-h-[58svh] px-6 py-6 md:px-4 lg:px-6 md:pb-12 lg:pb-14 md:pt-0 flex flex-row md:flex-col items-center md:justify-end justify-between text-left md:text-center border transition-all duration-300 ease-out shadow-[0_14px_34px_rgba(44,56,72,0.16)] ${
                 isActive
-                  ? 'z-20 border-white/45 md:border-white/25'
-                  : 'z-0 border-white/[0.08] md:border-0'
+                  ? 'z-20 border-[#2C3848]/45 md:-translate-y-1 shadow-[0_22px_46px_rgba(44,56,72,0.26)]'
+                  : 'z-0 border-[#2C3848]/15'
               } cursor-pointer ${panel.orderClass}`}
             >
               {/* Subtle Motion Artwork */}

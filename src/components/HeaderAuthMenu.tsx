@@ -75,6 +75,7 @@ let cachedAuthUser: User | null = null;
 interface HeaderAuthMenuProps {
   variant?:
     | 'dark'
+    | 'paper'
     | 'sidebar-dark'
     | 'compact-dark'
     | 'avatar-dark'
@@ -105,6 +106,7 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
   const isSidebar = variant === 'sidebar-dark' || variant === 'sidebar-light';
   const isCompact = variant === 'compact-dark' || variant === 'light';
   const isAvatar = variant === 'avatar-dark';
+  const isPaper = variant === 'paper';
 
   useEffect(() => {
     if (!configured) {
@@ -343,15 +345,21 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
               onClick={() => setIsMenuOpen((prev) => !prev)}
               aria-expanded={isMenuOpen}
               aria-haspopup="menu"
-              className="inline-flex items-center gap-2 rounded-full bg-[#0C0C11] hover:bg-[#15151C] border border-white/[0.12] px-3 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer"
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                isPaper
+                  ? 'bg-[#2C3848] hover:bg-[#1E2836] border-[#2C3848] text-[#FFFDF5]'
+                  : 'bg-[#0C0C11] hover:bg-[#15151C] border-white/[0.12] text-white'
+              }`}
             >
-              <span className="w-6 h-6 rounded-full bg-white text-[#040406] text-xs font-bold flex items-center justify-center">
+              <span className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
+                isPaper ? 'bg-[#FFFDF5] text-[#2C3848]' : 'bg-white text-[#040406]'
+              }`}>
                 {avatarInitial}
               </span>
               <span className="max-w-[110px] sm:max-w-[160px] truncate">
                 {displayName}
               </span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#8A909A]" />
+              <ChevronDown className={`w-3.5 h-3.5 ${isPaper ? 'text-[#E5DEC9]' : 'text-[#8A909A]'}`} />
             </button>
           )}
 
@@ -444,7 +452,11 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
               setAuthError(null);
               setIsModalOpen(true);
             }}
-            className="pointer-events-auto inline-flex items-center justify-center rounded-full bg-white hover:bg-[#E4E7EC] px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-[#040406] transition-colors cursor-pointer shrink-0"
+            className={`pointer-events-auto inline-flex items-center justify-center rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0 ${
+              isPaper
+                ? 'bg-[#2C3848] hover:bg-[#1E2836] text-[#FFFDF5] shadow-[0_6px_18px_rgba(44,56,72,0.18)]'
+                : 'bg-white hover:bg-[#E4E7EC] text-[#040406]'
+            }`}
           >
             Login
           </button>

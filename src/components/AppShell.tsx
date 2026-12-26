@@ -100,14 +100,16 @@ export function AppShell({
       {!hideHeader && (
         <>
           <ScrollProgressBar />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed -top-32 inset-x-0 h-[440px] z-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 75% 280px at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(190,196,208,0.035) 45%, rgba(4,4,6,0) 78%)',
-            }}
-          />
+          {!overlayHeader && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed -top-32 inset-x-0 h-[440px] z-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 75% 280px at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(190,196,208,0.035) 45%, rgba(4,4,6,0) 78%)',
+              }}
+            />
+          )}
 
           <header
             className={
@@ -126,7 +128,7 @@ export function AppShell({
                 <BrandMark className="h-9 sm:h-12 lg:h-14 xl:h-16 w-auto max-w-[56vw] sm:max-w-none" />
               </a>
 
-              <HeaderAuthMenu />
+              <HeaderAuthMenu variant={overlayHeader ? 'paper' : 'dark'} />
             </div>
           </header>
         </>
