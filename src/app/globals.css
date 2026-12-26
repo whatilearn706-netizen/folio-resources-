@@ -23,7 +23,7 @@
   96%,
   100% {
     opacity: 0;
-    transform: translateY(-23px);
+    transform: translateY(-32px);
   }
   88%,
   92% {
@@ -35,7 +35,7 @@
 .cb-owl-eyelid {
   animation: cb-owl-blink 2.5s ease-in-out infinite;
   opacity: 0;
-  transform: translateY(-23px);
+  transform: translateY(-32px);
   will-change: transform, opacity;
 }
 
