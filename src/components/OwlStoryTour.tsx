@@ -85,7 +85,7 @@ function getCenterStagePos(): ActorPos {
   const isMobile = vw < 640;
   return {
     x: vw / 2,
-    y: isMobile ? Math.max(150, vh * 0.24) : Math.max(155, vh * 0.23),
+    y: isMobile ? Math.max(150, vh * 0.24) : Math.max(255, vh * 0.34),
     scale: isMobile ? 0.88 : 1,
     rotate: 0,
   };
