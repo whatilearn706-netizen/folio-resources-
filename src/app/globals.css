@@ -51,16 +51,16 @@
     -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0px,
-      transparent 74px,
-      rgba(0, 0, 0, 0.55) 96px,
-      #000 120px
+      transparent 62px,
+      rgba(0, 0, 0, 0.55) 84px,
+      #000 108px
     );
     mask-image: linear-gradient(
       to bottom,
       transparent 0px,
-      transparent 74px,
-      rgba(0, 0, 0, 0.55) 96px,
-      #000 120px
+      transparent 62px,
+      rgba(0, 0, 0, 0.55) 84px,
+      #000 108px
     );
   }
 }
@@ -70,16 +70,16 @@
     -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0px,
-      transparent 76px,
-      rgba(0, 0, 0, 0.55) 98px,
-      #000 124px
+      transparent 70px,
+      rgba(0, 0, 0, 0.55) 94px,
+      #000 120px
     );
     mask-image: linear-gradient(
       to bottom,
       transparent 0px,
-      transparent 76px,
-      rgba(0, 0, 0, 0.55) 98px,
-      #000 124px
+      transparent 70px,
+      rgba(0, 0, 0, 0.55) 94px,
+      #000 120px
     );
   }
 }

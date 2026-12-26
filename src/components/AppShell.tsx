@@ -116,14 +116,14 @@ export function AppShell({
                 : 'sticky top-0 z-30 border-b border-white/[0.08] bg-[#040406]/90 backdrop-blur-md'
             }
           >
-            <div className="w-full px-5 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+            <div className="w-full pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5 flex items-center justify-between gap-3 sm:gap-4">
               <a
                 href="/"
                 onClick={refreshHome}
                 title="Refresh CodeNapkin"
                 className="pointer-events-auto flex items-center shrink-0 min-w-0 origin-left cursor-pointer transition-opacity hover:opacity-90 active:scale-[0.98]"
               >
-                <BrandMark className="h-9 sm:h-11 md:h-12 w-auto max-w-[56vw] sm:max-w-none" />
+                <BrandMark className="h-9 sm:h-12 lg:h-14 xl:h-16 w-auto max-w-[56vw] sm:max-w-none" />
               </a>
 
               <HeaderAuthMenu />
