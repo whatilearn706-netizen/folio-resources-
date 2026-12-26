@@ -1293,17 +1293,21 @@ export function BeginnerHubClient() {
               )}
 
               {showFoundationHero && activeMeta && (
-                <div className="relative z-20 px-4 sm:px-6 lg:px-7 pt-3 pb-4">
-                  <div className="rounded-2xl bg-[#FFFDF6] border border-[rgba(65,30,4,0.1)] shadow-[0_2px_12px_rgba(65,30,4,0.03)] px-4 sm:px-6 py-2">
+                <div className="relative z-20 mx-4 sm:mx-6 lg:mx-7 mt-2">
+                  <div className="rounded-t-2xl bg-[#FFFDF6] border border-b-0 border-[rgba(65,30,4,0.1)] px-4 sm:px-6 py-2">
                     <BeginnerFoundationHero meta={activeMeta} />
                   </div>
                 </div>
               )}
 
-              {/* Parallel Workspace Row floating cleanly over soft graph paper */}
+              {/* Parallel Workspace Row joined flush with hero (zero gaps) */}
               <div
                 className={`flex flex-col lg:flex-row lg:items-stretch gap-0 ${
                   !selectedLanguage && !isDashboardActive ? 'h-full' : ''
+                } ${
+                  showFoundationHero && activeMeta
+                    ? 'mx-4 sm:mx-6 lg:mx-7 mb-6 rounded-b-2xl overflow-hidden bg-[#FFFDF6] border border-[rgba(65,30,4,0.1)]'
+                    : ''
                 }`}
               >
                 <div

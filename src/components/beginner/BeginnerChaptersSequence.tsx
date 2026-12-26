@@ -190,14 +190,14 @@ export function BeginnerChaptersSequence({
     ringCircumference - (masteryPct / 100) * ringCircumference;
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-7 pb-8 space-y-5">
-      {/* Clean Solid Cream Cards Floating Over Soft 48px Graph Paper (zero gridlines behind text) */}
+    <div className="w-full bg-[#FFFDF6]">
+      {/* Unified Flush Solid Cream Sheet (zero gaps between hero, chapter, video, telemetry & chapters) */}
       <section
         aria-label="Active chapter interactive workspace"
-        className="flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-5"
+        className="flex flex-col lg:flex-row lg:items-stretch gap-0"
       >
-        {/* LEFT COLUMN: Solid Cream Chapter Card */}
-        <div className="flex-1 min-w-0 rounded-2xl bg-[#FFFDF6] border border-[rgba(65,30,4,0.1)] shadow-[0_2px_12px_rgba(65,30,4,0.03)] p-5 sm:p-6 lg:p-7 space-y-6">
+        {/* LEFT COLUMN: Flush Solid Cream Chapter Pane */}
+        <div className="flex-1 min-w-0 p-5 sm:p-6 lg:p-7 space-y-6">
           {/* Eyebrow + Collapsed Expand Trigger */}
           <div className="flex items-center justify-between gap-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[rgb(var(--cb-ink-muted-rgb))]">
@@ -517,14 +517,14 @@ export function BeginnerChaptersSequence({
           )}
         </div>
 
-        {/* RIGHT TELEMETRY DOSSIER: Clean Solid Cream Cards */}
+        {/* RIGHT TELEMETRY DOSSIER: Flush Split (zero gap) */}
         {telemetryOpen && (
           <aside
             aria-label="Chapter video and mastery telemetry"
-            className="lg:w-[340px] xl:w-[380px] shrink-0 flex flex-col gap-4 lg:gap-5 bg-transparent"
+            className="lg:w-[340px] xl:w-[380px] shrink-0 border-t lg:border-t-0 lg:border-l border-[rgba(65,30,4,0.1)] flex flex-col gap-0 bg-[#FFFDF6]"
           >
-            {/* UPPER MODULE: Video Session Card */}
-            <div className="rounded-2xl bg-[#FFFDF6] border border-[rgba(65,30,4,0.1)] shadow-[0_2px_12px_rgba(65,30,4,0.03)] p-5 space-y-3.5">
+            {/* UPPER MODULE: Video Session Pane */}
+            <div className="p-5 space-y-3.5">
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-0.5 min-w-0">
                   <h3 className="text-[15px] font-medium text-[rgb(var(--cb-ink-rgb))] tracking-tight">
@@ -626,8 +626,8 @@ export function BeginnerChaptersSequence({
               )}
             </div>
 
-            {/* LOWER MODULE: Chapter Progress Ring Card */}
-            <div className="rounded-2xl bg-[#FFFDF6] border border-[rgba(65,30,4,0.1)] shadow-[0_2px_12px_rgba(65,30,4,0.03)] p-5 flex-1 flex flex-col justify-between gap-4">
+            {/* LOWER MODULE: Chapter Progress Ring Pane */}
+            <div className="border-t border-[rgba(65,30,4,0.1)] p-5 flex-1 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[15px] font-medium text-[rgb(var(--cb-ink-rgb))] tracking-tight">
                   Chapter Telemetry
@@ -699,10 +699,10 @@ export function BeginnerChaptersSequence({
         )}
       </section>
 
-      {/* SOLID CREAM ALL-CHAPTERS INDEX CARD BELOW WORKSPACE */}
+      {/* FLUSH ALL-CHAPTERS INDEX PANE BELOW WORKSPACE */}
       <section
         aria-label="All chapters index"
-        className="rounded-2xl bg-[#FFFDF6] border border-[rgba(65,30,4,0.1)] shadow-[0_2px_12px_rgba(65,30,4,0.03)] px-5 sm:px-6 py-5 space-y-2.5"
+        className="border-t border-[rgba(65,30,4,0.1)] px-5 sm:px-6 lg:px-7 py-5 space-y-2.5"
       >
         <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[rgb(var(--cb-ink-muted-rgb))]">
           All Chapters ({modules.length})
