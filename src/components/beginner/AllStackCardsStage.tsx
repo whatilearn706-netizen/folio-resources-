@@ -598,23 +598,21 @@ void main() {
   float liveChroma = u_chroma * 0.3;
   vec3 texCol = sampleBlended(sampleUV, mouseShift, liveChroma);
 
-  // Soft, airy 1px 48x48px square graph-paper grid matching .cb-home-paper-bg
+  // Fine engineering-notebook dot grid (24x24px) pixel-locked to CSS pixels, matching .cb-home-paper-bg
   vec2 cssPos = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) / max(u_dpr, 1.0);
   float cssW = u_res.x / max(u_dpr, 1.0);
-  vec2 gridPos = vec2(cssPos.x - cssW * 0.5, cssPos.y);
-  float cellX = mod(gridPos.x, 48.0);
-  float cellY = mod(gridPos.y, 48.0);
-  float lineX = 1.0 - step(1.0, cellX);
-  float lineY = 1.0 - step(1.0, cellY);
-  float lineMask = max(lineX, lineY);
+  vec2 dotPos = vec2(cssPos.x - cssW * 0.5, cssPos.y);
+  vec2 cell = mod(dotPos, 24.0) - vec2(12.0, 12.0);
+  float distDot = length(cell);
+  float dotMask = 1.0 - smoothstep(0.95, 1.25, distDot);
 
-  // Keep hairline grid whisper-faint and cleanly behind opaque emblems
+  // Keep subtle espresso dots strictly behind opaque emblems
   vec3 paperCol = vec3(255.0 / 255.0, 253.0 / 255.0, 246.0 / 255.0);
-  vec3 gridLineCol = vec3(182.0 / 255.0, 165.0 / 255.0, 138.0 / 255.0);
+  vec3 dotCol = vec3(65.0 / 255.0, 30.0 / 255.0, 4.0 / 255.0);
   float bgMask = 1.0 - smoothstep(0.04, 0.12, length(texCol - paperCol));
-  float lineAlpha = lineMask * bgMask * 0.16 * (1.0 - u_expand * 0.7);
+  float dotAlpha = dotMask * bgMask * 0.14 * (1.0 - u_expand * 0.7);
 
-  vec3 finalCol = mix(texCol, gridLineCol, lineAlpha);
+  vec3 finalCol = mix(texCol, dotCol, dotAlpha);
   gl_FragColor = vec4(finalCol, 1.0);
 }
 `;

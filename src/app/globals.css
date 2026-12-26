@@ -115,10 +115,23 @@ body {
 
 .cb-home-paper-bg {
   background-color: #fffdf6;
-  background-image:
-    linear-gradient(to right, rgba(182, 165, 138, 0.16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(182, 165, 138, 0.16) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-image: radial-gradient(
+    circle,
+    rgba(65, 30, 4, 0.14) 1.05px,
+    transparent 1.15px
+  );
+  background-size: 24px 24px;
+  background-position: top center;
+}
+
+.cb-studio-paper-bg {
+  background-color: #fffdf6;
+  background-image: radial-gradient(
+    circle,
+    rgba(65, 30, 4, 0.085) 1px,
+    transparent 1.1px
+  );
+  background-size: 24px 24px;
   background-position: top center;
 }
 

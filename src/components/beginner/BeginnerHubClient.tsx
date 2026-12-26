@@ -1018,13 +1018,13 @@ export function BeginnerHubClient() {
               selectedLanguage ? 'lg:rounded-b-[10px]' : ''
             }`}
           >
-            {/* Unified Warm Soft Ivory Paper #FFFDF6 + Airy 48px Graph-Paper Grid matching Home */}
+            {/* Unified Warm Soft Ivory Paper #FFFDF6 + Subtle Notebook Dot Grid */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-0 overflow-hidden cb-paper-grid-mask"
             >
               {(selectedLanguage || isDashboardActive) && (
-                <div className="w-full h-full cb-home-paper-bg" />
+                <div className="w-full h-full cb-studio-paper-bg" />
               )}
             </div>
 
