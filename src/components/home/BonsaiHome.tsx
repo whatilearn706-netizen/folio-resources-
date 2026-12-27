@@ -253,21 +253,24 @@ print("Zero setup required.")`}
   }
 
   return (
-    <div className="relative flex items-center justify-center h-full select-none bn-float">
+    <div className="relative flex items-center justify-center h-full select-none">
       <div className="w-[300px] sm:w-[370px] grid grid-cols-4 gap-3.5 sm:gap-4 p-4">
         {CORE_SKILLS.map((skill, idx) => (
           <div
             key={skill.id}
             title={skill.name}
-            className="aspect-square rounded-full bg-white border border-[#E3E8EC] p-3 flex items-center justify-center shadow-[0_14px_26px_-14px_rgba(30,41,51,0.2)] transition-transform duration-300 hover:scale-110"
+            className="bn-chip-bob aspect-square rounded-full bg-[#FFFDF6] border border-[#DFD1B8] p-3 flex items-center justify-center shadow-[0_14px_26px_-14px_rgba(65,30,4,0.22)] transition-transform duration-300 hover:scale-110"
             style={{
-              transform: `translateY(${idx % 2 === 0 ? -4 : 6}px)`,
+              animationDelay: `${idx * 0.24}s`,
             }}
           >
             <TechLogo id={skill.logo} className="w-full h-full" />
           </div>
         ))}
-        <div className="aspect-square rounded-full bg-[#344E4C] text-white flex items-center justify-center font-mono text-[11px] shadow-[0_14px_26px_-14px_rgba(52,78,76,0.45)]">
+        <div
+          className="bn-chip-bob aspect-square rounded-full bg-[#344E4C] text-[#FFFDF6] flex items-center justify-center font-mono text-[11px] shadow-[0_14px_26px_-14px_rgba(52,78,76,0.45)]"
+          style={{ animationDelay: '2.6s' }}
+        >
           11
         </div>
       </div>
@@ -379,56 +382,20 @@ export function BonsaiHome() {
     <AppShell hideHeader hideFooter>
       <ScrollProgressBar />
 
-      <div className="min-h-[100dvh] w-full bg-white text-[#22262B] overflow-x-clip">
-        {/* GALLERY TOP BAR WITH HANGING RIBBON BOOKMARK */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm">
-          <div className="relative w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 h-[78px] flex items-center justify-between gap-6">
-            <div className="flex items-start gap-10 lg:gap-16 min-w-0">
-              {/* Hanging vertical dark bookmark ribbon holding the owl mark */}
-              <a
-                id="cn-hero-brandmark"
-                href="/"
-                title="CodeNapkin Home"
-                style={{ clipPath: 'polygon(0 0, 100% 0, 100% 82%, 0 100%)' }}
-                className="bn-ribbon-drop relative -mt-0.5 w-[56px] sm:w-[62px] h-[88px] sm:h-[98px] bg-[#252A30] hover:bg-[#344E4C] transition-colors flex flex-col items-center justify-start pt-4 shrink-0 shadow-[0_12px_26px_-10px_rgba(37,42,48,0.45)]"
-              >
-                <span className="w-10 h-10 rounded-full bg-white/95 p-1 flex items-center justify-center shadow-sm">
-                  <BrandMark variant="icon" className="w-full h-full" />
-                </span>
-              </a>
+      <div className="min-h-[100dvh] w-full cb-home-paper-bg text-[#22262B] overflow-x-clip">
+        {/* CLEAN TOP BAR WITH FULL CODENAPKIN WORDMARK */}
+        <header className="sticky top-0 z-30 bg-[#FFFDF6]/95 backdrop-blur-sm border-b border-[#411E04]/[0.06]">
+          <div className="relative w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-14 h-[78px] sm:h-[88px] flex items-center justify-between gap-4">
+            <a
+              id="cn-hero-brandmark"
+              href="/"
+              title="CodeNapkin Home"
+              className="flex items-center shrink-0 hover:opacity-90 transition-opacity"
+            >
+              <BrandMark className="h-11 sm:h-[58px] lg:h-[68px] w-auto max-w-[65vw] sm:max-w-none" />
+            </a>
 
-              <nav
-                aria-label="Primary navigation"
-                className="hidden md:flex items-center gap-8 lg:gap-11 pt-7 text-[12.5px] font-normal tracking-[0.06em] text-[#5B636A]"
-              >
-                <Link
-                  href="/beginner"
-                  className="hover:text-[#1D2429] transition-colors whitespace-nowrap"
-                >
-                  Studio
-                </Link>
-                <a
-                  href="#story"
-                  className="hover:text-[#1D2429] transition-colors whitespace-nowrap"
-                >
-                  Story
-                </a>
-                <a
-                  href="#flow"
-                  className="hover:text-[#1D2429] transition-colors whitespace-nowrap"
-                >
-                  Study Flow
-                </a>
-                <a
-                  href="#categories"
-                  className="hover:text-[#1D2429] transition-colors whitespace-nowrap"
-                >
-                  11 Skills
-                </a>
-              </nav>
-            </div>
-
-            <div className="flex items-center gap-3 pt-2 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
               <HeaderAuthMenu variant="paper" />
             </div>
           </div>
@@ -453,14 +420,14 @@ export function BonsaiHome() {
           }}
           className="relative w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-6 sm:pt-10 pb-14 lg:pb-0 lg:min-h-[calc(100svh-78px)] flex flex-col justify-between"
         >
-          {/* Wide soft slate architectural band behind the right showcase + giant numeral */}
+          {/* Wide soft warm-stone architectural band behind the right showcase + giant numeral */}
           <div
             aria-hidden="true"
-            className="hidden lg:flex items-center justify-end pr-10 xl:pr-14 pointer-events-none absolute right-0 top-[29%] w-[52%] h-[196px] bg-[#E3E8EC] bn-band-in overflow-hidden"
+            className="hidden lg:flex items-center justify-end pr-10 xl:pr-14 pointer-events-none absolute right-0 top-[29%] w-[52%] h-[196px] bg-[#EDE5D5]/80 bn-band-in overflow-hidden"
           >
             <span
               key={activeSlide.num}
-              className="bn-num-in font-sans font-light text-[138px] xl:text-[164px] leading-none tracking-[-0.04em] text-white/95 select-none translate-y-1"
+              className="bn-num-in font-sans font-light text-[138px] xl:text-[164px] leading-none tracking-[-0.04em] text-[#FFFDF6] select-none translate-y-1"
             >
               {activeSlide.num}
             </span>
@@ -541,18 +508,28 @@ export function BonsaiHome() {
             {/* RIGHT: Focal centerpiece + Elliptical orbital ring + curved arrows */}
             <div className="lg:col-span-7 flex flex-col items-center justify-center">
               <div className="relative w-full max-w-[600px] h-[290px] sm:h-[340px] lg:h-[380px] flex items-center justify-center">
-                {/* Mobile slate band */}
+                {/* Mobile warm-stone band */}
                 <div
                   aria-hidden="true"
-                  className="lg:hidden absolute inset-x-0 top-1/2 -translate-y-1/2 h-[140px] bg-[#E3E8EC] flex items-center justify-end pr-4 overflow-hidden"
+                  className="lg:hidden absolute inset-x-0 top-1/2 -translate-y-1/2 h-[140px] bg-[#EDE5D5]/80 flex items-center justify-end pr-4 overflow-hidden"
                 >
                   <span
                     key={`m-${activeSlide.num}`}
-                    className="bn-num-in font-sans font-light text-[96px] leading-none text-white/90"
+                    className="bn-num-in font-sans font-light text-[96px] leading-none text-[#FFFDF6]"
                   >
                     {activeSlide.num}
                   </span>
                 </div>
+
+                {/* Soft breathing ambient halo behind centerpiece */}
+                <div
+                  aria-hidden="true"
+                  className="bn-halo-breathe pointer-events-none absolute left-1/2 top-1/2 w-[310px] h-[310px] sm:w-[370px] sm:h-[370px] rounded-full"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(217, 130, 43, 0.14) 0%, rgba(52, 78, 76, 0.08) 42%, rgba(255, 253, 246, 0) 72%)',
+                  }}
+                />
 
                 {/* Animated centerpiece */}
                 <div
@@ -578,19 +555,37 @@ export function BonsaiHome() {
                     rx="276"
                     ry="34"
                     fill="none"
-                    stroke="#1E242B"
-                    strokeWidth="2.1"
+                    stroke="#2E3A4A"
+                    strokeOpacity="0.2"
+                    strokeWidth="1.6"
+                    className="bn-orbit-dash"
                   />
-                  {/* Sliding teardrop orbit handle */}
+                  <ellipse
+                    cx="300"
+                    cy="42"
+                    rx="276"
+                    ry="34"
+                    fill="none"
+                    stroke="#1E242B"
+                    strokeWidth="1.8"
+                  />
+                  {/* Sliding teardrop orbit handle with subtle pulse ring */}
                   <g
                     style={{
                       transform: `translate(${dotX}px, ${dotY}px)`,
                       transition: `transform 580ms ${MOTION_EASE.editorial}`,
                     }}
                   >
+                    <circle
+                      r="9"
+                      fill="none"
+                      stroke="#344E4C"
+                      strokeWidth="1.5"
+                      className="bn-pulse-ring"
+                    />
                     <path
                       d="M0 -11 C6 -2, 8 4, 0 11 C-8 4, -6 -2, 0 -11 Z"
-                      fill="#FFFFFF"
+                      fill="#FFFDF6"
                       stroke="#1E242B"
                       strokeWidth="2"
                     />
@@ -661,41 +656,9 @@ export function BonsaiHome() {
             </div>
           </div>
 
-          {/* Bottom bar: Geometric pine-slate architectural scroll accent + subtle share */}
-          <div className="relative z-10 mt-10 lg:mt-4 pb-6 flex items-end justify-between">
-            <a
-              href="#story"
-              aria-label="Scroll to CodeNapkin story"
-              style={{
-                transform: `translate3d(0, ${scrollY * 0.05}px, 0)`,
-              }}
-              className="group relative w-[200px] sm:w-[230px] h-[94px] flex items-end pl-6 pb-2 select-none"
-            >
-              {/* Wireframe corner rectangle behind */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute right-2 top-1 w-[82px] h-[46px] border border-[#22262B]/80 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
-              />
-              {/* Deep pine-slate block with vertical "scroll" text */}
-              <span className="relative z-10 w-[132px] h-[54px] bg-[#344E4C] group-hover:bg-[#273D3B] transition-colors flex items-center justify-end pr-3 shadow-[0_14px_28px_-14px_rgba(52,78,76,0.5)]">
-                <span
-                  style={{
-                    writingMode: 'vertical-rl',
-                    transform: 'rotate(180deg)',
-                  }}
-                  className="text-[10px] font-mono tracking-[0.2em] text-white/90"
-                >
-                  scroll
-                </span>
-              </span>
-              {/* Thin hairline L-bracket wrapping over top-left */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none z-20 absolute left-0 bottom-4 w-[144px] h-[72px] border-l border-b border-[#1E2328]"
-              />
-            </a>
-
-            <div className="relative flex items-center gap-3 pb-2">
+          {/* Bottom bar: subtle right-aligned share icon */}
+          <div className="relative z-10 mt-8 lg:mt-4 pb-6 flex items-center justify-end">
+            <div className="relative flex items-center gap-3">
               {copied && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#344E4C] px-3 py-1 text-[10px] font-mono text-white">
                   <Check className="w-3 h-3" />
@@ -706,7 +669,7 @@ export function BonsaiHome() {
                 type="button"
                 onClick={handleShare}
                 aria-label="Copy CodeNapkin link"
-                className="w-9 h-9 rounded-full hover:bg-[#E3E8EC] text-[#22262B] flex items-center justify-center transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-full hover:bg-[#EDE5D5] text-[#22262B] flex items-center justify-center transition-colors cursor-pointer"
               >
                 <Share2 className="w-4 h-4 stroke-[1.8]" />
               </button>
@@ -717,7 +680,7 @@ export function BonsaiHome() {
         {/* SECTION 2: THE STORY (#story) — MINIMALIST EDITORIAL SPREAD */}
         <section
           id="story"
-          className="relative w-full border-t border-[#E6EAED] bg-[#FAFBFC]"
+          className="relative w-full border-t border-[#411E04]/10 bg-[#FAF3E2]/35"
         >
           <div className="w-full max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-20 sm:py-28">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -728,22 +691,24 @@ export function BonsaiHome() {
                 <h2 className="font-sans font-light text-3xl sm:text-5xl tracking-[-0.02em] leading-[1.08] text-[#1E2328]">
                   Starting from zero shouldn’t break you in week two.
                 </h2>
-                <div className="divide-y divide-[#DCE2E7] border-y border-[#DCE2E7]">
-                  {PAIN_POINTS.map((p) => (
-                    <div key={p.num} className="py-3.5 flex items-baseline gap-4">
-                      <span className="font-mono text-[11px] text-[#8E98A1]">
-                        {p.num}
-                      </span>
-                      <p className="text-sm text-[#4D565E] leading-relaxed">
-                        {p.text}
-                      </p>
-                    </div>
+                <div className="divide-y divide-[#411E04]/12 border-y border-[#411E04]/12">
+                  {PAIN_POINTS.map((p, i) => (
+                    <ScrollReveal key={p.num} delayMs={i * 70} distancePx={10}>
+                      <div className="py-3.5 flex items-baseline gap-4">
+                        <span className="font-mono text-[11px] text-[#9B7E58]">
+                          {p.num}
+                        </span>
+                        <p className="text-sm text-[#4D453B] leading-relaxed">
+                          {p.text}
+                        </p>
+                      </div>
+                    </ScrollReveal>
                   ))}
                 </div>
               </div>
 
-              <div className="lg:col-span-6 lg:pl-8">
-                <div className="relative bg-white border border-[#DCE2E7] p-8 sm:p-11 shadow-[0_24px_56px_-30px_rgba(30,41,51,0.18)]">
+              <ScrollReveal delayMs={140} distancePx={18} className="lg:col-span-6 lg:pl-8">
+                <div className="relative bg-[#FFFDF6] border border-[#D9C7A8] p-8 sm:p-11 shadow-[0_24px_56px_-30px_rgba(65,30,4,0.2)]">
                   <span
                     aria-hidden="true"
                     className="absolute -top-3 -left-3 w-10 h-10 border-l-2 border-t-2 border-[#344E4C]"
@@ -754,12 +719,12 @@ export function BonsaiHome() {
                   <blockquote className="font-display-serif italic text-xl sm:text-2xl leading-[1.45] text-[#1E2328]">
                     “Because the best ideas in engineering aren’t born in bloated textbooks — they start sketched cleanly on a napkin: simple, visual, clear, and easy to revisit when you actually need them.”
                   </blockquote>
-                  <div className="mt-6 pt-4 border-t border-[#E6EAED] flex items-center justify-between text-[11px] font-mono text-[#7A848C]">
+                  <div className="mt-6 pt-4 border-t border-[#411E04]/10 flex items-center justify-between text-[11px] font-mono text-[#7D6547]">
                     <span>Built by Kollabrix</span>
                     <span>Beginner → Intermediate → Mastery</span>
                   </div>
                 </div>
-              </div>
+              </ScrollReveal>
             </div>
           </div>
         </section>
@@ -785,7 +750,7 @@ export function BonsaiHome() {
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-y border-[#DCE2E7] divide-y sm:divide-y-0 sm:divide-x divide-[#DCE2E7]">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-y border-[#411E04]/14 divide-y sm:divide-y-0 sm:divide-x divide-[#411E04]/12">
             {STUDY_FLOW.map((item, idx) => {
               const Icon = item.icon;
               const active = idx === activeFlowIdx;
@@ -795,7 +760,7 @@ export function BonsaiHome() {
                   type="button"
                   onClick={() => setActiveFlowIdx(idx)}
                   className={`relative p-5 text-left transition-colors duration-200 cursor-pointer flex flex-col gap-3 ${
-                    active ? 'bg-[#E3E8EC]/65 text-[#1E2328]' : 'bg-white hover:bg-[#F7F9FA] text-[#5B636A]'
+                    active ? 'bg-[#EDE5D5]/80 text-[#1E2328]' : 'bg-[#FFFDF6]/60 hover:bg-[#FAF3E2]/80 text-[#5B5247]'
                   }`}
                 >
                   {active && (
@@ -819,7 +784,7 @@ export function BonsaiHome() {
           <div
             key={activeFlow.id}
             style={{ animation: `cb-flow-fade 320ms ${MOTION_EASE.editorial}` }}
-            className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 bg-[#FAFBFC] border border-[#E3E8EC] p-7 sm:p-9"
+            className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 bg-[#FFFDF6]/90 border border-[#D9C7A8] p-7 sm:p-9"
           >
             <div className="space-y-2 max-w-xl">
               <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#344E4C]">
@@ -847,7 +812,7 @@ export function BonsaiHome() {
         {/* SECTION 4: 11 CORE SKILLS GALLERY INDEX (#categories) */}
         <section
           id="categories"
-          className="w-full max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-20 sm:py-24 border-t border-[#E6EAED]"
+          className="w-full max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-20 sm:py-24 border-t border-[#411E04]/10"
         >
           <ScrollReveal distancePx={16}>
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
@@ -888,43 +853,44 @@ export function BonsaiHome() {
             </div>
           </ScrollReveal>
 
-          <div className="border-y border-[#DCE2E7] divide-y divide-[#E6EAED]">
-            {visibleSkills.map((skill) => (
-              <Link
-                key={skill.id}
-                href={`/beginner?lang=${skill.id}`}
-                className="group py-4 px-2 sm:px-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#E3E8EC]/40 transition-colors"
-              >
-                <div className="flex items-center gap-4 sm:gap-6 min-w-0">
-                  <span className="w-6 shrink-0 font-mono text-[11px] text-[#8E98A1]">
-                    {skill.num}
-                  </span>
-                  <div className="w-8 h-8 shrink-0 flex items-center justify-center">
-                    <TechLogo id={skill.logo} className="w-7 h-7" />
+          <div className="border-y border-[#411E04]/14 divide-y divide-[#411E04]/10">
+            {visibleSkills.map((skill, idx) => (
+              <ScrollReveal key={`${skillFilter}-${skill.id}`} delayMs={(idx % 4) * 35} distancePx={8}>
+                <Link
+                  href={`/beginner?lang=${skill.id}`}
+                  className="group py-4 px-2 sm:px-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#EDE5D5]/55 transition-colors"
+                >
+                  <div className="flex items-center gap-4 sm:gap-6 min-w-0">
+                    <span className="w-6 shrink-0 font-mono text-[11px] text-[#9B7E58]">
+                      {skill.num}
+                    </span>
+                    <div className="w-8 h-8 shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                      <TechLogo id={skill.logo} className="w-7 h-7" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-medium text-[#1E2328] group-hover:text-[#344E4C] transition-colors">
+                        {skill.name}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#5B5247] truncate">
+                        {skill.focus}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="text-base font-medium text-[#1E2328] group-hover:text-[#344E4C] transition-colors">
-                      {skill.name}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#6E777F] truncate">
-                      {skill.focus}
-                    </p>
-                  </div>
-                </div>
 
-                <div className="pl-10 sm:pl-0 flex items-center justify-between sm:justify-end gap-6 shrink-0">
-                  <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8E98A1]">
-                    {skill.tag}
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-[#8E98A1] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#344E4C]" />
-                </div>
-              </Link>
+                  <div className="pl-10 sm:pl-0 flex items-center justify-between sm:justify-end gap-6 shrink-0">
+                    <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8B6B42]">
+                      {skill.tag}
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-[#9B7E58] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#344E4C]" />
+                  </div>
+                </Link>
+              </ScrollReveal>
             ))}
           </div>
         </section>
 
-        {/* MINIMAL GALLERY FOOTER */}
-        <footer className="border-t border-[#E6EAED] bg-[#FAFBFC]">
+        {/* MINIMAL FOOTER */}
+        <footer className="border-t border-[#411E04]/10 bg-[#F6ECD6]/55">
           <div className="w-full max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-12 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex flex-col items-center sm:items-start gap-1">
               <BrandMark className="h-10 w-auto" />

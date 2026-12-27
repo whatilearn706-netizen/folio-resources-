@@ -729,13 +729,78 @@ body {
   animation: bn-float-gentle 5.2s ease-in-out infinite;
 }
 
+@keyframes bn-orbit-dash {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes bn-halo-breathe {
+  0%,
+  100% {
+    opacity: 0.38;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+@keyframes bn-chip-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes bn-pulse-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+.bn-orbit-dash {
+  stroke-dasharray: 10 14;
+  animation: bn-orbit-dash 18s linear infinite;
+}
+
+.bn-halo-breathe {
+  animation: bn-halo-breathe 5.8s ease-in-out infinite;
+}
+
+.bn-chip-bob {
+  animation: bn-chip-bob 4.2s ease-in-out infinite;
+}
+
+.bn-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bn-pulse-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bn-ribbon-drop,
   .bn-band-in,
   .bn-num-in,
   .bn-stage-next,
   .bn-stage-prev,
-  .bn-float {
+  .bn-float,
+  .bn-orbit-dash,
+  .bn-halo-breathe,
+  .bn-chip-bob,
+  .bn-pulse-ring {
     animation: none !important;
   }
 }
