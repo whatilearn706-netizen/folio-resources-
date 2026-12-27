@@ -236,7 +236,9 @@ export function BonsaiHome() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
 
-    const timer = window.setInterval(() => stepSlide(1), 6500);
+    const timer = window.setInterval(() => {
+      if (window.scrollY < 10) stepSlide(1);
+    }, 6500);
     return () => window.clearInterval(timer);
   }, [isPaused, stepSlide]);
 

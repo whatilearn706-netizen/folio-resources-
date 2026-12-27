@@ -207,15 +207,16 @@ export function OwlScrollPath({
       const pEnd = 0.86;
       const curveT = Math.max(0, Math.min(1, (overall - pStart) / (pEnd - pStart)));
       const dockedInLogo = overall >= 0.992;
-      const restingInHero = scrollY < 10 && isHeroOwlSlideRef.current;
+      const atTopOfHero = scrollY < 10;
+      const restingInHero = atTopOfHero && isHeroOwlSlideRef.current;
 
       // Update dashed trail reveal
       mEl.style.strokeDashoffset = `${totalLen * (1 - curveT)}`;
       setPathProgress((prev) => (Math.abs(prev - curveT) < 0.006 ? prev : curveT));
 
       // Sync logo "O" vs owl:
-      // Show "O" while owl is in hero or flying; replace "O" with owl once docked at journey end!
-      const shouldLogoBeO = !dockedInLogo;
+      // Show "O" while owl is in hero (slide 01) or flying; show owl in logo when docked OR resting on slides 02-04
+      const shouldLogoBeO = !dockedInLogo && !(atTopOfHero && !isHeroOwlSlideRef.current);
       if (shouldLogoBeO !== lastAwayRef.current) {
         lastAwayRef.current = shouldLogoBeO;
         onOwlAwayChange(shouldLogoBeO);
@@ -228,8 +229,8 @@ export function OwlScrollPath({
         onHeroOwlHiddenChange(shouldHideHeroOwl);
       }
 
-      // Hide fixed actor when static owl is visible in hero OR docked in logo "O"
-      if (restingInHero || dockedInLogo) {
+      // Hide fixed actor when at top of hero (any slide!) OR docked in logo "O"
+      if (atTopOfHero || dockedInLogo) {
         actor.style.opacity = '0';
         return;
       }
@@ -246,12 +247,14 @@ export function OwlScrollPath({
       let tilt = 0;
 
       if (overall < pStart) {
-        // Phase 1: Hero owl -> start of dashed S-curve (graceful outward arc like the red arrow!)
+        // Phase 1: Lift off from hero owl (slide 01) OR logo "O" (slides 02-04) -> start of S-curve
         const rawT = Math.max(0, Math.min(1, overall / pStart));
         const t = easeInOutCubic(rawT);
 
-        const heroEl = document.getElementById('bn-hero-owl-slot');
-        const heroBox = heroEl
+        const heroEl = isHeroOwlSlideRef.current
+          ? document.getElementById('bn-hero-owl-slot')
+          : null;
+        const startBox = heroEl
           ? (() => {
               const hr = heroEl.getBoundingClientRect();
               return {
@@ -260,17 +263,20 @@ export function OwlScrollPath({
                 size: Math.min(hr.width, hr.height) || 300,
               };
             })()
-          : { x: window.innerWidth * 0.65, y: vh * 0.34, size: 280 };
+          : (() => {
+              const lb = getLogoOwlBox();
+              return { x: lb.cx, y: lb.cy, size: lb.size };
+            })();
 
         const ctrl = {
-          x: Math.max(heroBox.x, pathStartPt.x) + 72,
-          y: (heroBox.y + pathStartPt.y) * 0.52,
+          x: Math.max(startBox.x, pathStartPt.x) + 72,
+          y: (startBox.y + pathStartPt.y) * 0.52,
         };
 
-        const pt = quadBezier({ x: heroBox.x, y: heroBox.y }, ctrl, pathStartPt, t);
+        const pt = quadBezier({ x: startBox.x, y: startBox.y }, ctrl, pathStartPt, t);
         cx = pt.x;
         cy = pt.y;
-        size = heroBox.size + (pathOwlSize - heroBox.size) * t;
+        size = startBox.size + (pathOwlSize - startBox.size) * t;
         tilt = Math.sin(t * Math.PI) * 14;
       } else if (overall <= pEnd) {
         // Phase 2: Strictly follow the winding dashed ink S-curve
