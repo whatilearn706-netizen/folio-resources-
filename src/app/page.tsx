@@ -1,6 +1,6 @@
 import React from 'react';
-import { TrackHubClient } from '@/components/TrackHubClient';
+import { NapkinHome } from '@/components/NapkinHome';
 
 export default function HomePage() {
-  return <TrackHubClient />;
+  return <NapkinHome />;
 }
