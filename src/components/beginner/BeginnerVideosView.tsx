@@ -166,7 +166,7 @@ export function BeginnerVideosView({
           <button
             type="button"
             onClick={() => onOpenNotes(activeModule.id)}
-            className="inline-flex items-center gap-2 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto shrink-0 whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#2E3A4A] hover:bg-[#1F2937] text-[#FFF8EF] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto shrink-0 whitespace-nowrap"
           >
             <span>Next: Chapter {activeModule.indexLabel} Notes</span>
             <ArrowRight className="w-4 h-4" />
@@ -379,7 +379,7 @@ export function BeginnerVideosView({
                             type="button"
                             onClick={handleRunMicroTask}
                             disabled={running}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E3A4A] hover:bg-[#1F2937] text-[#FFF8EF] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
                           >
                             {canRunCode ? (
                               <>
@@ -404,8 +404,8 @@ export function BeginnerVideosView({
                       </div>
 
                       {showNudge && (
-                        <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-xs text-amber-200 flex items-start gap-2">
-                          <Sparkles className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <div className="rounded-xl bg-[#FAF1DF] border border-[#D8B986] px-3 py-2 text-xs text-[#411E04] flex items-start gap-2">
+                          <Sparkles className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />
                           <span>{checkpoint.microTask.nudge}</span>
                         </div>
                       )}
@@ -542,7 +542,7 @@ export function BeginnerVideosView({
                     onClick={() => onSelectModule(mod.id)}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                       isSelected
-                        ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                        ? 'bg-[#2E3A4A] text-[#FFF8EF]'
                         : 'bg-[rgb(var(--cb-elevated-rgb))] hover:bg-[rgba(var(--cb-ink-rgb),0.12)] border border-[rgb(var(--cb-elevated-rgb))] hover:border-[rgba(var(--cb-accent-rgb),0.55)] text-[rgb(var(--cb-ink-rgb))]'
                     }`}
                   >
@@ -590,7 +590,7 @@ export function BeginnerVideosView({
                         <span
                           className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
                             isSelected
-                              ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                              ? 'bg-[#2E3A4A] text-[#FFF8EF]'
                               : 'bg-[rgb(var(--cb-elevated-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
                           }`}
                         >

@@ -376,7 +376,7 @@ export function BeginnerPracticeHub({
                         <button
                           type="button"
                           onClick={() => setHintLevel((h) => Math.min(3, h + 1))}
-                          className="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-xs font-semibold text-amber-200 transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#FAF1DF] hover:bg-[#F2E4C6] border border-[#D8B986] text-xs font-semibold text-[#6B2323] transition-colors cursor-pointer"
                         >
                           {hintLevel === 0
                             ? 'Hint 1: Nudge'
@@ -400,8 +400,8 @@ export function BeginnerPracticeHub({
                   </div>
 
                   {hintLevel >= 1 && (
-                    <p className="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 text-xs sm:text-sm text-amber-200 leading-relaxed">
-                      <strong className="font-semibold mr-1.5 text-amber-100">
+                    <p className="rounded-xl bg-[#FAF1DF] border border-[#D8B986] px-3.5 py-2.5 text-xs sm:text-sm text-[#411E04] leading-relaxed">
+                      <strong className="font-semibold mr-1.5 text-[#6B2323]">
                         Hint 1 (Nudge):
                       </strong>
                       {activeProblem.hints.nudge}
@@ -451,8 +451,8 @@ export function BeginnerPracticeHub({
 
               {/* Editor + Test Runner */}
               <section className="rounded-2xl bg-[rgb(var(--cb-card-rgb))] border border-[rgb(var(--cb-elevated-rgb))] overflow-hidden">
-                <div className="px-4 py-3 bg-[#121815] border-b border-[rgb(var(--cb-elevated-rgb))] flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[rgb(var(--cb-ink-rgb))]">
+                <div className="px-4 py-3 bg-[#FAF5E8] border-b border-[rgba(65,30,4,0.14)] flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#411E04]">
                     Your {meta.name} Solution
                   </span>
                   <div className="flex items-center gap-2">
@@ -462,7 +462,7 @@ export function BeginnerPracticeHub({
                         setCode(activeProblem.starterCode);
                         setSuiteResult(null);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[rgb(var(--cb-ink-muted-rgb))] hover:text-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-elevated-rgb))] border border-transparent hover:border-[rgb(var(--cb-elevated-rgb))] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#653816] hover:text-[#411E04] hover:bg-[#F0E5CC] border border-transparent hover:border-[#D8C29C] transition-colors cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Reset</span>
@@ -471,7 +471,7 @@ export function BeginnerPracticeHub({
                       type="button"
                       onClick={handleRunTests}
                       disabled={running}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] disabled:opacity-60 text-[rgb(var(--cb-canvas-rgb))] text-xs font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#2E3A4A] hover:bg-[#1F2937] disabled:opacity-60 text-[#FFF8EF] text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" />
                       <span>{running ? 'Testing...' : 'Run Tests'}</span>
@@ -664,7 +664,7 @@ export function BeginnerPracticeHub({
                         href={drill.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E3A4A] hover:bg-[#1F2937] text-[#FFF8EF] text-xs font-semibold transition-colors"
                       >
                         <span>Solve</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -899,7 +899,7 @@ function ExtendedTrackPracticeView({
                   type="button"
                   onClick={handleRun}
                   disabled={running}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E3A4A] hover:bg-[#1F2937] text-[#FFF8EF] px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>
