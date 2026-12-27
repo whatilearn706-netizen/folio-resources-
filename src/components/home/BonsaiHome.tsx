@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowUpRight,
   Check,
   ChevronRight,
   CornerDownLeft,
@@ -541,33 +540,6 @@ export function BonsaiHome() {
             </div>
           </div>
         </section>
-
-        {/* MINIMAL FOOTER */}
-        <footer className="border-t border-[#411E04]/10 bg-[#F6ECD6]/55">
-          <div className="w-full max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex flex-col items-center sm:items-start gap-1">
-              <BrandMark className="h-9 w-auto" />
-              <span className="text-[10px] font-mono tracking-[0.18em] text-[#7A848C]">
-                Built by Kollabrix
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-7 text-xs tracking-[0.05em] text-[#5B636A]">
-              <Link href="/beginner" className="hover:text-[#1E2328] transition-colors">
-                Beginner Studio
-              </Link>
-              <a
-                href="https://kollabrix.in"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 hover:text-[#1E2328] transition-colors"
-              >
-                <span>Kollabrix</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-        </footer>
       </div>
     </AppShell>
   );
