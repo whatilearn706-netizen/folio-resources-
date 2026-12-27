@@ -68,6 +68,130 @@ function quadBezier(
   };
 }
 
+interface OrganicLeaf {
+  /** Uneven progress along path (0..1) so leaves cluster naturally with no repeating pattern */
+  t: number;
+  side: 1 | -1;
+  angleOffset: number;
+  scale: number;
+  variant: 0 | 1 | 2;
+  fill: string;
+  opacity: number;
+}
+
+// 26 irregularly scattered botanical leaves (clusters + quiet gaps) matching CodeNapkin's warm palette
+const ORGANIC_LEAVES: OrganicLeaf[] = [
+  { t: 0.032, side: -1, angleOffset: -36, scale: 0.9, variant: 0, fill: '#7FA99B', opacity: 0.78 },
+  { t: 0.044, side: 1, angleOffset: 42, scale: 0.72, variant: 1, fill: '#94A67A', opacity: 0.72 },
+  { t: 0.098, side: -1, angleOffset: -52, scale: 1.05, variant: 2, fill: '#6C9A94', opacity: 0.8 },
+  { t: 0.135, side: 1, angleOffset: 30, scale: 0.82, variant: 0, fill: '#C59A5E', opacity: 0.68 },
+  { t: 0.148, side: 1, angleOffset: 66, scale: 0.68, variant: 1, fill: '#7FA99B', opacity: 0.72 },
+  { t: 0.215, side: -1, angleOffset: -40, scale: 1.12, variant: 1, fill: '#628A80', opacity: 0.78 },
+  { t: 0.268, side: 1, angleOffset: 48, scale: 0.86, variant: 2, fill: '#8FA278', opacity: 0.75 },
+  { t: 0.281, side: -1, angleOffset: -28, scale: 0.66, variant: 0, fill: '#C99E64', opacity: 0.66 },
+  { t: 0.342, side: 1, angleOffset: 38, scale: 1.02, variant: 0, fill: '#7FA99B', opacity: 0.78 },
+  { t: 0.398, side: -1, angleOffset: -58, scale: 0.92, variant: 1, fill: '#6C9A94', opacity: 0.76 },
+  { t: 0.412, side: -1, angleOffset: -22, scale: 0.65, variant: 0, fill: '#94A67A', opacity: 0.7 },
+  { t: 0.464, side: 1, angleOffset: 44, scale: 1.16, variant: 2, fill: '#5F847B', opacity: 0.78 },
+  { t: 0.519, side: -1, angleOffset: -34, scale: 0.8, variant: 1, fill: '#C59A5E', opacity: 0.68 },
+  { t: 0.568, side: 1, angleOffset: 54, scale: 0.96, variant: 0, fill: '#8FA278', opacity: 0.76 },
+  { t: 0.579, side: 1, angleOffset: 20, scale: 0.68, variant: 1, fill: '#7FA99B', opacity: 0.72 },
+  { t: 0.633, side: -1, angleOffset: -46, scale: 1.08, variant: 2, fill: '#6C9A94', opacity: 0.8 },
+  { t: 0.684, side: 1, angleOffset: 32, scale: 0.76, variant: 0, fill: '#94A67A', opacity: 0.74 },
+  { t: 0.729, side: -1, angleOffset: -60, scale: 0.95, variant: 1, fill: '#628A80', opacity: 0.78 },
+  { t: 0.742, side: 1, angleOffset: 46, scale: 0.72, variant: 0, fill: '#C99E64', opacity: 0.68 },
+  { t: 0.794, side: -1, angleOffset: -30, scale: 1.14, variant: 2, fill: '#7FA99B', opacity: 0.8 },
+  { t: 0.842, side: 1, angleOffset: 50, scale: 0.84, variant: 1, fill: '#8FA278', opacity: 0.76 },
+  { t: 0.888, side: -1, angleOffset: -42, scale: 0.9, variant: 0, fill: '#6C9A94', opacity: 0.78 },
+  { t: 0.903, side: -1, angleOffset: -14, scale: 0.64, variant: 1, fill: '#C59A5E', opacity: 0.68 },
+  { t: 0.938, side: 1, angleOffset: 36, scale: 1.04, variant: 2, fill: '#5F847B', opacity: 0.78 },
+  { t: 0.964, side: -1, angleOffset: -52, scale: 0.78, variant: 0, fill: '#7FA99B', opacity: 0.75 },
+  { t: 0.985, side: 1, angleOffset: 28, scale: 0.88, variant: 1, fill: '#8FA278', opacity: 0.74 },
+];
+
+function LeafGlyph({ variant, fill, opacity }: { variant: 0 | 1 | 2; fill: string; opacity: number }) {
+  if (variant === 0) {
+    // Slender willow-style single leaf with central midrib & delicate veins
+    return (
+      <g opacity={opacity}>
+        <path
+          d="M 0 0 C 3 -2, 6 -7, 13 -9 C 20 -11, 27 -8, 30 -4 C 24 0, 17 3, 10 2 C 5 2, 2 1, 0 0 Z"
+          fill={fill}
+          stroke="#411E04"
+          strokeOpacity="0.4"
+          strokeWidth="1.05"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M -1 0 C 8 -1.5, 18 -3, 28 -4 M 11 -2.5 L 15 -6.5 M 16 -3 L 20 -6.2 M 13 -1.2 L 17 1.2"
+          fill="none"
+          stroke="#411E04"
+          strokeOpacity="0.34"
+          strokeWidth="0.85"
+          strokeLinecap="round"
+        />
+      </g>
+    );
+  }
+  if (variant === 1) {
+    // Fuller rounded botanical leaf with soft curved veins
+    return (
+      <g opacity={opacity}>
+        <path
+          d="M 0 0 C 4 -4, 9 -11, 17 -11 C 23 -11, 27 -6, 26 -1 C 24 4, 17 7, 10 5 C 5 4, 2 2, 0 0 Z"
+          fill={fill}
+          stroke="#411E04"
+          strokeOpacity="0.4"
+          strokeWidth="1.05"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M -1 0 C 8 -2, 16 -2.5, 24 -1.5 M 10 -2.5 L 14 -8 M 16 -2.3 L 20 -6.5 M 12 -1 L 16 3.5"
+          fill="none"
+          stroke="#411E04"
+          strokeOpacity="0.32"
+          strokeWidth="0.85"
+          strokeLinecap="round"
+        />
+      </g>
+    );
+  }
+  // Natural twin-leaf sprig sharing a tiny stem
+  return (
+    <g opacity={opacity}>
+      <path d="M 0 0 Q 6 -3, 12 -4" fill="none" stroke="#5E3516" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
+      <path
+        d="M 7 -2 C 9 -9, 16 -14, 22 -12 C 21 -6, 15 -2, 7 -2 Z"
+        fill={fill}
+        stroke="#411E04"
+        strokeOpacity="0.38"
+        strokeWidth="1"
+      />
+      <path
+        d="M 11 -3 C 16 -4, 24 -2, 27 4 C 21 6, 14 4, 11 -3 Z"
+        fill={fill}
+        stroke="#411E04"
+        strokeOpacity="0.38"
+        strokeWidth="1"
+      />
+      <path
+        d="M 8 -2.5 L 19 -10.5 M 12 -2.5 L 23 2.5"
+        fill="none"
+        stroke="#411E04"
+        strokeOpacity="0.3"
+        strokeWidth="0.8"
+        strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
+interface PlacedLeaf extends OrganicLeaf {
+  x: number;
+  y: number;
+  rot: number;
+}
+
 interface OwlScrollPathProps {
   isHeroOwlSlide: boolean;
   onOwlAwayChange: (away: boolean) => void;
@@ -88,6 +212,7 @@ export function OwlScrollPath({
   const maskId = `cn-scroll-dash-mask-${uid}`;
 
   const [pathProgress, setPathProgress] = useState(0);
+  const [placedLeaves, setPlacedLeaves] = useState<PlacedLeaf[]>([]);
   const isHeroOwlSlideRef = useRef(isHeroOwlSlide);
   isHeroOwlSlideRef.current = isHeroOwlSlide;
 
@@ -137,6 +262,21 @@ export function OwlScrollPath({
       if (totalLen === 0) {
         totalLen = pEl.getTotalLength();
         mEl.style.strokeDasharray = `${totalLen}`;
+        // Anchor all 26 organic leaves directly onto the exact curve coordinates
+        const computed: PlacedLeaf[] = ORGANIC_LEAVES.map((leaf) => {
+          const l = leaf.t * totalLen;
+          const pt = pEl.getPointAtLength(l);
+          const p1 = pEl.getPointAtLength(Math.max(0, l - 2));
+          const p2 = pEl.getPointAtLength(Math.min(totalLen, l + 2));
+          const tangentDeg = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
+          return {
+            ...leaf,
+            x: pt.x,
+            y: pt.y,
+            rot: tangentDeg + leaf.angleOffset,
+          };
+        });
+        setPlacedLeaves(computed);
       }
 
       if (reduced) {
@@ -377,31 +517,16 @@ export function OwlScrollPath({
                 strokeLinecap="round"
               />
 
-              {/* Subtle tiny leaf buds sprouting gently at a few bends */}
-              {[
-                { x: 505, y: 102, r: -28 },
-                { x: 492, y: 325, r: 22 },
-                { x: 505, y: 472, r: -22 },
-                { x: 508, y: 690, r: 26 },
-                { x: 498, y: 862, r: -24 },
-                { x: 504, y: 1054, r: 22 },
-                { x: 496, y: 1228, r: -20 },
-                { x: 506, y: 1418, r: 24 },
-                { x: 498, y: 1598, r: -22 },
-                { x: 506, y: 1785, r: 26 },
-                { x: 498, y: 1968, r: -24 },
-              ].map((leaf, i) => (
+              {/* 26 organically placed botanical leaves sprouting directly from the stitched thread */}
+              {placedLeaves.map((leaf, i) => (
                 <g
                   key={i}
-                  transform={`translate(${leaf.x} ${leaf.y}) rotate(${leaf.r})`}
+                  transform={`translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.rot.toFixed(1)}) scale(${leaf.scale} ${leaf.side * leaf.scale})`}
                 >
-                  <path
-                    d="M 0 0 C 5 -8, 14 -8, 17 -1 C 12 4, 4 5, 0 0 Z"
-                    fill="#7FA99B"
-                    fillOpacity="0.62"
-                    stroke="#411E04"
-                    strokeOpacity="0.35"
-                    strokeWidth="1.2"
+                  <LeafGlyph
+                    variant={leaf.variant}
+                    fill={leaf.fill}
+                    opacity={leaf.opacity}
                   />
                 </g>
               ))}
