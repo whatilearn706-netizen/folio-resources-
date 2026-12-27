@@ -12,6 +12,7 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { BrandMark } from '@/components/BrandMark';
 import { HeaderAuthMenu } from '@/components/HeaderAuthMenu';
+import { OwlScrollPath } from '@/components/home/OwlScrollPath';
 import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { TechLogo, type TechLogoId } from '@/components/TechLogos';
 import { MOTION_EASE } from '@/lib/motion';
@@ -193,6 +194,7 @@ export function BonsaiHome() {
   const [mounted, setMounted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [owlAway, setOwlAway] = useState(false);
   const dragStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -268,7 +270,10 @@ export function BonsaiHome() {
               title="CodeNapkin Home"
               className="flex items-center shrink-0 hover:opacity-90 transition-opacity"
             >
-              <BrandMark className="h-11 sm:h-[58px] lg:h-[68px] w-auto max-w-[65vw] sm:max-w-none" />
+              <BrandMark
+                owlAway={owlAway}
+                className="h-11 sm:h-[58px] lg:h-[68px] w-auto max-w-[65vw] sm:max-w-none"
+              />
             </a>
 
             <div className="flex items-center gap-3 shrink-0">
@@ -540,6 +545,9 @@ export function BonsaiHome() {
             </div>
           </div>
         </section>
+
+        {/* Scroll-driven standalone owl journey (owl leaves logo "O" when scrolling here) */}
+        <OwlScrollPath onOwlAwayChange={setOwlAway} />
       </div>
     </AppShell>
   );
