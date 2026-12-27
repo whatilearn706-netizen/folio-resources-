@@ -273,7 +273,10 @@ export function OwlScrollPath({
 
       actor.style.width = `${size}px`;
       actor.style.height = `${size}px`;
-      actor.style.transform = `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0) rotate(${tilt.toFixed(1)}deg)`;
+      // Anchor at owl's talons/branch (~84% down the icon box) so its feet ride directly ON the branch path
+      const anchorY = overall <= pEnd && overall >= pStart ? size * 0.84 : size * 0.5;
+      actor.style.transformOrigin = `50% ${overall <= pEnd && overall >= pStart ? '84%' : '50%'}`;
+      actor.style.transform = `translate3d(${cx - size / 2}px, ${cy - anchorY}px, 0) rotate(${tilt.toFixed(1)}deg)`;
     };
 
     const onScrollOrResize = () => {
@@ -351,26 +354,46 @@ export function OwlScrollPath({
               </mask>
             </defs>
 
+            {/* Soft ghost branch guide showing the winding path ahead */}
             <path
               d={FLIGHT_PATH_D}
               fill="none"
-              stroke="#411E04"
-              strokeOpacity="0.12"
-              strokeWidth="2.2"
-              strokeDasharray="9 11"
+              stroke="#6E3A12"
+              strokeOpacity="0.16"
+              strokeWidth="4.5"
               strokeLinecap="round"
+              strokeLinejoin="round"
             />
 
-            <path
-              ref={pathRef}
-              d={FLIGHT_PATH_D}
-              fill="none"
-              stroke="#1D2B3A"
-              strokeWidth="2.6"
-              strokeDasharray="10 11"
-              strokeLinecap="round"
-              mask={`url(#${maskId})`}
-            />
+            {/* Active warm brown wooden branch matching the owl's own twig */}
+            <g mask={`url(#${maskId})`}>
+              <path
+                ref={pathRef}
+                d={FLIGHT_PATH_D}
+                fill="none"
+                stroke="#411E04"
+                strokeWidth="7.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={FLIGHT_PATH_D}
+                fill="none"
+                stroke="#7A4116"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={FLIGHT_PATH_D}
+                fill="none"
+                stroke="#B5743E"
+                strokeOpacity="0.55"
+                strokeWidth="1.5"
+                strokeDasharray="18 26"
+                strokeLinecap="round"
+              />
+            </g>
           </svg>
 
           {OWL_STOPS.map((stop) => {
