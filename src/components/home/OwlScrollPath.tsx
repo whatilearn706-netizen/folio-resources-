@@ -354,45 +354,57 @@ export function OwlScrollPath({
               </mask>
             </defs>
 
-            {/* Soft ghost branch guide showing the winding path ahead */}
+            {/* Soft ghost stitched thread showing the winding path ahead */}
             <path
               d={FLIGHT_PATH_D}
               fill="none"
-              stroke="#6E3A12"
+              stroke="#7A4116"
               strokeOpacity="0.16"
-              strokeWidth="4.5"
+              strokeWidth="1.8"
+              strokeDasharray="5 10"
               strokeLinecap="round"
-              strokeLinejoin="round"
             />
 
-            {/* Active warm brown wooden branch matching the owl's own twig */}
+            {/* Active warm stitched-napkin dashed thread matching the owl's napkin stitch */}
             <g mask={`url(#${maskId})`}>
               <path
                 ref={pathRef}
                 d={FLIGHT_PATH_D}
                 fill="none"
-                stroke="#411E04"
-                strokeWidth="7.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d={FLIGHT_PATH_D}
-                fill="none"
                 stroke="#7A4116"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d={FLIGHT_PATH_D}
-                fill="none"
-                stroke="#B5743E"
-                strokeOpacity="0.55"
-                strokeWidth="1.5"
-                strokeDasharray="18 26"
+                strokeWidth="2.3"
+                strokeDasharray="6 9"
                 strokeLinecap="round"
               />
+
+              {/* Subtle tiny leaf buds sprouting gently at a few bends */}
+              {[
+                { x: 505, y: 102, r: -28 },
+                { x: 492, y: 325, r: 22 },
+                { x: 505, y: 472, r: -22 },
+                { x: 508, y: 690, r: 26 },
+                { x: 498, y: 862, r: -24 },
+                { x: 504, y: 1054, r: 22 },
+                { x: 496, y: 1228, r: -20 },
+                { x: 506, y: 1418, r: 24 },
+                { x: 498, y: 1598, r: -22 },
+                { x: 506, y: 1785, r: 26 },
+                { x: 498, y: 1968, r: -24 },
+              ].map((leaf, i) => (
+                <g
+                  key={i}
+                  transform={`translate(${leaf.x} ${leaf.y}) rotate(${leaf.r})`}
+                >
+                  <path
+                    d="M 0 0 C 5 -8, 14 -8, 17 -1 C 12 4, 4 5, 0 0 Z"
+                    fill="#7FA99B"
+                    fillOpacity="0.62"
+                    stroke="#411E04"
+                    strokeOpacity="0.35"
+                    strokeWidth="1.2"
+                  />
+                </g>
+              ))}
             </g>
           </svg>
 
