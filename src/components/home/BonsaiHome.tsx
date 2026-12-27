@@ -20,6 +20,7 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { BrandMark } from '@/components/BrandMark';
 import { HeaderAuthMenu } from '@/components/HeaderAuthMenu';
+import { OwlBranchFlight } from '@/components/home/OwlBranchFlight';
 import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { TechLogo, type TechLogoId } from '@/components/TechLogos';
@@ -287,6 +288,9 @@ export function BonsaiHome() {
   const [activeFlowIdx, setActiveFlowIdx] = useState(0);
   const [skillFilter, setSkillFilter] = useState<SkillFilter>('all');
   const [scrollY, setScrollY] = useState(0);
+  const [owlAway, setOwlAway] = useState(false);
+  const [activeOwlStopId, setActiveOwlStopId] = useState<string | null>(null);
+  const [flightNonce, setFlightNonce] = useState(0);
   const dragStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -381,6 +385,13 @@ export function BonsaiHome() {
   return (
     <AppShell hideHeader hideFooter>
       <ScrollProgressBar />
+      <OwlBranchFlight
+        stops={CORE_SKILLS.map((s) => ({ id: s.id, label: s.name }))}
+        triggerNonce={flightNonce}
+        autoPlay
+        onOwlAwayChange={setOwlAway}
+        onActiveStopChange={setActiveOwlStopId}
+      />
 
       <div className="min-h-[100dvh] w-full cb-home-paper-bg text-[#22262B] overflow-x-clip">
         {/* CLEAN TOP BAR WITH FULL CODENAPKIN WORDMARK */}
@@ -389,10 +400,19 @@ export function BonsaiHome() {
             <a
               id="cn-hero-brandmark"
               href="/"
-              title="CodeNapkin Home"
-              className="flex items-center shrink-0 hover:opacity-90 transition-opacity"
+              title={owlAway ? 'Owl is visiting all 11 languages…' : 'CodeNapkin Home — click to replay flight'}
+              onClick={(e) => {
+                if (!owlAway) {
+                  e.preventDefault();
+                  setFlightNonce((n) => n + 1);
+                }
+              }}
+              className="flex items-center shrink-0 hover:opacity-90 transition-opacity cursor-pointer"
             >
-              <BrandMark className="h-11 sm:h-[58px] lg:h-[68px] w-auto max-w-[65vw] sm:max-w-none" />
+              <BrandMark
+                owlAway={owlAway}
+                className="h-11 sm:h-[58px] lg:h-[68px] w-auto max-w-[65vw] sm:max-w-none"
+              />
             </a>
 
             <div className="flex items-center gap-3 shrink-0">
@@ -492,7 +512,7 @@ export function BonsaiHome() {
                   {activeSlide.summary}
                 </p>
 
-                <div className="pt-2 flex items-center gap-4">
+                <div className="pt-2 flex flex-wrap items-center gap-4">
                   <Link
                     href={activeSlide.ctaHref}
                     style={{ clipPath: 'polygon(0 0, 100% 0, 93% 100%, 0 100%)' }}
@@ -501,6 +521,14 @@ export function BonsaiHome() {
                     <span>{activeSlide.ctaLabel}</span>
                     <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => setFlightNonce((n) => n + 1)}
+                    className="inline-flex items-center gap-2 text-[11.5px] font-mono tracking-[0.06em] text-[#5B5247] hover:text-[#1D2B3A] transition-colors cursor-pointer"
+                  >
+                    <span className={`h-1.5 w-1.5 rounded-full ${owlAway ? 'bg-[#6FA3A0] animate-pulse' : 'bg-[#344E4C]'}`} />
+                    <span>{owlAway ? 'owl visiting…' : 'replay flight'}</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -656,8 +684,55 @@ export function BonsaiHome() {
             </div>
           </div>
 
+          {/* Flowing 11-language flight rail (owl visits each badge one by one holding its branch) */}
+          <div className="relative z-10 mt-6 lg:mt-2 pb-2">
+            <div className="relative mx-auto max-w-[1160px] px-1">
+              {/* Hand-inked curved path behind the 11 language badges */}
+              <svg
+                viewBox="0 0 1160 44"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none hidden lg:block absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-11"
+              >
+                <path
+                  d="M 16 24 Q 290 4, 580 24 T 1144 20"
+                  fill="none"
+                  stroke="#1D2B3A"
+                  strokeWidth="1.8"
+                  strokeOpacity="0.28"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              <div className="relative z-10 flex flex-wrap lg:flex-nowrap items-center justify-center lg:justify-between gap-2.5 sm:gap-3">
+                {CORE_SKILLS.map((skill) => {
+                  const visited = activeOwlStopId === skill.id;
+                  return (
+                    <Link
+                      key={skill.id}
+                      href={`/beginner?lang=${skill.id}`}
+                      data-owl-lang={skill.id}
+                      className={`group flex flex-col items-center gap-1.5 rounded-2xl border px-3 py-2.5 min-w-[70px] sm:min-w-[78px] transition-all duration-300 ${
+                        visited
+                          ? 'bg-[#FFF8EB] border-[#1D2B3A] -translate-y-2 scale-[1.08] shadow-[0_14px_26px_-10px_rgba(29,43,58,0.28)]'
+                          : 'bg-[#FFFDF6]/95 border-[#D8C9AE] hover:border-[#1D2B3A]/60 hover:-translate-y-1'
+                      }`}
+                    >
+                      <span className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center">
+                        <TechLogo id={skill.logo} className="w-full h-full" />
+                      </span>
+                      <span className={`text-[10px] font-medium whitespace-nowrap ${visited ? 'text-[#1D2B3A] font-semibold' : 'text-[#4D453B]'}`}>
+                        {skill.name}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
           {/* Bottom bar: subtle right-aligned share icon */}
-          <div className="relative z-10 mt-8 lg:mt-4 pb-6 flex items-center justify-end">
+          <div className="relative z-10 mt-4 pb-6 flex items-center justify-end">
             <div className="relative flex items-center gap-3">
               {copied && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#344E4C] px-3 py-1 text-[10px] font-mono text-white">

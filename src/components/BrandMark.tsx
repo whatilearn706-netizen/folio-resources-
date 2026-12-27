@@ -55,9 +55,11 @@ function renderLashes(lashes: LashDef[]) {
 export function BrandMark({
   className = 'h-9 w-auto',
   variant = 'full',
+  owlAway = false,
 }: {
   className?: string;
   variant?: 'full' | 'icon';
+  owlAway?: boolean;
 }) {
   const uid = useId().replace(/:/g, '');
   const leftClipId = `cb-owl-eye-l-${uid}`;
@@ -127,24 +129,32 @@ export function BrandMark({
     );
   }
 
+  const owlMaskId = `cb-owl-cut-${uid}`;
+
   return (
     <span
       className={`relative inline-block shrink-0 align-middle leading-none aspect-[1270/349] ${className}`}
     >
-      <img
-        src="/brand/codenapkin-logo-transparent.png"
-        alt="CodeNapkin"
-        width={2540}
-        height={698}
-        className="block h-full w-full object-contain select-none"
-      />
       <svg
         viewBox="0 0 1270 349"
         preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        role="img"
+        aria-label="CodeNapkin"
+        className="block h-full w-full select-none"
       >
         <defs>
+          <mask id={owlMaskId}>
+            <rect x="0" y="0" width="1270" height="349" fill="#FFFFFF" />
+            <rect
+              x="176"
+              y="32"
+              width="142"
+              height="198"
+              rx="22"
+              fill={owlAway ? '#000000' : '#FFFFFF'}
+              style={{ transition: 'fill 260ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+            />
+          </mask>
           <clipPath id={leftClipId}>
             <circle cx="222.77" cy="92.5" r="14.31" />
           </clipPath>
@@ -153,34 +163,84 @@ export function BrandMark({
           </clipPath>
         </defs>
 
-        <g clipPath={`url(#${leftClipId})`}>
-          <g className="cb-owl-eyelid">
-            <rect x="207" y="77" width="32" height="32" fill="#F1EAD6" />
-            <path
-              d="M211.5 93.2 Q222.77 99.6 234.04 93.2"
-              fill="none"
-              stroke="#162232"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
-          </g>
+        <image
+          href="/brand/codenapkin-logo-transparent.png"
+          x="0"
+          y="0"
+          width="1270"
+          height="349"
+          preserveAspectRatio="xMidYMid meet"
+          mask={`url(#${owlMaskId})`}
+        />
+
+        {/* Replacement hand-inked slate-navy "O" shown only while owl is flying */}
+        <g
+          aria-hidden={!owlAway}
+          style={{
+            opacity: owlAway ? 1 : 0,
+            transform: owlAway ? 'scale(1)' : 'scale(0.84)',
+            transformOrigin: '247.25px 139px',
+            transition:
+              'opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          <ellipse
+            cx="247.25"
+            cy="139"
+            rx="46"
+            ry="66"
+            fill="none"
+            stroke="#1E2B3A"
+            strokeWidth="19"
+          />
+          <ellipse
+            cx="247.25"
+            cy="139"
+            rx="46"
+            ry="66"
+            fill="none"
+            stroke="#2E4054"
+            strokeWidth="7"
+            strokeOpacity="0.45"
+          />
         </g>
 
-        <g clipPath={`url(#${rightClipId})`}>
-          <g className="cb-owl-eyelid">
-            <rect x="256" y="77" width="32" height="32" fill="#F1EAD6" />
-            <path
-              d="M260.76 93.2 Q272.03 99.6 283.3 93.2"
-              fill="none"
-              stroke="#162232"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
+        {/* Owl blinking eyes & lashes (hidden while owl is away) */}
+        <g
+          style={{
+            opacity: owlAway ? 0 : 1,
+            transition: 'opacity 180ms ease-out',
+          }}
+        >
+          <g clipPath={`url(#${leftClipId})`}>
+            <g className="cb-owl-eyelid">
+              <rect x="207" y="77" width="32" height="32" fill="#F1EAD6" />
+              <path
+                d="M211.5 93.2 Q222.77 99.6 234.04 93.2"
+                fill="none"
+                stroke="#162232"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+              />
+            </g>
           </g>
-        </g>
 
-        <g transform="translate(222.77 92.5)">{renderLashes(WM_LEFT_LASHES)}</g>
-        <g transform="translate(272.03 92.5)">{renderLashes(WM_RIGHT_LASHES)}</g>
+          <g clipPath={`url(#${rightClipId})`}>
+            <g className="cb-owl-eyelid">
+              <rect x="256" y="77" width="32" height="32" fill="#F1EAD6" />
+              <path
+                d="M260.76 93.2 Q272.03 99.6 283.3 93.2"
+                fill="none"
+                stroke="#162232"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+              />
+            </g>
+          </g>
+
+          <g transform="translate(222.77 92.5)">{renderLashes(WM_LEFT_LASHES)}</g>
+          <g transform="translate(272.03 92.5)">{renderLashes(WM_RIGHT_LASHES)}</g>
+        </g>
       </svg>
     </span>
   );
