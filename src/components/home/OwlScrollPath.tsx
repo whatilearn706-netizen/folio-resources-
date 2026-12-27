@@ -392,8 +392,19 @@ export function OwlScrollPath({
         const pt = getPathViewportPoint(len);
         const ptPrev = getPathViewportPoint(Math.max(0, len - 4));
         const ptNext = getPathViewportPoint(Math.min(totalLen, len + 4));
+
+        // Smooth Gaussian lift so the owl glides/hops gracefully ABOVE each logo instead of overlapping it
+        let logoClearanceY = 0;
+        for (const stop of OWL_STOPS) {
+          const dist = Math.abs(curveT - stop.threshold);
+          if (dist < 0.08) {
+            const bell = Math.exp(-Math.pow(dist / 0.036, 2));
+            logoClearanceY = Math.max(logoClearanceY, bell * 56);
+          }
+        }
+
         cx = pt.x;
-        cy = pt.y;
+        cy = pt.y - logoClearanceY;
         size = pathOwlSize;
         tilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 1.1));
       } else {
@@ -544,7 +555,7 @@ export function OwlScrollPath({
                   left: `${stop.xPct}%`,
                   top: `${stop.yPct}%`,
                 }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
+                className="absolute -translate-x-1/2 -translate-y-[36%] z-10"
               >
                 <div
                   className={`relative flex items-center gap-4 sm:gap-6 ${
@@ -558,14 +569,8 @@ export function OwlScrollPath({
                       reached ? 'opacity-100 scale-100' : 'opacity-45 scale-[0.94]'
                     }`}
                   >
-                    <span
-                      className={`w-14 h-14 sm:w-16 sm:h-16 lg:w-[74px] lg:h-[74px] rounded-2xl bg-[#FFFDF6] border p-2.5 sm:p-3 flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1 ${
-                        reached
-                          ? 'border-[#1D2B3A]/45 shadow-[0_14px_28px_-14px_rgba(29,43,58,0.28)]'
-                          : 'border-[#D9C7A8]'
-                      }`}
-                    >
-                      <TechLogo id={stop.logo} className="w-full h-full" />
+                    <span className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110">
+                      <TechLogo id={stop.logo} className="w-full h-full drop-shadow-[0_6px_14px_rgba(29,43,58,0.14)]" />
                     </span>
                     <span className="font-display-serif text-sm sm:text-base text-[#1D2B3A] leading-none whitespace-nowrap">
                       {stop.label}
