@@ -99,10 +99,21 @@ const CORE_SKILLS: Array<{ id: string; logo: TechLogoId; name: string }> = [
   { id: 'c', logo: 'c', name: 'C' },
 ];
 
-function OrbitCenterpiece({ slideId }: { slideId: string }) {
+function OrbitCenterpiece({
+  slideId,
+  heroOwlHidden,
+}: {
+  slideId: string;
+  heroOwlHidden: boolean;
+}) {
   if (slideId === 'studio') {
     return (
-      <div className="relative flex flex-col items-center justify-end h-full select-none bn-float">
+      <div
+        id="bn-hero-owl-slot"
+        className={`relative flex flex-col items-center justify-end h-full select-none bn-float transition-opacity duration-200 ${
+          heroOwlHidden ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
         <BrandMark
           variant="icon"
           className="h-[230px] w-[230px] sm:h-[290px] sm:w-[290px] lg:h-[340px] lg:w-[340px] drop-shadow-[0_26px_38px_rgba(30,41,51,0.16)]"
@@ -194,7 +205,8 @@ export function BonsaiHome() {
   const [mounted, setMounted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [owlAway, setOwlAway] = useState(false);
+  const [owlAway, setOwlAway] = useState(true);
+  const [heroOwlHidden, setHeroOwlHidden] = useState(false);
   const dragStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -408,7 +420,10 @@ export function BonsaiHome() {
                     direction === 'next' ? 'bn-stage-next' : 'bn-stage-prev'
                   }`}
                 >
-                  <OrbitCenterpiece slideId={activeSlide.id} />
+                  <OrbitCenterpiece
+                    slideId={activeSlide.id}
+                    heroOwlHidden={heroOwlHidden}
+                  />
                 </div>
               </div>
 
@@ -546,8 +561,12 @@ export function BonsaiHome() {
           </div>
         </section>
 
-        {/* Scroll-driven standalone owl journey (owl leaves logo "O" when scrolling here) */}
-        <OwlScrollPath onOwlAwayChange={setOwlAway} />
+        {/* Single continuous scroll-driven owl: Hero -> S-curve -> Logo "O" slot */}
+        <OwlScrollPath
+          isHeroOwlSlide={activeSlide.id === 'studio'}
+          onOwlAwayChange={setOwlAway}
+          onHeroOwlHiddenChange={setHeroOwlHidden}
+        />
       </div>
     </AppShell>
   );
