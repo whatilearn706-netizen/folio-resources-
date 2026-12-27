@@ -202,7 +202,7 @@ export function BeginnerVideosView({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
               {/* Left 7 Cols: Embedded Video Stage */}
               <div className="lg:col-span-7 flex flex-col justify-between gap-2.5">
-                <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))]">
+                <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#FAF5E8] border border-[rgba(65,30,4,0.14)]">
                   {videoLoadedId === checkpoint.id ? (
                     <iframe
                       title={checkpoint.title}
@@ -215,9 +215,9 @@ export function BeginnerVideosView({
                     <button
                       type="button"
                       onClick={() => setVideoLoadedId(checkpoint.id)}
-                      className="group w-full h-full flex flex-col items-center justify-center gap-4 p-6 text-center text-[rgb(var(--cb-ink-rgb))] bg-[rgb(var(--cb-canvas-rgb))] hover:bg-[#0E1310] transition-colors cursor-pointer"
+                      className="group w-full h-full flex flex-col items-center justify-center gap-4 p-6 text-center text-[#411E04] bg-[#FAF5E8] hover:bg-[#F3E9D2] transition-colors cursor-pointer"
                     >
-                      <span className="w-15 h-15 rounded-full bg-[rgb(var(--cb-ink-rgb))] group-hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] transition-colors flex items-center justify-center">
+                      <span className="w-15 h-15 rounded-full bg-[#2E3A4A] group-hover:bg-[#1F2937] text-[#FFF8EF] transition-colors flex items-center justify-center shadow-sm">
                         <Play className="w-6 h-6 fill-current ml-0.5" />
                       </span>
                       <div className="space-y-1 max-w-md">

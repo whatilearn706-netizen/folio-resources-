@@ -190,7 +190,7 @@ export function BeginnerNotesView({
                             {note.explanation}
                           </p>
 
-                          <div className="rounded-xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] overflow-hidden">
+                          <div className="rounded-xl bg-[#1D2B3A] border border-[#2E3A4A] overflow-hidden">
                             <div className="px-3.5 py-2.5 bg-[rgb(var(--cb-card-rgb))] border-b border-[rgb(var(--cb-elevated-rgb))] flex items-center justify-between gap-2 text-xs">
                               <span className="font-mono text-[rgb(var(--cb-ink-muted-rgb))] truncate">
                                 {fileName}
@@ -233,16 +233,16 @@ export function BeginnerNotesView({
                                 </button>
                               </div>
                             </div>
-                            <pre className="p-4 font-mono text-xs text-[rgb(var(--cb-ink-rgb))] overflow-x-auto leading-relaxed">
+                            <pre className="p-4 font-mono text-xs text-[#FFF8EF] overflow-x-auto leading-relaxed">
                               {note.codeExample}
                             </pre>
                           </div>
                         </div>
 
-                        <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-amber-200 leading-relaxed">
-                          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <div className="rounded-xl bg-[#FAF1DF] border border-[#D8B986] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#411E04] leading-relaxed">
+                          <AlertCircle className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />
                           <span>
-                            <strong className="font-semibold text-amber-100">
+                            <strong className="font-semibold text-[#6B2323]">
                               Watch out:
                             </strong>{' '}
                             {note.watchOut}

@@ -451,7 +451,7 @@ export function BeginnerChaptersSequence({
                             }
                             className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                               isReviewed
-                                ? 'bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))]'
+                                ? 'bg-[#2E3A4A] text-[#FFF8EF]'
                                 : 'bg-[rgba(var(--cb-ink-rgb),0.06)] border border-[rgba(var(--cb-ink-rgb),0.16)] text-transparent hover:border-[rgba(var(--cb-ink-rgb),0.45)] hover:text-[rgba(var(--cb-ink-rgb),0.7)]'
                             }`}
                           >
@@ -927,7 +927,7 @@ function FullChapterWorkspace({
               onClick={() =>
                 onOpenCompiler(mod.starterCode, starterFileName, mod.id)
               }
-              className="inline-flex items-center gap-2 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#2E3A4A] hover:bg-[#1F2937] text-[#FFF8EF] px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
             >
               <Code2 className="w-4 h-4" />
               <span>Open Starter Code</span>
@@ -973,7 +973,7 @@ function FullChapterWorkspace({
           </div>
 
           <div className="grid lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-7 rounded-2xl overflow-hidden bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] aspect-video">
+            <div className="lg:col-span-7 rounded-2xl overflow-hidden bg-[#FAF5E8] border border-[rgba(65,30,4,0.14)] aspect-video">
               {playVideoInline ? (
                 <iframe
                   title={checkpoint.title}
@@ -986,9 +986,9 @@ function FullChapterWorkspace({
                 <button
                   type="button"
                   onClick={() => setPlayVideoInline(true)}
-                  className="w-full h-full flex flex-col items-center justify-center gap-3.5 p-6 text-center bg-[rgb(var(--cb-canvas-rgb))] hover:bg-[#0E1310] transition-colors cursor-pointer"
+                  className="w-full h-full flex flex-col items-center justify-center gap-3.5 p-6 text-center bg-[#FAF5E8] hover:bg-[#F3E9D2] transition-colors cursor-pointer"
                 >
-                  <div className="w-14 h-14 rounded-full bg-[rgb(var(--cb-ink-rgb))] text-[rgb(var(--cb-canvas-rgb))] flex items-center justify-center">
+                  <div className="w-14 h-14 rounded-full bg-[#2E3A4A] text-[#FFF8EF] flex items-center justify-center shadow-sm">
                     <Play className="w-6 h-6 fill-current ml-0.5" />
                   </div>
                   <div className="space-y-1 max-w-md">
@@ -1021,7 +1021,7 @@ function FullChapterWorkspace({
                   spellCheck={false}
                   rows={6}
                   aria-label="Chapter micro task code editor"
-                  className="w-full rounded-xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-3 font-mono text-xs text-[rgb(var(--cb-ink-rgb))] leading-relaxed focus:outline-none focus:border-[rgba(var(--cb-ink-rgb),0.45)] resize-none"
+                  className="w-full rounded-xl bg-[#1D2B3A] border border-[#2E3A4A] p-3 font-mono text-xs text-[#FFF8EF] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#2E3A4A]/40 resize-none"
                 />
               </div>
 
@@ -1037,7 +1037,7 @@ function FullChapterWorkspace({
                     title="HTML CSS Live Check Preview"
                     sandbox=""
                     srcDoc={previewHtml}
-                    className="w-full h-24 rounded-xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))]"
+                    className="w-full h-24 rounded-xl bg-[#FFFDF6] border border-[rgba(65,30,4,0.14)]"
                   />
                 )}
 
@@ -1046,7 +1046,7 @@ function FullChapterWorkspace({
                     className={`rounded-xl px-3 py-2 text-xs font-mono ${
                       result.error
                         ? 'bg-rose-500/10 border border-rose-500/25 text-rose-200'
-                        : 'bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] text-[rgb(var(--cb-ink-rgb))]'
+                        : 'bg-[#FAF5E8] border border-[rgba(65,30,4,0.14)] text-[#411E04]'
                     }`}
                   >
                     {result.error
@@ -1069,7 +1069,7 @@ function FullChapterWorkspace({
                     type="button"
                     onClick={handleRunMicroTask}
                     disabled={running}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] disabled:opacity-60 text-[rgb(var(--cb-canvas-rgb))] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#2E3A4A] hover:bg-[#1F2937] disabled:opacity-60 text-[#FFF8EF] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer"
                   >
                     {canRunCode ? (
                       <>
@@ -1159,7 +1159,7 @@ function FullChapterWorkspace({
                           mod.id
                         );
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-xs font-semibold text-[rgb(var(--cb-canvas-rgb))] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E3A4A] hover:bg-[#1F2937] text-xs font-semibold text-[#FFF8EF] transition-colors cursor-pointer"
                     >
                       <Code2 className="w-3.5 h-3.5" />
                       <span>Open Code</span>
@@ -1171,7 +1171,7 @@ function FullChapterWorkspace({
                   {sub.explanation}
                 </p>
 
-                <pre className="rounded-xl bg-[rgb(var(--cb-canvas-rgb))] border border-[rgb(var(--cb-elevated-rgb))] p-4 font-mono text-xs text-[rgb(var(--cb-ink-rgb))] overflow-x-auto leading-relaxed">
+                <pre className="rounded-xl bg-[#1D2B3A] border border-[#2E3A4A] p-4 font-mono text-xs text-[#FFF8EF] overflow-x-auto leading-relaxed">
                   <code>{sub.codeExample}</code>
                 </pre>
 
@@ -1241,7 +1241,7 @@ function FullChapterWorkspace({
                   <button
                     type="button"
                     onClick={() => onOpenProblem(prob.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[rgb(var(--cb-ink-rgb))] hover:bg-[rgb(var(--cb-ink2-rgb))] text-[rgb(var(--cb-canvas-rgb))] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer shrink-0 self-start sm:self-center whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#2E3A4A] hover:bg-[#1F2937] text-[#FFF8EF] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer shrink-0 self-start sm:self-center whitespace-nowrap"
                   >
                     <span>{solved ? 'Review Lab' : 'Solve Lab'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />

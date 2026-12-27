@@ -486,7 +486,7 @@ export function BeginnerPracticeHub({
                   spellCheck={false}
                   rows={Math.max(8, code.split('\n').length + 2)}
                   aria-label="Practice solution code editor"
-                  className="w-full bg-[rgb(var(--cb-canvas-rgb))] p-4 font-mono text-xs sm:text-sm text-[rgb(var(--cb-ink-rgb))] leading-6 focus:outline-none resize-y block"
+                  className="w-full bg-[#1D2B3A] p-4 font-mono text-xs sm:text-sm text-[#FFF8EF] leading-6 focus:outline-none resize-y block"
                 />
               </section>
 
