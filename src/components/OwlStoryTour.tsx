@@ -31,15 +31,15 @@ const STEPS: TourStep[] = [
   {
     id: 'desk',
     tag: '01 · Live Napkin Desk',
-    title: 'Edit & Run Right Here',
-    body: 'Switch between Python, Java, SQL, and HTML — edit the snippet, read the margin note, and press Run with zero installs.',
+    title: 'Run Code on Day One',
+    body: 'Skip broken local compilers. Switch between Python, Java, SQL, and HTML — edit the snippet and hit Run right here.',
     targetId: 'practice',
   },
   {
     id: 'categories',
-    tag: '02 · The Syllabus',
-    title: 'Eleven Quiet Tracks',
-    body: 'Java, Python, JavaScript, HTML & CSS, React, C++, C, SQL, MySQL, Excel, and Node.js — indexed cleanly in one ledger.',
+    tag: '02 · 11 Core Skills',
+    title: 'All in One Clean Dock',
+    body: 'Java, Python, HTML, CSS, JavaScript, SQL, MySQL, Excel, React, C++, and C — organized cleanly with chapters, videos, notes, and practice.',
     targetId: 'categories',
   },
   {
