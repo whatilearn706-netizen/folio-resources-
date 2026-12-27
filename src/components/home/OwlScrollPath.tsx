@@ -134,6 +134,7 @@ export function OwlScrollPath({
 
   const lastAwayRef = useRef<boolean | null>(null);
   const lastHeroHiddenRef = useRef<boolean | null>(null);
+  const completedRef = useRef(false);
 
   useEffect(() => {
     const reduced =
@@ -199,6 +200,27 @@ export function OwlScrollPath({
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
       const overall = Math.max(0, Math.min(1, scrollY / maxScroll));
 
+      // Once the owl completes the journey and sits in the logo "O", keep it seated there
+      // even when the user scrolls back up (never replay the flight automatically).
+      if (overall >= 0.992) {
+        completedRef.current = true;
+      }
+
+      if (completedRef.current) {
+        mEl.style.strokeDashoffset = '0';
+        actor.style.opacity = '0';
+        setPathProgress(1);
+        if (lastAwayRef.current !== false) {
+          lastAwayRef.current = false;
+          onOwlAwayChange(false);
+        }
+        if (lastHeroHiddenRef.current !== true) {
+          lastHeroHiddenRef.current = true;
+          onHeroOwlHiddenChange(true);
+        }
+        return;
+      }
+
       // Three clean scroll phases driven 100% by scroll position:
       // 0.00 -> 0.16 : Hero Owl lifts off orbital ring -> glides to start of S-curve
       // 0.16 -> 0.86 : Owl travels strictly along S-curve (Java -> Python -> HTML -> CSS -> MySQL -> SQL)
@@ -206,7 +228,7 @@ export function OwlScrollPath({
       const pStart = 0.16;
       const pEnd = 0.86;
       const curveT = Math.max(0, Math.min(1, (overall - pStart) / (pEnd - pStart)));
-      const dockedInLogo = overall >= 0.992;
+      const dockedInLogo = false;
       const atTopOfHero = scrollY < 10;
       const restingInHero = atTopOfHero && isHeroOwlSlideRef.current;
 
