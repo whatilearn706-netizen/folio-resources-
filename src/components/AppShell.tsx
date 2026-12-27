@@ -16,16 +16,16 @@ const TRACK_LINKS = [
 
 const CATEGORY_LINKS = [
   { id: 'java', label: 'Java' },
-  { id: 'web-dev', label: 'Web Dev' },
-  { id: 'javascript', label: 'JavaScript' },
   { id: 'python', label: 'Python' },
-  { id: 'cpp', label: 'C++' },
-  { id: 'c', label: 'C' },
+  { id: 'html', label: 'HTML' },
+  { id: 'css', label: 'CSS' },
+  { id: 'javascript', label: 'JavaScript' },
   { id: 'sql', label: 'SQL' },
   { id: 'mysql', label: 'MySQL' },
   { id: 'excel', label: 'Excel' },
-  { id: 'nodejs', label: 'Node.js' },
   { id: 'react', label: 'React' },
+  { id: 'cpp', label: 'C++' },
+  { id: 'c', label: 'C' },
 ];
 
 const PRACTICE_LINKS = [
@@ -130,7 +130,7 @@ export function AppShell({
               </a>
 
               <div className="pt-1.5 sm:pt-2.5 lg:pt-3 shrink-0">
-                <HeaderAuthMenu variant={overlayHeader ? 'paper' : 'dark'} />
+                <HeaderAuthMenu variant="dark" />
               </div>
             </div>
           </header>

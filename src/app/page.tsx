@@ -1,6 +1,6 @@
 import React from 'react';
-import { NapkinHome } from '@/components/NapkinHome';
+import { HomeClient } from '@/components/home/HomeClient';
 
 export default function HomePage() {
-  return <NapkinHome />;
+  return <HomeClient />;
 }

@@ -51,16 +51,18 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'CodeNapkin — Beginner to Mastery Software Engineering',
+  title: 'CodeNapkin — From Scratch to Skills | Built by Kollabrix',
   description:
-    'A practical 3-tier Software Engineering academy (Beginner, Intermediate, Mastery) built so anyone can start from zero and grow to market-ready skills.',
+    'A calm, distraction-free software engineering academy (Beginner, Intermediate, Mastery) built so anyone can start from zero and grow to market-ready skills.',
   verification: {
-    google: 'Nip0S24l9-HxIGHXhqpB3rERUxLZfqt13oilx1UjlHY',
+    google:
+      process.env.GOOGLE_SITE_VERIFICATION ||
+      'Nip0S24l9-HxIGHXhqpB3rERUxLZfqt13oilx1UjlHY',
   },
   openGraph: {
-    title: 'CodeNapkin — From Scratch to Skills',
+    title: 'CodeNapkin — From Scratch to Skills | Built by Kollabrix',
     description:
-      'Explore Beginner, Intermediate, and Mastery engineering tracks, core languages, and hands-on practice.',
+      'Replace hundreds of scattered playlists with one calm digital notebook: chapters, videos, notes, practice, and a built-in compiler.',
     type: 'website',
   },
 };
