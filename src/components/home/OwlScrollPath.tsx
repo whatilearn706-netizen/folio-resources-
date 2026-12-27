@@ -17,79 +17,38 @@ interface OwlStop {
   threshold: number;
 }
 
+const VB_W = 1000;
+const VB_H = 2140;
+
 const OWL_STOPS: OwlStop[] = [
-  {
-    id: 'java',
-    label: 'java',
-    logo: 'java',
-    caption: 'Print your first line.',
-    side: 'left',
-    xPct: 16,
-    yPct: 16,
-    threshold: 0.14,
-  },
-  {
-    id: 'python',
-    label: 'python',
-    logo: 'python',
-    caption: 'Draw a spiral.',
-    side: 'right',
-    xPct: 84,
-    yPct: 32,
-    threshold: 0.32,
-  },
-  {
-    id: 'html',
-    label: 'html',
-    logo: 'html',
-    caption: 'Build a page.',
-    side: 'left',
-    xPct: 16,
-    yPct: 48,
-    threshold: 0.5,
-  },
-  {
-    id: 'css',
-    label: 'css',
-    logo: 'css',
-    caption: 'Add some color.',
-    side: 'right',
-    xPct: 84,
-    yPct: 64,
-    threshold: 0.68,
-  },
-  {
-    id: 'mysql',
-    label: 'mysql',
-    logo: 'mysql',
-    caption: 'Save a score.',
-    side: 'left',
-    xPct: 16,
-    yPct: 80,
-    threshold: 0.84,
-  },
-  {
-    id: 'sql',
-    label: 'sql',
-    logo: 'sql',
-    caption: 'Find the top score.',
-    side: 'right',
-    xPct: 84,
-    yPct: 95,
-    threshold: 0.96,
-  },
+  { id: 'java', label: 'Java', logo: 'java', caption: 'Print your first line.', side: 'left', xPct: 16, yPct: (200 / VB_H) * 100, threshold: 0.08 },
+  { id: 'python', label: 'Python', logo: 'python', caption: 'Draw a spiral.', side: 'right', xPct: 84, yPct: (385 / VB_H) * 100, threshold: 0.17 },
+  { id: 'html', label: 'HTML', logo: 'html', caption: 'Build a page.', side: 'left', xPct: 16, yPct: (570 / VB_H) * 100, threshold: 0.26 },
+  { id: 'css', label: 'CSS', logo: 'css', caption: 'Add some color.', side: 'right', xPct: 84, yPct: (755 / VB_H) * 100, threshold: 0.35 },
+  { id: 'javascript', label: 'JavaScript', logo: 'javascript', caption: 'Make it come alive.', side: 'left', xPct: 16, yPct: (940 / VB_H) * 100, threshold: 0.44 },
+  { id: 'sql', label: 'SQL', logo: 'sql', caption: 'Find the top score.', side: 'right', xPct: 84, yPct: (1125 / VB_H) * 100, threshold: 0.53 },
+  { id: 'mysql', label: 'MySQL', logo: 'mysql', caption: 'Save a score.', side: 'left', xPct: 16, yPct: (1310 / VB_H) * 100, threshold: 0.62 },
+  { id: 'excel', label: 'Excel', logo: 'excel', caption: 'Spot the pattern.', side: 'right', xPct: 84, yPct: (1495 / VB_H) * 100, threshold: 0.71 },
+  { id: 'react', label: 'React', logo: 'react', caption: 'Build reusable UI.', side: 'left', xPct: 16, yPct: (1680 / VB_H) * 100, threshold: 0.80 },
+  { id: 'cpp', label: 'C++', logo: 'cpp', caption: 'Solve it faster.', side: 'right', xPct: 84, yPct: (1865 / VB_H) * 100, threshold: 0.89 },
+  { id: 'c', label: 'C', logo: 'c', caption: 'Touch the memory.', side: 'left', xPct: 16, yPct: (2050 / VB_H) * 100, threshold: 0.97 },
 ];
 
-// Winding hand-drawn S-curve (1000 × 1260 viewBox)
+// Continuous alternating hand-drawn S-curve linking all 11 stops (1000 × 2140 viewBox)
 const FLIGHT_PATH_D = [
-  'M 860 32',
-  'C 640 32, 390 120, 160 202',
-  'C 58 238, 120 318, 510 342',
-  'C 760 356, 860 368, 840 404',
-  'C 818 446, 260 472, 160 605',
-  'C 100 684, 520 710, 840 806',
-  'C 930 832, 560 890, 160 1008',
-  'C 68 1036, 480 1126, 840 1196',
+  'M 860 36',
+  'C 640 36, 360 118, 160 200',
+  'C 62 240, 120 302, 500 326',
+  'C 760 342, 860 356, 840 385',
+  'C 818 426, 260 478, 160 570',
+  'C 84 640, 520 680, 840 755',
+  'C 924 776, 520 842, 160 940',
+  'C 80 962, 520 1050, 840 1125',
+  'C 920 1144, 520 1212, 160 1310',
+  'C 84 1332, 520 1420, 840 1495',
+  'C 920 1514, 520 1582, 160 1680',
+  'C 84 1702, 520 1790, 840 1865',
+  'C 920 1884, 520 1952, 160 2050',
 ].join(' ');
 
 function easeInOutCubic(t: number): number {
@@ -162,8 +121,8 @@ export function OwlScrollPath({
       const pt = pEl.getPointAtLength(len);
       const sr = svgEl.getBoundingClientRect();
       return {
-        x: sr.left + (pt.x / 1000) * sr.width,
-        y: sr.top + (pt.y / 1260) * sr.height,
+        x: sr.left + (pt.x / VB_W) * sr.width,
+        y: sr.top + (pt.y / VB_H) * sr.height,
       };
     };
 
@@ -200,8 +159,7 @@ export function OwlScrollPath({
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
       const overall = Math.max(0, Math.min(1, scrollY / maxScroll));
 
-      // Once the owl completes the journey and sits in the logo "O", keep it seated there
-      // even when the user scrolls back up (never replay the flight automatically).
+      // Lock owl in logo "O" once journey completes (scrolling back up won't replay)
       if (overall >= 0.992) {
         completedRef.current = true;
       }
@@ -221,38 +179,28 @@ export function OwlScrollPath({
         return;
       }
 
-      // Three clean scroll phases driven 100% by scroll position:
-      // 0.00 -> 0.16 : Hero Owl lifts off orbital ring -> glides to start of S-curve
-      // 0.16 -> 0.86 : Owl travels strictly along S-curve (Java -> Python -> HTML -> CSS -> MySQL -> SQL)
-      // 0.86 -> 1.00 : Owl flies from SQL up into the top-left CODE NAPKIN "O" slot and sits there!
-      const pStart = 0.16;
-      const pEnd = 0.86;
+      const pStart = 0.1;
+      const pEnd = 0.91;
       const curveT = Math.max(0, Math.min(1, (overall - pStart) / (pEnd - pStart)));
-      const dockedInLogo = false;
       const atTopOfHero = scrollY < 10;
       const restingInHero = atTopOfHero && isHeroOwlSlideRef.current;
 
-      // Update dashed trail reveal
       mEl.style.strokeDashoffset = `${totalLen * (1 - curveT)}`;
-      setPathProgress((prev) => (Math.abs(prev - curveT) < 0.006 ? prev : curveT));
+      setPathProgress((prev) => (Math.abs(prev - curveT) < 0.005 ? prev : curveT));
 
-      // Sync logo "O" vs owl:
-      // Show "O" while owl is in hero (slide 01) or flying; show owl in logo when docked OR resting on slides 02-04
-      const shouldLogoBeO = !dockedInLogo && !(atTopOfHero && !isHeroOwlSlideRef.current);
+      const shouldLogoBeO = !(atTopOfHero && !isHeroOwlSlideRef.current);
       if (shouldLogoBeO !== lastAwayRef.current) {
         lastAwayRef.current = shouldLogoBeO;
         onOwlAwayChange(shouldLogoBeO);
       }
 
-      // Hide static hero owl the moment our single flying owl takes over
       const shouldHideHeroOwl = !restingInHero;
       if (shouldHideHeroOwl !== lastHeroHiddenRef.current) {
         lastHeroHiddenRef.current = shouldHideHeroOwl;
         onHeroOwlHiddenChange(shouldHideHeroOwl);
       }
 
-      // Hide fixed actor when at top of hero (any slide!) OR docked in logo "O"
-      if (atTopOfHero || dockedInLogo) {
+      if (atTopOfHero) {
         actor.style.opacity = '0';
         return;
       }
@@ -269,7 +217,6 @@ export function OwlScrollPath({
       let tilt = 0;
 
       if (overall < pStart) {
-        // Phase 1: Lift off from hero owl (slide 01) OR logo "O" (slides 02-04) -> start of S-curve
         const rawT = Math.max(0, Math.min(1, overall / pStart));
         const t = easeInOutCubic(rawT);
 
@@ -301,7 +248,6 @@ export function OwlScrollPath({
         size = startBox.size + (pathOwlSize - startBox.size) * t;
         tilt = Math.sin(t * Math.PI) * 14;
       } else if (overall <= pEnd) {
-        // Phase 2: Strictly follow the winding dashed ink S-curve
         const len = curveT * totalLen;
         const pt = getPathViewportPoint(len);
         const ptPrev = getPathViewportPoint(Math.max(0, len - 4));
@@ -311,7 +257,6 @@ export function OwlScrollPath({
         size = pathOwlSize;
         tilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 1.1));
       } else {
-        // Phase 3: End of S-curve (SQL) -> fly smoothly up to the top-left CODE NAPKIN "O" slot
         const rawT = Math.max(0, Math.min(1, (overall - pEnd) / (0.992 - pEnd)));
         const t = easeInOutCubic(rawT);
         const logoBox = getLogoOwlBox();
@@ -351,7 +296,6 @@ export function OwlScrollPath({
 
   return (
     <>
-      {/* Single continuous scroll-driven Owl actor */}
       <div
         ref={actorRef}
         aria-hidden="true"
@@ -361,11 +305,10 @@ export function OwlScrollPath({
         <BrandMark variant="icon" className="w-full h-full" />
       </div>
 
-      {/* Scroll-driven S-curve journey section */}
       <section
         ref={sectionRef}
         id="owl-journey"
-        aria-label="Scroll-guided CodeNapkin language journey"
+        aria-label="Scroll-guided CodeNapkin journey across all 11 languages"
         className="relative w-full max-w-[1180px] mx-auto px-6 sm:px-10 lg:px-14 pt-20 pb-52 sm:pb-64"
       >
         <span
@@ -376,15 +319,21 @@ export function OwlScrollPath({
         </span>
         <span
           aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute left-6 lg:left-10 top-[26%] font-display-serif italic text-xl text-[#411E04]/55 select-none"
+          className="pointer-events-none hidden md:block absolute left-6 lg:left-10 top-[34%] font-display-serif italic text-xl text-[#411E04]/55 select-none"
         >
           Page 2
         </span>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none hidden md:block absolute left-6 lg:left-10 top-[68%] font-display-serif italic text-xl text-[#411E04]/55 select-none"
+        >
+          Page 3
+        </span>
 
-        <div className="relative mx-auto w-full max-w-[960px] aspect-[1000/1260]">
+        <div className="relative mx-auto w-full max-w-[960px] aspect-[1000/2140]">
           <svg
             ref={svgRef}
-            viewBox="0 0 1000 1260"
+            viewBox={`0 0 ${VB_W} ${VB_H}`}
             preserveAspectRatio="xMidYMid meet"
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
@@ -425,7 +374,7 @@ export function OwlScrollPath({
           </svg>
 
           {OWL_STOPS.map((stop) => {
-            const reached = pathProgress >= stop.threshold - 0.04;
+            const reached = pathProgress >= stop.threshold - 0.03;
             const isLeft = stop.side === 'left';
 
             return (
@@ -458,7 +407,7 @@ export function OwlScrollPath({
                     >
                       <TechLogo id={stop.logo} className="w-full h-full" />
                     </span>
-                    <span className="font-display-serif text-sm sm:text-base text-[#1D2B3A] leading-none">
+                    <span className="font-display-serif text-sm sm:text-base text-[#1D2B3A] leading-none whitespace-nowrap">
                       {stop.label}
                     </span>
                   </Link>
