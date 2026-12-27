@@ -293,7 +293,7 @@ export function NapkinHome() {
 
       <div className="cb-home-paper-bg min-h-[100dvh] w-full text-[#1D2B3A]">
         {/* MINIMAL TOP BAR */}
-        <header className="sticky top-0 z-30 border-b border-[#411E04]/10 bg-[#FFFDF6]/90 backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b border-[#411E04]/10 bg-[#FFFDF6]">
           <div className="w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 h-[72px] sm:h-[82px] flex items-center justify-between gap-4">
             <a
               id="cn-hero-brandmark"
@@ -393,14 +393,14 @@ export function NapkinHome() {
 
             <div className="relative rounded-[22px] border border-[#411E04]/22 bg-[#FFFDF6] shadow-[0_28px_70px_-30px_rgba(65,30,4,0.28)] overflow-hidden">
               {/* Top stationery chrome */}
-              <div className="px-4 sm:px-6 py-3.5 bg-[#FAF1DF] border-b border-[#411E04]/12 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 text-[11px] font-mono text-[#6E5333]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#C97A2B]" />
+              <div className="px-4 sm:px-6 py-3 bg-[#FAF1DF] border-b border-[#411E04]/12 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 text-[11px] font-mono text-[#6E5333] min-w-0">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span className="h-2 w-2 rounded-full bg-[#C97A2B] shrink-0" />
                     <span className="uppercase tracking-[0.14em]">Live Napkin Desk</span>
                   </span>
-                  <span aria-hidden="true" className="text-[#C8B294]">·</span>
-                  <span>Editable · Runs in browser</span>
+                  <span aria-hidden="true" className="hidden sm:inline text-[#C8B294]">·</span>
+                  <span className="hidden sm:inline whitespace-nowrap">Editable · Runs in browser</span>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -429,7 +429,7 @@ export function NapkinHome() {
                 <div
                   role="tablist"
                   aria-label="Choose a live desk lesson"
-                  className="lg:col-span-3 p-3 sm:p-4 bg-[#FCF7EC] flex lg:flex-col gap-1.5 overflow-x-auto"
+                  className="lg:col-span-3 p-2.5 sm:p-4 bg-[#FCF7EC] grid grid-cols-4 lg:flex lg:flex-col gap-1.5"
                 >
                   {DESK_PRESETS.map((item) => {
                     const selected = activeTab === item.id;
@@ -440,21 +440,21 @@ export function NapkinHome() {
                         role="tab"
                         aria-selected={selected}
                         onClick={() => setActiveTab(item.id)}
-                        className={`shrink-0 lg:w-full text-left rounded-xl px-3.5 py-2.5 sm:py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                        className={`lg:w-full text-center lg:text-left rounded-xl px-2 sm:px-3.5 py-2 sm:py-3 flex items-center justify-center lg:justify-between gap-2 sm:gap-3 transition-colors cursor-pointer ${
                           selected
                             ? 'bg-[#1D2B3A] text-[#FFFDF6] shadow-sm'
                             : 'text-[#3F4B58] hover:bg-[#F2E6CC]'
                         }`}
                       >
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2">
                           <span
-                            className={`text-[10px] font-mono ${
+                            className={`hidden sm:inline text-[10px] font-mono ${
                               selected ? 'text-[#E3AF6B]' : 'text-[#9B7E58]'
                             }`}
                           >
                             {item.num}
                           </span>
-                          <span className="text-sm font-medium">{item.label}</span>
+                          <span className="text-xs sm:text-sm font-medium whitespace-nowrap">{item.label}</span>
                         </div>
                         <span
                           className={`hidden lg:inline text-[10px] font-mono ${
@@ -599,7 +599,7 @@ export function NapkinHome() {
           </ScrollReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-0 md:divide-x divide-[#411E04]/15">
-            <ScrollReveal distancePx={12} className="md:pr-12 space-y-5">
+            <div className="md:pr-12 space-y-5">
               <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#8A7761]">
                 Scattered Learning
               </p>
@@ -614,9 +614,9 @@ export function NapkinHome() {
                   </li>
                 ))}
               </ul>
-            </ScrollReveal>
+            </div>
 
-            <ScrollReveal delayMs={60} distancePx={12} className="md:pl-12 space-y-5">
+            <div className="md:pl-12 space-y-5">
               <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#5D3312]">
                 The CodeNapkin Way
               </p>
@@ -631,7 +631,7 @@ export function NapkinHome() {
                   </li>
                 ))}
               </ul>
-            </ScrollReveal>
+            </div>
           </div>
         </section>
 
@@ -740,9 +740,9 @@ export function NapkinHome() {
 
               {CHAPTERS.map((ch) => (
                 <div key={ch.roman} className="relative space-y-5">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center">
                     <span
-                      className={`relative z-10 w-11 h-11 rounded-full font-serif text-lg flex items-center justify-center border ${
+                      className={`relative z-10 w-11 h-11 rounded-full font-serif text-lg flex items-center justify-center border shrink-0 ${
                         ch.active
                           ? 'bg-[#C97A2B] border-[#E3AF6B] text-[#1D2B3A] font-semibold'
                           : 'bg-[#1D2B3A] border-[#E3AF6B]/45 text-[#E3AF6B]'
@@ -750,7 +750,7 @@ export function NapkinHome() {
                     >
                       {ch.roman}
                     </span>
-                    <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#E3AF6B]">
+                    <span className="relative z-10 bg-[#1D2B3A] pl-3 pr-3.5 text-[11px] font-mono uppercase tracking-[0.14em] text-[#E3AF6B]">
                       {ch.status}
                     </span>
                   </div>
