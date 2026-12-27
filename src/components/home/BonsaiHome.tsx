@@ -3,30 +3,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowRight,
   ArrowUpRight,
-  BookOpen,
-  CalendarCheck,
   Check,
   ChevronRight,
-  Code2,
   CornerDownLeft,
   CornerDownRight,
-  FileText,
-  PlayCircle,
   Share2,
-  Terminal,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { BrandMark } from '@/components/BrandMark';
 import { HeaderAuthMenu } from '@/components/HeaderAuthMenu';
-import { OwlBranchFlight } from '@/components/home/OwlBranchFlight';
 import { ScrollProgressBar } from '@/components/ScrollProgressBar';
-import { ScrollReveal } from '@/components/ScrollReveal';
 import { TechLogo, type TechLogoId } from '@/components/TechLogos';
 import { MOTION_EASE } from '@/lib/motion';
-
-type SkillFilter = 'all' | 'languages' | 'web' | 'databases' | 'data';
 
 interface OrbitSlide {
   id: string;
@@ -38,7 +27,7 @@ interface OrbitSlide {
   summary: string;
   ctaLabel: string;
   ctaHref: string;
-  angleDeg: number; // Droplet position along the front half of the ellipse
+  angleDeg: number;
 }
 
 const ORBIT_SLIDES: OrbitSlide[] = [
@@ -90,104 +79,24 @@ const ORBIT_SLIDES: OrbitSlide[] = [
     verticalWord: 'skills',
     summary:
       'Java, Python, HTML, CSS, JavaScript, SQL, MySQL, Excel, React, C++, and C — organized cleanly along a three-tier roadmap from Beginner to Mastery.',
-    ctaLabel: 'view index',
-    ctaHref: '#categories',
+    ctaLabel: 'open studio',
+    ctaHref: '/beginner',
     angleDeg: 10,
   },
 ];
 
-const PAIN_POINTS = [
-  { num: '01', text: 'Buried in 400 random YouTube playlists with zero order.' },
-  { num: '02', text: 'Ten open browser tabs, forgetting where you left off.' },
-  { num: '03', text: 'Compilers that break on day one before your first print.' },
-  { num: '04', text: 'Overwhelmed and exhausted, quietly quitting by week two.' },
-];
-
-const STUDY_FLOW = [
-  {
-    id: 'chapters',
-    step: '01',
-    label: 'Chapters',
-    icon: BookOpen,
-    title: 'Small, digestible chapters',
-    body: 'Ordered lessons written in plain English so every concept builds naturally on the one before it.',
-    href: '/beginner?lang=java&section=chapters',
-  },
-  {
-    id: 'videos',
-    step: '02',
-    label: 'Videos',
-    icon: PlayCircle,
-    title: 'Curated chapter walkthroughs',
-    body: 'One focused video clip tied directly to each chapter — no algorithmic detours or playlist bloat.',
-    href: '/beginner?lang=java&section=videos',
-  },
-  {
-    id: 'notes',
-    step: '03',
-    label: 'Notes',
-    icon: FileText,
-    title: 'Crisp, scannable summaries',
-    body: 'Clean syntax tables, key watch-outs, and copyable examples instead of bloated 50-page PDFs.',
-    href: '/beginner?lang=java&section=notes',
-  },
-  {
-    id: 'practice',
-    step: '04',
-    label: 'Practice',
-    icon: Code2,
-    title: 'Hands-on exercises & checks',
-    body: 'Short drills with inline hints and output checks right beside your notes to lock the skill in.',
-    href: '/beginner?lang=java&section=practice',
-  },
-  {
-    id: 'compiler',
-    step: '05',
-    label: 'Compiler',
-    icon: Terminal,
-    title: 'In-browser code runner',
-    body: 'Write, execute, and save snippets directly in the studio with zero local compiler setup.',
-    href: '/beginner?lang=java&section=compiler',
-  },
-  {
-    id: 'planner',
-    step: '06',
-    label: 'Dashboard / Planner',
-    icon: CalendarCheck,
-    title: 'Streaks, mastery & next steps',
-    body: 'Track completed chapters, watched clips, solved labs, and your daily study goals across sessions.',
-    href: '/beginner?lang=java&section=planner',
-  },
-];
-
-const FILTERS: Array<{ id: SkillFilter; label: string }> = [
-  { id: 'all', label: 'All 11' },
-  { id: 'languages', label: 'Languages' },
-  { id: 'web', label: 'Web & UI' },
-  { id: 'databases', label: 'Databases' },
-  { id: 'data', label: 'Data' },
-];
-
-const CORE_SKILLS: Array<{
-  num: string;
-  id: string;
-  logo: TechLogoId;
-  name: string;
-  focus: string;
-  tag: string;
-  group: Exclude<SkillFilter, 'all'>;
-}> = [
-  { num: '01', id: 'java', logo: 'java', name: 'Java', focus: 'Strong typing, OOP design, collections & JVM foundations', tag: 'Language', group: 'languages' },
-  { num: '02', id: 'python', logo: 'python', name: 'Python', focus: 'Readable syntax, logic, automation & AI basics', tag: 'Language', group: 'languages' },
-  { num: '03', id: 'html', logo: 'html', name: 'HTML', focus: 'Semantic markup & accessible document structure', tag: 'Web & UI', group: 'web' },
-  { num: '04', id: 'css', logo: 'css', name: 'CSS', focus: 'Box model, flexbox, grid & refined responsive styling', tag: 'Web & UI', group: 'web' },
-  { num: '05', id: 'javascript', logo: 'javascript', name: 'JavaScript', focus: 'Functions, DOM events, async flows & interactive apps', tag: 'Language', group: 'languages' },
-  { num: '06', id: 'sql', logo: 'sql', name: 'SQL', focus: 'Filtering, grouping, joins & analytical CTE queries', tag: 'Database', group: 'databases' },
-  { num: '07', id: 'mysql', logo: 'mysql', name: 'MySQL', focus: 'Normalized schemas, foreign keys & B-Tree indexes', tag: 'Database', group: 'databases' },
-  { num: '08', id: 'excel', logo: 'excel', name: 'Excel', focus: 'XLOOKUP, SUMIFS, Pivot Tables & KPI reporting', tag: 'Data', group: 'data' },
-  { num: '09', id: 'react', logo: 'react', name: 'React', focus: 'Reusable components, hooks, props & state flow', tag: 'Web & UI', group: 'web' },
-  { num: '10', id: 'cpp', logo: 'cpp', name: 'C++', focus: 'Speed, STL containers & algorithmic problem solving', tag: 'Language', group: 'languages' },
-  { num: '11', id: 'c', logo: 'c', name: 'C', focus: 'Pointers, memory addresses & systems fundamentals', tag: 'Language', group: 'languages' },
+const CORE_SKILLS: Array<{ id: string; logo: TechLogoId; name: string }> = [
+  { id: 'java', logo: 'java', name: 'Java' },
+  { id: 'python', logo: 'python', name: 'Python' },
+  { id: 'html', logo: 'html', name: 'HTML' },
+  { id: 'css', logo: 'css', name: 'CSS' },
+  { id: 'javascript', logo: 'javascript', name: 'JavaScript' },
+  { id: 'sql', logo: 'sql', name: 'SQL' },
+  { id: 'mysql', logo: 'mysql', name: 'MySQL' },
+  { id: 'excel', logo: 'excel', name: 'Excel' },
+  { id: 'react', logo: 'react', name: 'React' },
+  { id: 'cpp', logo: 'cpp', name: 'C++' },
+  { id: 'c', logo: 'c', name: 'C' },
 ];
 
 function OrbitCenterpiece({ slideId }: { slideId: string }) {
@@ -285,39 +194,11 @@ export function BonsaiHome() {
   const [mounted, setMounted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [activeFlowIdx, setActiveFlowIdx] = useState(0);
-  const [skillFilter, setSkillFilter] = useState<SkillFilter>('all');
-  const [scrollY, setScrollY] = useState(0);
-  const [owlAway, setOwlAway] = useState(false);
-  const [activeOwlStopId, setActiveOwlStopId] = useState<string | null>(null);
-  const [flightNonce, setFlightNonce] = useState(0);
   const dragStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => setMounted(true));
     return () => window.cancelAnimationFrame(raf);
-  }, []);
-
-  // Gentle scroll parallax for the vertical word and pine-slate scroll accent
-  useEffect(() => {
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
-
-    let rafId: number | null = null;
-    const onScroll = () => {
-      if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = null;
-        setScrollY(Math.min(600, window.scrollY));
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-    };
   }, []);
 
   const stepSlide = useCallback((delta: 1 | -1) => {
@@ -346,11 +227,10 @@ export function BonsaiHome() {
     return () => window.clearInterval(timer);
   }, [isPaused, stepSlide]);
 
-  // Keyboard navigation for orbital stage
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' && window.scrollY < 300) stepSlide(1);
-      if (e.key === 'ArrowLeft' && window.scrollY < 300) stepSlide(-1);
+      if (e.key === 'ArrowRight') stepSlide(1);
+      if (e.key === 'ArrowLeft') stepSlide(-1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -370,14 +250,7 @@ export function BonsaiHome() {
   const prevSlide =
     ORBIT_SLIDES[(slideIdx - 1 + ORBIT_SLIDES.length) % ORBIT_SLIDES.length];
   const nextSlide = ORBIT_SLIDES[(slideIdx + 1) % ORBIT_SLIDES.length];
-  const activeFlow = STUDY_FLOW[activeFlowIdx];
 
-  const visibleSkills =
-    skillFilter === 'all'
-      ? CORE_SKILLS
-      : CORE_SKILLS.filter((s) => s.group === skillFilter);
-
-  // Teardrop indicator position along front half of SVG ellipse (viewBox 0 0 600 90)
   const rad = (activeSlide.angleDeg * Math.PI) / 180;
   const dotX = 300 + 276 * Math.sin(rad);
   const dotY = 42 + 34 * Math.cos(rad);
@@ -385,34 +258,18 @@ export function BonsaiHome() {
   return (
     <AppShell hideHeader hideFooter>
       <ScrollProgressBar />
-      <OwlBranchFlight
-        stops={CORE_SKILLS.map((s) => ({ id: s.id, label: s.name }))}
-        triggerNonce={flightNonce}
-        autoPlay
-        onOwlAwayChange={setOwlAway}
-        onActiveStopChange={setActiveOwlStopId}
-      />
 
-      <div className="min-h-[100dvh] w-full cb-home-paper-bg text-[#22262B] overflow-x-clip">
+      <div className="min-h-[100dvh] w-full cb-home-paper-bg text-[#22262B] overflow-x-clip flex flex-col">
         {/* CLEAN TOP BAR WITH FULL CODENAPKIN WORDMARK */}
         <header className="sticky top-0 z-30 bg-[#FFFDF6]/95 backdrop-blur-sm border-b border-[#411E04]/[0.06]">
           <div className="relative w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-14 h-[78px] sm:h-[88px] flex items-center justify-between gap-4">
             <a
               id="cn-hero-brandmark"
               href="/"
-              title={owlAway ? 'Owl is visiting all 11 languages…' : 'CodeNapkin Home — click to replay flight'}
-              onClick={(e) => {
-                if (!owlAway) {
-                  e.preventDefault();
-                  setFlightNonce((n) => n + 1);
-                }
-              }}
-              className="flex items-center shrink-0 hover:opacity-90 transition-opacity cursor-pointer"
+              title="CodeNapkin Home"
+              className="flex items-center shrink-0 hover:opacity-90 transition-opacity"
             >
-              <BrandMark
-                owlAway={owlAway}
-                className="h-11 sm:h-[58px] lg:h-[68px] w-auto max-w-[65vw] sm:max-w-none"
-              />
+              <BrandMark className="h-11 sm:h-[58px] lg:h-[68px] w-auto max-w-[65vw] sm:max-w-none" />
             </a>
 
             <div className="flex items-center gap-3 shrink-0">
@@ -421,7 +278,7 @@ export function BonsaiHome() {
           </div>
         </header>
 
-        {/* GALLERY HERO — INSPIRED BY MINIMALIST BONSAI COMPOSITION */}
+        {/* CLEAN SINGLE-SCREEN HERO CANVAS */}
         <section
           id="tracks"
           aria-label="CodeNapkin Hero Showcase"
@@ -438,7 +295,7 @@ export function BonsaiHome() {
               stepSlide(dx < 0 ? 1 : -1);
             }
           }}
-          className="relative w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-6 sm:pt-10 pb-14 lg:pb-0 lg:min-h-[calc(100svh-78px)] flex flex-col justify-between"
+          className="relative flex-1 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-6 sm:pt-10 pb-8 flex flex-col justify-between"
         >
           {/* Wide soft warm-stone architectural band behind the right showcase + giant numeral */}
           <div
@@ -457,13 +314,7 @@ export function BonsaiHome() {
           <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center py-6 lg:py-8">
             {/* LEFT: Vertical rotated word + Stacked thin editorial headline + angled explore button */}
             <div className="lg:col-span-5 flex items-start gap-4 sm:gap-7 lg:pl-6 xl:pl-12">
-              {/* Vertical thin rotated display word */}
-              <div
-                style={{
-                  transform: `translate3d(0, ${-scrollY * 0.08}px, 0)`,
-                }}
-                className="shrink-0 pt-1 select-none"
-              >
+              <div className="shrink-0 pt-1 select-none">
                 <span
                   key={activeSlide.verticalWord}
                   style={{
@@ -477,7 +328,6 @@ export function BonsaiHome() {
                 </span>
               </div>
 
-              {/* Headline + hairline rule + concise copy + angled button */}
               <div className="pt-2 space-y-5 max-w-[330px]">
                 <div
                   key={activeSlide.id}
@@ -494,7 +344,6 @@ export function BonsaiHome() {
                   </p>
                 </div>
 
-                {/* Crisp thin ink divider rule */}
                 <div
                   aria-hidden="true"
                   className={`h-[1.5px] bg-[#202428] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -521,14 +370,6 @@ export function BonsaiHome() {
                     <span>{activeSlide.ctaLabel}</span>
                     <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => setFlightNonce((n) => n + 1)}
-                    className="inline-flex items-center gap-2 text-[11.5px] font-mono tracking-[0.06em] text-[#5B5247] hover:text-[#1D2B3A] transition-colors cursor-pointer"
-                  >
-                    <span className={`h-1.5 w-1.5 rounded-full ${owlAway ? 'bg-[#6FA3A0] animate-pulse' : 'bg-[#344E4C]'}`} />
-                    <span>{owlAway ? 'owl visiting…' : 'replay flight'}</span>
-                  </button>
                 </div>
               </div>
             </div>
@@ -536,7 +377,6 @@ export function BonsaiHome() {
             {/* RIGHT: Focal centerpiece + Elliptical orbital ring + curved arrows */}
             <div className="lg:col-span-7 flex flex-col items-center justify-center">
               <div className="relative w-full max-w-[600px] h-[290px] sm:h-[340px] lg:h-[380px] flex items-center justify-center">
-                {/* Mobile warm-stone band */}
                 <div
                   aria-hidden="true"
                   className="lg:hidden absolute inset-x-0 top-1/2 -translate-y-1/2 h-[140px] bg-[#EDE5D5]/80 flex items-center justify-end pr-4 overflow-hidden"
@@ -549,7 +389,6 @@ export function BonsaiHome() {
                   </span>
                 </div>
 
-                {/* Soft breathing ambient halo behind centerpiece */}
                 <div
                   aria-hidden="true"
                   className="bn-halo-breathe pointer-events-none absolute left-1/2 top-1/2 w-[310px] h-[310px] sm:w-[370px] sm:h-[370px] rounded-full"
@@ -559,7 +398,6 @@ export function BonsaiHome() {
                   }}
                 />
 
-                {/* Animated centerpiece */}
                 <div
                   key={activeSlide.id}
                   className={`relative z-10 h-full w-full flex items-center justify-center ${
@@ -597,7 +435,6 @@ export function BonsaiHome() {
                     stroke="#1E242B"
                     strokeWidth="1.8"
                   />
-                  {/* Sliding teardrop orbit handle with subtle pulse ring */}
                   <g
                     style={{
                       transform: `translate(${dotX}px, ${dotY}px)`,
@@ -684,55 +521,8 @@ export function BonsaiHome() {
             </div>
           </div>
 
-          {/* Flowing 11-language flight rail (owl visits each badge one by one holding its branch) */}
-          <div className="relative z-10 mt-6 lg:mt-2 pb-2">
-            <div className="relative mx-auto max-w-[1160px] px-1">
-              {/* Hand-inked curved path behind the 11 language badges */}
-              <svg
-                viewBox="0 0 1160 44"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="pointer-events-none hidden lg:block absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-11"
-              >
-                <path
-                  d="M 16 24 Q 290 4, 580 24 T 1144 20"
-                  fill="none"
-                  stroke="#1D2B3A"
-                  strokeWidth="1.8"
-                  strokeOpacity="0.28"
-                  strokeLinecap="round"
-                />
-              </svg>
-
-              <div className="relative z-10 flex flex-wrap lg:flex-nowrap items-center justify-center lg:justify-between gap-2.5 sm:gap-3">
-                {CORE_SKILLS.map((skill) => {
-                  const visited = activeOwlStopId === skill.id;
-                  return (
-                    <Link
-                      key={skill.id}
-                      href={`/beginner?lang=${skill.id}`}
-                      data-owl-lang={skill.id}
-                      className={`group flex flex-col items-center gap-1.5 rounded-2xl border px-3 py-2.5 min-w-[70px] sm:min-w-[78px] transition-all duration-300 ${
-                        visited
-                          ? 'bg-[#FFF8EB] border-[#1D2B3A] -translate-y-2 scale-[1.08] shadow-[0_14px_26px_-10px_rgba(29,43,58,0.28)]'
-                          : 'bg-[#FFFDF6]/95 border-[#D8C9AE] hover:border-[#1D2B3A]/60 hover:-translate-y-1'
-                      }`}
-                    >
-                      <span className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center">
-                        <TechLogo id={skill.logo} className="w-full h-full" />
-                      </span>
-                      <span className={`text-[10px] font-medium whitespace-nowrap ${visited ? 'text-[#1D2B3A] font-semibold' : 'text-[#4D453B]'}`}>
-                        {skill.name}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom bar: subtle right-aligned share icon */}
-          <div className="relative z-10 mt-4 pb-6 flex items-center justify-end">
+          {/* Subtle bottom-right share button */}
+          <div className="relative z-10 flex items-center justify-end pt-2">
             <div className="relative flex items-center gap-3">
               {copied && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#344E4C] px-3 py-1 text-[10px] font-mono text-white">
@@ -752,223 +542,11 @@ export function BonsaiHome() {
           </div>
         </section>
 
-        {/* SECTION 2: THE STORY (#story) — MINIMALIST EDITORIAL SPREAD */}
-        <section
-          id="story"
-          className="relative w-full border-t border-[#411E04]/10 bg-[#FAF3E2]/35"
-        >
-          <div className="w-full max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-20 sm:py-28">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              <div className="lg:col-span-6 space-y-6">
-                <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#344E4C]">
-                  01 · Why CodeNapkin
-                </p>
-                <h2 className="font-sans font-light text-3xl sm:text-5xl tracking-[-0.02em] leading-[1.08] text-[#1E2328]">
-                  Starting from zero shouldn’t break you in week two.
-                </h2>
-                <div className="divide-y divide-[#411E04]/12 border-y border-[#411E04]/12">
-                  {PAIN_POINTS.map((p, i) => (
-                    <ScrollReveal key={p.num} delayMs={i * 70} distancePx={10}>
-                      <div className="py-3.5 flex items-baseline gap-4">
-                        <span className="font-mono text-[11px] text-[#9B7E58]">
-                          {p.num}
-                        </span>
-                        <p className="text-sm text-[#4D453B] leading-relaxed">
-                          {p.text}
-                        </p>
-                      </div>
-                    </ScrollReveal>
-                  ))}
-                </div>
-              </div>
-
-              <ScrollReveal delayMs={140} distancePx={18} className="lg:col-span-6 lg:pl-8">
-                <div className="relative bg-[#FFFDF6] border border-[#D9C7A8] p-8 sm:p-11 shadow-[0_24px_56px_-30px_rgba(65,30,4,0.2)]">
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-3 -left-3 w-10 h-10 border-l-2 border-t-2 border-[#344E4C]"
-                  />
-                  <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#7A848C] mb-4">
-                    Why the name “CodeNapkin”?
-                  </p>
-                  <blockquote className="font-display-serif italic text-xl sm:text-2xl leading-[1.45] text-[#1E2328]">
-                    “Because the best ideas in engineering aren’t born in bloated textbooks — they start sketched cleanly on a napkin: simple, visual, clear, and easy to revisit when you actually need them.”
-                  </blockquote>
-                  <div className="mt-6 pt-4 border-t border-[#411E04]/10 flex items-center justify-between text-[11px] font-mono text-[#7D6547]">
-                    <span>Built by Kollabrix</span>
-                    <span>Beginner → Intermediate → Mastery</span>
-                  </div>
-                </div>
-              </ScrollReveal>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 3: 6-STEP UNIFIED STUDY FLOW (#flow) */}
-        <section
-          id="flow"
-          className="w-full max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-20 sm:py-28"
-        >
-          <ScrollReveal distancePx={16}>
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-              <div className="space-y-2">
-                <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#344E4C]">
-                  02 · Unified Study Flow
-                </p>
-                <h2 className="font-sans font-light text-3xl sm:text-5xl tracking-[-0.02em] text-[#1E2328]">
-                  One calm flow per topic.
-                </h2>
-              </div>
-              <p className="text-sm text-[#6E777F] max-w-sm">
-                Chapters, videos, notes, practice, compiler, and planner — unified in one distraction-free desk.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-y border-[#411E04]/14 divide-y sm:divide-y-0 sm:divide-x divide-[#411E04]/12">
-            {STUDY_FLOW.map((item, idx) => {
-              const Icon = item.icon;
-              const active = idx === activeFlowIdx;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveFlowIdx(idx)}
-                  className={`relative p-5 text-left transition-colors duration-200 cursor-pointer flex flex-col gap-3 ${
-                    active ? 'bg-[#EDE5D5]/80 text-[#1E2328]' : 'bg-[#FFFDF6]/60 hover:bg-[#FAF3E2]/80 text-[#5B5247]'
-                  }`}
-                >
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#344E4C]"
-                    />
-                  )}
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] tracking-[0.14em] text-[#8E98A1]">
-                      {item.step}
-                    </span>
-                    <Icon className={`w-4 h-4 ${active ? 'text-[#344E4C]' : 'text-[#8E98A1]'}`} />
-                  </div>
-                  <span className="text-sm font-medium leading-tight">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            key={activeFlow.id}
-            style={{ animation: `cb-flow-fade 320ms ${MOTION_EASE.editorial}` }}
-            className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 bg-[#FFFDF6]/90 border border-[#D9C7A8] p-7 sm:p-9"
-          >
-            <div className="space-y-2 max-w-xl">
-              <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#344E4C]">
-                Step {activeFlow.step} · {activeFlow.label}
-              </p>
-              <h3 className="font-display-serif text-2xl sm:text-3xl text-[#1E2328]">
-                {activeFlow.title}
-              </h3>
-              <p className="text-sm text-[#5B636A] leading-relaxed">
-                {activeFlow.body}
-              </p>
-            </div>
-
-            <Link
-              href={activeFlow.href}
-              style={{ clipPath: 'polygon(0 0, 100% 0, 93% 100%, 0 100%)' }}
-              className="shrink-0 inline-flex items-center gap-2 bg-[#2B3035] hover:bg-[#344E4C] text-white pl-5 pr-6 py-2.5 text-xs font-medium tracking-[0.06em] transition-colors"
-            >
-              <span>open {activeFlow.label.toLowerCase()}</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </section>
-
-        {/* SECTION 4: 11 CORE SKILLS GALLERY INDEX (#categories) */}
-        <section
-          id="categories"
-          className="w-full max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-20 sm:py-24 border-t border-[#411E04]/10"
-        >
-          <ScrollReveal distancePx={16}>
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-              <div className="space-y-2">
-                <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#344E4C]">
-                  03 · 11 Core Tracks
-                </p>
-                <h2 className="font-sans font-light text-3xl sm:text-5xl tracking-[-0.02em] text-[#1E2328]">
-                  Every essential skill, in order.
-                </h2>
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="Filter core skills"
-                className="flex flex-wrap items-center gap-2"
-              >
-                {FILTERS.map((f) => {
-                  const selected = skillFilter === f.id;
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setSkillFilter(f.id)}
-                      className={`px-3.5 py-1.5 text-xs tracking-[0.04em] transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-[#344E4C] text-white'
-                          : 'border border-[#DCE2E7] text-[#5B636A] hover:border-[#344E4C] hover:text-[#1E2328]'
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </ScrollReveal>
-
-          <div className="border-y border-[#411E04]/14 divide-y divide-[#411E04]/10">
-            {visibleSkills.map((skill, idx) => (
-              <ScrollReveal key={`${skillFilter}-${skill.id}`} delayMs={(idx % 4) * 35} distancePx={8}>
-                <Link
-                  href={`/beginner?lang=${skill.id}`}
-                  className="group py-4 px-2 sm:px-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#EDE5D5]/55 transition-colors"
-                >
-                  <div className="flex items-center gap-4 sm:gap-6 min-w-0">
-                    <span className="w-6 shrink-0 font-mono text-[11px] text-[#9B7E58]">
-                      {skill.num}
-                    </span>
-                    <div className="w-8 h-8 shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
-                      <TechLogo id={skill.logo} className="w-7 h-7" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-base font-medium text-[#1E2328] group-hover:text-[#344E4C] transition-colors">
-                        {skill.name}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-[#5B5247] truncate">
-                        {skill.focus}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pl-10 sm:pl-0 flex items-center justify-between sm:justify-end gap-6 shrink-0">
-                    <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8B6B42]">
-                      {skill.tag}
-                    </span>
-                    <ArrowRight className="w-4 h-4 text-[#9B7E58] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#344E4C]" />
-                  </div>
-                </Link>
-              </ScrollReveal>
-            ))}
-          </div>
-        </section>
-
         {/* MINIMAL FOOTER */}
         <footer className="border-t border-[#411E04]/10 bg-[#F6ECD6]/55">
-          <div className="w-full max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-12 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="w-full max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex flex-col items-center sm:items-start gap-1">
-              <BrandMark className="h-10 w-auto" />
+              <BrandMark className="h-9 w-auto" />
               <span className="text-[10px] font-mono tracking-[0.18em] text-[#7A848C]">
                 Built by Kollabrix
               </span>
@@ -978,12 +556,6 @@ export function BonsaiHome() {
               <Link href="/beginner" className="hover:text-[#1E2328] transition-colors">
                 Beginner Studio
               </Link>
-              <a href="#story" className="hover:text-[#1E2328] transition-colors">
-                Story
-              </a>
-              <a href="#categories" className="hover:text-[#1E2328] transition-colors">
-                11 Skills
-              </a>
               <a
                 href="https://kollabrix.in"
                 target="_blank"
