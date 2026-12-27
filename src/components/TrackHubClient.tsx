@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { BrandMark } from '@/components/BrandMark';
-import { OwlStoryTour } from '@/components/OwlStoryTour';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { TechLogo, TechLogoId } from '@/components/TechLogos';
 
@@ -261,7 +260,6 @@ export function TrackHubClient() {
 
   return (
     <AppShell overlayHeader hideFooter>
-      <OwlStoryTour />
 
       <div className="cb-home-paper-bg min-h-[100dvh] w-full text-[#233041]">
         {/* HERO */}
@@ -294,17 +292,6 @@ export function TrackHubClient() {
                   <span>Open the Studio</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    window.dispatchEvent(new CustomEvent('codenapkin-start-owl-tour'))
-                  }
-                  className="inline-flex items-center gap-2 rounded-full bg-[#FFF8EB] hover:bg-[#F5E8CE] border border-[#D9C096] px-5 py-3 text-sm font-medium text-[#411E04] transition-all cursor-pointer hover:-translate-y-0.5"
-                >
-                  <span className="h-2 w-2 rounded-full bg-[#D9822B]" />
-                  <span>Let the owl show you around</span>
-                </button>
               </div>
 
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-mono text-[#6A5A49]">

@@ -17,7 +17,6 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { BrandMark } from '@/components/BrandMark';
 import { HeaderAuthMenu } from '@/components/HeaderAuthMenu';
-import { OwlStoryTour } from '@/components/OwlStoryTour';
 import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { TechLogo, TechLogoId } from '@/components/TechLogos';
@@ -362,7 +361,6 @@ export function NapkinHome() {
   return (
     <AppShell hideHeader hideFooter>
       <ScrollProgressBar />
-      <OwlStoryTour />
 
       <div className="cb-home-paper-bg min-h-[100dvh] w-full text-[#1D2B3A]">
         {/* SOLID MINIMAL TOP BAR */}
@@ -438,17 +436,6 @@ export function NapkinHome() {
               <span>Start from zero — free</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
-
-            <button
-              type="button"
-              onClick={() =>
-                window.dispatchEvent(new CustomEvent('codenapkin-start-owl-tour'))
-              }
-              className="inline-flex items-center gap-2 px-4 py-3 text-sm font-medium text-[#5D3312] hover:text-[#1D2B3A] transition-colors cursor-pointer"
-            >
-              <span className="h-2 w-2 rounded-full bg-[#C97A2B]" />
-              <span>Let the owl show you around</span>
-            </button>
           </div>
 
           <p className="mt-5 text-[11px] font-mono text-[#7D6547] tracking-[0.06em]">

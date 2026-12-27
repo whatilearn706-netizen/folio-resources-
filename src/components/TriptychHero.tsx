@@ -141,20 +141,10 @@ export function TriptychHero() {
           } as React.CSSProperties
         }
       >
-        <div className="mx-auto max-w-4xl text-center space-y-3">
+        <div className="mx-auto max-w-4xl text-center">
           <h1 className="font-display-serif font-normal text-[#2C3848] tracking-tight text-4xl sm:text-6xl lg:text-[72px] leading-[1.02]">
             From Scratch to Skills
           </h1>
-          <div className="flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('codenapkin-start-owl-tour'))}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FAF4E6]/90 hover:bg-[#F3E7CC] border border-[#D4C3A3] px-4 py-1.5 text-xs font-semibold text-[#2C3848] shadow-[0_2px_10px_rgba(44,56,72,0.06)] transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-            >
-              <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#D88028]" />
-              <span>Let the owl show you around</span>
-            </button>
-          </div>
         </div>
       </div>
 

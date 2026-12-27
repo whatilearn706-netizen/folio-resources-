@@ -20,7 +20,6 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { BrandMark } from '@/components/BrandMark';
 import { HeaderAuthMenu } from '@/components/HeaderAuthMenu';
-import { OwlStoryTour } from '@/components/OwlStoryTour';
 import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { TechLogo, type TechLogoId } from '@/components/TechLogos';
@@ -379,7 +378,6 @@ export function BonsaiHome() {
   return (
     <AppShell hideHeader hideFooter>
       <ScrollProgressBar />
-      <OwlStoryTour />
 
       <div className="min-h-[100dvh] w-full bg-white text-[#22262B] overflow-x-clip">
         {/* GALLERY TOP BAR WITH HANGING RIBBON BOOKMARK */}
@@ -431,16 +429,6 @@ export function BonsaiHome() {
             </div>
 
             <div className="flex items-center gap-3 pt-2 shrink-0">
-              <button
-                type="button"
-                onClick={() =>
-                  window.dispatchEvent(new CustomEvent('codenapkin-start-owl-tour'))
-                }
-                className="hidden sm:inline-flex items-center gap-1.5 text-[12px] tracking-[0.04em] text-[#5B636A] hover:text-[#344E4C] transition-colors cursor-pointer whitespace-nowrap px-2 py-1"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#344E4C]" />
-                <span>Owl Tour</span>
-              </button>
               <HeaderAuthMenu variant="paper" />
             </div>
           </div>
