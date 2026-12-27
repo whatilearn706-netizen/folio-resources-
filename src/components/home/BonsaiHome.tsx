@@ -102,11 +102,41 @@ const CORE_SKILLS: Array<{ id: string; logo: TechLogoId; name: string }> = [
 function OrbitCenterpiece({
   slideId,
   heroOwlHidden,
+  journeyDone,
 }: {
   slideId: string;
   heroOwlHidden: boolean;
+  journeyDone: boolean;
 }) {
   if (slideId === 'studio') {
+    if (journeyDone) {
+      return (
+        <div className="relative flex items-center justify-center h-full select-none bn-float">
+          <div className="relative w-[290px] sm:w-[350px] rounded-sm border border-[#2D353C]/15 bg-[#FFFDF6] p-6 sm:p-8 shadow-[0_30px_60px_-24px_rgba(30,41,51,0.22)] text-center space-y-3">
+            <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#344E4C]">
+              Journey Complete · 11 / 11
+            </p>
+            <h3 className="font-display-serif text-3xl text-[#1D2B3A]">
+              Ready for page one?
+            </h3>
+            <div className="mx-auto w-10 h-px bg-[#2D353C]/18" />
+            <p className="text-xs sm:text-[13px] leading-relaxed text-[#4E5A64]">
+              Your owl is back home in the logo. Pick any of the 11 core tracks and start building calmly.
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/beginner"
+                className="inline-flex items-center gap-2 rounded-full bg-[#2E3A4A] hover:bg-[#1F2937] text-[#FFF8EF] px-5 py-2 text-xs font-semibold transition-colors"
+              >
+                <span>Open Studio</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div
         id="bn-hero-owl-slot"
@@ -425,6 +455,7 @@ export function BonsaiHome() {
                   <OrbitCenterpiece
                     slideId={activeSlide.id}
                     heroOwlHidden={heroOwlHidden}
+                    journeyDone={!owlAway && heroOwlHidden}
                   />
                 </div>
               </div>
