@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="512" height="512">
+  <defs>
+    <!-- Owl feathers & warm natural palette -->
+    <linearGradient id="on-owl-ink" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#3B495C"/>
+      <stop offset="52%" stop-color="#2C3848"/>
+      <stop offset="100%" stop-color="#1C2530"/>
+    </linearGradient>
+    <linearGradient id="on-owl-belly" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8C959E"/>
+      <stop offset="100%" stop-color="#6E767F"/>
+    </linearGradient>
+    <linearGradient id="on-owl-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B495C"/>
+      <stop offset="58%" stop-color="#2B3746"/>
+      <stop offset="100%" stop-color="#1B242F"/>
+    </linearGradient>
+
+    <!-- Clip tightly to the owl's torso silhouette so the neck wrap never juts out -->
+    <clipPath id="on-body-clip">
+      <path d="M 122 36 C 151 36, 171 52, 176 76 C 181 103, 183 132, 175 159 C 166 184, 146 198, 120 198 C 94 198, 74 184, 66 159 C 59 134, 61 105, 68 78 C 74 52, 93 36, 122 36 Z"/>
+    </clipPath>
+
+    <!-- Natural cylindrical collar shading wrapping around the owl's round torso -->
+    <linearGradient id="on-collar-wrap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A68052"/>
+      <stop offset="16%" stop-color="#D4AF80"/>
+      <stop offset="36%" stop-color="#F7E8CC"/>
+      <stop offset="52%" stop-color="#FFFDF7"/>
+      <stop offset="70%" stop-color="#F2DEB9"/>
+      <stop offset="86%" stop-color="#CCA674"/>
+      <stop offset="100%" stop-color="#9A7448"/>
+    </linearGradient>
+    <linearGradient id="on-collar-roll" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8E683B" stop-opacity="0.42"/>
+      <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+      <stop offset="68%" stop-color="#F2DFBE" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#8C6538" stop-opacity="0.45"/>
+    </linearGradient>
+
+    <!-- Soft painted silk-linen pleats (warm luminous ivory + honey crease shadows) -->
+    <linearGradient id="on-pleat-left" x1="0%" y1="0%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#C69D6C"/>
+      <stop offset="28%" stop-color="#F3DFBE"/>
+      <stop offset="60%" stop-color="#FFFAEE"/>
+      <stop offset="88%" stop-color="#DDBA8B"/>
+      <stop offset="100%" stop-color="#BA905C"/>
+    </linearGradient>
+    <linearGradient id="on-pleat-right" x1="0%" y1="0%" x2="100%" y2="18%">
+      <stop offset="0%" stop-color="#B98E5B"/>
+      <stop offset="26%" stop-color="#EFD9B6"/>
+      <stop offset="58%" stop-color="#FFF9EB"/>
+      <stop offset="86%" stop-color="#D6B07E"/>
+      <stop offset="100%" stop-color="#AC814E"/>
+    </linearGradient>
+    <linearGradient id="on-pleat-center" x1="0%" y1="0%" x2="100%" y2="8%">
+      <stop offset="0%" stop-color="#C9A270"/>
+      <stop offset="18%" stop-color="#F6E6CA"/>
+      <stop offset="46%" stop-color="#FFFDF8"/>
+      <stop offset="74%" stop-color="#F4E0BE"/>
+      <stop offset="92%" stop-color="#D7B280"/>
+      <stop offset="100%" stop-color="#BC925E"/>
+    </linearGradient>
+    <linearGradient id="on-belly-curve" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8A6438" stop-opacity="0.34"/>
+      <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="62%" stop-color="#FFFDF6" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#886234" stop-opacity="0.28"/>
+    </linearGradient>
+    <radialGradient id="on-gather" cx="44%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="54%" stop-color="#F3DFBC"/>
+      <stop offset="88%" stop-color="#CFA774"/>
+      <stop offset="100%" stop-color="#AD824F"/>
+    </radialGradient>
+    <radialGradient id="on-chin-shadow" cx="50%" cy="18%" r="62%">
+      <stop offset="0%" stop-color="#192431" stop-opacity="0.38"/>
+      <stop offset="65%" stop-color="#192431" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#192431" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="on-soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.35"/>
+    </filter>
+    <filter id="on-shadow" x="-25%" y="-25%" width="150%" height="165%">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+    <filter id="on-micro" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="0.7"/>
+    </filter>
+  </defs>
+
+  <!-- 1. Rustic dark walnut branch (cleanly framed, no circle!) -->
+  <path d="M 28 206 C 74 193, 136 192, 198 196 C 213 197, 222 193, 228 188" fill="none" stroke="#643814" stroke-width="9.5" stroke-linecap="round"/>
+  <path d="M 38 204 C 80 193, 138 192, 195 195" fill="none" stroke="#A06E41" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- 2. Tail feathers -->
+  <path d="M 100 186 L 80 225 C 88 228, 98 224, 107 215 L 118 227 C 126 221, 132 206, 134 188 Z" fill="url(#on-owl-ink)" stroke="#142330" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M 94 200 L 89 218 M 105 199 L 102 215 M 117 199 L 116 216" stroke="#DCE2E6" stroke-width="1.5" stroke-linecap="round" opacity="0.48"/>
+
+  <!-- 3. Owl torso -->
+  <path d="M 122 36 C 151 36, 171 52, 176 76 C 181 103, 183 132, 175 159 C 166 184, 146 198, 120 198 C 94 198, 74 184, 66 159 C 59 134, 61 105, 68 78 C 74 52, 93 36, 122 36 Z" fill="url(#on-owl-ink)" stroke="#13212E" stroke-width="4.4" stroke-linejoin="round"/>
+
+  <!-- 4. Grey scalloped belly -->
+  <path d="M 121 98 C 146 98, 162 117, 160 147 C 159 175, 143 192, 121 192 C 99 192, 83 175, 82 147 C 80 117, 96 98, 121 98 Z" fill="url(#on-owl-belly)" stroke="#1D3142" stroke-width="3.2" stroke-linejoin="round"/>
+  <g fill="none" stroke="#1D3142" stroke-width="2.2" stroke-linecap="round" opacity="0.78">
+    <path d="M 102 174 C 107 181, 114 181, 119 174"/>
+    <path d="M 123 174 C 128 181, 135 181, 140 174"/>
+    <path d="M 111 184 C 117 189, 125 189, 131 184"/>
+  </g>
+
+  <!-- 5. Soft contact shadow cast onto feathers by the collar & fuller napkin -->
+  <g clip-path="url(#on-body-clip)" opacity="0.48">
+    <path d="M 62 108 C 88 120, 154 120, 180 108 L 180 122 C 154 134, 88 134, 62 122 Z" fill="#101922" filter="url(#on-shadow)"/>
+    <path d="M 102 113 C 96 128, 84 148, 82 162 C 88 169, 96 173, 102 174 C 109 180, 115 185, 121 189 C 128 185, 134 180, 141 174 C 147 172, 154 168, 160 160 C 157 146, 145 128, 140 113 Z"
+          fill="#121C27" transform="translate(1.4, 3.8)" filter="url(#on-shadow)"/>
+  </g>
+
+  <!-- 6. Natural cylindrical collar clipped neatly inside the owl's body & tucked behind wings -->
+  <g clip-path="url(#on-body-clip)">
+    <path d="M 74 106 C 90 107.5, 105 108.5, 121 108.5 C 137 108.5, 152 107.5, 168 106 L 168 119 C 152 121.5, 137 122, 121 121 C 105 122, 90 121.5, 74 119 Z"
+          fill="url(#on-collar-wrap)" stroke="#8F6A3F" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M 74 106 C 90 107.5, 105 108.5, 121 108.5 C 137 108.5, 152 107.5, 168 106 L 168 119 C 152 121.5, 137 122, 121 121 C 105 122, 90 121.5, 74 119 Z"
+          fill="url(#on-collar-roll)"/>
+    <path d="M 78 110.5 C 93 113, 105 113, 114 112" fill="none" stroke="#FFFDF8" stroke-width="1.5" opacity="0.65" filter="url(#on-micro)"/>
+    <path d="M 164 110.5 C 149 113, 137 113, 128 112" fill="none" stroke="#FFFDF8" stroke-width="1.5" opacity="0.6" filter="url(#on-micro)"/>
+    <path d="M 80 116 C 94 117.5, 105 117.5, 114 115.5" fill="none" stroke="#A07849" stroke-width="1.1" opacity="0.52" filter="url(#on-micro)"/>
+    <path d="M 162 116 C 148 117.5, 137 117.5, 128 115.5" fill="none" stroke="#A07849" stroke-width="1.1" opacity="0.52" filter="url(#on-micro)"/>
+    <path d="M 80 109.5 C 94 111, 105 111.5, 113 111.5" fill="none" stroke="#B68C5A" stroke-width="0.75" stroke-dasharray="2.4 1.9" opacity="0.58"/>
+    <path d="M 162 109.5 C 148 111, 137 111.5, 129 111.5" fill="none" stroke="#B68C5A" stroke-width="0.75" stroke-dasharray="2.4 1.9" opacity="0.58"/>
+    <ellipse cx="121" cy="107" rx="38" ry="8.5" fill="url(#on-chin-shadow)" filter="url(#on-soft)"/>
+  </g>
+
+  <!-- 7. Outer crisp body stroke -->
+  <path d="M 122 36 C 151 36, 171 52, 176 76 C 181 103, 183 132, 175 159 C 166 184, 146 198, 120 198 C 94 198, 74 184, 66 159 C 59 134, 61 105, 68 78 C 74 52, 93 36, 122 36 Z" fill="none" stroke="#13212E" stroke-width="4.4" stroke-linejoin="round"/>
+
+  <!-- 8. Wings overlapping naturally over outer ends of the collar -->
+  <path d="M 72 104 C 60 120, 58 145, 65 166 C 69 180, 82 186, 89 175 C 93 161, 89 137, 85 120 C 82 110, 78 105, 72 104 Z" fill="url(#on-owl-wing)" stroke="#13212E" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M 170 104 C 182 120, 184 145, 177 166 C 173 180, 160 186, 153 175 C 149 161, 153 137, 157 120 C 160 110, 164 105, 170 104 Z" fill="url(#on-owl-wing)" stroke="#13212E" stroke-width="3.6" stroke-linejoin="round"/>
+  <g fill="none" stroke="#E8EDF0" stroke-width="1.6" stroke-linecap="round" opacity="0.58">
+    <path d="M 71 118 C 74 128, 76 141, 75 153"/>
+    <path d="M 66 130 C 69 142, 71 155, 70 167"/>
+    <path d="M 171 118 C 168 128, 166 141, 167 153"/>
+    <path d="M 176 130 C 173 142, 171 155, 172 167"/>
+  </g>
+  <path d="M 77 107 C 81 113, 83 119, 85 124" fill="none" stroke="#18232E" stroke-width="2" opacity="0.32" filter="url(#on-micro)"/>
+  <path d="M 165 107 C 161 113, 159 119, 157 124" fill="none" stroke="#18232E" stroke-width="2" opacity="0.32" filter="url(#on-micro)"/>
+
+  <!-- 9. FULLER, BIGGER NATURAL CREAM LINEN NAPKIN (draping generously down the plump belly!) -->
+  <g>
+    <!-- Left cascading diamond fold (wider, softer cloth sway) -->
+    <path d="M 111 113 C 102 126, 89 142, 83 158 C 89 165, 96 170, 102 172 C 107 161, 111 142, 115 114 Z"
+          fill="url(#on-pleat-left)" stroke="#A37A4B" stroke-width="1.25" stroke-linejoin="round"/>
+    <path d="M 106 121 C 100 135, 94 150, 93 162" fill="none" stroke="#FFFDF7" stroke-width="2.1" opacity="0.72" filter="url(#on-soft)"/>
+    <path d="M 112 122 C 108 137, 105 153, 103 166" fill="none" stroke="#B68C58" stroke-width="1.6" opacity="0.52" filter="url(#on-soft)"/>
+    <path d="M 88 154 C 92 159, 97 163, 101 165.5" fill="none" stroke="#9B7242" stroke-width="1.0" stroke-dasharray="2.4 1.8" stroke-linecap="round"/>
+
+    <!-- Right cascading diamond fold (slight natural asymmetry) -->
+    <path d="M 131 113 C 140 126, 153 142, 159 156 C 154 164, 147 169, 140 171 C 135 161, 131 142, 127 114 Z"
+          fill="url(#on-pleat-right)" stroke="#A37A4B" stroke-width="1.25" stroke-linejoin="round"/>
+    <path d="M 136 121 C 143 135, 148 149, 149 161" fill="none" stroke="#FFFDF7" stroke-width="2.0" opacity="0.7" filter="url(#on-soft)"/>
+    <path d="M 130 122 C 134 137, 137 153, 139 166" fill="none" stroke="#B68C58" stroke-width="1.6" opacity="0.52" filter="url(#on-soft)"/>
+    <path d="M 155 153 C 150 158, 145 162, 141 164.5" fill="none" stroke="#9B7242" stroke-width="1.0" stroke-dasharray="2.4 1.8" stroke-linecap="round"/>
+
+    <!-- Soft ambient shadows cast by center pleat onto side folds -->
+    <path d="M 113 118 C 109 135, 106 153, 104 168" fill="none" stroke="#8C6537" stroke-width="2.4" opacity="0.3" filter="url(#on-soft)"/>
+    <path d="M 129 118 C 133 135, 136 153, 138 168" fill="none" stroke="#8C6537" stroke-width="2.4" opacity="0.3" filter="url(#on-soft)"/>
+
+    <!-- Center foreground pleated diamond fold (generous length draping close to toes!) -->
+    <path d="M 113 112 C 110.5 129, 106 149, 103 167 C 109 175, 116 181, 121 186 C 126 181, 133 175, 139 167 C 136 149, 131.5 129, 129 112 Z"
+          fill="url(#on-pleat-center)" stroke="#9F7647" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M 113 112 C 110.5 129, 106 149, 103 167 C 109 175, 116 181, 121 186 C 126 181, 133 175, 139 167 C 136 149, 131.5 129, 129 112 Z"
+          fill="url(#on-belly-curve)"/>
+
+    <!-- Rich vertical silk-linen fold ridges & honey valley -->
+    <path d="M 117.5 117 C 115.5 135, 114 155, 116.5 174" fill="none" stroke="#FFFDF9" stroke-width="2.8" opacity="0.9" filter="url(#on-soft)"/>
+    <path d="M 125 117 C 127 135, 128 155, 125.5 173" fill="none" stroke="#CCA674" stroke-width="1.8" opacity="0.52" filter="url(#on-soft)"/>
+    <path d="M 121.2 132 C 121.2 149, 121.2 164, 121 178" fill="none" stroke="#FFFDF8" stroke-width="1.4" opacity="0.72" filter="url(#on-micro)"/>
+
+    <!-- Crisp stitched V-shaped diamond hem along bottom tip -->
+    <path d="M 106.5 163 C 111.5 169, 116.5 174.5, 121 178.5 C 125.5 174.5, 130.5 169, 135.5 163"
+          fill="none" stroke="#9A7141" stroke-width="1.05" stroke-dasharray="2.5 1.85" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Natural pinched cloth gather beneath beak (no stiff pill sticker!) -->
+    <path d="M 106 106 C 112 110, 130 110, 136 106 C 135.5 112.5, 130.5 116.8, 121 116.8 C 111.5 116.8, 106.5 112.5, 106 106 Z"
+          fill="url(#on-gather)" stroke="#A07748" stroke-width="1.15" stroke-linejoin="round"/>
+    <path d="M 111 108.5 C 112.5 113, 113 117.5, 111.5 122" fill="none" stroke="#9A7141" stroke-width="1.0" opacity="0.52" stroke-linecap="round" filter="url(#on-micro)"/>
+    <path d="M 131 108.5 C 129.5 113, 129 117.5, 130.5 122" fill="none" stroke="#9A7141" stroke-width="1.0" opacity="0.52" stroke-linecap="round" filter="url(#on-micro)"/>
+    <path d="M 116.5 109 C 117 113.5, 117 118, 117 121" fill="none" stroke="#FFFDF8" stroke-width="1.2" opacity="0.72" stroke-linecap="round" filter="url(#on-micro)"/>
+    <path d="M 125.5 109 C 125 113.5, 125 118, 125 121" fill="none" stroke="#B68C5A" stroke-width="0.95" opacity="0.48" stroke-linecap="round" filter="url(#on-micro)"/>
+    <path d="M 109 116 C 114 118.8, 128 118.8, 133 116" fill="none" stroke="#8C6537" stroke-width="1.5" opacity="0.34" filter="url(#on-micro)"/>
+  </g>
+
+  <!-- 10. Face disc, warm expressive eyes & beak resting naturally above the cloth -->
+  <path d="M 121 62 C 134 48, 161 50, 164 76 C 166 99, 145 111, 121 110 C 97 111, 76 99, 78 76 C 81 50, 108 48, 121 62 Z"
+        fill="#FCF8EC" stroke="#2C3848" stroke-width="3.6" stroke-linejoin="round"/>
+  <g stroke="#D2DCE4" stroke-width="1.6" stroke-linecap="round" opacity="0.55">
+    <path d="M 104 45 L 107 52"/>
+    <path d="M 121 43 L 121 51"/>
+    <path d="M 138 45 L 135 52"/>
+  </g>
+
+  <circle cx="101.5" cy="79" r="18" fill="#FCF8EC" stroke="#2C3848" stroke-width="3.6"/>
+  <circle cx="101.5" cy="79" r="11.8" fill="#747C84" stroke="#2C3848" stroke-width="2.0"/>
+  <circle cx="101.5" cy="79" r="7.8" fill="#1F2935"/>
+  <circle cx="97.5" cy="74.6" r="3.2" fill="#FFFFFF"/>
+  <circle cx="105.8" cy="83" r="1.4" fill="#FFFFFF" opacity="0.85"/>
+
+  <circle cx="140.5" cy="79" r="18" fill="#FCF8EC" stroke="#2C3848" stroke-width="3.6"/>
+  <circle cx="140.5" cy="79" r="11.8" fill="#747C84" stroke="#2C3848" stroke-width="2.0"/>
+  <circle cx="140.5" cy="79" r="7.8" fill="#1F2935"/>
+  <circle cx="136.5" cy="74.6" r="3.2" fill="#FFFFFF"/>
+  <circle cx="144.8" cy="83" r="1.4" fill="#FFFFFF" opacity="0.85"/>
+
+  <path d="M 114 88 L 128 88 L 121 103 Z" fill="#D88028" stroke="#1E2733" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M 118.5 91.5 L 121 97.5" stroke="#F4D4B0" stroke-width="1.3" stroke-linecap="round"/>
+
+  <!-- 11. Feet gripping the rustic twig -->
+  <g fill="#D88028" stroke="#1E2733" stroke-width="2.6" stroke-linejoin="round">
+    <rect x="94" y="188" width="8.5" height="18" rx="4.2"/>
+    <rect x="102.5" y="189" width="8.5" height="19" rx="4.2"/>
+    <rect x="111" y="188" width="8" height="17" rx="4.0"/>
+    <rect x="122" y="188" width="8" height="17" rx="4.0"/>
+    <rect x="130" y="189" width="8.5" height="19" rx="4.2"/>
+    <rect x="138.5" y="188" width="8.5" height="18" rx="4.2"/>
+  </g>
+</svg>
