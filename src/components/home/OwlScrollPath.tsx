@@ -392,19 +392,8 @@ export function OwlScrollPath({
         const pt = getPathViewportPoint(len);
         const ptPrev = getPathViewportPoint(Math.max(0, len - 4));
         const ptNext = getPathViewportPoint(Math.min(totalLen, len + 4));
-
-        // Smooth Gaussian lift so the owl glides/hops gracefully ABOVE each logo instead of overlapping it
-        let logoClearanceY = 0;
-        for (const stop of OWL_STOPS) {
-          const dist = Math.abs(curveT - stop.threshold);
-          if (dist < 0.08) {
-            const bell = Math.exp(-Math.pow(dist / 0.036, 2));
-            logoClearanceY = Math.max(logoClearanceY, bell * 56);
-          }
-        }
-
         cx = pt.x;
-        cy = pt.y - logoClearanceY;
+        cy = pt.y;
         size = pathOwlSize;
         tilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 1.1));
       } else {
@@ -555,7 +544,7 @@ export function OwlScrollPath({
                   left: `${stop.xPct}%`,
                   top: `${stop.yPct}%`,
                 }}
-                className="absolute -translate-x-1/2 -translate-y-[36%] z-10"
+                className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
               >
                 <div
                   className={`relative flex items-center gap-4 sm:gap-6 ${
