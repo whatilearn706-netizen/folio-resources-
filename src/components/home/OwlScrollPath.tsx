@@ -544,33 +544,45 @@ export function OwlScrollPath({
                   left: `${stop.xPct}%`,
                   top: `${stop.yPct}%`,
                 }}
-                className="absolute -translate-x-1/2 translate-y-4 sm:translate-y-6 z-10"
+                className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
               >
-                <div
-                  className={`relative flex items-center gap-4 sm:gap-6 ${
-                    isLeft ? 'flex-row' : 'flex-row-reverse'
-                  }`}
-                >
+                <div className="relative">
+                  {/* Icon center sits mathematically on the exact curve vertex */}
                   <Link
                     href={`/beginner?lang=${stop.id}`}
                     aria-label={`Open ${stop.label} track`}
-                    className={`group flex flex-col items-center gap-1.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`group relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       reached ? 'opacity-100 scale-100' : 'opacity-45 scale-[0.94]'
                     }`}
                   >
-                    <span className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110">
-                      <TechLogo id={stop.logo} className="w-full h-full drop-shadow-[0_6px_14px_rgba(29,43,58,0.14)]" />
+                    {/* Soft invisible paper mask so dashes tuck cleanly behind the icon (no visible box/border) */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -inset-2 rounded-full"
+                      style={{
+                        background:
+                          'radial-gradient(circle, rgba(255,253,246,0.96) 45%, rgba(255,253,246,0) 75%)',
+                      }}
+                    />
+                    <span className="relative z-10 w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110">
+                      <TechLogo
+                        id={stop.logo}
+                        className="w-full h-full drop-shadow-[0_6px_14px_rgba(29,43,58,0.14)]"
+                      />
                     </span>
-                    <span className="font-display-serif text-sm sm:text-base text-[#1D2B3A] leading-none whitespace-nowrap">
+                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 font-display-serif text-sm sm:text-base text-[#1D2B3A] leading-none whitespace-nowrap">
                       {stop.label}
                     </span>
                   </Link>
 
+                  {/* Caption floated outside the icon box so it never shifts the icon off the path */}
                   <span
-                    className={`hidden sm:inline-block whitespace-nowrap font-display-serif italic text-lg lg:text-2xl text-[#2E3A4A] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`hidden sm:inline-block absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-display-serif italic text-lg lg:text-2xl text-[#2E3A4A] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isLeft ? 'left-full ml-6 lg:ml-8' : 'right-full mr-6 lg:mr-8'
+                    } ${
                       reached
-                        ? 'opacity-100 translate-y-0'
-                        : 'opacity-30 translate-y-1.5'
+                        ? 'opacity-100'
+                        : 'opacity-30'
                     }`}
                   >
                     {stop.caption}
