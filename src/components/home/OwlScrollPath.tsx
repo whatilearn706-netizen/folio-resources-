@@ -479,7 +479,7 @@ export function OwlScrollPath({
             viewBox={`0 0 ${VB_W} ${VB_H}`}
             preserveAspectRatio="xMidYMid meet"
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
+            className="pointer-events-none absolute inset-0 z-20 w-full h-full overflow-visible"
           >
             <defs>
               <mask id={maskId}>
