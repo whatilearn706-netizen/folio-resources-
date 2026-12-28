@@ -392,8 +392,19 @@ export function OwlScrollPath({
         const pt = getPathViewportPoint(len);
         const ptPrev = getPathViewportPoint(Math.max(0, len - 4));
         const ptNext = getPathViewportPoint(Math.min(totalLen, len + 4));
+
+        // Gently perch owl cleanly above the top edge of each logo icon so no emblem pixels are covered
+        let iconLift = 0;
+        for (const stop of OWL_STOPS) {
+          const dist = Math.abs(curveT - stop.threshold);
+          if (dist < 0.065) {
+            const bell = Math.exp(-Math.pow(dist / 0.03, 2));
+            iconLift = Math.max(iconLift, bell * 40);
+          }
+        }
+
         cx = pt.x;
-        cy = pt.y;
+        cy = pt.y - iconLift;
         size = pathOwlSize;
         tilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 1.1));
       } else {
