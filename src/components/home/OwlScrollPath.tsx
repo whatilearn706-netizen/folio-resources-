@@ -479,7 +479,7 @@ export function OwlScrollPath({
             viewBox={`0 0 ${VB_W} ${VB_H}`}
             preserveAspectRatio="xMidYMid meet"
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 w-full h-full overflow-visible"
+            className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
           >
             <defs>
               <mask id={maskId}>
@@ -544,7 +544,7 @@ export function OwlScrollPath({
                   left: `${stop.xPct}%`,
                   top: `${stop.yPct}%`,
                 }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
+                className="absolute -translate-x-1/2 translate-y-4 sm:translate-y-6 z-10"
               >
                 <div
                   className={`relative flex items-center gap-4 sm:gap-6 ${
