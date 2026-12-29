@@ -1,6 +1,217 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
+
+const TARGET_SECONDS = 3600; // 1 full hour of active study = 1 Napkin
+const IDLE_PAUSE_MS = 60_000; // Auto-pause after 60s of inactivity
+const TIMER_STORAGE_KEY = 'codenapkin:napkin-timer:v1';
+
+function getTodayKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function formatClock(totalSeconds: number): string {
+  const clamped = Math.max(0, Math.min(TARGET_SECONDS, Math.floor(totalSeconds)));
+  const mins = Math.floor(clamped / 60);
+  const secs = clamped % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function useActiveNapkinTimer() {
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [isActive, setIsActive] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const today = getTodayKey();
+    let initial = 0;
+    try {
+      const raw = window.localStorage.getItem(TIMER_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { date?: string; seconds?: number };
+        if (parsed.date === today && typeof parsed.seconds === 'number' && Number.isFinite(parsed.seconds)) {
+          initial = Math.max(0, Math.min(TARGET_SECONDS, Math.floor(parsed.seconds)));
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    setElapsedSec(initial);
+
+    let lastActivityAt = Date.now();
+    let currentSec = initial;
+
+    const persist = () => {
+      try {
+        window.localStorage.setItem(
+          TIMER_STORAGE_KEY,
+          JSON.stringify({ date: getTodayKey(), seconds: currentSec })
+        );
+      } catch {
+        // ignore storage quota / privacy errors
+      }
+    };
+
+    const markActive = () => {
+      lastActivityAt = Date.now();
+      if (document.visibilityState === 'visible') {
+        setIsActive(true);
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        lastActivityAt = Date.now();
+        setIsActive(true);
+      } else {
+        setIsActive(false);
+        persist();
+      }
+    };
+
+    const events: (keyof WindowEventMap)[] = [
+      'scroll',
+      'pointerdown',
+      'mousemove',
+      'keydown',
+      'touchstart',
+    ];
+    events.forEach((ev) => window.addEventListener(ev, markActive, { passive: true }));
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('beforeunload', persist);
+
+    setIsActive(document.visibilityState === 'visible');
+
+    let tickCount = 0;
+    const interval = window.setInterval(() => {
+      const activeNow =
+        document.visibilityState === 'visible' && Date.now() - lastActivityAt < IDLE_PAUSE_MS;
+      setIsActive(activeNow);
+      if (!activeNow) return;
+
+      if (currentSec < TARGET_SECONDS) {
+        currentSec += 1;
+        setElapsedSec(currentSec);
+        tickCount += 1;
+        if (tickCount % 5 === 0 || currentSec === TARGET_SECONDS) {
+          persist();
+        }
+      }
+    }, 1000);
+
+    return () => {
+      window.clearInterval(interval);
+      persist();
+      events.forEach((ev) => window.removeEventListener(ev, markActive));
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('beforeunload', persist);
+    };
+  }, []);
+
+  return { elapsedSec, isActive, mounted };
+}
+
+function LiveNapkinRing({
+  elapsedSec,
+  isDone,
+  isActive,
+}: {
+  elapsedSec: number;
+  isDone: boolean;
+  isActive: boolean;
+}) {
+  const size = 122;
+  const center = size / 2;
+  const radius = 50;
+  const strokeWidth = 5.5;
+  const circumference = 2 * Math.PI * radius;
+  const progress = Math.max(0, Math.min(1, elapsedSec / TARGET_SECONDS));
+  const dashOffset = circumference * (1 - progress);
+
+  return (
+    <div
+      className="relative shrink-0 select-none"
+      style={{ width: size, height: size }}
+      aria-label={`Today's active study progress: ${formatClock(elapsedSec)} of 60 minutes`}
+      title={
+        isDone
+          ? 'Today’s Napkin earned — 60:00 complete!'
+          : `${formatClock(elapsedSec)} / 60:00 active study (${isActive ? 'counting live' : 'paused while idle'})`
+      }
+    >
+      <svg
+        viewBox={`0 0 ${size} ${size}`}
+        className="w-full h-full overflow-visible"
+        aria-hidden="true"
+      >
+        {/* Warm soft medallion center */}
+        <circle cx={center} cy={center} r={radius - 6} fill="#FFFDF6" />
+
+        {/* 4 delicate Antique Gold quarter-hour ticks (0 / 15m / 30m / 45m) */}
+        {[0, 90, 180, 270].map((deg) => {
+          const rad = ((deg - 90) * Math.PI) / 180;
+          const x1 = center + Math.cos(rad) * (radius + 6.5);
+          const y1 = center + Math.sin(rad) * (radius + 6.5);
+          const x2 = center + Math.cos(rad) * (radius + 10.5);
+          const y2 = center + Math.sin(rad) * (radius + 10.5);
+          return (
+            <line
+              key={deg}
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              stroke="#C99A4E"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          );
+        })}
+
+        {/* Subtle circular track */}
+        <circle
+          cx={center}
+          cy={center}
+          r={radius}
+          fill="none"
+          stroke="rgba(29,43,58,0.12)"
+          strokeWidth={strokeWidth}
+        />
+
+        {/* Real-time 0 -> 60 min active study arc */}
+        <circle
+          cx={center}
+          cy={center}
+          r={radius}
+          fill="none"
+          stroke={isDone ? '#C99A4E' : '#344E4C'}
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          transform={`rotate(-90 ${center} ${center})`}
+          className="transition-[stroke-dashoffset,stroke] duration-700 ease-out"
+        />
+      </svg>
+
+      {/* Real hand-illustrated CodeNapkin hanging cloth emblem centered inside the ring */}
+      <img
+        src="/brand/codenapkin-streak-napkin.png"
+        alt="CodeNapkin Streak Napkin"
+        width={76}
+        height={76}
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[74px] h-[74px] object-contain"
+      />
+    </div>
+  );
+}
 
 function MiniOwl({ level }: { level: 1 | 3 | 6 }) {
   return (
@@ -81,56 +292,55 @@ function MiniOwl({ level }: { level: 1 | 3 | 6 }) {
   );
 }
 
-function NapkinStamp({ state }: { state: 'done' | 'skip' | 'today' }) {
-  if (state === 'today') {
-    return (
-      <div
-        title="Today — 42 / 60 min active study"
-        className="w-8 h-8 border border-dashed border-[#1D2B3A]/45 bg-[#FFFDF6] flex items-center justify-center shrink-0"
-      >
-        <span className="font-mono text-[9px] font-semibold text-[#1D2B3A]">42m</span>
-      </div>
-    );
-  }
-
-  const isSkip = state === 'skip';
+function DayDot({
+  label,
+  state,
+  todayMins,
+}: {
+  label: string;
+  state: 'done' | 'skip' | 'today';
+  todayMins: number;
+}) {
+  const isToday = state === 'today';
   return (
-    <div
-      title={isSkip ? 'Extra Napkin (Streak Skip)' : '1 Napkin Earned (1 hr active study)'}
-      className={`w-8 h-8 flex items-center justify-center shrink-0 border ${
-        isSkip
-          ? 'bg-[#C99A4E]/22 border-[#C99A4E]'
-          : 'bg-[#344E4C] border-[#344E4C]'
-      }`}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="w-[18px] h-[18px]">
-        {/* Crisp folded napkin icon with delicate corner fold & stitch */}
-        <path
-          d="M5 4 H19 V15 L14 20 H5 Z"
-          fill={isSkip ? '#F3E7D2' : '#FFFDF6'}
-          stroke={isSkip ? '#9A6D24' : '#FFFDF6'}
-          strokeWidth="0.9"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M14 20 V15 H19"
-          fill="none"
-          stroke={isSkip ? '#9A6D24' : '#344E4C'}
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-        <rect
-          x="7.5"
-          y="6.5"
-          width="9"
-          height="6"
-          fill="none"
-          stroke={isSkip ? '#C99A4E' : '#344E4C'}
-          strokeOpacity={isSkip ? '0.9' : '0.45'}
-          strokeWidth="0.9"
-          strokeDasharray="2 1.5"
-        />
-      </svg>
+    <div className="flex flex-col items-center gap-1.5">
+      <span
+        className={`font-mono text-[9px] tracking-[0.06em] ${
+          isToday ? 'text-[#1D2B3A] font-bold' : 'text-[#6E777F]'
+        }`}
+      >
+        {label}
+      </span>
+      {state === 'done' ? (
+        <div
+          title="1 Napkin Earned (1 hr active study)"
+          className="w-8 h-8 rounded-full bg-[#344E4C] flex items-center justify-center shrink-0"
+        >
+          <Check className="w-4 h-4 text-[#FFFDF6]" strokeWidth={2.5} />
+        </div>
+      ) : state === 'skip' ? (
+        <div
+          title="Extra Napkin (Streak Skip)"
+          className="w-8 h-8 rounded-full bg-[#C99A4E]/22 border border-[#C99A4E] flex items-center justify-center shrink-0"
+        >
+          <img
+            src="/brand/codenapkin-streak-napkin.png"
+            alt="Extra Napkin Skip"
+            width={18}
+            height={18}
+            className="w-[18px] h-[18px] object-contain"
+          />
+        </div>
+      ) : (
+        <div
+          title={`Today — ${todayMins} / 60 min active study`}
+          className="w-8 h-8 rounded-full border border-dashed border-[#344E4C] bg-[#FFFDF6] flex items-center justify-center shrink-0"
+        >
+          <span className="font-mono text-[9px] tabular-nums font-bold text-[#344E4C]">
+            {todayMins}m
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -143,7 +353,21 @@ const MINI_PAPERS = [
   { name: 'Sage Linen', bg: '#E8EEE8', border: 'rgba(52,78,76,0.28)' },
 ];
 
+const WEEK_DAYS: { label: string; state: 'done' | 'skip' | 'today' }[] = [
+  { label: 'M', state: 'done' },
+  { label: 'T', state: 'done' },
+  { label: 'W', state: 'done' },
+  { label: 'T', state: 'skip' },
+  { label: 'F', state: 'done' },
+  { label: 'S', state: 'done' },
+  { label: 'S', state: 'today' },
+];
+
 export function RewardsSection() {
+  const { elapsedSec, isActive, mounted } = useActiveNapkinTimer();
+  const isTodayDone = elapsedSec >= TARGET_SECONDS;
+  const todayMins = Math.floor(elapsedSec / 60);
+  const streakCount = 14 + (isTodayDone ? 1 : 0);
   return (
     <section
       id="rewards"
@@ -207,48 +431,83 @@ export function RewardsSection() {
               </p>
             </div>
 
-            {/* Live miniature 7-day Napkin stamps + 0 -> 60m folding progress bar */}
+            {/* Live 60-Min Ring Medallion (Logo 05) + real-time active study counter + normal M–S streak row */}
             <div className="space-y-5 max-w-[330px] py-2">
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] uppercase tracking-[0.14em]">
-                  <span className="text-[#344E4C] font-semibold">14 Napkins · 1 Hr / Day</span>
-                  <span className="text-[#B48536] font-medium">1× Skip</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {(['done', 'done', 'skip', 'done', 'done', 'done', 'today'] as const).map(
-                    (state, i) => (
-                      <NapkinStamp key={i} state={state} />
-                    )
-                  )}
+              <div className="flex items-center gap-5">
+                <LiveNapkinRing
+                  elapsedSec={elapsedSec}
+                  isDone={isTodayDone}
+                  isActive={isActive}
+                />
+
+                <div className="min-w-0">
+                  <div className="font-sans font-bold tabular-nums text-[54px] leading-[0.9] tracking-[-0.04em] text-[#1D2B3A]">
+                    {streakCount}
+                  </div>
+                  <p className="mt-2 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#344E4C]">
+                    Napkin Streak
+                  </p>
+                  <div className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] tabular-nums text-[#1D2B3A]">
+                    <span
+                      className={`inline-block w-1.5 h-1.5 rounded-full transition-colors ${
+                        isTodayDone
+                          ? 'bg-[#C99A4E]'
+                          : isActive
+                            ? 'bg-[#344E4C] animate-pulse'
+                            : 'bg-[#6E777F]/50'
+                      }`}
+                    />
+                    <span>
+                      {mounted ? formatClock(elapsedSec) : '00:00'}
+                      <span className="text-[#6E777F]"> / 60m</span>
+                    </span>
+                  </div>
+                  <p className="mt-1 font-mono text-[8.5px] uppercase tracking-[0.12em] text-[#B48536] font-semibold">
+                    {isTodayDone
+                      ? 'Today Complete'
+                      : isActive
+                        ? 'Counting Live · 1× Skip'
+                        : 'Paused · 1× Skip'}
+                  </p>
                 </div>
               </div>
 
-              {/* 0 -> 60 min active study "Folding Today's Napkin" bar */}
-              <div className="border border-[#1D2B3A]/16 bg-[#F6F1E6]/65 px-3.5 py-3 space-y-2">
-                <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.12em]">
-                  <span className="text-[#1D2B3A] font-semibold">Folding Today&apos;s Napkin</span>
-                  <span className="inline-flex items-center gap-1 text-[#344E4C]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#344E4C]" />
-                    <span>Active</span>
-                  </span>
-                </div>
-                <div className="relative h-1.5 w-full bg-[#1D2B3A]/12">
-                  <div className="h-full w-[70%] bg-[#344E4C]" />
-                </div>
-                <div className="flex items-center justify-between font-mono text-[8.5px] text-[#6E777F]">
-                  <span>0m</span>
-                  <span>15m</span>
-                  <span>30m</span>
-                  <span className="text-[#1D2B3A] font-semibold">45m</span>
-                  <span>60m</span>
-                </div>
+              {/* Familiar M–S check row */}
+              <div className="flex items-center justify-between gap-1.5 pt-1">
+                {WEEK_DAYS.map((d, i) => (
+                  <DayDot
+                    key={i}
+                    label={d.label}
+                    state={d.state === 'today' && isTodayDone ? 'done' : d.state}
+                    todayMins={todayMins}
+                  />
+                ))}
+              </div>
+
+              {/* Subtle 15m · 30m · 45m · 60m milestone strip */}
+              <div className="flex items-center justify-between border-t border-[#1D2B3A]/12 pt-2.5 font-mono text-[8.5px] tracking-[0.08em]">
+                {[15, 30, 45, 60].map((m) => {
+                  const reached = elapsedSec >= m * 60;
+                  return (
+                    <span
+                      key={m}
+                      className={
+                        reached
+                          ? 'text-[#344E4C] font-semibold'
+                          : 'text-[#6E777F]/75'
+                      }
+                    >
+                      {reached ? `✓ ${m}m` : `${m}m`}
+                    </span>
+                  );
+                })}
               </div>
             </div>
 
             <ul className="space-y-1.5 font-sans text-[15px] sm:text-[16px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
               <li>Streak Counted In Napkins</li>
               <li>1 Hr Active Study = 1 Napkin</li>
-              <li>0 → 60 Min Folding Bar</li>
+              <li>0 → 60 Min Live Ring</li>
               <li>15-Day Extra Napkin Skip</li>
               <li>11 Language Wax Seals</li>
               <li>Quiet Discovery Badges</li>
