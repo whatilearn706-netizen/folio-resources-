@@ -259,28 +259,10 @@ export function OwlScrollPath({
     let rafId: number | null = null;
     let totalLen = 0;
     let stopArcLens: number[] = [];
-    let smoothOverall: number | null = null;
 
     const smoothstep = (e0: number, e1: number, x: number) => {
       const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
       return t * t * (3 - 2 * t);
-    };
-
-    // Subtle magnetic dwell: smoothly eases scroll speed down to ~20% right at each stop
-    // so every opened language lingers calmly before gliding back onto the ribbon (100% monotonic, no scroll lock!)
-    const remapLenWithDwell = (rawLen: number) => {
-      const W = 360;
-      const AMP = 0.8 * (W / Math.PI);
-      let out = rawLen;
-      for (let i = 0; i < stopArcLens.length; i++) {
-        const d = rawLen - stopArcLens[i];
-        if (Math.abs(d) < W) {
-          const u = d / W;
-          const env = 0.5 * (1 + Math.cos(Math.PI * u));
-          out -= AMP * Math.sin(Math.PI * u) * env;
-        }
-      }
-      return Math.max(0, Math.min(totalLen, out));
     };
 
     const getLogoOwlBox = () => {
@@ -420,23 +402,8 @@ export function OwlScrollPath({
       const scrollY = window.scrollY;
       const vh = window.innerHeight;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-      const targetOverall = Math.max(0, Math.min(1, scrollY / maxScroll));
-
-      // Responsive damped glide — never resists scrolling up/back while keeping forward motion silky
-      if (smoothOverall === null || scrollY < 10) {
-        smoothOverall = targetOverall;
-      } else {
-        const diff = targetOverall - smoothOverall;
-        if (Math.abs(diff) < 0.0002) {
-          smoothOverall = targetOverall;
-        } else {
-          const factor = diff < 0 ? 0.28 : 0.18;
-          smoothOverall += diff * factor;
-          rafId = window.requestAnimationFrame(update);
-        }
-      }
-
-      const overall = smoothOverall;
+      // Direct 1:1 native scroll tracking — zero glide lag, zero slowdown, instant scroll-back everywhere
+      const overall = Math.max(0, Math.min(1, scrollY / maxScroll));
 
       const pStart = 0.1;
       const pEnd = 0.91;
@@ -444,10 +411,9 @@ export function OwlScrollPath({
       const atTopOfHero = scrollY < 10;
       const restingInHero = atTopOfHero && isHeroOwlSlideRef.current;
 
-      const rawLen = curveT * totalLen;
-      const dwelledLen = totalLen > 0 ? remapLenWithDwell(rawLen) : rawLen;
+      const pathLen = curveT * totalLen;
 
-      mEl.style.strokeDashoffset = `${totalLen - dwelledLen}`;
+      mEl.style.strokeDashoffset = `${totalLen - pathLen}`;
 
       // Dock owl cleanly in header logo "O" at bottom — never permanently locked so scrolling up replays freely!
       const dockedAtBottom = overall >= 0.992;
@@ -457,7 +423,7 @@ export function OwlScrollPath({
         if (dockedAtBottom) return 1;
         if (atTopOfHero || totalLen === 0) return 0;
         const sl = stopArcLens[i] ?? OWL_STOPS[i].threshold * totalLen;
-        return smoothstep(sl - 420, sl - 170, dwelledLen);
+        return smoothstep(sl - 420, sl - 170, pathLen);
       };
 
       const shouldLogoBeO = !(dockedAtBottom || (atTopOfHero && !isHeroOwlSlideRef.current));
@@ -544,7 +510,7 @@ export function OwlScrollPath({
         size = startBox.size + (pathOwlSize - startBox.size) * t;
         tilt = Math.sin(t * Math.PI) * 14;
       } else if (overall <= pEnd) {
-        const len = dwelledLen;
+        const len = pathLen;
         const pt = getPathViewportPoint(len);
         const ptPrev = getPathViewportPoint(Math.max(0, len - 6));
         const ptNext = getPathViewportPoint(Math.min(totalLen, len + 6));
@@ -553,7 +519,7 @@ export function OwlScrollPath({
         size = pathOwlSize;
         tilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 0.9));
 
-        // Option 2 spotlight window (scroll-linked with calm magnetic dwell pause!) + soft rack-focus blur
+        // Option 2 spotlight window (pure 1:1 scroll-linked, zero slowdown or scroll lock)
         for (let i = 0; i < stopArcLens.length; i++) {
           const dist = Math.abs(len - stopArcLens[i]);
           const outer = 320;
@@ -581,7 +547,7 @@ export function OwlScrollPath({
         tilt = Math.sin(t * Math.PI) * -14;
       }
 
-      // Update constant-blur veil opacity ONLY (never mutating backdrop-filter radius per frame avoids scroll stalls!)
+      // Lightweight frosted cream veil opacity (no backdrop-filter, zero GPU scroll stalls!)
       if (veil) {
         if (focusAmt > 0.01) {
           veil.style.visibility = 'visible';
@@ -690,7 +656,7 @@ export function OwlScrollPath({
 
   return (
     <>
-      {/* Constant-blur rack-focus veil — only opacity animates so GPU scrolling never stalls */}
+      {/* Lightweight frosted cream veil — zero backdrop-filter so scrolling never stalls on any browser/device */}
       <div
         ref={veilRef}
         aria-hidden="true"
@@ -698,12 +664,9 @@ export function OwlScrollPath({
           opacity: 0,
           visibility: 'hidden',
           pointerEvents: 'none',
-          backgroundColor: 'rgba(255, 253, 246, 0.34)',
-          backdropFilter: 'blur(3.5px)',
-          WebkitBackdropFilter: 'blur(3.5px)',
-          transform: 'translateZ(0)',
+          backgroundColor: 'rgba(255, 253, 246, 0.72)',
         }}
-        className="pointer-events-none fixed inset-0 z-[15] touch-pan-y will-change-[opacity]"
+        className="pointer-events-none fixed inset-0 z-[15]"
       />
 
       <div
