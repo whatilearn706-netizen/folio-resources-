@@ -394,7 +394,11 @@ export function OwlScrollPath({
           const lk = stopLinkRefs.current[i];
           const lb = stopLabelRefs.current[i];
           const ct = stopCaptionTextRefs.current[i];
-          if (lk) lk.style.opacity = '1';
+          if (lk) {
+            lk.style.opacity = '1';
+            lk.style.transform = '';
+            lk.style.pointerEvents = 'auto';
+          }
           if (lb) lb.style.opacity = '1';
           if (ct) ct.style.opacity = '1';
         }
@@ -438,23 +442,20 @@ export function OwlScrollPath({
 
       const rawLen = curveT * totalLen;
       const dwelledLen = totalLen > 0 ? remapLenWithDwell(rawLen) : rawLen;
-      const dwelledT = totalLen > 0 ? dwelledLen / totalLen : curveT;
 
       mEl.style.strokeDashoffset = `${totalLen - dwelledLen}`;
 
-      // Zero React re-renders: update reached/unreached opacity directly in rAF
-      for (let i = 0; i < OWL_STOPS.length; i++) {
-        const reached = dwelledT >= OWL_STOPS[i].threshold - 0.03;
-        const lk = stopLinkRefs.current[i];
-        const lb = stopLabelRefs.current[i];
-        const ct = stopCaptionTextRefs.current[i];
-        if (lk) lk.style.opacity = reached ? '1' : '0.45';
-        if (lb) lb.style.opacity = reached ? '1' : '0.45';
-        if (ct) ct.style.opacity = reached ? '1' : '0.3';
-      }
-
       // Dock owl cleanly in header logo "O" at bottom — never permanently locked so scrolling up replays freely!
       const dockedAtBottom = overall >= 0.992;
+
+      // Progressive one-by-one reveal helper (0 before owl approaches -> 1 once revealed & passed)
+      const getStopReveal = (i: number) => {
+        if (dockedAtBottom) return 1;
+        if (atTopOfHero || totalLen === 0) return 0;
+        const sl = stopArcLens[i] ?? OWL_STOPS[i].threshold * totalLen;
+        return smoothstep(sl - 420, sl - 170, dwelledLen);
+      };
+
       const shouldLogoBeO = !(dockedAtBottom || (atTopOfHero && !isHeroOwlSlideRef.current));
       if (shouldLogoBeO !== lastAwayRef.current) {
         lastAwayRef.current = shouldLogoBeO;
@@ -470,6 +471,19 @@ export function OwlScrollPath({
       if (atTopOfHero || dockedAtBottom) {
         actor.style.opacity = '0';
         resetSpotlight();
+        for (let i = 0; i < OWL_STOPS.length; i++) {
+          const rev = dockedAtBottom ? 1 : 0;
+          const lk = stopLinkRefs.current[i];
+          const lb = stopLabelRefs.current[i];
+          const ct = stopCaptionTextRefs.current[i];
+          if (lk) {
+            lk.style.opacity = rev.toFixed(3);
+            lk.style.transform = rev === 1 ? '' : 'translateY(18px) scale(0.84)';
+            lk.style.pointerEvents = rev > 0.25 ? 'auto' : 'none';
+          }
+          if (lb) lb.style.opacity = rev.toFixed(3);
+          if (ct) ct.style.opacity = rev.toFixed(3);
+        }
         return;
       }
 
@@ -576,33 +590,50 @@ export function OwlScrollPath({
         }
       }
 
-      // Update each stop's direct DOM spotlight styles (zero React re-renders!)
+      // Update each stop's progressive reveal + spotlight styles (zero React re-renders!)
       for (let i = 0; i < OWL_STOPS.length; i++) {
         const w = stopWrapperRefs.current[i];
         const lk = stopLinkRefs.current[i];
         const lb = stopLabelRefs.current[i];
         const cap = stopCaptionRefs.current[i];
+        const ct = stopCaptionTextRefs.current[i];
         const pill = stopPillRefs.current[i];
         const isFocused = i === activeIdx && focusAmt > 0.01;
+        const rev = getStopReveal(i);
+        const textRev = smoothstep(0.2, 1.0, rev);
 
         if (w) w.style.zIndex = isFocused ? '28' : '10';
         if (lk) {
-          const z = isFocused ? 1 + (maxZoom - 1) * focusAmt : 1;
-          lk.style.transform = isFocused ? `scale(${z.toFixed(3)})` : '';
+          const baseScale = 0.84 + 0.16 * rev;
+          const riseY = (1 - rev) * 18;
+          const z = isFocused ? 1 + (maxZoom - 1) * focusAmt : baseScale;
+          lk.style.opacity = rev.toFixed(3);
+          lk.style.pointerEvents = rev > 0.25 ? 'auto' : 'none';
+          lk.style.transform =
+            rev < 0.999 && !isFocused
+              ? `translateY(${riseY.toFixed(1)}px) scale(${z.toFixed(3)})`
+              : isFocused
+                ? `scale(${z.toFixed(3)})`
+                : '';
         }
         if (lb) {
-          const lShift = isFocused ? Math.round(iconBaseSize * (maxZoom - 1) * 0.45 * focusAmt) : 0;
-          lb.style.transform = isFocused ? `translate(-50%, ${lShift}px)` : '';
+          const lShift = isFocused ? Math.round(iconBaseSize * (maxZoom - 1) * 0.45 * focusAmt) : (1 - textRev) * 10;
+          lb.style.opacity = textRev.toFixed(3);
+          lb.style.transform = isFocused || textRev < 0.999 ? `translate(-50%, ${lShift.toFixed(1)}px)` : '';
+        }
+        if (ct) {
+          ct.style.opacity = textRev.toFixed(3);
         }
         if (cap) {
           const dir = OWL_STOPS[i].side === 'left' ? 1 : -1;
           const capShift = isFocused
             ? dir * Math.round((iconBaseSize * (maxZoom - 1) * 0.52 + 12) * focusAmt)
-            : 0;
+            : dir * (1 - textRev) * 14;
           const capScale = isFocused ? 1 + 0.14 * focusAmt : 1;
-          cap.style.transform = isFocused
-            ? `translate(${capShift}px, -50%) scale(${capScale.toFixed(3)})`
-            : '';
+          cap.style.transform =
+            isFocused || textRev < 0.999
+              ? `translate(${capShift.toFixed(1)}px, -50%) scale(${capScale.toFixed(3)})`
+              : '';
         }
         if (pill) {
           if (isFocused) {
@@ -796,15 +827,15 @@ export function OwlScrollPath({
                 className="absolute -translate-x-1/2 -translate-y-1/2"
               >
                 <div className="relative">
-                  {/* Borderless logo floating directly on the dotted paper (no circular disc) */}
+                  {/* Borderless logo floating directly on the dotted paper — revealed one by one on scroll */}
                   <Link
                     ref={(el) => {
                       stopLinkRefs.current[idx] = el;
                     }}
                     href={`/beginner?lang=${stop.id}`}
                     aria-label={`Open ${stop.label} track`}
-                    style={{ opacity: 0.45 }}
-                    className="group relative flex items-center justify-center w-[62px] h-[62px] sm:w-20 sm:h-20 lg:w-[116px] lg:h-[116px] will-change-transform transition-opacity duration-500"
+                    style={{ opacity: 0, transform: 'translateY(18px) scale(0.84)', pointerEvents: 'none' }}
+                    className="group relative flex items-center justify-center w-[62px] h-[62px] sm:w-20 sm:h-20 lg:w-[116px] lg:h-[116px] will-change-[transform,opacity]"
                   >
                     <span className="relative z-10 w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110">
                       <TechLogo
@@ -818,8 +849,8 @@ export function OwlScrollPath({
                     ref={(el) => {
                       stopLabelRefs.current[idx] = el;
                     }}
-                    style={{ opacity: 0.45 }}
-                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 font-display-serif text-sm sm:text-base lg:text-xl text-[#1D2B3A] leading-none whitespace-nowrap will-change-transform transition-opacity duration-500"
+                    style={{ opacity: 0 }}
+                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 font-display-serif text-sm sm:text-base lg:text-xl text-[#1D2B3A] leading-none whitespace-nowrap will-change-[transform,opacity]"
                   >
                     {stop.label}
                   </span>
@@ -839,8 +870,8 @@ export function OwlScrollPath({
                       ref={(el) => {
                         stopCaptionTextRefs.current[idx] = el;
                       }}
-                      style={{ opacity: 0.3 }}
-                      className="font-display-serif italic text-lg lg:text-2xl text-[#2E3A4A] transition-opacity duration-500"
+                      style={{ opacity: 0 }}
+                      className="font-display-serif italic text-lg lg:text-2xl text-[#2E3A4A]"
                     >
                       {stop.caption}
                     </span>
