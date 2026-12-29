@@ -479,7 +479,7 @@ export function OwlScrollPath({
       const pathEndPt = getPathViewportPoint(totalLen);
       const isMobile = window.innerWidth < 640;
       const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
-      const pathOwlSize = isMobile ? 60 : isTablet ? 80 : 92;
+      const pathOwlSize = isMobile ? 82 : isTablet ? 112 : 150;
       const iconBaseSize = isMobile ? 62 : isTablet ? 80 : 116;
       const maxZoom = isMobile ? 1.18 : isTablet ? 1.28 : 1.38;
 
@@ -662,7 +662,7 @@ export function OwlScrollPath({
       <div
         ref={actorRef}
         aria-hidden="true"
-        style={{ opacity: 0, width: 92, height: 92, zIndex: 9 }}
+        style={{ opacity: 0, width: 150, height: 150, zIndex: 9 }}
         className="pointer-events-none fixed top-0 left-0 will-change-transform drop-shadow-[0_14px_22px_rgba(29,43,58,0.18)]"
       >
         <BrandMark variant="icon" className="w-full h-full" />
