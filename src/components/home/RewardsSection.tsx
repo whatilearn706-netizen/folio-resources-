@@ -425,7 +425,7 @@ export function RewardsSection() {
             </div>
 
             {/* Live miniature Owl Evolution trio */}
-            <div className="space-y-3.5 py-2">
+            <div className="space-y-2.5 py-2">
               <div className="flex items-center justify-between gap-1.5">
                 <MiniOwl level={1} />
                 <ArrowRight className="w-3.5 h-3.5 text-[#1D2B3A]/30 -mt-5 shrink-0" />
@@ -434,13 +434,17 @@ export function RewardsSection() {
                 <MiniOwl level={6} />
               </div>
               <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#6E777F] text-center">
-                5 Units · Or 15 Napkins · +1 Tier
+                Every 20-Day Streak · +1 Tier
+              </p>
+              <p className="font-mono text-[8px] uppercase tracking-[0.1em] text-[#B48536] font-semibold text-center">
+                Shown On Logo &amp; Dashboard
               </p>
             </div>
 
             <ul className="space-y-1.5 font-sans text-[14.5px] sm:text-[15px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
-              <li>Every 5 Units Completed</li>
-              <li>Or 15-Day Napkin Streak</li>
+              <li>20-Day Streak = New Owl</li>
+              <li>Upgraded Owl On Your Logo</li>
+              <li>Shown On Your Dashboard</li>
               <li>6 Owl Transformations</li>
               <li>Master Halo &amp; Gold Trim</li>
             </ul>

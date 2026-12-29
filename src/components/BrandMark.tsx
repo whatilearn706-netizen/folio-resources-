@@ -56,10 +56,12 @@ export function BrandMark({
   className = 'h-9 w-auto',
   variant = 'full',
   owlAway = false,
+  owlLevel = 1,
 }: {
   className?: string;
   variant?: 'full' | 'icon';
   owlAway?: boolean;
+  owlLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }) {
   const uid = useId().replace(/:/g, '');
   const leftClipId = `cb-owl-eye-l-${uid}`;
@@ -124,6 +126,45 @@ export function BrandMark({
 
           <g transform="translate(195 159)">{renderLashes(ICON_LEFT_LASHES)}</g>
           <g transform="translate(315.5 159)">{renderLashes(ICON_RIGHT_LASHES)}</g>
+
+          {/* Evolved Owl overlays unlocked every 20-day streak (reflected on logo & dashboard) */}
+          {owlLevel >= 2 && (
+            <g pointerEvents="none">
+              <circle
+                cx="195"
+                cy="159"
+                r="42"
+                fill="none"
+                stroke={owlLevel >= 4 ? '#C99A4E' : '#1D2B3A'}
+                strokeWidth="10"
+              />
+              <circle
+                cx="315.5"
+                cy="159"
+                r="42"
+                fill="none"
+                stroke={owlLevel >= 4 ? '#C99A4E' : '#1D2B3A'}
+                strokeWidth="10"
+              />
+              <line
+                x1="237"
+                y1="159"
+                x2="273.5"
+                y2="159"
+                stroke={owlLevel >= 4 ? '#C99A4E' : '#1D2B3A'}
+                strokeWidth="10"
+              />
+              {owlLevel >= 6 && (
+                <path
+                  d="M196 68 L182 14 L232 46 L256 6 L280 46 L330 14 L316 68 Z"
+                  fill="#C99A4E"
+                  stroke="#1D2B3A"
+                  strokeWidth="8"
+                  strokeLinejoin="round"
+                />
+              )}
+            </g>
+          )}
         </svg>
       </span>
     );
@@ -209,6 +250,45 @@ export function BrandMark({
 
           <g transform="translate(222.77 92.5)">{renderLashes(WM_LEFT_LASHES)}</g>
           <g transform="translate(272.03 92.5)">{renderLashes(WM_RIGHT_LASHES)}</g>
+
+          {/* Evolved Owl overlays unlocked every 20-day streak (reflected on header logo) */}
+          {owlLevel >= 2 && (
+            <g pointerEvents="none">
+              <circle
+                cx="222.77"
+                cy="92.5"
+                r="17.2"
+                fill="none"
+                stroke={owlLevel >= 4 ? '#C99A4E' : '#1D2B3A'}
+                strokeWidth="3.6"
+              />
+              <circle
+                cx="272.03"
+                cy="92.5"
+                r="17.2"
+                fill="none"
+                stroke={owlLevel >= 4 ? '#C99A4E' : '#1D2B3A'}
+                strokeWidth="3.6"
+              />
+              <line
+                x1="240"
+                y1="92.5"
+                x2="254.8"
+                y2="92.5"
+                stroke={owlLevel >= 4 ? '#C99A4E' : '#1D2B3A'}
+                strokeWidth="3.6"
+              />
+              {owlLevel >= 6 && (
+                <path
+                  d="M225 46 L220 26 L238 38 L247 20 L256 38 L274 26 L269 46 Z"
+                  fill="#C99A4E"
+                  stroke="#1D2B3A"
+                  strokeWidth="2.8"
+                  strokeLinejoin="round"
+                />
+              )}
+            </g>
+          )}
         </g>
       </svg>
     </span>
