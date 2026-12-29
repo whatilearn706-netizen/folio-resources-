@@ -173,38 +173,7 @@ export function BrandMark({
           mask={`url(#${owlMaskId})`}
         />
 
-        {/* Replacement hand-inked slate-navy "O" shown only while owl is flying */}
-        <g
-          aria-hidden={!owlAway}
-          style={{
-            opacity: owlAway ? 1 : 0,
-            transform: owlAway ? 'scale(1)' : 'scale(0.84)',
-            transformOrigin: '247.25px 139px',
-            transition:
-              'opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-        >
-          <ellipse
-            cx="247.25"
-            cy="139"
-            rx="46"
-            ry="66"
-            fill="none"
-            stroke="#1E2B3A"
-            strokeWidth="19"
-          />
-          <ellipse
-            cx="247.25"
-            cy="139"
-            rx="46"
-            ry="66"
-            fill="none"
-            stroke="#2E4054"
-            strokeWidth="7"
-            strokeOpacity="0.45"
-          />
-        </g>
-
+        {/* Leave the owl slot completely vacant while the owl is out on the journey */}
         {/* Owl blinking eyes & lashes (hidden while owl is away) */}
         <g
           style={{
