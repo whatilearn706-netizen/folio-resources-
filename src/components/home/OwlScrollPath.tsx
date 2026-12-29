@@ -26,16 +26,6 @@ const STOP_Y0 = 260;
 const STOP_DY = 240;
 const VB_H = STOP_Y0 + 10 * STOP_DY + 100; // 2760
 
-function getMaskCutout(): { rx: number; ry: number; cyOff: number } {
-  // Identical tight visual cutout scaled for the 116px desktop logos (~21px from icon edge)
-  return { rx: 88, ry: 102, cyOff: 14 };
-}
-
-function getOwlHopCutout(): { rx: number; ry: number; cyOff: number } {
-  // Identical takeoff/landing ellipse scaled for the 116px logos so the owl clears every icon cleanly
-  return { rx: 122, ry: 112, cyOff: 14 };
-}
-
 const STOP_META: Array<{ id: string; label: string; logo: TechLogoId; caption: string }> = [
   { id: 'java', label: 'Java', logo: 'java', caption: 'Print your first line.' },
   { id: 'python', label: 'Python', logo: 'python', caption: 'Draw a spiral.' },
@@ -65,7 +55,7 @@ const OWL_STOPS: OwlStop[] = STOP_META.map((meta, i) => {
   };
 });
 
-// Identical mirrored Java-style S-curve & vertical gap across ALL 11 stops (1400 × 2760 viewBox)
+// Continuous unbroken ribbon S-curve flowing smoothly behind every logo (1400 × 2760 viewBox)
 const PATH_NODES: Array<{ x: number; y: number }> = [
   { x: RIGHT_X, y: STOP_Y0 - STOP_DY },
   ...OWL_STOPS.map((s) => ({ x: s.vbX, y: s.vbY })),
@@ -76,10 +66,10 @@ const FLIGHT_PATH_D = PATH_NODES.map((pt, i) => {
   const prev = PATH_NODES[i - 1];
   const dx = pt.x - prev.x;
   const dy = pt.y - prev.y;
-  const c1x = Math.round(prev.x + dx * 0.2);
-  const c1y = Math.round(prev.y + dy * 0.64);
-  const c2x = Math.round(prev.x + dx * 0.8);
-  const c2y = Math.round(pt.y - dy * 0.64);
+  const c1x = Math.round(prev.x + dx * 0.08);
+  const c1y = Math.round(prev.y + dy * 0.82);
+  const c2x = Math.round(pt.x - dx * 0.08);
+  const c2y = Math.round(pt.y - dy * 0.82);
   return `C ${c1x} ${c1y}, ${c2x} ${c2y}, ${pt.x} ${pt.y}`;
 }).join(' ');
 
@@ -243,7 +233,6 @@ export function OwlScrollPath({
   const actorRef = useRef<HTMLDivElement | null>(null);
   const uid = useId().replace(/:/g, '');
   const maskId = `cn-scroll-dash-mask-${uid}`;
-  const ghostMaskId = `cn-scroll-ghost-mask-${uid}`;
 
   const [pathProgress, setPathProgress] = useState(0);
   const [placedLeaves, setPlacedLeaves] = useState<PlacedLeaf[]>([]);
@@ -261,15 +250,6 @@ export function OwlScrollPath({
 
     let rafId: number | null = null;
     let totalLen = 0;
-    let jumpZones: Array<{
-      id: string;
-      vbX: number;
-      vbY: number;
-      takeLen: number;
-      landLen: number;
-      p0: { x: number; y: number };
-      p2: { x: number; y: number };
-    }> = [];
 
     const getLogoOwlBox = () => {
       const el = document.getElementById('cn-hero-brandmark');
@@ -306,62 +286,13 @@ export function OwlScrollPath({
         totalLen = pEl.getTotalLength();
         mEl.style.strokeDasharray = `${totalLen}`;
 
-        // Compute exact dash-to-dash jump zones matching each stop's cutout ellipse
-        const sampleCount = 1200;
-        const sampled: Array<{ len: number; x: number; y: number }> = [];
-        for (let i = 0; i <= sampleCount; i++) {
-          const l = (i / sampleCount) * totalLen;
-          const pt = pEl.getPointAtLength(l);
-          sampled.push({ len: l, x: pt.x, y: pt.y });
-        }
-        jumpZones = OWL_STOPS.map((stop) => {
-          let bestIdx = 0;
-          let bestDist = Infinity;
-          for (let i = 0; i < sampled.length; i++) {
-            const d = Math.hypot(sampled[i].x - stop.vbX, sampled[i].y - stop.vbY);
-            if (d < bestDist) {
-              bestDist = d;
-              bestIdx = i;
-            }
-          }
-          const { rx, ry, cyOff } = getOwlHopCutout();
-          const isInside = (s: { x: number; y: number }) =>
-            Math.pow((s.x - stop.vbX) / rx, 2) +
-              Math.pow((s.y - (stop.vbY + cyOff)) / ry, 2) <
-            1;
-
-          let takeIdx = bestIdx;
-          for (let i = bestIdx; i >= 0; i--) {
-            if (!isInside(sampled[i])) {
-              takeIdx = i;
-              break;
-            }
-          }
-          let landIdx = sampled.length - 1;
-          for (let i = bestIdx; i < sampled.length; i++) {
-            if (!isInside(sampled[i])) {
-              landIdx = i;
-              break;
-            }
-          }
-          return {
-            id: stop.id,
-            vbX: stop.vbX,
-            vbY: stop.vbY,
-            takeLen: sampled[takeIdx].len,
-            landLen: sampled[landIdx].len,
-            p0: { x: sampled[takeIdx].x, y: sampled[takeIdx].y },
-            p2: { x: sampled[landIdx].x, y: sampled[landIdx].y },
-          };
-        });
-
         // Anchor organic leaves strictly along open stretches clear of every logo icon & label
         const computed: PlacedLeaf[] = [];
         for (const leaf of ORGANIC_LEAVES) {
           const l = leaf.t * totalLen;
           const pt = pEl.getPointAtLength(l);
           const tooClose = OWL_STOPS.some(
-            (stop) => Math.hypot(pt.x - stop.vbX, pt.y - stop.vbY) < 118
+            (stop) => Math.hypot(pt.x - stop.vbX, pt.y - stop.vbY) < 130
           );
           if (tooClose) continue;
           const p1 = pEl.getPointAtLength(Math.max(0, l - 2));
@@ -446,48 +377,15 @@ export function OwlScrollPath({
       actor.style.opacity = '1';
 
       const pathStartPt = getPathViewportPoint(0);
+      const pathEndPt = getPathViewportPoint(totalLen);
       const isMobile = window.innerWidth < 640;
       const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
       const pathOwlSize = isMobile ? 60 : isTablet ? 80 : 92;
-      const iconHalf = isMobile ? 31 : isTablet ? 40 : 58;
-      const airGap = isMobile ? 8 : isTablet ? 10 : 12;
-
-      const sr = svgRef.current?.getBoundingClientRect();
-      const vbToVp = (x: number, y: number) =>
-        sr
-          ? { x: sr.left + (x / VB_W) * sr.width, y: sr.top + (y / VB_H) * sr.height }
-          : { x: 400, y: 400 };
-      const cubicPt = (
-        p0: { x: number; y: number },
-        p1: { x: number; y: number },
-        p2: { x: number; y: number },
-        p3: { x: number; y: number },
-        t: number
-      ) => {
-        const u = 1 - t;
-        return {
-          x:
-            u * u * u * p0.x +
-            3 * u * u * t * p1.x +
-            3 * u * t * t * p2.x +
-            t * t * t * p3.x,
-          y:
-            u * u * u * p0.y +
-            3 * u * u * t * p1.y +
-            3 * u * t * t * p2.y +
-            t * t * t * p3.y,
-        };
-      };
-
-      const lastZone = jumpZones[jumpZones.length - 1];
-      const finalTakeLen = lastZone ? lastZone.takeLen : totalLen;
 
       let cx = pathStartPt.x;
       let cy = pathStartPt.y;
       let size = pathOwlSize;
       let tilt = 0;
-      let jumpScale = 1;
-      let inJump = false;
 
       if (overall < pStart) {
         const rawT = Math.max(0, Math.min(1, overall / pStart));
@@ -520,66 +418,25 @@ export function OwlScrollPath({
         cy = pt.y;
         size = startBox.size + (pathOwlSize - startBox.size) * t;
         tilt = Math.sin(t * Math.PI) * 14;
-      } else if (overall <= pEnd && curveT * totalLen <= finalTakeLen) {
+      } else if (overall <= pEnd) {
+        // Glide continuously along the unbroken stitched curve — smooth, natural, passing behind logos
         const len = curveT * totalLen;
-        const zone = jumpZones.find(
-          (z) => z.id !== 'c' && len >= z.takeLen && len <= z.landLen
-        );
-
-        if (zone && sr) {
-          // Crisp dash-to-dash hop right across the empty cutout gap around this logo
-          inJump = true;
-          const u = (len - zone.takeLen) / Math.max(1, zone.landLen - zone.takeLen);
-          const scaleX = sr.width / VB_W;
-          const inward = zone.vbX < VB_W / 2 ? 1 : -1;
-          const safeX =
-            zone.vbX + inward * ((iconHalf + pathOwlSize * 0.38 + airGap) / scaleX);
-          const hopVb = isMobile ? 34 : isTablet ? 44 : 48;
-          const basePeakY = Math.min(zone.p0.y, zone.p2.y);
-          const c1 = {
-            x: inward > 0 ? Math.max(zone.p0.x, safeX) : Math.min(zone.p0.x, safeX),
-            y: basePeakY - hopVb,
-          };
-          const c2 = {
-            x: inward > 0 ? Math.max(zone.p2.x, safeX) : Math.min(zone.p2.x, safeX),
-            y: basePeakY - hopVb * 0.7,
-          };
-          const vp = vbToVp(
-            cubicPt(zone.p0, c1, c2, zone.p2, u).x,
-            cubicPt(zone.p0, c1, c2, zone.p2, u).y
-          );
-          cx = vp.x;
-          cy = vp.y;
-          const arcEnv = Math.sin(u * Math.PI);
-          jumpScale = 1 + arcEnv * 0.06;
-          tilt = Math.cos(u * Math.PI) * inward * -9;
-        } else {
-          // Ride directly ON the stitched brown dashed thread (0px off the line!)
-          const pt = getPathViewportPoint(len);
-          const ptPrev = getPathViewportPoint(Math.max(0, len - 4));
-          const ptNext = getPathViewportPoint(Math.min(totalLen, len + 4));
-          cx = pt.x;
-          cy = pt.y;
-          tilt = Math.max(-10, Math.min(10, (ptNext.x - ptPrev.x) * 1.0));
-        }
+        const pt = getPathViewportPoint(len);
+        const ptPrev = getPathViewportPoint(Math.max(0, len - 6));
+        const ptNext = getPathViewportPoint(Math.min(totalLen, len + 6));
+        cx = pt.x;
+        cy = pt.y;
         size = pathOwlSize;
+        tilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 0.9));
       } else {
-        // Launch seamlessly from the last dash before "C" up into the header logo "O"
-        const launchStartOverall = pStart + (finalTakeLen / totalLen) * (pEnd - pStart);
-        const rawT = Math.max(
-          0,
-          Math.min(1, (overall - launchStartOverall) / (0.992 - launchStartOverall))
-        );
+        const rawT = Math.max(0, Math.min(1, (overall - pEnd) / (0.992 - pEnd)));
         const t = easeInOutCubic(rawT);
         const logoBox = getLogoOwlBox();
-        const launchPt = lastZone
-          ? vbToVp(lastZone.p0.x, lastZone.p0.y)
-          : getPathViewportPoint(totalLen);
         const ctrl = {
-          x: launchPt.x * 0.35 + logoBox.cx * 0.65 + 90,
-          y: launchPt.y * 0.25 + logoBox.cy * 0.75 + 80,
+          x: pathEndPt.x * 0.35 + logoBox.cx * 0.65 + 90,
+          y: pathEndPt.y * 0.25 + logoBox.cy * 0.75 + 80,
         };
-        const pt = quadBezier(launchPt, ctrl, { x: logoBox.cx, y: logoBox.cy }, t);
+        const pt = quadBezier(pathEndPt, ctrl, { x: logoBox.cx, y: logoBox.cy }, t);
         cx = pt.x;
         cy = pt.y;
         size = pathOwlSize + (logoBox.size - pathOwlSize) * t;
@@ -588,11 +445,11 @@ export function OwlScrollPath({
 
       actor.style.width = `${size}px`;
       actor.style.height = `${size}px`;
-      // Anchor at owl's talons/branch (~84% down the icon box) so its feet ride directly ON the branch path
+      // Anchor at owl's talons/branch (~84% down the icon box) so its feet ride directly ON the continuous thread
       const onPath = overall >= pStart && overall <= pEnd;
       const anchorY = onPath ? size * 0.84 : size * 0.5;
       actor.style.transformOrigin = `50% ${onPath ? '84%' : '50%'}`;
-      actor.style.transform = `translate3d(${cx - size / 2}px, ${cy - anchorY}px, 0) rotate(${tilt.toFixed(1)}deg) scale(${(inJump ? jumpScale : 1).toFixed(3)})`;
+      actor.style.transform = `translate3d(${cx - size / 2}px, ${cy - anchorY}px, 0) rotate(${tilt.toFixed(1)}deg)`;
     };
 
     const onScrollOrResize = () => {
@@ -618,8 +475,8 @@ export function OwlScrollPath({
       <div
         ref={actorRef}
         aria-hidden="true"
-        style={{ opacity: 0, width: 106, height: 106 }}
-        className="pointer-events-none fixed top-0 left-0 z-40 will-change-transform drop-shadow-[0_18px_28px_rgba(29,43,58,0.2)]"
+        style={{ opacity: 0, width: 92, height: 92 }}
+        className="pointer-events-none fixed top-0 left-0 z-10 will-change-transform drop-shadow-[0_14px_22px_rgba(29,43,58,0.18)]"
       >
         <BrandMark variant="icon" className="w-full h-full" />
       </div>
@@ -658,25 +515,7 @@ export function OwlScrollPath({
             className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
           >
             <defs>
-              {/* Static cutout mask so the faint ghost path stops cleanly right beside every logo & label */}
-              <mask id={ghostMaskId}>
-                <rect x="-120" y="-120" width={VB_W + 240} height={VB_H + 240} fill="#FFFFFF" />
-                {OWL_STOPS.map((stop) => {
-                  const { rx, ry, cyOff } = getMaskCutout();
-                  return (
-                    <ellipse
-                      key={stop.id}
-                      cx={stop.vbX}
-                      cy={stop.vbY + cyOff}
-                      rx={rx}
-                      ry={ry}
-                      fill="#000000"
-                    />
-                  );
-                })}
-              </mask>
-
-              {/* Reveal mask + tight logo cutouts so neither stitched thread nor leaves touch any logo or label */}
+              {/* Continuous reveal mask with NO gaps — thread runs seamlessly behind every logo */}
               <mask id={maskId}>
                 <path
                   ref={maskPathRef}
@@ -686,23 +525,10 @@ export function OwlScrollPath({
                   strokeWidth="14"
                   strokeLinecap="round"
                 />
-                {OWL_STOPS.map((stop) => {
-                  const { rx, ry, cyOff } = getMaskCutout();
-                  return (
-                    <ellipse
-                      key={stop.id}
-                      cx={stop.vbX}
-                      cy={stop.vbY + cyOff}
-                      rx={rx}
-                      ry={ry}
-                      fill="#000000"
-                    />
-                  );
-                })}
               </mask>
             </defs>
 
-            {/* Soft ghost stitched thread showing the winding path ahead */}
+            {/* Soft continuous ghost stitched thread showing the unbroken winding path ahead */}
             <path
               d={FLIGHT_PATH_D}
               fill="none"
@@ -711,7 +537,6 @@ export function OwlScrollPath({
               strokeWidth="1.8"
               strokeDasharray="5 10"
               strokeLinecap="round"
-              mask={`url(#${ghostMaskId})`}
             />
 
             {/* Active warm stitched-napkin dashed thread matching the owl's napkin stitch */}
@@ -753,10 +578,10 @@ export function OwlScrollPath({
                   left: `${stop.xPct}%`,
                   top: `${stop.yPct}%`,
                 }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
+                className="absolute -translate-x-1/2 -translate-y-1/2 z-20"
               >
                 <div className="relative">
-                  {/* Icon center sits mathematically on the exact curve vertex */}
+                  {/* Logo sits cleanly in front of the unbroken thread & scrolling owl (z-20 > z-10 > z-0) */}
                   <Link
                     href={`/beginner?lang=${stop.id}`}
                     aria-label={`Open ${stop.label} track`}
@@ -764,13 +589,13 @@ export function OwlScrollPath({
                       reached ? 'opacity-100 scale-100' : 'opacity-45 scale-[0.94]'
                     }`}
                   >
-                    {/* Soft invisible paper mask so dashes tuck cleanly behind the icon (no visible box/border) */}
+                    {/* Soft opaque paper backing directly under the icon so thread enters/exits flush with no visible gap */}
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute -inset-2 rounded-full"
+                      className="pointer-events-none absolute -inset-1 rounded-full"
                       style={{
                         background:
-                          'radial-gradient(circle, rgba(255,253,246,0.96) 45%, rgba(255,253,246,0) 75%)',
+                          'radial-gradient(circle, #FFFDF6 48%, rgba(255,253,246,0.92) 62%, rgba(255,253,246,0) 78%)',
                       }}
                     />
                     <span className="relative z-10 w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110">
