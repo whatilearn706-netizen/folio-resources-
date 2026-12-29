@@ -303,15 +303,15 @@ function DayDot({
 
       {state === 'done' ? (
         <div
-          title="1+ hr studied — Napkin earned"
+          title="1+ hr studied — Napkin Streak earned"
           className="w-7 h-7 rounded-full bg-[#344E4C] flex items-center justify-center shrink-0"
         >
           <img
             src="/brand/codenapkin-streak-napkin.png?v=3"
             alt="Napkin Streak earned"
-            width={20}
-            height={20}
-            className="w-5 h-5 object-contain"
+            width={22}
+            height={22}
+            className="w-[22px] h-[22px] object-contain"
           />
         </div>
       ) : state === 'missed' ? (
@@ -336,10 +336,10 @@ function DayDot({
               ? 'Streak saved with Napkin Coin — click to show coin logo'
               : 'Napkin Coin used — click to show tick'
           }
-          className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#344E4C] ${
+          className={`w-7 h-7 rounded-full overflow-hidden flex items-center justify-center shrink-0 cursor-pointer transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#344E4C] ${
             coinTicked
               ? 'bg-[#344E4C] border border-[#344E4C]'
-              : 'bg-[#C99A4E]/18 border border-[#C99A4E] hover:bg-[#C99A4E]/30'
+              : 'bg-transparent border border-[#C99A4E]/80 hover:ring-2 hover:ring-[#C99A4E]/35'
           }`}
         >
           {coinTicked ? (
@@ -348,9 +348,9 @@ function DayDot({
             <img
               src="/brand/codenapkin-wax-seal.png?v=3"
               alt="Napkin Coin used"
-              width={22}
-              height={22}
-              className="w-[22px] h-[22px] object-contain"
+              width={28}
+              height={28}
+              className="w-full h-full object-contain scale-[1.13]"
             />
           )}
         </button>
