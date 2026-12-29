@@ -309,8 +309,6 @@ export function OwlScrollPath({
       if (veil) {
         veil.style.opacity = '0';
         veil.style.visibility = 'hidden';
-        veil.style.backdropFilter = 'blur(0px)';
-        veil.style.setProperty('-webkit-backdrop-filter', 'blur(0px)');
       }
       for (let i = 0; i < OWL_STOPS.length; i++) {
         const w = stopWrapperRefs.current[i];
@@ -418,15 +416,15 @@ export function OwlScrollPath({
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
       const targetOverall = Math.max(0, Math.min(1, scrollY / maxScroll));
 
-      // Silky damped glide inertia — snappy scrolling UP/back, calm & unhurried scrolling down
+      // Responsive damped glide — never resists scrolling up/back while keeping forward motion silky
       if (smoothOverall === null || scrollY < 10) {
         smoothOverall = targetOverall;
       } else {
         const diff = targetOverall - smoothOverall;
-        if (Math.abs(diff) < 0.00012) {
+        if (Math.abs(diff) < 0.0002) {
           smoothOverall = targetOverall;
         } else {
-          const factor = diff < 0 ? 0.16 : 0.11;
+          const factor = diff < 0 ? 0.28 : 0.18;
           smoothOverall += diff * factor;
           rafId = window.requestAnimationFrame(update);
         }
@@ -573,20 +571,14 @@ export function OwlScrollPath({
         tilt = Math.sin(t * Math.PI) * -14;
       }
 
-      // Apply soft blur veil (Option 1's gentle 3.5px rack-focus blur + soft warm cream tint)
+      // Update constant-blur veil opacity ONLY (never mutating backdrop-filter radius per frame avoids scroll stalls!)
       if (veil) {
         if (focusAmt > 0.01) {
-          const blurPx = (focusAmt * 3.5).toFixed(2);
           veil.style.visibility = 'visible';
-          veil.style.opacity = '1';
-          veil.style.backgroundColor = `rgba(255, 253, 246, ${(focusAmt * 0.34).toFixed(3)})`;
-          veil.style.backdropFilter = `blur(${blurPx}px)`;
-          veil.style.setProperty('-webkit-backdrop-filter', `blur(${blurPx}px)`);
+          veil.style.opacity = focusAmt.toFixed(3);
         } else {
           veil.style.opacity = '0';
           veil.style.visibility = 'hidden';
-          veil.style.backdropFilter = 'blur(0px)';
-          veil.style.setProperty('-webkit-backdrop-filter', 'blur(0px)');
         }
       }
 
@@ -682,12 +674,20 @@ export function OwlScrollPath({
 
   return (
     <>
-      {/* Soft rack-focus blur veil behind the spotlighted language & owl (Option 2 + soft 3.5px blur) */}
+      {/* Constant-blur rack-focus veil — only opacity animates so GPU scrolling never stalls */}
       <div
         ref={veilRef}
         aria-hidden="true"
-        style={{ opacity: 0, visibility: 'hidden', transform: 'translateZ(0)' }}
-        className="pointer-events-none fixed inset-0 z-[15] touch-pan-y will-change-[opacity,backdrop-filter]"
+        style={{
+          opacity: 0,
+          visibility: 'hidden',
+          pointerEvents: 'none',
+          backgroundColor: 'rgba(255, 253, 246, 0.34)',
+          backdropFilter: 'blur(3.5px)',
+          WebkitBackdropFilter: 'blur(3.5px)',
+          transform: 'translateZ(0)',
+        }}
+        className="pointer-events-none fixed inset-0 z-[15] touch-pan-y will-change-[opacity]"
       />
 
       <div
