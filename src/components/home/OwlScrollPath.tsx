@@ -27,13 +27,13 @@ const STOP_DY = 240;
 const VB_H = STOP_Y0 + 10 * STOP_DY + 100; // 2760
 
 function getMaskCutout(): { rx: number; ry: number; cyOff: number } {
-  // Identical tight visual cutout scaled for the larger logos so dashes tuck cleanly ~22px beside every icon
-  return { rx: 66, ry: 82, cyOff: 12 };
+  // Identical tight visual cutout scaled for the 116px desktop logos (~21px from icon edge)
+  return { rx: 88, ry: 102, cyOff: 14 };
 }
 
 function getOwlHopCutout(): { rx: number; ry: number; cyOff: number } {
-  // Identical takeoff/landing ellipse scaled for the larger logos so the owl clears every icon with air
-  return { rx: 104, ry: 96, cyOff: 12 };
+  // Identical takeoff/landing ellipse scaled for the 116px logos so the owl clears every icon cleanly
+  return { rx: 122, ry: 112, cyOff: 14 };
 }
 
 const STOP_META: Array<{ id: string; label: string; logo: TechLogoId; caption: string }> = [
@@ -448,8 +448,8 @@ export function OwlScrollPath({
       const pathStartPt = getPathViewportPoint(0);
       const isMobile = window.innerWidth < 640;
       const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
-      const pathOwlSize = isMobile ? 56 : isTablet ? 74 : 84;
-      const iconHalf = isMobile ? 28 : isTablet ? 32 : 44;
+      const pathOwlSize = isMobile ? 60 : isTablet ? 80 : 92;
+      const iconHalf = isMobile ? 31 : isTablet ? 40 : 58;
       const airGap = isMobile ? 8 : isTablet ? 10 : 12;
 
       const sr = svgRef.current?.getBoundingClientRect();
@@ -760,7 +760,7 @@ export function OwlScrollPath({
                   <Link
                     href={`/beginner?lang=${stop.id}`}
                     aria-label={`Open ${stop.label} track`}
-                    className={`group relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 lg:w-[88px] lg:h-[88px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`group relative flex items-center justify-center w-[62px] h-[62px] sm:w-20 sm:h-20 lg:w-[116px] lg:h-[116px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       reached ? 'opacity-100 scale-100' : 'opacity-45 scale-[0.94]'
                     }`}
                   >
@@ -779,7 +779,7 @@ export function OwlScrollPath({
                         className="w-full h-full drop-shadow-[0_6px_14px_rgba(29,43,58,0.14)]"
                       />
                     </span>
-                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 font-display-serif text-sm sm:text-base lg:text-lg text-[#1D2B3A] leading-none whitespace-nowrap">
+                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 font-display-serif text-sm sm:text-base lg:text-xl text-[#1D2B3A] leading-none whitespace-nowrap">
                       {stop.label}
                     </span>
                   </Link>
