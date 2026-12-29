@@ -22,9 +22,9 @@ interface OwlStop {
 const VB_W = 1400;
 const LEFT_X = 76;
 const RIGHT_X = 1324;
-const STOP_Y0 = 260;
-const STOP_DY = 240;
-const VB_H = STOP_Y0 + 10 * STOP_DY + 100; // 2760
+const STOP_Y0 = 380;
+const STOP_DY = 380;
+const VB_H = STOP_Y0 + 10 * STOP_DY + 180; // 4360 — generous unhurried pace across all 11 stops
 
 const STOP_META: Array<{ id: string; label: string; logo: TechLogoId; caption: string }> = [
   { id: 'java', label: 'Java', logo: 'java', caption: 'Print your first line.' },
@@ -258,17 +258,18 @@ export function OwlScrollPath({
     let rafId: number | null = null;
     let totalLen = 0;
     let stopArcLens: number[] = [];
+    let smoothOverall: number | null = null;
 
     const smoothstep = (e0: number, e1: number, x: number) => {
       const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
       return t * t * (3 - 2 * t);
     };
 
-    // Subtle magnetic dwell: smoothly eases scroll speed down to ~24% right at each stop
+    // Subtle magnetic dwell: smoothly eases scroll speed down to ~20% right at each stop
     // so every opened language lingers calmly before gliding back onto the ribbon (100% monotonic, no scroll lock!)
     const remapLenWithDwell = (rawLen: number) => {
-      const W = 290;
-      const AMP = 0.76 * (W / Math.PI);
+      const W = 360;
+      const AMP = 0.8 * (W / Math.PI);
       let out = rawLen;
       for (let i = 0; i < stopArcLens.length; i++) {
         const d = rawLen - stopArcLens[i];
@@ -407,7 +408,22 @@ export function OwlScrollPath({
       const scrollY = window.scrollY;
       const vh = window.innerHeight;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-      const overall = Math.max(0, Math.min(1, scrollY / maxScroll));
+      const targetOverall = Math.max(0, Math.min(1, scrollY / maxScroll));
+
+      // Silky damped glide inertia so fast trackpad flicks still feel calm & unhurried
+      if (smoothOverall === null || scrollY < 10) {
+        smoothOverall = targetOverall;
+      } else {
+        const diff = targetOverall - smoothOverall;
+        if (Math.abs(diff) < 0.00012) {
+          smoothOverall = targetOverall;
+        } else {
+          smoothOverall += diff * 0.095;
+          rafId = window.requestAnimationFrame(update);
+        }
+      }
+
+      const overall = smoothOverall;
 
       // Lock owl in logo "O" once journey completes (scrolling back up won't replay)
       if (overall >= 0.992) {
@@ -519,11 +535,11 @@ export function OwlScrollPath({
         size = pathOwlSize;
         tilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 0.9));
 
-        // Option 2 spotlight window (scroll-linked with subtle dwell pause!) + soft rack-focus blur
+        // Option 2 spotlight window (scroll-linked with calm magnetic dwell pause!) + soft rack-focus blur
         for (let i = 0; i < stopArcLens.length; i++) {
           const dist = Math.abs(len - stopArcLens[i]);
-          const outer = 265;
-          const inner = 105;
+          const outer = 320;
+          const inner = 135;
           if (dist < outer) {
             const f = 1 - smoothstep(inner, outer, dist);
             if (f > focusAmt) {
@@ -703,7 +719,7 @@ export function OwlScrollPath({
           Page 3
         </span>
 
-        <div className="relative mx-auto w-full max-w-[1400px] aspect-[1400/2760]">
+        <div className="relative mx-auto w-full max-w-[1400px] aspect-[1400/4360]">
           <svg
             ref={svgRef}
             viewBox={`0 0 ${VB_W} ${VB_H}`}
