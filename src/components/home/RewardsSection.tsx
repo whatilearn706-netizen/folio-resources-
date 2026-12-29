@@ -237,49 +237,21 @@ function LiveNapkinRing({
   );
 }
 
-const OWL_STAGES = [
-  { level: 1, src: '/brand/owl-evo-1.png', label: 'Lvl 01' },
-  { level: 2, src: '/brand/owl-evo-2.png', label: 'Lvl 02' },
-  { level: 3, src: '/brand/owl-evo-3.png', label: 'Lvl 03' },
-  { level: 4, src: '/brand/owl-evo-4.png', label: 'Lvl 04' },
-  { level: 5, src: '/brand/owl-evo-5.png', label: 'Lvl 05' },
-  { level: 6, src: '/brand/owl-evo-6.png', label: 'Lvl 06' },
-];
-
 function OwlEvolutionPair() {
-  const [fromIdx, setFromIdx] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setFromIdx((prev) => (prev + 1) % (OWL_STAGES.length - 1));
-    }, 2800);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const left = OWL_STAGES[fromIdx];
-  const right = OWL_STAGES[fromIdx + 1];
-
   return (
-    <button
-      type="button"
-      onClick={() => setFromIdx((prev) => (prev + 1) % (OWL_STAGES.length - 1))}
-      aria-label={`Preview next owl evolution (${left.label} to ${right.label})`}
-      title="Click to step through Owl evolutions"
-      className="w-full py-2 flex items-center justify-center gap-3 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#344E4C]"
-    >
+    <div className="w-full py-2 flex items-center justify-center gap-3">
       <div className="flex flex-col items-center">
         <div className="w-[88px] h-[88px] xl:w-[96px] xl:h-[96px] flex items-center justify-center">
           <img
-            key={left.src}
-            src={left.src}
-            alt={`CodeNapkin Owl ${left.label}`}
+            src="/brand/owl-evo-1.png"
+            alt="CodeNapkin Owl Lvl 01"
             width={96}
             height={96}
-            className="w-full h-full object-contain select-none transition-opacity duration-500"
+            className="w-full h-full object-contain select-none"
           />
         </div>
         <span className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#6E777F]">
-          {left.label}
+          Lvl 01
         </span>
       </div>
 
@@ -288,19 +260,18 @@ function OwlEvolutionPair() {
       <div className="flex flex-col items-center">
         <div className="w-[88px] h-[88px] xl:w-[96px] xl:h-[96px] flex items-center justify-center">
           <img
-            key={right.src}
-            src={right.src}
-            alt={`CodeNapkin Owl ${right.label}`}
+            src="/brand/owl-evo-2.png"
+            alt="CodeNapkin Owl Lvl 02"
             width={96}
             height={96}
-            className="w-full h-full object-contain select-none transition-opacity duration-500"
+            className="w-full h-full object-contain select-none"
           />
         </div>
         <span className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#B48536] font-semibold">
-          {right.label}
+          Lvl 02
         </span>
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -412,7 +383,7 @@ export function RewardsSection() {
               </p>
             </div>
 
-            {/* Two-owl evolution pair (cycles 01→02, 02→03, ..., 05→06) */}
+            {/* Static Lvl 01 → Lvl 02 owl evolution showcase */}
             <OwlEvolutionPair />
 
             <ul className="space-y-1.5 font-sans text-[14.5px] sm:text-[15px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
