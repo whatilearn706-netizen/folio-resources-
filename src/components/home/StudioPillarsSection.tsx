@@ -163,7 +163,7 @@ export function StudioPillarsSection() {
       aria-label="Inside the CodeNapkin studio: Chapters, Videos, Notes, Practice, and Compiler"
       className="relative w-full bg-[#FFFDF6] border-t border-[#1D2B3A]/14 text-[#1D2B3A]"
     >
-      <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-20 sm:pt-24 lg:pt-28 pb-6">
+      <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-14 sm:pt-16 lg:pt-[68px] pb-6">
         {/* Clean minimal editorial intro band */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 items-end pb-12 sm:pb-16">
           <div className="md:col-span-8 space-y-5">

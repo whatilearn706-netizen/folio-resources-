@@ -24,7 +24,7 @@ const LEFT_X = 76;
 const RIGHT_X = 1324;
 const STOP_Y0 = 285;
 const STOP_DY = 285;
-const VB_H = STOP_Y0 + 10 * STOP_DY + 180; // 3315 — compact balanced path gap across all 11 stops
+const VB_H = STOP_Y0 + 10 * STOP_DY + 120; // 3255 — compact tail below final 'C' stop
 
 const STOP_META: Array<{ id: string; label: string; logo: TechLogoId; caption: string }> = [
   { id: 'java', label: 'Java', logo: 'java', caption: 'Print your first line.' },
@@ -55,7 +55,7 @@ const OWL_STOPS: OwlStop[] = STOP_META.map((meta, i) => {
   };
 });
 
-// Continuous unbroken ribbon S-curve flowing smoothly behind every logo (1400 × 3315 viewBox)
+// Continuous unbroken ribbon S-curve flowing smoothly behind every logo (1400 × 3255 viewBox)
 const PATH_NODES: Array<{ x: number; y: number }> = [
   { x: RIGHT_X, y: STOP_Y0 - STOP_DY },
   ...OWL_STOPS.map((s) => ({ x: s.vbX, y: s.vbY })),
@@ -716,7 +716,7 @@ export function OwlScrollPath({
         ref={sectionRef}
         id="owl-journey"
         aria-label="Scroll-guided CodeNapkin journey across all 11 languages"
-        className="relative w-full max-w-[1480px] mx-auto px-5 sm:px-6 lg:px-6 pt-20 pb-52 sm:pb-64"
+        className="relative w-full max-w-[1480px] mx-auto px-5 sm:px-6 lg:px-6 pt-20 pb-16 sm:pb-20"
       >
         <span
           aria-hidden="true"
@@ -737,7 +737,7 @@ export function OwlScrollPath({
           Page 3
         </span>
 
-        <div className="relative mx-auto w-full max-w-[1400px] aspect-[1400/3315]">
+        <div className="relative mx-auto w-full max-w-[1400px] aspect-[1400/3255]">
           <svg
             ref={svgRef}
             viewBox={`0 0 ${VB_W} ${VB_H}`}
