@@ -368,12 +368,57 @@ function DayDot({
   );
 }
 
-const MINI_PAPERS = [
-  { name: 'Cream Dot', bg: '#FFFDF6', border: 'rgba(29,43,58,0.2)' },
-  { name: 'Warm Graph', bg: '#F8F3E7', border: 'rgba(29,43,58,0.2)' },
-  { name: 'Midnight', bg: '#181D24', border: '#181D24' },
-  { name: 'Blueprint', bg: '#203E56', border: '#203E56' },
-  { name: 'Sage Linen', bg: '#E8EEE8', border: 'rgba(52,78,76,0.28)' },
+const NAPKIN_THEMES = [
+  {
+    name: 'Cream Dot',
+    bg: '#FFFDF6',
+    headerBg: '#F6F1E6',
+    border: 'rgba(29,43,58,0.25)',
+    text: '#1D2B3A',
+    muted: '#6E777F',
+    accent: '#344E4C',
+    codeBg: '#F6F1E6',
+  },
+  {
+    name: 'Warm Graph',
+    bg: '#F8F3E7',
+    headerBg: '#EFE7D4',
+    border: 'rgba(29,43,58,0.25)',
+    text: '#1D2B3A',
+    muted: '#6E6658',
+    accent: '#9A6D24',
+    codeBg: '#EFE7D4',
+  },
+  {
+    name: 'Midnight',
+    bg: '#181D24',
+    headerBg: '#12161C',
+    border: '#2F3845',
+    text: '#F3EFE4',
+    muted: '#8E9BAA',
+    accent: '#C99A4E',
+    codeBg: '#1F2630',
+  },
+  {
+    name: 'Blueprint',
+    bg: '#203E56',
+    headerBg: '#183044',
+    border: '#3A5E7A',
+    text: '#F2F6FA',
+    muted: '#9FBAD0',
+    accent: '#E8C884',
+    codeBg: '#193247',
+  },
+  {
+    name: 'Sage Linen',
+    bg: '#E8EEE8',
+    headerBg: '#DCE5DC',
+    border: 'rgba(52,78,76,0.34)',
+    text: '#1E2E2B',
+    muted: '#536A65',
+    accent: '#344E4C',
+    codeBg: '#DCE5DC',
+  },
 ];
 
 const WEEK_DAYS: { label: string; state: DayState }[] = [
@@ -389,6 +434,8 @@ const WEEK_DAYS: { label: string; state: DayState }[] = [
 export function RewardsSection() {
   const { elapsedSec, sealsEarned, isActive, mounted } = useActiveNapkinTimer();
   const [coinTicked, setCoinTicked] = useState(false);
+  const [activeThemeIdx, setActiveThemeIdx] = useState(2); // Default preview: Midnight (pops crisply on cream!)
+  const activeTheme = NAPKIN_THEMES[activeThemeIdx];
   const isTodayDone = sealsEarned > 0;
   const todayMins = Math.floor(elapsedSec / 60);
   const streakCount = 14 + (isTodayDone ? 1 : 0);
@@ -397,7 +444,7 @@ export function RewardsSection() {
   return (
     <section
       id="rewards"
-      aria-label="CodeNapkin rewards: Owl Evolution, Napkin Streak, Napkin Coin, and Skins & Proof"
+      aria-label="CodeNapkin rewards: Owl Evolution, Napkin Streak, Napkin Coin, and Napkin Themes"
       className="relative w-full bg-[#FFFDF6] text-[#1D2B3A]"
     >
       <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 py-16 sm:py-20 lg:py-24">
@@ -544,7 +591,7 @@ export function RewardsSection() {
             </ul>
           </div>
 
-          {/* 04 — SKINS & PROOF */}
+          {/* 04 — NAPKIN THEMES (Unlocked by 3 questions/day for 5 days on Practice/Compiler) */}
           <div className="group border-t md:border-l lg:border-t-0 lg:border-r border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <div>
               <div className="flex items-start justify-between">
@@ -556,52 +603,86 @@ export function RewardsSection() {
                 </span>
               </div>
               <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
-                Skins &amp; Proof
+                Napkin Themes
               </p>
             </div>
 
-            {/* Live miniature Paper Skins & Certificate preview */}
-            <div className="space-y-4 py-2">
+            {/* Interactive 5 Napkin Theme swatches + live Compiler & Practice preview card */}
+            <div className="space-y-3.5 py-2">
               <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  {MINI_PAPERS.map((p) => (
-                    <div
-                      key={p.name}
-                      title={p.name}
-                      style={{
-                        backgroundColor: p.bg,
-                        borderColor: p.border,
-                      }}
-                      className="w-8 h-8 border shrink-0 transition-transform duration-200 hover:-translate-y-0.5"
-                    />
-                  ))}
+                <div className="flex items-center gap-2" role="radiogroup" aria-label="Preview Napkin Themes">
+                  {NAPKIN_THEMES.map((theme, idx) => {
+                    const selected = idx === activeThemeIdx;
+                    return (
+                      <button
+                        key={theme.name}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        aria-label={`Preview ${theme.name} theme`}
+                        title={`${theme.name} theme`}
+                        onClick={() => setActiveThemeIdx(idx)}
+                        style={{
+                          backgroundColor: theme.bg,
+                          borderColor: selected ? '#344E4C' : theme.border,
+                        }}
+                        className={`w-8 h-8 border shrink-0 cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 focus:outline-none ${
+                          selected ? 'ring-2 ring-offset-1 ring-[#344E4C]/70 ring-offset-[#FFFDF6]' : ''
+                        }`}
+                      />
+                    );
+                  })}
                 </div>
                 <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#6E777F]">
-                  5 Paper Skins · 4 Fabrics
+                  {activeTheme.name} · 3 Q × 5 Days
                 </p>
               </div>
 
-              <div className="border border-[#1D2B3A]/85 bg-[#FFFDF6] p-1">
-                <div className="border border-[#1D2B3A]/20 px-3 py-2.5 flex items-center justify-between gap-2.5">
-                  <div className="min-w-0">
-                    <p className="font-mono text-[8px] uppercase tracking-[0.12em] text-[#344E4C] font-semibold">
-                      CodeNapkin · Complete
-                    </p>
-                    <p className="mt-1 font-display-serif text-[16px] leading-tight text-[#1D2B3A] truncate">
-                      Java Foundations
-                    </p>
-                    <p className="mt-0.5 font-mono text-[8px] text-[#6E777F]">
-                      14 Chapters · 14 Napkins
-                    </p>
+              {/* Miniature Compiler & Practice live theme preview */}
+              <div
+                style={{
+                  backgroundColor: activeTheme.bg,
+                  borderColor: activeTheme.border,
+                  color: activeTheme.text,
+                }}
+                className="border transition-colors duration-300"
+              >
+                <div
+                  style={{
+                    backgroundColor: activeTheme.headerBg,
+                    borderBottomColor: activeTheme.border,
+                  }}
+                  className="px-3 py-1.5 border-b flex items-center justify-between font-mono text-[7.5px] uppercase tracking-[0.12em]"
+                >
+                  <span style={{ color: activeTheme.accent }} className="font-semibold">
+                    Compiler · Practice
+                  </span>
+                  <span style={{ color: activeTheme.muted }}>5 / 5 Days</span>
+                </div>
+
+                <div className="px-3 py-2.5 space-y-2">
+                  <div
+                    style={{
+                      backgroundColor: activeTheme.codeBg,
+                      borderColor: activeTheme.border,
+                    }}
+                    className="border px-2.5 py-1.5 font-mono text-[9.5px] leading-snug truncate"
+                  >
+                    <span style={{ color: activeTheme.accent }}>print</span>
+                    <span style={{ color: activeTheme.text }}>(&quot;Day 5 done!&quot;)</span>
                   </div>
-                  <div className="w-9 h-9 rounded-full bg-[#344E4C] flex items-center justify-center shrink-0 ring-1 ring-inset ring-[#E8C884]/70">
-                    <img
-                      src="/brand/codenapkin-owl-note.png"
-                      alt="CodeNapkin Seal"
-                      width={22}
-                      height={22}
-                      className="w-5 h-5 object-contain select-none"
-                    />
+
+                  <div className="flex items-center justify-between font-mono text-[7.5px] uppercase tracking-[0.1em]">
+                    <div className="flex items-center gap-1" aria-label="5-day practice streak complete">
+                      {[1, 2, 3, 4, 5].map((day) => (
+                        <span
+                          key={day}
+                          style={{ backgroundColor: activeTheme.accent }}
+                          className="inline-block w-2 h-2 rounded-full"
+                        />
+                      ))}
+                    </div>
+                    <span style={{ color: activeTheme.muted }}>3 Q / Day ✓</span>
                   </div>
                 </div>
               </div>
@@ -609,17 +690,17 @@ export function RewardsSection() {
 
             <div className="space-y-4">
               <ul className="space-y-1.5 font-sans text-[14.5px] sm:text-[15px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
-                <li>5 Notebook Paper Skins</li>
-                <li>4 Stitched Napkin Fabrics</li>
-                <li>Signed Track Certificate</li>
-                <li>LinkedIn / GitHub Share Card</li>
+                <li>3 Questions / Day × 5 Days</li>
+                <li>Practice Or Run On Compiler</li>
+                <li>Unlocks Compiler Themes</li>
+                <li>Unlocks Practice Themes</li>
               </ul>
 
               <Link
                 href="/beginner"
                 className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#344E4C] hover:text-[#1D2B3A] transition-colors pt-1"
               >
-                <span>Start earning napkins</span>
+                <span>Start practicing</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
