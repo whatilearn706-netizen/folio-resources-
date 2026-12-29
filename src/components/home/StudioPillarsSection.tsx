@@ -282,6 +282,7 @@ export function StudioPillarsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const progressBarRefs = useRef<Array<HTMLDivElement | null>>([]);
   const foldTimerRef = useRef<number | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [allFolded, setAllFolded] = useState(false);
@@ -302,20 +303,62 @@ export function StudioPillarsSection() {
         window.clearTimeout(foldTimerRef.current);
         foldTimerRef.current = null;
       }
+      // Once folded after revealing everything, leave all 5 top lines cleanly completed (100%)
+      for (let i = 0; i < STUDIO_PILLARS.length; i++) {
+        const bar = progressBarRefs.current[i];
+        if (bar) {
+          bar.style.transform = 'scaleX(1)';
+          bar.style.opacity = '1';
+        }
+      }
       return;
     }
 
     let raf = 0;
     const measure = () => {
       raf = 0;
+      const scrollY = window.scrollY;
+      const vh = window.innerHeight;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const headerHeight = window.innerWidth >= 640 ? STICKY_BASE_TOP : 78;
+      const isDesktopSticky = window.innerWidth >= 768;
+
       let current = 0;
       rowRefs.current.forEach((el, idx) => {
         if (!el) return;
         const rect = el.getBoundingClientRect();
-        const threshold = STICKY_BASE_TOP + idx * STRIP_HEIGHT_PX + 24;
+        const threshold = headerHeight + idx * STRIP_HEIGHT_PX + 24;
         if (rect.top <= threshold) current = idx;
       });
       setActiveIdx(current);
+
+      // Compute strict sequential non-overlapping scroll ranges from natural row positions:
+      // 01 CHAPTERS fills 0% -> 100%, then 02 VIDEOS fills 0% -> 100%, ..., through 05 COMPILER
+      const container = containerRef.current;
+      if (container) {
+        const containerTopDoc = container.getBoundingClientRect().top + scrollY;
+        const triggers: number[] = [];
+        let accH = 0;
+        for (let i = 0; i < STUDIO_PILLARS.length; i++) {
+          const stickyOffset = isDesktopSticky ? headerHeight + i * STRIP_HEIGHT_PX : headerHeight;
+          triggers.push(containerTopDoc + accH - stickyOffset);
+          accH += rowRefs.current[i]?.offsetHeight ?? 0;
+        }
+
+        for (let i = 0; i < STUDIO_PILLARS.length; i++) {
+          const startY = i === 0 ? Math.max(0, triggers[0] - 260) : triggers[i];
+          const endY =
+            i < STUDIO_PILLARS.length - 1
+              ? Math.max(startY + 1, triggers[i + 1])
+              : Math.max(startY + 120, maxScroll);
+          const pct = Math.max(0, Math.min(1, (scrollY - startY) / (endY - startY)));
+          const bar = progressBarRefs.current[i];
+          if (bar) {
+            bar.style.transform = `scaleX(${pct.toFixed(4)})`;
+            bar.style.opacity = pct > 0.002 ? '1' : '0';
+          }
+        }
+      }
 
       // Once the user finishes revealing all 5 stages and rests on 05 COMPILER,
       // smoothly auto-fold every row into a clean compact 64px strip accordion
@@ -455,12 +498,19 @@ export function StudioPillarsSection() {
                     : `md:sticky ${isLast ? 'pb-2' : 'min-h-[380px] sm:min-h-[410px]'}`
                 }`}
               >
-                {/* Full-width 1px hairline rule with crisp Pine-Slate scroll progress overlay */}
-                <div className="relative w-full h-px bg-[#1D2B3A]/20">
+                {/* Full-width 1px hairline rule with live sequential scroll-driven completion bar */}
+                <div className="relative w-full h-px bg-[#1D2B3A]/18">
                   <div
-                    style={{ width: `${pillar.progressPct}%` }}
-                    className={`absolute left-0 top-0 h-[2px] -translate-y-px transition-colors duration-300 ${
-                      isRowActive ? 'bg-[#344E4C]' : 'bg-[#1D2B3A]/45'
+                    ref={(el) => {
+                      progressBarRefs.current[idx] = el;
+                    }}
+                    style={{
+                      transform: 'scaleX(0)',
+                      transformOrigin: 'left center',
+                      opacity: 0,
+                    }}
+                    className={`absolute left-0 top-0 w-full h-[2px] -translate-y-px will-change-transform transition-colors duration-300 ${
+                      isRowActive ? 'bg-[#344E4C]' : 'bg-[#1D2B3A]/65'
                     }`}
                   />
                 </div>
