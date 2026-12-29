@@ -250,6 +250,7 @@ export function OwlScrollPath({
 
   const lastAwayRef = useRef<boolean | null>(null);
   const lastHeroHiddenRef = useRef<boolean | null>(null);
+  const completedRef = useRef(false);
 
   useEffect(() => {
     const reduced =
@@ -405,6 +406,42 @@ export function OwlScrollPath({
       // Direct 1:1 native scroll tracking — zero glide lag, zero slowdown, instant scroll-back everywhere
       const overall = Math.max(0, Math.min(1, scrollY / maxScroll));
 
+      // Once the journey finishes, lock the owl in the header logo "O" so scrolling back up never replays anything
+      if (overall >= 0.992) {
+        completedRef.current = true;
+      }
+
+      if (completedRef.current) {
+        mEl.style.strokeDashoffset = '0';
+        actor.style.opacity = '0';
+        resetSpotlight();
+        for (let i = 0; i < OWL_STOPS.length; i++) {
+          const lk = stopLinkRefs.current[i];
+          const lb = stopLabelRefs.current[i];
+          const ct = stopCaptionTextRefs.current[i];
+          const gc = ghostCutoutRefs.current[i];
+          const ac = activeCutoutRefs.current[i];
+          if (lk) {
+            lk.style.opacity = '1';
+            lk.style.transform = '';
+            lk.style.pointerEvents = 'auto';
+          }
+          if (lb) lb.style.opacity = '1';
+          if (ct) ct.style.opacity = '1';
+          if (gc) gc.style.opacity = '1';
+          if (ac) ac.style.opacity = '1';
+        }
+        if (lastAwayRef.current !== false) {
+          lastAwayRef.current = false;
+          onOwlAwayChange(false);
+        }
+        if (lastHeroHiddenRef.current !== true) {
+          lastHeroHiddenRef.current = true;
+          onHeroOwlHiddenChange(true);
+        }
+        return;
+      }
+
       const pStart = 0.1;
       const pEnd = 0.91;
       const curveT = Math.max(0, Math.min(1, (overall - pStart) / (pEnd - pStart)));
@@ -415,18 +452,14 @@ export function OwlScrollPath({
 
       mEl.style.strokeDashoffset = `${totalLen - pathLen}`;
 
-      // Dock owl cleanly in header logo "O" at bottom — never permanently locked so scrolling up replays freely!
-      const dockedAtBottom = overall >= 0.992;
-
       // Progressive one-by-one reveal helper (0 before owl approaches -> 1 once revealed & passed)
       const getStopReveal = (i: number) => {
-        if (dockedAtBottom) return 1;
         if (atTopOfHero || totalLen === 0) return 0;
         const sl = stopArcLens[i] ?? OWL_STOPS[i].threshold * totalLen;
         return smoothstep(sl - 420, sl - 170, pathLen);
       };
 
-      const shouldLogoBeO = !(dockedAtBottom || (atTopOfHero && !isHeroOwlSlideRef.current));
+      const shouldLogoBeO = !(atTopOfHero && !isHeroOwlSlideRef.current);
       if (shouldLogoBeO !== lastAwayRef.current) {
         lastAwayRef.current = shouldLogoBeO;
         onOwlAwayChange(shouldLogoBeO);
@@ -438,25 +471,24 @@ export function OwlScrollPath({
         onHeroOwlHiddenChange(shouldHideHeroOwl);
       }
 
-      if (atTopOfHero || dockedAtBottom) {
+      if (atTopOfHero) {
         actor.style.opacity = '0';
         resetSpotlight();
         for (let i = 0; i < OWL_STOPS.length; i++) {
-          const rev = dockedAtBottom ? 1 : 0;
           const lk = stopLinkRefs.current[i];
           const lb = stopLabelRefs.current[i];
           const ct = stopCaptionTextRefs.current[i];
           const gc = ghostCutoutRefs.current[i];
           const ac = activeCutoutRefs.current[i];
           if (lk) {
-            lk.style.opacity = rev.toFixed(3);
-            lk.style.transform = rev === 1 ? '' : 'translateY(18px) scale(0.84)';
-            lk.style.pointerEvents = rev > 0.25 ? 'auto' : 'none';
+            lk.style.opacity = '0';
+            lk.style.transform = 'translateY(18px) scale(0.84)';
+            lk.style.pointerEvents = 'none';
           }
-          if (lb) lb.style.opacity = rev.toFixed(3);
-          if (ct) ct.style.opacity = rev.toFixed(3);
-          if (gc) gc.style.opacity = rev.toFixed(3);
-          if (ac) ac.style.opacity = rev.toFixed(3);
+          if (lb) lb.style.opacity = '0';
+          if (ct) ct.style.opacity = '0';
+          if (gc) gc.style.opacity = '0';
+          if (ac) ac.style.opacity = '0';
         }
         return;
       }
