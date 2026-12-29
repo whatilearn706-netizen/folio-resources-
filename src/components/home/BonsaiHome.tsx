@@ -13,6 +13,7 @@ import { AppShell } from '@/components/AppShell';
 import { BrandMark } from '@/components/BrandMark';
 import { HeaderAuthMenu } from '@/components/HeaderAuthMenu';
 import { OwlScrollPath } from '@/components/home/OwlScrollPath';
+import { StudioPillarsSection } from '@/components/home/StudioPillarsSection';
 import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { TechLogo, type TechLogoId } from '@/components/TechLogos';
 import { MOTION_EASE } from '@/lib/motion';
@@ -613,6 +614,9 @@ export function BonsaiHome() {
           onOwlAwayChange={setOwlAway}
           onHeroOwlHiddenChange={setHeroOwlHidden}
         />
+
+        {/* Editorial Swiss-grid studio flow: 01 Chapters .. 05 Compiler */}
+        <StudioPillarsSection />
       </div>
     </AppShell>
   );

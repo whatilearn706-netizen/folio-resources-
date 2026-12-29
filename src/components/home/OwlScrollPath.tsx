@@ -402,9 +402,11 @@ export function OwlScrollPath({
 
       const scrollY = window.scrollY;
       const vh = window.innerHeight;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      // Anchor journey completion to #owl-journey's bottom so sections below never delay owl docking
+      const secBottomDoc = sec.getBoundingClientRect().bottom + scrollY;
+      const journeyEndScroll = Math.max(1, secBottomDoc - vh);
       // Direct 1:1 native scroll tracking — zero glide lag, zero slowdown, instant scroll-back everywhere
-      const overall = Math.max(0, Math.min(1, scrollY / maxScroll));
+      const overall = Math.max(0, Math.min(1, scrollY / journeyEndScroll));
 
       // Once the journey finishes, lock the owl in the header logo "O" so scrolling back up never replays anything
       if (overall >= 0.992) {
