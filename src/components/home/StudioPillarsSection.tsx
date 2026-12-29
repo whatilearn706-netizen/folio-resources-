@@ -323,18 +323,10 @@ export function StudioPillarsSection() {
       const headerHeight = window.innerWidth >= 640 ? STICKY_BASE_TOP : 78;
       const isDesktopSticky = window.innerWidth >= 768;
 
-      let current = 0;
-      rowRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const threshold = headerHeight + idx * STRIP_HEIGHT_PX + 24;
-        if (rect.top <= threshold) current = idx;
-      });
-      setActiveIdx(current);
-
-      // Compute strict sequential non-overlapping scroll ranges from natural row positions:
-      // 01 CHAPTERS fills 0% -> 100%, then 02 VIDEOS fills 0% -> 100%, ..., through 05 COMPILER
+      // Compute strict sequential non-overlapping scroll ranges bounded to maxScroll
+      // so EVERY row — including 04 PRACTICE and 05 COMPILER — smoothly completes 0% -> 100%
       const container = containerRef.current;
+      let lastBarDone = false;
       if (container) {
         const containerTopDoc = container.getBoundingClientRect().top + scrollY;
         const triggers: number[] = [];
@@ -345,28 +337,47 @@ export function StudioPillarsSection() {
           accH += rowRefs.current[i]?.offsetHeight ?? 0;
         }
 
+        const rawStart0 = Math.max(0, triggers[0] - 240);
+        const usableSpan = Math.max(1, maxScroll - rawStart0);
+        const minSeg = Math.min(180, usableSpan / (STUDIO_PILLARS.length + 1));
+
+        const bounds = new Array<number>(STUDIO_PILLARS.length + 1);
+        bounds[0] = rawStart0;
+        bounds[STUDIO_PILLARS.length] = maxScroll;
+        // Walk backwards from maxScroll so 04 PRACTICE & 05 COMPILER always finish inside the scrollable page
+        for (let i = STUDIO_PILLARS.length - 1; i >= 1; i--) {
+          bounds[i] = Math.min(triggers[i], bounds[i + 1] - minSeg);
+        }
+        // Guarantee strictly ascending bounds
+        for (let i = 1; i < STUDIO_PILLARS.length; i++) {
+          bounds[i] = Math.max(bounds[i - 1] + 1, bounds[i]);
+        }
+
+        let current = 0;
         for (let i = 0; i < STUDIO_PILLARS.length; i++) {
-          const startY = i === 0 ? Math.max(0, triggers[0] - 260) : triggers[i];
-          const endY =
-            i < STUDIO_PILLARS.length - 1
-              ? Math.max(startY + 1, triggers[i + 1])
-              : Math.max(startY + 120, maxScroll);
+          const startY = bounds[i];
+          const endY = Math.max(startY + 1, bounds[i + 1]);
           const pct = Math.max(0, Math.min(1, (scrollY - startY) / (endY - startY)));
+          if (scrollY >= startY) current = i;
+          if (i === STUDIO_PILLARS.length - 1 && pct >= 0.99) lastBarDone = true;
           const bar = progressBarRefs.current[i];
           if (bar) {
             bar.style.transform = `scaleX(${pct.toFixed(4)})`;
             bar.style.opacity = pct > 0.002 ? '1' : '0';
           }
         }
+        setActiveIdx(current);
+      } else {
+        setActiveIdx(0);
       }
 
-      // Once the user finishes revealing all 5 stages and rests on 05 COMPILER,
+      // Once the user finishes revealing all 5 stages (05 line hits 100%) and rests on 05 COMPILER,
       // smoothly auto-fold every row into a clean compact 64px strip accordion
       const lastEl = rowRefs.current[STUDIO_PILLARS.length - 1];
       if (lastEl) {
         const lastRect = lastEl.getBoundingClientRect();
         const atBottomOfSection =
-          lastRect.top < window.innerHeight && lastRect.bottom <= window.innerHeight + 20;
+          lastBarDone && lastRect.top < window.innerHeight && lastRect.bottom <= window.innerHeight + 20;
         if (atBottomOfSection) {
           if (foldTimerRef.current === null) {
             foldTimerRef.current = window.setTimeout(() => {
