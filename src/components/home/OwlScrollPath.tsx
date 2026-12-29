@@ -22,8 +22,14 @@ interface OwlStop {
 const VB_W = 1400;
 const VB_H = 2140;
 
-function getStopCutout(id: string): { rx: number; ry: number; cyOff: number } {
-  // Java's outgoing curve plunges steeply below its cup, so a slightly wider ellipse lands in the open lane
+function getMaskCutout(id: string): { rx: number; ry: number; cyOff: number } {
+  // Tight visual cutout so stitched dashes tuck neatly right beside every logo & label
+  if (id === 'java') return { rx: 66, ry: 80, cyOff: 10 };
+  return { rx: 54, ry: 68, cyOff: 10 };
+}
+
+function getOwlHopCutout(id: string): { rx: number; ry: number; cyOff: number } {
+  // Slightly wider takeoff/landing ellipse so the owl clears every logo icon with generous air
   if (id === 'java') return { rx: 114, ry: 98, cyOff: 10 };
   return { rx: 90, ry: 86, cyOff: 10 };
 }
@@ -303,7 +309,7 @@ export function OwlScrollPath({
               bestIdx = i;
             }
           }
-          const { rx, ry, cyOff } = getStopCutout(stop.id);
+          const { rx, ry, cyOff } = getOwlHopCutout(stop.id);
           const isInside = (s: { x: number; y: number }) =>
             Math.pow((s.x - stop.vbX) / rx, 2) +
               Math.pow((s.y - (stop.vbY + cyOff)) / ry, 2) <
@@ -637,11 +643,11 @@ export function OwlScrollPath({
             className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
           >
             <defs>
-              {/* Static cutout mask so the faint ghost path also stops cleanly before every logo & label */}
+              {/* Static cutout mask so the faint ghost path stops cleanly right beside every logo & label */}
               <mask id={ghostMaskId}>
                 <rect x="-120" y="-120" width={VB_W + 240} height={VB_H + 240} fill="#FFFFFF" />
                 {OWL_STOPS.map((stop) => {
-                  const { rx, ry, cyOff } = getStopCutout(stop.id);
+                  const { rx, ry, cyOff } = getMaskCutout(stop.id);
                   return (
                     <ellipse
                       key={stop.id}
@@ -655,7 +661,7 @@ export function OwlScrollPath({
                 })}
               </mask>
 
-              {/* Reveal mask + logo cutouts so neither stitched thread nor leaves touch any logo or label */}
+              {/* Reveal mask + tight logo cutouts so neither stitched thread nor leaves touch any logo or label */}
               <mask id={maskId}>
                 <path
                   ref={maskPathRef}
@@ -666,7 +672,7 @@ export function OwlScrollPath({
                   strokeLinecap="round"
                 />
                 {OWL_STOPS.map((stop) => {
-                  const { rx, ry, cyOff } = getStopCutout(stop.id);
+                  const { rx, ry, cyOff } = getMaskCutout(stop.id);
                   return (
                     <ellipse
                       key={stop.id}
