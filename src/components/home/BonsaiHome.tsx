@@ -183,10 +183,10 @@ function OrbitCenterpiece({
     return (
       <div className="relative flex items-center justify-center h-full select-none bn-float">
         <div className="relative w-[300px] sm:w-[360px] rounded-sm bg-[#232A31] p-5 sm:p-6 text-[#F4F6F8] shadow-[0_30px_60px_-22px_rgba(24,32,40,0.42)]">
-          <div className="absolute -top-5 -left-5 w-14 h-14 rounded-full bg-white border border-[#E3E8EC] p-2.5 shadow-[0_12px_28px_rgba(30,41,51,0.16)]">
+          <div className="absolute -top-6 -left-6 w-14 h-14 rounded-full bg-white border border-[#E3E8EC] p-2.5 shadow-[0_12px_28px_rgba(30,41,51,0.16)]">
             <TechLogo id="python" className="w-full h-full" />
           </div>
-          <div className="flex items-center justify-between text-[10px] font-mono text-[#8FA0AE] pb-3 border-b border-white/10">
+          <div className="flex items-center justify-between text-[10px] font-mono text-[#8FA0AE] pl-9 pb-3 border-b border-white/10">
             <span>day_one.py</span>
             <span className="text-[#88B8B0]">● Ready</span>
           </div>
