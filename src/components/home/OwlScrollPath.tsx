@@ -234,12 +234,12 @@ export function OwlScrollPath({
   const veilRef = useRef<HTMLDivElement | null>(null);
   const stopWrapperRefs = useRef<Array<HTMLDivElement | null>>([]);
   const stopLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
-  const stopAuraRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const stopLabelRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const stopCaptionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const stopPillRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const uid = useId().replace(/:/g, '');
   const maskId = `cn-scroll-dash-mask-${uid}`;
+  const ghostMaskId = `cn-scroll-ghost-mask-${uid}`;
 
   const [pathProgress, setPathProgress] = useState(0);
   const [placedLeaves, setPlacedLeaves] = useState<PlacedLeaf[]>([]);
@@ -316,13 +316,11 @@ export function OwlScrollPath({
       for (let i = 0; i < OWL_STOPS.length; i++) {
         const w = stopWrapperRefs.current[i];
         const lk = stopLinkRefs.current[i];
-        const au = stopAuraRefs.current[i];
         const lb = stopLabelRefs.current[i];
         const cap = stopCaptionRefs.current[i];
         const pill = stopPillRefs.current[i];
         if (w) w.style.zIndex = '10';
         if (lk) lk.style.transform = '';
-        if (au) au.style.boxShadow = '';
         if (lb) lb.style.transform = '';
         if (cap) cap.style.transform = '';
         if (pill) {
@@ -603,7 +601,6 @@ export function OwlScrollPath({
       for (let i = 0; i < OWL_STOPS.length; i++) {
         const w = stopWrapperRefs.current[i];
         const lk = stopLinkRefs.current[i];
-        const au = stopAuraRefs.current[i];
         const lb = stopLabelRefs.current[i];
         const cap = stopCaptionRefs.current[i];
         const pill = stopPillRefs.current[i];
@@ -613,11 +610,6 @@ export function OwlScrollPath({
         if (lk) {
           const z = isFocused ? 1 + (maxZoom - 1) * focusAmt : 1;
           lk.style.transform = isFocused ? `scale(${z.toFixed(3)})` : '';
-        }
-        if (au) {
-          au.style.boxShadow = isFocused
-            ? `0 ${Math.round(14 * focusAmt)}px ${Math.round(38 * focusAmt)}px rgba(29, 43, 58, ${(0.18 * focusAmt).toFixed(3)})`
-            : '';
         }
         if (lb) {
           const lShift = isFocused ? Math.round(iconBaseSize * (maxZoom - 1) * 0.45 * focusAmt) : 0;
@@ -728,7 +720,21 @@ export function OwlScrollPath({
             className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
           >
             <defs>
-              {/* Continuous reveal mask with NO gaps — thread runs seamlessly behind every logo */}
+              {/* Tiny inner cutouts hide ONLY the thread behind transparent logo pixels (zero white circular disc!) */}
+              <mask id={ghostMaskId}>
+                <rect x="-120" y="-120" width={VB_W + 240} height={VB_H + 240} fill="#FFFFFF" />
+                {OWL_STOPS.map((stop) => (
+                  <ellipse
+                    key={stop.id}
+                    cx={stop.vbX}
+                    cy={stop.vbY}
+                    rx={52}
+                    ry={54}
+                    fill="#000000"
+                  />
+                ))}
+              </mask>
+
               <mask id={maskId}>
                 <path
                   ref={maskPathRef}
@@ -738,6 +744,16 @@ export function OwlScrollPath({
                   strokeWidth="14"
                   strokeLinecap="round"
                 />
+                {OWL_STOPS.map((stop) => (
+                  <ellipse
+                    key={stop.id}
+                    cx={stop.vbX}
+                    cy={stop.vbY}
+                    rx={52}
+                    ry={54}
+                    fill="#000000"
+                  />
+                ))}
               </mask>
             </defs>
 
@@ -750,6 +766,7 @@ export function OwlScrollPath({
               strokeWidth="1.8"
               strokeDasharray="5 10"
               strokeLinecap="round"
+              mask={`url(#${ghostMaskId})`}
             />
 
             {/* Active warm stitched-napkin dashed thread matching the owl's napkin stitch */}
@@ -798,7 +815,7 @@ export function OwlScrollPath({
                 className="absolute -translate-x-1/2 -translate-y-1/2"
               >
                 <div className="relative">
-                  {/* Solid opaque circular backing hides the path line cleanly behind every logo */}
+                  {/* Borderless logo floating directly on the dotted paper (no circular disc) */}
                   <Link
                     ref={(el) => {
                       stopLinkRefs.current[idx] = el;
@@ -809,17 +826,6 @@ export function OwlScrollPath({
                       reached ? 'opacity-100' : 'opacity-45'
                     }`}
                   >
-                    <span
-                      ref={(el) => {
-                        stopAuraRefs.current[idx] = el;
-                      }}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -inset-2 rounded-full transition-shadow duration-200"
-                      style={{
-                        background:
-                          'radial-gradient(circle, #FFFDF6 62%, rgba(255,253,246,0.98) 69%, rgba(255,253,246,0) 78%)',
-                      }}
-                    />
                     <span className="relative z-10 w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110">
                       <TechLogo
                         id={stop.logo}
