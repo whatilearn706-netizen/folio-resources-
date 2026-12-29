@@ -284,10 +284,81 @@ export function StudioPillarsSection() {
   const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
   const progressBarRefs = useRef<Array<HTMLDivElement | null>>([]);
   const foldTimerRef = useRef<number | null>(null);
+  const foldRafRef = useRef<number | null>(null);
+  const isAutoScrollingRef = useRef(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const [allFolded, setAllFolded] = useState(false);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  const cancelFoldTransition = () => {
+    if (foldTimerRef.current !== null) {
+      window.clearTimeout(foldTimerRef.current);
+      foldTimerRef.current = null;
+    }
+    if (foldRafRef.current !== null) {
+      window.cancelAnimationFrame(foldRafRef.current);
+      foldRafRef.current = null;
+    }
+    isAutoScrollingRef.current = false;
+  };
+
+  // Zero-jerk collapse: glide smoothly to #studio-flow's top FIRST (while heights are still intact),
+  // THEN fold all 5 rows smoothly via CSS grid-template-rows with zero scroll clamping or jump!
+  const collapseSmoothly = () => {
+    cancelFoldTransition();
+    const sec = sectionRef.current;
+    if (!sec) {
+      setOpenIdx(null);
+      setAllFolded(true);
+      return;
+    }
+    const headerHeight = window.innerWidth >= 640 ? STICKY_BASE_TOP : 78;
+    const targetTop = Math.max(0, sec.getBoundingClientRect().top + window.scrollY - headerHeight);
+    const startY = window.scrollY;
+    const distance = targetTop - startY;
+
+    if (reducedMotion || Math.abs(distance) < 40) {
+      setOpenIdx(null);
+      setAllFolded(true);
+      return;
+    }
+
+    isAutoScrollingRef.current = true;
+    const duration = 520;
+    const t0 = performance.now();
+
+    const onUserInterrupt = () => {
+      cancelFoldTransition();
+      window.removeEventListener('wheel', onUserInterrupt);
+      window.removeEventListener('touchstart', onUserInterrupt);
+    };
+    window.addEventListener('wheel', onUserInterrupt, { passive: true, once: true });
+    window.addEventListener('touchstart', onUserInterrupt, { passive: true, once: true });
+
+    const step = (now: number) => {
+      if (!isAutoScrollingRef.current) return;
+      const p = Math.min(1, (now - t0) / duration);
+      // Silky cubic ease-in-out
+      const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      window.scrollTo({ top: startY + distance * eased, behavior: 'instant' as ScrollBehavior });
+
+      if (p < 1) {
+        foldRafRef.current = window.requestAnimationFrame(step);
+      } else {
+        foldRafRef.current = null;
+        isAutoScrollingRef.current = false;
+        window.removeEventListener('wheel', onUserInterrupt);
+        window.removeEventListener('touchstart', onUserInterrupt);
+        // Trigger smooth accordion fold on the next frame now that scrollY sits cleanly at flowTop
+        window.requestAnimationFrame(() => {
+          setOpenIdx(null);
+          setAllFolded(true);
+        });
+      }
+    };
+    foldRafRef.current = window.requestAnimationFrame(step);
+  };
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -378,9 +449,9 @@ export function StudioPillarsSection() {
       }
 
       // Once the user finishes revealing all 5 stages (05 line hits 100%) and rests on 05 COMPILER,
-      // smoothly auto-fold every row into a clean compact 64px strip accordion
+      // smoothly glide to #studio-flow top and fold every row into crisp 64px strips (zero jerk!)
       const lastEl = rowRefs.current[STUDIO_PILLARS.length - 1];
-      if (lastEl) {
+      if (lastEl && !isAutoScrollingRef.current) {
         const lastRect = lastEl.getBoundingClientRect();
         const atBottomOfSection =
           lastBarDone &&
@@ -391,9 +462,8 @@ export function StudioPillarsSection() {
           if (foldTimerRef.current === null) {
             foldTimerRef.current = window.setTimeout(() => {
               foldTimerRef.current = null;
-              setOpenIdx(null);
-              setAllFolded(true);
-            }, 1100);
+              collapseSmoothly();
+            }, 1200);
           }
         } else if (foldTimerRef.current !== null) {
           window.clearTimeout(foldTimerRef.current);
@@ -409,12 +479,10 @@ export function StudioPillarsSection() {
     return () => {
       window.removeEventListener('scroll', onScroll);
       if (raf) window.cancelAnimationFrame(raf);
-      if (foldTimerRef.current !== null) {
-        window.clearTimeout(foldTimerRef.current);
-        foldTimerRef.current = null;
-      }
+      cancelFoldTransition();
     };
-  }, [allFolded]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allFolded, reducedMotion]);
 
   const handleRowClick = (idx: number) => {
     if (allFolded) {
@@ -446,13 +514,10 @@ export function StudioPillarsSection() {
       ref={sectionRef}
       id="studio-flow"
       aria-label="Inside the CodeNapkin studio: Chapters, Videos, Notes, Practice, and Compiler"
+      style={{ overflowAnchor: 'none' }}
       className="relative w-full bg-[#FFFDF6] border-t border-[#1D2B3A]/14 text-[#1D2B3A]"
     >
-      <div
-        className={`w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-11 sm:pt-[52px] ${
-          allFolded ? 'pb-16 sm:pb-20' : 'pb-6'
-        }`}
-      >
+      <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-11 sm:pt-[52px] pb-16 sm:pb-20">
         {/* Clean minimal editorial intro band */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 items-end pb-12 sm:pb-16">
           <div className="md:col-span-8 space-y-5">
@@ -469,11 +534,11 @@ export function StudioPillarsSection() {
               type="button"
               onClick={() => {
                 if (allFolded) {
+                  cancelFoldTransition();
                   setAllFolded(false);
                   setOpenIdx(null);
                 } else {
-                  setOpenIdx(null);
-                  setAllFolded(true);
+                  collapseSmoothly();
                 }
               }}
               className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6E777F] hover:text-[#1D2B3A] underline underline-offset-4 transition-colors cursor-pointer"
@@ -513,9 +578,7 @@ export function StudioPillarsSection() {
                       }
                 }
                 className={`relative bg-[#FFFDF6] ${
-                  allFolded
-                    ? ''
-                    : `md:sticky ${isLast ? 'pb-2' : 'min-h-[380px] sm:min-h-[410px]'}`
+                  allFolded ? '' : 'md:sticky'
                 }`}
               >
                 {/* Full-width 1px hairline rule with live sequential scroll-driven completion bar */}
@@ -569,9 +632,9 @@ export function StudioPillarsSection() {
                   </span>
                 </button>
 
-                {/* Collapsible detail band below the 64px header strip */}
+                {/* Collapsible detail band below the 64px header strip (height lives inside overflow-hidden for zero-snap animation) */}
                 <div
-                  className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`grid transition-[grid-template-rows,opacity] duration-[460ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isBodyOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
                   }`}
                 >
@@ -581,8 +644,8 @@ export function StudioPillarsSection() {
                         allFolded
                           ? 'pt-6 sm:pt-8 pb-10 sm:pb-12'
                           : isLast
-                            ? 'pt-3 pb-4'
-                            : 'pt-8 sm:pt-10 pb-14 sm:pb-16'
+                            ? 'pt-4 pb-6'
+                            : 'pt-8 sm:pt-10 pb-16 sm:pb-20 min-h-[316px] sm:min-h-[346px]'
                       }`}
                     >
                       <div className="hidden md:block md:col-span-2" />
