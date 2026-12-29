@@ -260,6 +260,11 @@ export function OwlScrollPath({
     let rafId: number | null = null;
     let totalLen = 0;
     let stopArcLens: number[] = [];
+    let smoothOverall: number | null = null;
+    let smoothTilt = 0;
+    let lastFrameTs = 0;
+    let lastVeilOpacity = '';
+    let lastDashOffset = '';
 
     const smoothstep = (e0: number, e1: number, x: number) => {
       const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
@@ -277,12 +282,10 @@ export function OwlScrollPath({
       };
     };
 
-    const getPathViewportPoint = (len: number) => {
+    const getPathViewportPoint = (len: number, sr: DOMRect) => {
       const pEl = pathRef.current;
-      const svgEl = svgRef.current;
-      if (!pEl || !svgEl) return { x: 400, y: 400 };
+      if (!pEl) return { x: 400, y: 400 };
       const pt = pEl.getPointAtLength(len);
-      const sr = svgEl.getBoundingClientRect();
       return {
         x: sr.left + (pt.x / VB_W) * sr.width,
         y: sr.top + (pt.y / VB_H) * sr.height,
@@ -291,9 +294,10 @@ export function OwlScrollPath({
 
     const resetSpotlight = () => {
       const veil = veilRef.current;
-      if (veil) {
+      if (veil && lastVeilOpacity !== '0') {
         veil.style.opacity = '0';
         veil.style.visibility = 'hidden';
+        lastVeilOpacity = '0';
       }
       for (let i = 0; i < OWL_STOPS.length; i++) {
         const w = stopWrapperRefs.current[i];
@@ -400,13 +404,36 @@ export function OwlScrollPath({
         return;
       }
 
+      const nowTs = performance.now();
+      const dt = lastFrameTs > 0 ? Math.min(0.05, Math.max(0.004, (nowTs - lastFrameTs) / 1000)) : 1 / 60;
+      lastFrameTs = nowTs;
+
       const scrollY = window.scrollY;
       const vh = window.innerHeight;
       // Anchor journey completion to #owl-journey's bottom so sections below never delay owl docking
       const secBottomDoc = sec.getBoundingClientRect().bottom + scrollY;
       const journeyEndScroll = Math.max(1, secBottomDoc - vh);
-      // Direct 1:1 native scroll tracking — zero glide lag, zero slowdown, instant scroll-back everywhere
-      const overall = Math.max(0, Math.min(1, scrollY / journeyEndScroll));
+      const targetOverall = Math.max(0, Math.min(1, scrollY / journeyEndScroll));
+
+      // Frame-rate-independent silky glide:
+      // - Calm unhurried forward glide (lambda = 5.4) so fast flicks never teleport the owl
+      // - Fast responsive catch-up scrolling back UP (lambda = 16) so reverse scrolling feels instant
+      let keepLooping = false;
+      if (smoothOverall === null || scrollY < 10) {
+        smoothOverall = targetOverall;
+      } else {
+        const diff = targetOverall - smoothOverall;
+        if (Math.abs(diff) < 0.00015) {
+          smoothOverall = targetOverall;
+        } else {
+          const lambda = diff < 0 ? 16 : 5.4;
+          const alpha = 1 - Math.exp(-lambda * dt);
+          smoothOverall += diff * alpha;
+          keepLooping = true;
+        }
+      }
+
+      const overall = smoothOverall;
 
       // Once the journey finishes, lock the owl in the header logo "O" so scrolling back up never replays anything
       if (overall >= 0.992) {
@@ -414,8 +441,12 @@ export function OwlScrollPath({
       }
 
       if (completedRef.current) {
-        mEl.style.strokeDashoffset = '0';
+        if (lastDashOffset !== '0') {
+          mEl.style.strokeDashoffset = '0';
+          lastDashOffset = '0';
+        }
         actor.style.opacity = '0';
+        lastFrameTs = 0;
         resetSpotlight();
         for (let i = 0; i < OWL_STOPS.length; i++) {
           const lk = stopLinkRefs.current[i];
@@ -444,15 +475,18 @@ export function OwlScrollPath({
         return;
       }
 
-      const pStart = 0.1;
-      const pEnd = 0.91;
+      const pStart = 0.06;
+      const pEnd = 0.94;
       const curveT = Math.max(0, Math.min(1, (overall - pStart) / (pEnd - pStart)));
-      const atTopOfHero = scrollY < 10;
+      const atTopOfHero = scrollY < 10 && overall < 0.004;
       const restingInHero = atTopOfHero && isHeroOwlSlideRef.current;
 
       const pathLen = curveT * totalLen;
-
-      mEl.style.strokeDashoffset = `${totalLen - pathLen}`;
+      const nextDash = `${(totalLen - pathLen).toFixed(1)}`;
+      if (lastDashOffset !== nextDash) {
+        mEl.style.strokeDashoffset = nextDash;
+        lastDashOffset = nextDash;
+      }
 
       // Progressive one-by-one reveal helper (0 before owl approaches -> 1 once revealed & passed)
       const getStopReveal = (i: number) => {
@@ -475,6 +509,8 @@ export function OwlScrollPath({
 
       if (atTopOfHero) {
         actor.style.opacity = '0';
+        smoothTilt = 0;
+        lastFrameTs = 0;
         resetSpotlight();
         for (let i = 0; i < OWL_STOPS.length; i++) {
           const lk = stopLinkRefs.current[i];
@@ -495,10 +531,15 @@ export function OwlScrollPath({
         return;
       }
 
+      const svgEl = svgRef.current;
+      if (!svgEl) return;
+      // Read SVG bounding rect ONCE per frame instead of 5× per frame to eliminate layout thrashing
+      const sr = svgEl.getBoundingClientRect();
+
       actor.style.opacity = '1';
 
-      const pathStartPt = getPathViewportPoint(0);
-      const pathEndPt = getPathViewportPoint(totalLen);
+      const pathStartPt = getPathViewportPoint(0, sr);
+      const pathEndPt = getPathViewportPoint(totalLen, sr);
       const isMobile = window.innerWidth < 640;
       const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
       const pathOwlSize = isMobile ? 82 : isTablet ? 112 : 150;
@@ -508,7 +549,7 @@ export function OwlScrollPath({
       let cx = pathStartPt.x;
       let cy = pathStartPt.y;
       let size = pathOwlSize;
-      let tilt = 0;
+      let targetTilt = 0;
       let activeIdx = -1;
       let focusAmt = 0;
 
@@ -542,22 +583,22 @@ export function OwlScrollPath({
         cx = pt.x;
         cy = pt.y;
         size = startBox.size + (pathOwlSize - startBox.size) * t;
-        tilt = Math.sin(t * Math.PI) * 14;
+        targetTilt = Math.sin(t * Math.PI) * 14;
       } else if (overall <= pEnd) {
         const len = pathLen;
-        const pt = getPathViewportPoint(len);
-        const ptPrev = getPathViewportPoint(Math.max(0, len - 6));
-        const ptNext = getPathViewportPoint(Math.min(totalLen, len + 6));
+        const pt = getPathViewportPoint(len, sr);
+        const ptPrev = getPathViewportPoint(Math.max(0, len - 8), sr);
+        const ptNext = getPathViewportPoint(Math.min(totalLen, len + 8), sr);
         cx = pt.x;
         cy = pt.y;
         size = pathOwlSize;
-        tilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 0.9));
+        targetTilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 0.65));
 
-        // Option 2 spotlight window (pure 1:1 scroll-linked, zero slowdown or scroll lock)
+        // Option 2 spotlight window with soft wider bell curve
         for (let i = 0; i < stopArcLens.length; i++) {
           const dist = Math.abs(len - stopArcLens[i]);
-          const outer = 320;
-          const inner = 135;
+          const outer = 340;
+          const inner = 120;
           if (dist < outer) {
             const f = 1 - smoothstep(inner, outer, dist);
             if (f > focusAmt) {
@@ -578,17 +619,30 @@ export function OwlScrollPath({
         cx = pt.x;
         cy = pt.y;
         size = pathOwlSize + (logoBox.size - pathOwlSize) * t;
-        tilt = Math.sin(t * Math.PI) * -14;
+        targetTilt = Math.sin(t * Math.PI) * -14;
+      }
+
+      // Smooth damped banking into every turn
+      const tiltAlpha = 1 - Math.exp(-9 * dt);
+      smoothTilt += (targetTilt - smoothTilt) * tiltAlpha;
+      const tilt = smoothTilt;
+      if (Math.abs(targetTilt - smoothTilt) > 0.12) {
+        keepLooping = true;
       }
 
       // Lightweight frosted cream veil opacity (no backdrop-filter, zero GPU scroll stalls!)
       if (veil) {
         if (focusAmt > 0.01) {
-          veil.style.visibility = 'visible';
-          veil.style.opacity = focusAmt.toFixed(3);
-        } else {
+          const nextVeil = focusAmt.toFixed(3);
+          if (lastVeilOpacity !== nextVeil) {
+            veil.style.visibility = 'visible';
+            veil.style.opacity = nextVeil;
+            lastVeilOpacity = nextVeil;
+          }
+        } else if (lastVeilOpacity !== '0') {
           veil.style.opacity = '0';
           veil.style.visibility = 'hidden';
+          lastVeilOpacity = '0';
         }
       }
 
@@ -667,7 +721,13 @@ export function OwlScrollPath({
       const onPath = overall >= pStart && overall <= pEnd;
       const anchorY = onPath ? size * 0.84 : size * 0.5;
       actor.style.transformOrigin = `50% ${onPath ? '84%' : '50%'}`;
-      actor.style.transform = `translate3d(${cx - size / 2}px, ${cy - anchorY}px, 0) rotate(${tilt.toFixed(1)}deg)`;
+      actor.style.transform = `translate3d(${(cx - size / 2).toFixed(1)}px, ${(cy - anchorY).toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+
+      if (keepLooping) {
+        rafId = window.requestAnimationFrame(update);
+      } else {
+        lastFrameTs = 0;
+      }
     };
 
     const onScrollOrResize = () => {
