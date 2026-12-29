@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Play } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Play } from 'lucide-react';
 
 interface StudioPillar {
   num: string;
@@ -280,6 +280,7 @@ function PillarVisual({ num }: { num: string }) {
 
 export function StudioPillarsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -317,11 +318,21 @@ export function StudioPillarsSection() {
   }, []);
 
   const scrollToStage = (idx: number) => {
-    const target = rowRefs.current[idx];
-    if (!target) return;
-    const top = target.getBoundingClientRect().top + window.scrollY - (STICKY_BASE_TOP + idx * STRIP_HEIGHT_PX);
+    const container = containerRef.current;
+    if (!container) return;
+    // Measure natural stacked position from the non-sticky parent so clicking any
+    // sticky header strip smoothly scrolls up/down and unfolds that stage in full
+    const containerTopDoc = container.getBoundingClientRect().top + window.scrollY;
+    let precedingHeight = 0;
+    for (let i = 0; i < idx; i++) {
+      precedingHeight += rowRefs.current[i]?.offsetHeight ?? 0;
+    }
+    const headerHeight = window.innerWidth >= 640 ? STICKY_BASE_TOP : 78;
+    const isDesktopSticky = window.innerWidth >= 768;
+    const stickyOffset = isDesktopSticky ? headerHeight + idx * STRIP_HEIGHT_PX : headerHeight;
+    const targetTop = containerTopDoc + precedingHeight - stickyOffset;
     window.scrollTo({
-      top: Math.max(0, top),
+      top: Math.max(0, targetTop),
       behavior: reducedMotion ? 'auto' : 'smooth',
     });
   };
@@ -357,7 +368,7 @@ export function StudioPillarsSection() {
         </div>
 
         {/* Clean non-clipping sticky-stacking rows: 01 CHAPTERS .. 05 COMPILER */}
-        <div className="relative border-b border-[#1D2B3A]/18">
+        <div ref={containerRef} className="relative border-b border-[#1D2B3A]/18">
           {STUDIO_PILLARS.map((pillar, idx) => {
             const isLast = idx === STUDIO_PILLARS.length - 1;
             const stickyTop = STICKY_BASE_TOP + idx * STRIP_HEIGHT_PX;
@@ -387,11 +398,12 @@ export function StudioPillarsSection() {
                   />
                 </div>
 
-                {/* Fixed-height 64px header strip — fits cleanly with zero clipping when stacked */}
+                {/* Fixed-height 64px header strip — clicking unfolds the stage cleanly from the stack */}
                 <button
                   type="button"
+                  aria-expanded={isActive}
                   onClick={() => scrollToStage(idx)}
-                  className="w-full h-[64px] grid grid-cols-12 gap-4 md:gap-8 items-center text-left bg-[#FFFDF6] hover:bg-[#F6F1E6]/55 transition-colors cursor-pointer px-1"
+                  className="w-full h-[64px] grid grid-cols-12 gap-4 md:gap-8 items-center text-left bg-[#FFFDF6] hover:bg-[#F6F1E6]/65 transition-colors cursor-pointer px-1"
                 >
                   <span className="col-span-2 font-sans font-semibold tabular-nums text-[26px] sm:text-[32px] lg:text-[34px] leading-none tracking-[-0.03em] text-[#1D2B3A]">
                     {pillar.num}
@@ -401,11 +413,16 @@ export function StudioPillarsSection() {
                     {pillar.title}
                   </span>
 
-                  <span className="col-span-3 md:col-span-4 flex items-center justify-end gap-2 font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.14em] text-[#6E777F]">
+                  <span className="col-span-3 md:col-span-4 flex items-center justify-end gap-2.5 font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.14em] text-[#6E777F]">
                     <span className="hidden sm:inline">{pillar.pillText}</span>
                     <span
                       className={`inline-block w-1.5 h-1.5 rounded-full ${
                         isActive ? 'bg-[#344E4C]' : 'bg-[#1D2B3A]/20'
+                      }`}
+                    />
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-[#4E5A64] transition-transform duration-300 ${
+                        isActive ? 'rotate-180 text-[#344E4C]' : ''
                       }`}
                     />
                   </span>
