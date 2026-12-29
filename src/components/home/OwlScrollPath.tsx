@@ -381,9 +381,50 @@ export function OwlScrollPath({
 
       const pathStartPt = getPathViewportPoint(0);
       const pathEndPt = getPathViewportPoint(totalLen);
-      const pathOwlSize = window.innerWidth < 640 ? 78 : window.innerWidth < 1024 ? 94 : 106;
-      const jumpHeight = window.innerWidth < 640 ? 58 : window.innerWidth < 1024 ? 68 : 78;
-      const jumpHalfLen = 200; // viewBox arc-length radius for smooth takeoff -> apex -> landing
+      const isMobile = window.innerWidth < 640;
+      const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
+      const pathOwlSize = isMobile ? 60 : isTablet ? 94 : 106;
+      const iconHalf = isMobile ? 24 : isTablet ? 28 : 32;
+      const jumpHeight = isMobile ? 56 : isTablet ? 72 : 82;
+      const airGap = isMobile ? 12 : isTablet ? 16 : 22;
+      const jumpHalfLen = 250; // viewBox arc-length radius for smooth takeoff -> apex -> landing
+
+      const smoothstep = (e0: number, e1: number, x: number) => {
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      };
+
+      const applyLogoClearance = (
+        x: number,
+        y: number,
+        arcLen: number
+      ): number => {
+        const sr = svgRef.current?.getBoundingClientRect();
+        if (!sr) return y;
+        const owlHalfW = pathOwlSize * 1.08 * 0.46;
+        const owlFeetBelow = pathOwlSize * 1.08 * 0.15;
+        const safeDxIn = iconHalf + owlHalfW + 6;
+        const safeDxOut = safeDxIn + (isMobile ? 54 : 96);
+        let outY = y;
+        for (let i = 0; i < OWL_STOPS.length; i++) {
+          const stop = OWL_STOPS[i];
+          const sl = stopArcLens[i];
+          if (sl === undefined) continue;
+          const arcD = Math.abs(arcLen - sl);
+          if (arcD >= (isMobile ? 480 : 420)) continue;
+          const wa = 1 - smoothstep(isMobile ? 320 : 260, isMobile ? 480 : 420, arcD);
+          const ix = sr.left + (stop.vbX / VB_W) * sr.width;
+          const iy = sr.top + (stop.vbY / VB_H) * sr.height;
+          const dx = Math.abs(x - ix);
+          if (dx >= safeDxOut) continue;
+          const wx = 1 - smoothstep(safeDxIn, safeDxOut, dx);
+          const targetY = iy - iconHalf - airGap - owlFeetBelow;
+          if (outY > targetY) {
+            outY = outY + (targetY - outY) * (wx * wa);
+          }
+        }
+        return outY;
+      };
 
       let cx = pathStartPt.x;
       let cy = pathStartPt.y;
@@ -428,14 +469,14 @@ export function OwlScrollPath({
         const ptPrev = getPathViewportPoint(Math.max(0, len - 4));
         const ptNext = getPathViewportPoint(Math.min(totalLen, len + 4));
 
-        // Playful jump cleanly up and over each logo icon & caption using exact stop arc-lengths
+        // Playful cosine jump around every stop's exact arc-length
         let hop = 0;
         let hopTilt = 0;
         for (const sl of stopArcLens) {
           const delta = len - sl;
           if (Math.abs(delta) < jumpHalfLen) {
             const u = delta / jumpHalfLen; // -1 (takeoff) -> 0 (logo apex) -> +1 (landing)
-            const h = Math.pow(Math.cos((u * Math.PI) / 2), 1.5);
+            const h = Math.pow(Math.cos((u * Math.PI) / 2), 1.35);
             if (h > hop) {
               hop = h;
               hopTilt = -u * 9 * Math.min(1, h * 1.4);
@@ -444,16 +485,19 @@ export function OwlScrollPath({
         }
 
         cx = pt.x;
-        cy = pt.y - hop * jumpHeight;
+        cy = applyLogoClearance(pt.x, pt.y - hop * jumpHeight, len);
         size = pathOwlSize;
-        jumpScale = 1 + hop * 0.08;
+        jumpScale = 1 + hop * 0.07;
         const baseTilt = Math.max(-10, Math.min(10, (ptNext.x - ptPrev.x) * 1.0));
         tilt = baseTilt * (1 - hop * 0.65) + hopTilt;
       } else {
         const rawT = Math.max(0, Math.min(1, (overall - pEnd) / (0.992 - pEnd)));
         const t = easeInOutCubic(rawT);
         const logoBox = getLogoOwlBox();
-        const launchPt = { x: pathEndPt.x, y: pathEndPt.y - jumpHeight };
+        const launchPt = {
+          x: pathEndPt.x,
+          y: applyLogoClearance(pathEndPt.x, pathEndPt.y - jumpHeight, totalLen),
+        };
         const ctrl = {
           x: launchPt.x * 0.35 + logoBox.cx * 0.65,
           y: launchPt.y * 0.25 + logoBox.cy * 0.75 + 80,
