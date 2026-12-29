@@ -443,7 +443,7 @@ export function RewardsSection() {
   return (
     <section
       id="rewards"
-      aria-label="CodeNapkin rewards: Owl Evolution, Napkin Streak, Napkin Coin, and Napkin Themes"
+      aria-label="CodeNapkin rewards: Napkin Streak, Napkin Coin, Napkin Themes, and NappedOwl"
       className="relative w-full bg-[#FFFDF6] text-[#1D2B3A]"
     >
       <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 py-16 sm:py-20 lg:py-24">
@@ -456,30 +456,11 @@ export function RewardsSection() {
             </div>
           </div>
 
-          {/* 01 — OWL EVOLUTION */}
+          {/* 01 — NAPKIN STREAK (Real Draped Napkin + Live 0 -> 60m Ring) */}
           <div className="group border-t lg:border-t-0 lg:border-l border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <div>
               <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
                 01
-              </div>
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
-                Owl Evolution
-              </p>
-            </div>
-
-            {/* Static Lvl 01 → Lvl 02 owl evolution showcase */}
-            <OwlEvolutionPair />
-
-            <ul className="space-y-1.5 font-sans text-[14.5px] sm:text-[15px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
-              <li>20-Day Streak = New Owl</li>
-            </ul>
-          </div>
-
-          {/* 02 — NAPKIN STREAK (Logo 2 — Real Draped Napkin + Live 0 -> 60m Ring) */}
-          <div className="group border-t md:border-l lg:border-t-0 border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
-            <div>
-              <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                02
               </div>
               <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
                 Napkin Streak
@@ -543,18 +524,18 @@ export function RewardsSection() {
             </ul>
           </div>
 
-          {/* 03 — NAPKIN COIN (Dedicated Standalone Section matching 01 style!) */}
-          <div className="group border-t lg:border-t-0 lg:border-l border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+          {/* 02 — NAPKIN COIN */}
+          <div className="group border-t md:border-l lg:border-t-0 border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <div>
               <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                03
+                02
               </div>
               <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
                 Napkin Coin
               </p>
             </div>
 
-            {/* Hero standalone Napkin Coin visual matching 01 Owl Evolution balance */}
+            {/* Hero standalone Napkin Coin visual */}
             <div className="flex flex-col items-center space-y-3 py-2">
               <div className="relative flex items-center justify-center">
                 <img
@@ -587,11 +568,11 @@ export function RewardsSection() {
             </ul>
           </div>
 
-          {/* 04 — NAPKIN THEMES (Unlocked by 3 questions/day for 5 days on Practice/Compiler) */}
-          <div className="group border-t md:border-l lg:border-t-0 lg:border-r border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+          {/* 03 — NAPKIN THEMES (Unlocked by 3 questions/day for 5 days on Practice/Compiler) */}
+          <div className="group border-t lg:border-t-0 lg:border-l border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <div>
               <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                04
+                03
               </div>
               <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
                 Napkin Themes
@@ -684,6 +665,25 @@ export function RewardsSection() {
               <li>Practice Or Run On Compiler</li>
               <li>Unlocks Compiler Themes</li>
               <li>Unlocks Practice Themes</li>
+            </ul>
+          </div>
+
+          {/* 04 — NAPPEDOWL (Owl Evolution) */}
+          <div className="group border-t md:border-l lg:border-t-0 lg:border-r border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+            <div>
+              <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
+                04
+              </div>
+              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
+                NappedOwl
+              </p>
+            </div>
+
+            {/* Static Lvl 01 → Lvl 02 owl evolution showcase */}
+            <OwlEvolutionPair />
+
+            <ul className="space-y-1.5 font-sans text-[14.5px] sm:text-[15px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
+              <li>20-Day Streak = New Owl</li>
             </ul>
           </div>
         </div>
