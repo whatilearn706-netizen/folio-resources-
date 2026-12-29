@@ -22,9 +22,9 @@ interface OwlStop {
 const VB_W = 1400;
 const LEFT_X = 76;
 const RIGHT_X = 1324;
-const STOP_Y0 = 380;
-const STOP_DY = 380;
-const VB_H = STOP_Y0 + 10 * STOP_DY + 180; // 4360 — generous unhurried pace across all 11 stops
+const STOP_Y0 = 285;
+const STOP_DY = 285;
+const VB_H = STOP_Y0 + 10 * STOP_DY + 180; // 3315 — compact balanced path gap across all 11 stops
 
 const STOP_META: Array<{ id: string; label: string; logo: TechLogoId; caption: string }> = [
   { id: 'java', label: 'Java', logo: 'java', caption: 'Print your first line.' },
@@ -55,7 +55,7 @@ const OWL_STOPS: OwlStop[] = STOP_META.map((meta, i) => {
   };
 });
 
-// Continuous unbroken ribbon S-curve flowing smoothly behind every logo (1400 × 2760 viewBox)
+// Continuous unbroken ribbon S-curve flowing smoothly behind every logo (1400 × 3315 viewBox)
 const PATH_NODES: Array<{ x: number; y: number }> = [
   { x: RIGHT_X, y: STOP_Y0 - STOP_DY },
   ...OWL_STOPS.map((s) => ({ x: s.vbX, y: s.vbY })),
@@ -724,7 +724,7 @@ export function OwlScrollPath({
           Page 3
         </span>
 
-        <div className="relative mx-auto w-full max-w-[1400px] aspect-[1400/4360]">
+        <div className="relative mx-auto w-full max-w-[1400px] aspect-[1400/3315]">
           <svg
             ref={svgRef}
             viewBox={`0 0 ${VB_W} ${VB_H}`}
