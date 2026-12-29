@@ -237,82 +237,70 @@ function LiveNapkinRing({
   );
 }
 
-function MiniOwl({ level }: { level: 1 | 3 | 6 }) {
+const OWL_STAGES = [
+  { level: 1, src: '/brand/owl-evo-1.png', label: 'Lvl 01' },
+  { level: 2, src: '/brand/owl-evo-2.png', label: 'Lvl 02' },
+  { level: 3, src: '/brand/owl-evo-3.png', label: 'Lvl 03' },
+  { level: 4, src: '/brand/owl-evo-4.png', label: 'Lvl 04' },
+  { level: 5, src: '/brand/owl-evo-5.png', label: 'Lvl 05' },
+  { level: 6, src: '/brand/owl-evo-6.png', label: 'Lvl 06' },
+];
+
+function OwlEvolutionPair() {
+  const [fromIdx, setFromIdx] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setFromIdx((prev) => (prev + 1) % (OWL_STAGES.length - 1));
+    }, 2800);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const left = OWL_STAGES[fromIdx];
+  const right = OWL_STAGES[fromIdx + 1];
+
   return (
-    <div className="relative inline-flex flex-col items-center">
-      <div
-        className={`relative w-[62px] h-[62px] xl:w-[70px] xl:h-[70px] flex items-center justify-center ${
-          level === 6
-            ? 'rounded-full bg-[#C99A4E]/18 ring-1 ring-[#C99A4E]/55'
-            : ''
-        }`}
-      >
-        <img
-          src="/brand/codenapkin-owl-note.png"
-          srcSet="/brand/codenapkin-owl-note.png 1x, /brand/codenapkin-owl-note@2x.png 2x, /brand/codenapkin-owl-note@3x.png 3x"
-          alt={`CodeNapkin Owl Level ${level}`}
-          width={70}
-          height={70}
-          className="w-[58px] h-[58px] xl:w-[66px] xl:h-[66px] object-contain select-none"
-        />
-
-        {(level === 3 || level === 6) && (
-          <svg
-            viewBox="0 0 100 100"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 w-full h-full"
-          >
-            {/* Round reading glasses */}
-            <circle
-              cx="38"
-              cy="32"
-              r="8.2"
-              fill="none"
-              stroke={level === 6 ? '#C99A4E' : '#1D2B3A'}
-              strokeWidth="2.4"
-            />
-            <circle
-              cx="61.5"
-              cy="32"
-              r="8.2"
-              fill="none"
-              stroke={level === 6 ? '#C99A4E' : '#1D2B3A'}
-              strokeWidth="2.4"
-            />
-            <line
-              x1="46.2"
-              y1="32"
-              x2="53.3"
-              y2="32"
-              stroke={level === 6 ? '#C99A4E' : '#1D2B3A'}
-              strokeWidth="2.4"
-            />
-
-            {/* Minimal gold scholar crown on Level 6 */}
-            {level === 6 && (
-              <path
-                d="M38 14 L35 3 L45 9 L50 1 L55 9 L65 3 L62 14 Z"
-                fill="#C99A4E"
-                stroke="#1D2B3A"
-                strokeWidth="1.6"
-                strokeLinejoin="round"
-              />
-            )}
-          </svg>
-        )}
+    <button
+      type="button"
+      onClick={() => setFromIdx((prev) => (prev + 1) % (OWL_STAGES.length - 1))}
+      aria-label={`Preview next owl evolution (${left.label} to ${right.label})`}
+      title="Click to step through Owl evolutions"
+      className="w-full py-2 flex items-center justify-center gap-3 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#344E4C]"
+    >
+      <div className="flex flex-col items-center">
+        <div className="w-[88px] h-[88px] xl:w-[96px] xl:h-[96px] flex items-center justify-center">
+          <img
+            key={left.src}
+            src={left.src}
+            alt={`CodeNapkin Owl ${left.label}`}
+            width={96}
+            height={96}
+            className="w-full h-full object-contain select-none transition-opacity duration-500"
+          />
+        </div>
+        <span className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#6E777F]">
+          {left.label}
+        </span>
       </div>
-      <span
-        className={`mt-2 font-mono text-[9.5px] uppercase tracking-[0.14em] ${
-          level === 6
-            ? 'text-[#B48536] font-semibold'
-            : level === 3
-              ? 'text-[#344E4C] font-medium'
-              : 'text-[#6E777F]'
-        }`}
-      >
-        Lvl 0{level}
-      </span>
-    </div>
+
+      <ArrowRight className="w-4 h-4 text-[#1D2B3A]/40 -mt-5 shrink-0" />
+
+      <div className="flex flex-col items-center">
+        <div className="w-[88px] h-[88px] xl:w-[96px] xl:h-[96px] flex items-center justify-center">
+          <img
+            key={right.src}
+            src={right.src}
+            alt={`CodeNapkin Owl ${right.label}`}
+            width={96}
+            height={96}
+            className="w-full h-full object-contain select-none transition-opacity duration-500"
+          />
+        </div>
+        <span className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#B48536] font-semibold">
+          {right.label}
+        </span>
+      </div>
+    </button>
   );
 }
 
@@ -424,29 +412,11 @@ export function RewardsSection() {
               </p>
             </div>
 
-            {/* Live miniature Owl Evolution trio */}
-            <div className="space-y-2.5 py-2">
-              <div className="flex items-center justify-between gap-1.5">
-                <MiniOwl level={1} />
-                <ArrowRight className="w-3.5 h-3.5 text-[#1D2B3A]/30 -mt-5 shrink-0" />
-                <MiniOwl level={3} />
-                <ArrowRight className="w-3.5 h-3.5 text-[#1D2B3A]/30 -mt-5 shrink-0" />
-                <MiniOwl level={6} />
-              </div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#6E777F] text-center">
-                Every 20-Day Streak · +1 Tier
-              </p>
-              <p className="font-mono text-[8px] uppercase tracking-[0.1em] text-[#B48536] font-semibold text-center">
-                Shown On Logo &amp; Dashboard
-              </p>
-            </div>
+            {/* Two-owl evolution pair (cycles 01→02, 02→03, ..., 05→06) */}
+            <OwlEvolutionPair />
 
             <ul className="space-y-1.5 font-sans text-[14.5px] sm:text-[15px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
               <li>20-Day Streak = New Owl</li>
-              <li>Upgraded Owl On Your Logo</li>
-              <li>Shown On Your Dashboard</li>
-              <li>6 Owl Transformations</li>
-              <li>Master Halo &amp; Gold Trim</li>
             </ul>
           </div>
 
