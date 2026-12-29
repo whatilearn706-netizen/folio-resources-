@@ -282,7 +282,10 @@ export function StudioPillarsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const foldTimerRef = useRef<number | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [allFolded, setAllFolded] = useState(false);
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -294,6 +297,14 @@ export function StudioPillarsSection() {
   }, []);
 
   useEffect(() => {
+    if (allFolded) {
+      if (foldTimerRef.current !== null) {
+        window.clearTimeout(foldTimerRef.current);
+        foldTimerRef.current = null;
+      }
+      return;
+    }
+
     let raf = 0;
     const measure = () => {
       raf = 0;
@@ -305,6 +316,27 @@ export function StudioPillarsSection() {
         if (rect.top <= threshold) current = idx;
       });
       setActiveIdx(current);
+
+      // Once the user finishes revealing all 5 stages and rests on 05 COMPILER,
+      // smoothly auto-fold every row into a clean compact 64px strip accordion
+      const lastEl = rowRefs.current[STUDIO_PILLARS.length - 1];
+      if (lastEl) {
+        const lastRect = lastEl.getBoundingClientRect();
+        const atBottomOfSection =
+          lastRect.top < window.innerHeight && lastRect.bottom <= window.innerHeight + 20;
+        if (atBottomOfSection) {
+          if (foldTimerRef.current === null) {
+            foldTimerRef.current = window.setTimeout(() => {
+              foldTimerRef.current = null;
+              setOpenIdx(null);
+              setAllFolded(true);
+            }, 1100);
+          }
+        } else if (foldTimerRef.current !== null) {
+          window.clearTimeout(foldTimerRef.current);
+          foldTimerRef.current = null;
+        }
+      }
     };
     const onScroll = () => {
       if (!raf) raf = window.requestAnimationFrame(measure);
@@ -314,10 +346,19 @@ export function StudioPillarsSection() {
     return () => {
       window.removeEventListener('scroll', onScroll);
       if (raf) window.cancelAnimationFrame(raf);
+      if (foldTimerRef.current !== null) {
+        window.clearTimeout(foldTimerRef.current);
+        foldTimerRef.current = null;
+      }
     };
-  }, []);
+  }, [allFolded]);
 
-  const scrollToStage = (idx: number) => {
+  const handleRowClick = (idx: number) => {
+    if (allFolded) {
+      setOpenIdx((prev) => (prev === idx ? null : idx));
+      return;
+    }
+
     const container = containerRef.current;
     if (!container) return;
     // Measure natural stacked position from the non-sticky parent so clicking any
@@ -344,7 +385,11 @@ export function StudioPillarsSection() {
       aria-label="Inside the CodeNapkin studio: Chapters, Videos, Notes, Practice, and Compiler"
       className="relative w-full bg-[#FFFDF6] border-t border-[#1D2B3A]/14 text-[#1D2B3A]"
     >
-      <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-11 sm:pt-[52px] pb-6">
+      <div
+        className={`w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-11 sm:pt-[52px] ${
+          allFolded ? 'pb-16 sm:pb-20' : 'pb-6'
+        }`}
+      >
         {/* Clean minimal editorial intro band */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 items-end pb-12 sm:pb-16">
           <div className="md:col-span-8 space-y-5">
@@ -356,7 +401,22 @@ export function StudioPillarsSection() {
             </p>
           </div>
 
-          <div className="md:col-span-4 flex md:justify-end">
+          <div className="md:col-span-4 flex flex-wrap items-center md:justify-end gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                if (allFolded) {
+                  setAllFolded(false);
+                  setOpenIdx(null);
+                } else {
+                  setOpenIdx(null);
+                  setAllFolded(true);
+                }
+              }}
+              className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6E777F] hover:text-[#1D2B3A] underline underline-offset-4 transition-colors cursor-pointer"
+            >
+              {allFolded ? 'Expand all' : 'Fold all'}
+            </button>
             <Link
               href="/beginner"
               className="group inline-flex items-center gap-2.5 bg-[#1D2B3A] hover:bg-[#344E4C] text-[#FFFDF6] px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors"
@@ -367,12 +427,13 @@ export function StudioPillarsSection() {
           </div>
         </div>
 
-        {/* Clean non-clipping sticky-stacking rows: 01 CHAPTERS .. 05 COMPILER */}
+        {/* Clean non-clipping sticky-stacking rows (auto-folds into a compact 64px accordion once revealed) */}
         <div ref={containerRef} className="relative border-b border-[#1D2B3A]/18">
           {STUDIO_PILLARS.map((pillar, idx) => {
             const isLast = idx === STUDIO_PILLARS.length - 1;
             const stickyTop = STICKY_BASE_TOP + idx * STRIP_HEIGHT_PX;
-            const isActive = idx === activeIdx;
+            const isRowActive = allFolded ? openIdx === idx : idx === activeIdx;
+            const isBodyOpen = allFolded ? openIdx === idx : true;
 
             return (
               <div
@@ -380,12 +441,18 @@ export function StudioPillarsSection() {
                 ref={(el) => {
                   rowRefs.current[idx] = el;
                 }}
-                style={{
-                  top: `${stickyTop}px`,
-                  zIndex: 10 + idx,
-                }}
-                className={`relative bg-[#FFFDF6] md:sticky ${
-                  isLast ? 'pb-2' : 'min-h-[380px] sm:min-h-[410px]'
+                style={
+                  allFolded
+                    ? undefined
+                    : {
+                        top: `${stickyTop}px`,
+                        zIndex: 10 + idx,
+                      }
+                }
+                className={`relative bg-[#FFFDF6] ${
+                  allFolded
+                    ? ''
+                    : `md:sticky ${isLast ? 'pb-2' : 'min-h-[380px] sm:min-h-[410px]'}`
                 }`}
               >
                 {/* Full-width 1px hairline rule with crisp Pine-Slate scroll progress overlay */}
@@ -393,17 +460,21 @@ export function StudioPillarsSection() {
                   <div
                     style={{ width: `${pillar.progressPct}%` }}
                     className={`absolute left-0 top-0 h-[2px] -translate-y-px transition-colors duration-300 ${
-                      isActive ? 'bg-[#344E4C]' : 'bg-[#1D2B3A]/45'
+                      isRowActive ? 'bg-[#344E4C]' : 'bg-[#1D2B3A]/45'
                     }`}
                   />
                 </div>
 
-                {/* Fixed-height 64px header strip — clicking unfolds the stage cleanly from the stack */}
+                {/* Fixed-height 64px header strip — clicking unfolds or refolds cleanly */}
                 <button
                   type="button"
-                  aria-expanded={isActive}
-                  onClick={() => scrollToStage(idx)}
-                  className="w-full h-[64px] grid grid-cols-12 gap-4 md:gap-8 items-center text-left bg-[#FFFDF6] hover:bg-[#F6F1E6]/65 transition-colors cursor-pointer px-1"
+                  aria-expanded={allFolded ? isBodyOpen : isRowActive}
+                  onClick={() => handleRowClick(idx)}
+                  className={`w-full h-[64px] grid grid-cols-12 gap-4 md:gap-8 items-center text-left transition-colors cursor-pointer px-1 ${
+                    allFolded && isBodyOpen
+                      ? 'bg-[#F6F1E6]/50'
+                      : 'bg-[#FFFDF6] hover:bg-[#F6F1E6]/65'
+                  }`}
                 >
                   <span className="col-span-2 font-sans font-semibold tabular-nums text-[26px] sm:text-[32px] lg:text-[34px] leading-none tracking-[-0.03em] text-[#1D2B3A]">
                     {pillar.num}
@@ -417,54 +488,66 @@ export function StudioPillarsSection() {
                     <span className="hidden sm:inline">{pillar.pillText}</span>
                     <span
                       className={`inline-block w-1.5 h-1.5 rounded-full ${
-                        isActive ? 'bg-[#344E4C]' : 'bg-[#1D2B3A]/20'
+                        isRowActive ? 'bg-[#344E4C]' : 'bg-[#1D2B3A]/20'
                       }`}
                     />
                     <ChevronDown
                       className={`w-3.5 h-3.5 text-[#4E5A64] transition-transform duration-300 ${
-                        isActive ? 'rotate-180 text-[#344E4C]' : ''
+                        isRowActive ? 'rotate-180 text-[#344E4C]' : ''
                       }`}
                     />
                   </span>
                 </button>
 
-                {/* Expanded detail band below the 64px header strip */}
+                {/* Collapsible detail band below the 64px header strip */}
                 <div
-                  className={`grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start bg-[#FFFDF6] ${
-                    isLast ? 'pt-3 pb-4' : 'pt-8 sm:pt-10 pb-14 sm:pb-16'
+                  className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isBodyOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
                   }`}
                 >
-                  <div className="hidden md:block md:col-span-2" />
+                  <div className="overflow-hidden">
+                    <div
+                      className={`grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start bg-[#FFFDF6] ${
+                        allFolded
+                          ? 'pt-6 sm:pt-8 pb-10 sm:pb-12'
+                          : isLast
+                            ? 'pt-3 pb-4'
+                            : 'pt-8 sm:pt-10 pb-14 sm:pb-16'
+                      }`}
+                    >
+                      <div className="hidden md:block md:col-span-2" />
 
-                  <div className={`md:col-span-5 ${isLast ? 'space-y-4' : 'space-y-6'}`}>
-                    <p className="font-sans text-[14px] sm:text-[15px] leading-[1.6] text-[#4E5A64] max-w-[440px]">
-                      {pillar.description}
-                    </p>
+                      <div className={`md:col-span-5 ${isLast && !allFolded ? 'space-y-4' : 'space-y-6'}`}>
+                        <p className="font-sans text-[14px] sm:text-[15px] leading-[1.6] text-[#4E5A64] max-w-[440px]">
+                          {pillar.description}
+                        </p>
 
-                    <div className="space-y-2 pt-1">
-                      <p className="font-mono text-[10px] tracking-[0.15em] uppercase text-[#7A848C]">
-                        {pillar.microTag}
-                      </p>
-                      <ul className="space-y-1 text-[13.5px] leading-[1.5] text-[#1D2B3A] font-medium">
-                        {pillar.capabilities.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
+                        <div className="space-y-2 pt-1">
+                          <p className="font-mono text-[10px] tracking-[0.15em] uppercase text-[#7A848C]">
+                            {pillar.microTag}
+                          </p>
+                          <ul className="space-y-1 text-[13.5px] leading-[1.5] text-[#1D2B3A] font-medium">
+                            {pillar.capabilities.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="pt-1">
+                          <Link
+                            href={pillar.href}
+                            className="group/cta inline-flex items-center gap-2 border border-[#1D2B3A]/28 hover:border-[#1D2B3A] bg-white hover:bg-[#1D2B3A] text-[#1D2B3A] hover:text-[#FFFDF6] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.13em] transition-colors"
+                          >
+                            <span>{pillar.ctaLabel}</span>
+                            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
+                          </Link>
+                        </div>
+                      </div>
+
+                      <div className="md:col-span-5 flex md:justify-end">
+                        <PillarVisual num={pillar.num} />
+                      </div>
                     </div>
-
-                    <div className="pt-1">
-                      <Link
-                        href={pillar.href}
-                        className="group/cta inline-flex items-center gap-2 border border-[#1D2B3A]/28 hover:border-[#1D2B3A] bg-white hover:bg-[#1D2B3A] text-[#1D2B3A] hover:text-[#FFFDF6] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.13em] transition-colors"
-                      >
-                        <span>{pillar.ctaLabel}</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
-                      </Link>
-                    </div>
-                  </div>
-
-                  <div className="md:col-span-5 flex md:justify-end">
-                    <PillarVisual num={pillar.num} />
                   </div>
                 </div>
               </div>
