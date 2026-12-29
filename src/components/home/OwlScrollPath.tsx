@@ -238,6 +238,8 @@ export function OwlScrollPath({
   const stopCaptionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const stopCaptionTextRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const stopPillRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const ghostCutoutRefs = useRef<Array<SVGEllipseElement | null>>([]);
+  const activeCutoutRefs = useRef<Array<SVGEllipseElement | null>>([]);
   const uid = useId().replace(/:/g, '');
   const maskId = `cn-scroll-dash-mask-${uid}`;
   const ghostMaskId = `cn-scroll-ghost-mask-${uid}`;
@@ -392,6 +394,8 @@ export function OwlScrollPath({
           const lk = stopLinkRefs.current[i];
           const lb = stopLabelRefs.current[i];
           const ct = stopCaptionTextRefs.current[i];
+          const gc = ghostCutoutRefs.current[i];
+          const ac = activeCutoutRefs.current[i];
           if (lk) {
             lk.style.opacity = '1';
             lk.style.transform = '';
@@ -399,6 +403,8 @@ export function OwlScrollPath({
           }
           if (lb) lb.style.opacity = '1';
           if (ct) ct.style.opacity = '1';
+          if (gc) gc.style.opacity = '1';
+          if (ac) ac.style.opacity = '1';
         }
         if (lastAwayRef.current !== false) {
           lastAwayRef.current = false;
@@ -474,6 +480,8 @@ export function OwlScrollPath({
           const lk = stopLinkRefs.current[i];
           const lb = stopLabelRefs.current[i];
           const ct = stopCaptionTextRefs.current[i];
+          const gc = ghostCutoutRefs.current[i];
+          const ac = activeCutoutRefs.current[i];
           if (lk) {
             lk.style.opacity = rev.toFixed(3);
             lk.style.transform = rev === 1 ? '' : 'translateY(18px) scale(0.84)';
@@ -481,6 +489,8 @@ export function OwlScrollPath({
           }
           if (lb) lb.style.opacity = rev.toFixed(3);
           if (ct) ct.style.opacity = rev.toFixed(3);
+          if (gc) gc.style.opacity = rev.toFixed(3);
+          if (ac) ac.style.opacity = rev.toFixed(3);
         }
         return;
       }
@@ -590,9 +600,15 @@ export function OwlScrollPath({
         const cap = stopCaptionRefs.current[i];
         const ct = stopCaptionTextRefs.current[i];
         const pill = stopPillRefs.current[i];
+        const gc = ghostCutoutRefs.current[i];
+        const ac = activeCutoutRefs.current[i];
         const isFocused = i === activeIdx && focusAmt > 0.01;
         const rev = getStopReveal(i);
         const textRev = smoothstep(0.2, 1.0, rev);
+        // Only mask the thread cutout once its logo actually begins revealing (zero gap on unrevealed turns!)
+        const cutOpacity = smoothstep(0.05, 0.45, rev).toFixed(3);
+        if (gc) gc.style.opacity = cutOpacity;
+        if (ac) ac.style.opacity = cutOpacity;
 
         if (w) w.style.zIndex = isFocused ? '28' : '10';
         if (lk) {
@@ -733,17 +749,21 @@ export function OwlScrollPath({
             className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
           >
             <defs>
-              {/* Tiny inner cutouts hide ONLY the thread behind transparent logo pixels (zero white circular disc!) */}
+              {/* Cutouts stay opacity 0 until each logo reveals — zero gap in unrevealed dashed path! */}
               <mask id={ghostMaskId}>
                 <rect x="-120" y="-120" width={VB_W + 240} height={VB_H + 240} fill="#FFFFFF" />
-                {OWL_STOPS.map((stop) => (
+                {OWL_STOPS.map((stop, idx) => (
                   <ellipse
                     key={stop.id}
+                    ref={(el) => {
+                      ghostCutoutRefs.current[idx] = el;
+                    }}
                     cx={stop.vbX}
                     cy={stop.vbY}
                     rx={52}
                     ry={54}
                     fill="#000000"
+                    style={{ opacity: 0 }}
                   />
                 ))}
               </mask>
@@ -757,14 +777,18 @@ export function OwlScrollPath({
                   strokeWidth="14"
                   strokeLinecap="round"
                 />
-                {OWL_STOPS.map((stop) => (
+                {OWL_STOPS.map((stop, idx) => (
                   <ellipse
                     key={stop.id}
+                    ref={(el) => {
+                      activeCutoutRefs.current[idx] = el;
+                    }}
                     cx={stop.vbX}
                     cy={stop.vbY}
                     rx={52}
                     ry={54}
                     fill="#000000"
+                    style={{ opacity: 0 }}
                   />
                 ))}
               </mask>
