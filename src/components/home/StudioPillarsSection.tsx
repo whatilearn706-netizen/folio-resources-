@@ -524,10 +524,7 @@ export function StudioPillarsSection() {
       >
         {/* Clean minimal editorial intro band */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 items-end pb-12 sm:pb-16">
-          <div className="md:col-span-8 space-y-5">
-            <p className="font-mono text-[10.5px] tracking-[0.18em] uppercase text-[#6E777F]">
-              [ FIVE CONNECTED TOOLS · ONE CALM NOTEBOOK ]
-            </p>
+          <div className="md:col-span-8">
             <p className="font-sans font-normal text-[17px] sm:text-[20px] lg:text-[23px] leading-[1.42] tracking-[-0.015em] text-[#1D2B3A] max-w-[660px]">
               Our approach is built to make learning code feel clear and unhurried. Here&apos;s how every track moves you from your first idea to working code.
             </p>
@@ -675,13 +672,15 @@ export function StudioPillarsSection() {
                         </div>
 
                         <div className="pt-1">
-                          <Link
-                            href={pillar.href}
-                            className="group/cta inline-flex items-center gap-2 border border-[#1D2B3A]/28 hover:border-[#1D2B3A] bg-white hover:bg-[#1D2B3A] text-[#1D2B3A] hover:text-[#FFFDF6] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.13em] transition-colors"
+                          <button
+                            type="button"
+                            disabled
+                            aria-disabled="true"
+                            className="inline-flex items-center gap-2 border border-[#1D2B3A]/28 bg-white text-[#1D2B3A] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.13em] cursor-default select-none"
                           >
                             <span>{pillar.ctaLabel}</span>
-                            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
-                          </Link>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
                         </div>
                       </div>
 

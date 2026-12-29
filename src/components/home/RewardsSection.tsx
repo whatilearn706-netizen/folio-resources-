@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, X } from 'lucide-react';
-import Link from 'next/link';
 
 const TARGET_SECONDS = 3600; // 1 full hour of active study = +1 Napkin Coin
 const MAX_COIN_RESTORE_DAYS = 3; // Napkin Coin can restore a missed streak for up to 3 days max
@@ -455,9 +454,6 @@ export function RewardsSection() {
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#344E4C]" />
               <span>Rewards</span>
             </div>
-            <span className="lg:hidden font-mono text-[10px] tracking-[0.2em] text-[#6E777F]">
-              I · II · III · IV
-            </span>
           </div>
 
           {/* 01 — OWL EVOLUTION */}
@@ -594,13 +590,8 @@ export function RewardsSection() {
           {/* 04 — NAPKIN THEMES (Unlocked by 3 questions/day for 5 days on Practice/Compiler) */}
           <div className="group border-t md:border-l lg:border-t-0 lg:border-r border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <div>
-              <div className="flex items-start justify-between">
-                <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                  04
-                </div>
-                <span className="hidden lg:inline font-mono text-[9.5px] tracking-[0.2em] text-[#6E777F] pt-3">
-                  I&nbsp;II&nbsp;III&nbsp;IV
-                </span>
+              <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
+                04
               </div>
               <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
                 Napkin Themes
@@ -688,22 +679,12 @@ export function RewardsSection() {
               </div>
             </div>
 
-            <div className="space-y-4">
-              <ul className="space-y-1.5 font-sans text-[14.5px] sm:text-[15px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
-                <li>3 Questions / Day × 5 Days</li>
-                <li>Practice Or Run On Compiler</li>
-                <li>Unlocks Compiler Themes</li>
-                <li>Unlocks Practice Themes</li>
-              </ul>
-
-              <Link
-                href="/beginner"
-                className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#344E4C] hover:text-[#1D2B3A] transition-colors pt-1"
-              >
-                <span>Start practicing</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+            <ul className="space-y-1.5 font-sans text-[14.5px] sm:text-[15px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
+              <li>3 Questions / Day × 5 Days</li>
+              <li>Practice Or Run On Compiler</li>
+              <li>Unlocks Compiler Themes</li>
+              <li>Unlocks Practice Themes</li>
+            </ul>
           </div>
         </div>
       </div>
