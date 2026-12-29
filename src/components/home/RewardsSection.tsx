@@ -5,6 +5,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
 
 const TARGET_SECONDS = 3600; // 1 full hour of active study = +1 Napkin Wax Seal
+const MAX_SEAL_RESTORE_DAYS = 3; // Napkin Wax Seal can restore a missed streak for up to 3 days max
 const IDLE_PAUSE_MS = 60_000; // Auto-pause after 60s of inactivity
 const TIMER_STORAGE_KEY = 'codenapkin:napkin-timer:v2';
 const LEGACY_STORAGE_KEY = 'codenapkin:napkin-timer:v1';
@@ -539,13 +540,17 @@ export function RewardsSection() {
               <p className="font-mono text-[8.5px] uppercase tracking-[0.08em] text-[#6E777F] text-center">
                 1 Hr → Seal → Reach → Likes
               </p>
+              <p className="font-mono text-[8px] uppercase tracking-[0.1em] text-[#B48536] font-semibold text-center">
+                Restore Streak · Max {MAX_SEAL_RESTORE_DAYS} Days
+              </p>
             </div>
 
             <ul className="space-y-1.5 font-sans text-[14.5px] sm:text-[15px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
               <li>1 Hr Study = +1 Wax Seal</li>
               <li>Collect Seals To Rank Up</li>
-              <li>Higher Rank Boosts Video Reach</li>
+              <li>Higher Rank = More Reach</li>
               <li>Student Likes = +Bonus Seals</li>
+              <li>Restore Streak (Max {MAX_SEAL_RESTORE_DAYS} Days)</li>
             </ul>
           </div>
 
