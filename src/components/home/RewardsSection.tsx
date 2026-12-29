@@ -4,8 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
 
-const TARGET_SECONDS = 3600; // 1 full hour of active study = +1 Napkin Wax Seal
-const MAX_SEAL_RESTORE_DAYS = 3; // Napkin Wax Seal can restore a missed streak for up to 3 days max
+const TARGET_SECONDS = 3600; // 1 full hour of active study = +1 Napkin Coin
+const MAX_COIN_RESTORE_DAYS = 3; // Napkin Coin can restore a missed streak for up to 3 days max
 const IDLE_PAUSE_MS = 60_000; // Auto-pause after 60s of inactivity
 const TIMER_STORAGE_KEY = 'codenapkin:napkin-timer:v2';
 const LEGACY_STORAGE_KEY = 'codenapkin:napkin-timer:v1';
@@ -225,9 +225,9 @@ function LiveNapkinRing({
         />
       </svg>
 
-      {/* Reward 1 Logo: Real draped napkin on gold bar (separate from Wax Seal!) */}
+      {/* Reward 1 Logo: Real draped napkin on gold bar (separate from Napkin Coin!) */}
       <img
-        src="/brand/codenapkin-streak-napkin.png"
+        src="/brand/codenapkin-streak-napkin.png?v=2"
         alt="Daily Napkin Streak emblem"
         width={58}
         height={58}
@@ -336,7 +336,7 @@ function DayDot({
           className="w-7 h-7 rounded-full bg-[#C99A4E]/22 border border-[#C99A4E] flex items-center justify-center shrink-0"
         >
           <img
-            src="/brand/codenapkin-streak-napkin.png"
+            src="/brand/codenapkin-streak-napkin.png?v=2"
             alt="Extra Napkin Skip"
             width={18}
             height={18}
@@ -385,7 +385,7 @@ export function RewardsSection() {
   return (
     <section
       id="rewards"
-      aria-label="CodeNapkin rewards: Owl Evolution, Napkin Streak, Napkin Wax Seal, and Skins & Proof"
+      aria-label="CodeNapkin rewards: Owl Evolution, Napkin Streak, Napkin Coin, and Skins & Proof"
       className="relative w-full bg-[#FFFDF6] text-[#1D2B3A]"
     >
       <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 py-16 sm:py-20 lg:py-24">
@@ -484,47 +484,47 @@ export function RewardsSection() {
             </ul>
           </div>
 
-          {/* 03 — NAPKIN WAX SEAL (Dedicated Standalone Section matching 01 style!) */}
+          {/* 03 — NAPKIN COIN (Dedicated Standalone Section matching 01 style!) */}
           <div className="group border-t lg:border-t-0 lg:border-l border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <div>
               <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
                 03
               </div>
               <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
-                Napkin Wax Seal
+                Napkin Coin
               </p>
             </div>
 
-            {/* Hero standalone Wax Seal visual matching 01 Owl Evolution balance */}
+            {/* Hero standalone Napkin Coin visual matching 01 Owl Evolution balance */}
             <div className="flex flex-col items-center space-y-3 py-2">
               <div className="relative flex items-center justify-center">
                 <img
-                  src="/brand/codenapkin-wax-seal.png"
-                  alt="CodeNapkin Wax Seal"
+                  src="/brand/codenapkin-wax-seal.png?v=2"
+                  alt="CodeNapkin Coin"
                   width={104}
                   height={104}
                   className="w-[100px] h-[100px] xl:w-[108px] xl:h-[108px] object-contain select-none"
                 />
               </div>
               <div className="flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.12em]">
-                <span className="text-[#344E4C] font-semibold">{totalSeals} Seals</span>
+                <span className="text-[#344E4C] font-semibold">{totalSeals} Coins</span>
                 <span className="text-[#6E777F]">·</span>
                 <span className="text-[#B48536] font-semibold">Rank #{rankNumber}</span>
               </div>
               <p className="font-mono text-[8.5px] uppercase tracking-[0.08em] text-[#6E777F] text-center">
-                1 Hr → Seal → Reach → Likes
+                1 Hr → Coin → Reach → Likes
               </p>
               <p className="font-mono text-[8px] uppercase tracking-[0.1em] text-[#B48536] font-semibold text-center">
-                Restore Streak · Max {MAX_SEAL_RESTORE_DAYS} Days
+                Restore Streak · Max {MAX_COIN_RESTORE_DAYS} Days
               </p>
             </div>
 
             <ul className="space-y-1.5 font-sans text-[14.5px] sm:text-[15px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
-              <li>1 Hr Study = +1 Wax Seal</li>
-              <li>Collect Seals To Rank Up</li>
+              <li>1 Hr Study = +1 Napkin Coin</li>
+              <li>Collect Coins To Rank Up</li>
               <li>Higher Rank = More Reach</li>
-              <li>Student Likes = +Bonus Seals</li>
-              <li>Restore Streak (Max {MAX_SEAL_RESTORE_DAYS} Days)</li>
+              <li>Student Likes = +Bonus Coins</li>
+              <li>Restore Streak (Max {MAX_COIN_RESTORE_DAYS} Days)</li>
             </ul>
           </div>
 
