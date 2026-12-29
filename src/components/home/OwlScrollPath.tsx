@@ -32,10 +32,10 @@ const STOP_META: Array<{ id: string; label: string; logo: TechLogoId; caption: s
   { id: 'html', label: 'HTML', logo: 'html', caption: 'Build a page.' },
   { id: 'css', label: 'CSS', logo: 'css', caption: 'Add some color.' },
   { id: 'javascript', label: 'JavaScript', logo: 'javascript', caption: 'Make it come alive.' },
+  { id: 'react', label: 'React', logo: 'react', caption: 'Build reusable UI.' },
   { id: 'sql', label: 'SQL', logo: 'sql', caption: 'Find the top score.' },
   { id: 'mysql', label: 'MySQL', logo: 'mysql', caption: 'Save a score.' },
   { id: 'excel', label: 'Excel', logo: 'excel', caption: 'Spot the pattern.' },
-  { id: 'react', label: 'React', logo: 'react', caption: 'Build reusable UI.' },
   { id: 'cpp', label: 'C++', logo: 'cpp', caption: 'Solve it faster.' },
   { id: 'c', label: 'C', logo: 'c', caption: 'Touch the memory.' },
 ];

@@ -91,10 +91,10 @@ const CORE_SKILLS: Array<{ id: string; logo: TechLogoId; name: string }> = [
   { id: 'html', logo: 'html', name: 'HTML' },
   { id: 'css', logo: 'css', name: 'CSS' },
   { id: 'javascript', logo: 'javascript', name: 'JavaScript' },
+  { id: 'react', logo: 'react', name: 'React' },
   { id: 'sql', logo: 'sql', name: 'SQL' },
   { id: 'mysql', logo: 'mysql', name: 'MySQL' },
   { id: 'excel', logo: 'excel', name: 'Excel' },
-  { id: 'react', logo: 'react', name: 'React' },
   { id: 'cpp', logo: 'cpp', name: 'C++' },
   { id: 'c', logo: 'c', name: 'C' },
 ];

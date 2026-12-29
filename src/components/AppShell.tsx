@@ -20,10 +20,10 @@ const CATEGORY_LINKS = [
   { id: 'html', label: 'HTML' },
   { id: 'css', label: 'CSS' },
   { id: 'javascript', label: 'JavaScript' },
+  { id: 'react', label: 'React' },
   { id: 'sql', label: 'SQL' },
   { id: 'mysql', label: 'MySQL' },
   { id: 'excel', label: 'Excel' },
-  { id: 'react', label: 'React' },
   { id: 'cpp', label: 'C++' },
   { id: 'c', label: 'C' },
 ];
