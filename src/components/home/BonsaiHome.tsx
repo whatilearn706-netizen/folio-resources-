@@ -258,6 +258,19 @@ export function BonsaiHome() {
     [slideIdx]
   );
 
+  // Always start at the very top of the page on refresh/reload
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    const scrollToTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    };
+    scrollToTop();
+    window.addEventListener('pageshow', scrollToTop);
+    return () => window.removeEventListener('pageshow', scrollToTop);
+  }, []);
+
   // Subtle auto-orbit every 6.5s (pauses on hover/interaction or reduced motion)
   useEffect(() => {
     if (isPaused) return;
