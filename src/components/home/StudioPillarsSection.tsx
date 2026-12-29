@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check, Play } from 'lucide-react';
 
 interface StudioPillar {
   num: string;
@@ -107,6 +107,176 @@ const STUDIO_PILLARS: StudioPillar[] = [
 // Sticky offsets: header (88px) + crisp 64px non-clipping strip per stage
 const STICKY_BASE_TOP = 88;
 const STRIP_HEIGHT_PX = 64;
+
+function PillarVisual({ num }: { num: string }) {
+  if (num === '01') {
+    const items = [
+      { n: '01', label: 'What is Java?', state: 'done' },
+      { n: '02', label: 'Variables & Data Types', state: 'done' },
+      { n: '03', label: 'Loops & Conditions', state: 'active' },
+      { n: '04', label: 'Classes & Objects', state: 'next' },
+    ];
+    return (
+      <div className="w-full max-w-[440px] border border-[#1D2B3A]/20 bg-[#F6F1E6] text-[#1D2B3A]">
+        <div className="flex items-center justify-between px-5 py-2.5 border-b border-[#1D2B3A]/14 font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E777F]">
+          <span>Java · Chapter Sequence</span>
+          <span className="text-[#344E4C]">04 Steps</span>
+        </div>
+        <div className="divide-y divide-[#1D2B3A]/10">
+          {items.map((item) => (
+            <div
+              key={item.n}
+              className={`flex items-center justify-between px-5 py-2.5 text-[12.5px] ${
+                item.state === 'active'
+                  ? 'bg-[#FFFDF6] font-semibold text-[#1D2B3A]'
+                  : item.state === 'done'
+                    ? 'text-[#344E4C]'
+                    : 'text-[#6E777F]'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[10px] opacity-70">{item.n}</span>
+                <span>{item.label}</span>
+              </div>
+              {item.state === 'done' ? (
+                <Check className="w-3.5 h-3.5 text-[#344E4C]" />
+              ) : item.state === 'active' ? (
+                <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] bg-[#344E4C] text-[#FFFDF6] px-2 py-0.5">
+                  Now
+                </span>
+              ) : (
+                <span className="font-mono text-[9.5px] opacity-50">Next</span>
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="px-5 py-2.5 border-t border-[#1D2B3A]/14 bg-[#FFFDF6] flex items-center gap-3">
+          <div className="flex-1 h-1 bg-[#1D2B3A]/12">
+            <div className="h-full w-1/2 bg-[#344E4C]" />
+          </div>
+          <span className="font-mono text-[10px] text-[#4E5A64]">2 / 4 done</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (num === '02') {
+    return (
+      <div className="w-full max-w-[440px] border border-[#1D2B3A] bg-[#1B2127] text-[#F4F6F8] overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-2.5 border-b border-white/10 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9AA6B2]">
+          <span>Chapter 02 · Video Lesson</span>
+          <span className="text-[#88B8B0]">08:42</span>
+        </div>
+        <div className="relative px-6 py-8 flex flex-col items-center justify-center bg-[#232A31]">
+          <div className="w-11 h-11 bg-[#FFFDF6] text-[#1D2B3A] flex items-center justify-center border border-[#1D2B3A]">
+            <Play className="w-4 h-4 fill-current ml-0.5" />
+          </div>
+          <p className="mt-3 font-sans text-[13.5px] font-medium tracking-[-0.01em] text-[#F4F6F8]">
+            Variables &amp; Memory in 8 Minutes
+          </p>
+          <p className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#9AA6B2]">
+            Zero distractions · Chapter matched
+          </p>
+        </div>
+        <div className="px-5 py-2.5 border-t border-white/10 space-y-1.5">
+          <div className="w-full h-1 bg-white/15">
+            <div className="h-full w-[42%] bg-[#88B8B0]" />
+          </div>
+          <div className="flex items-center justify-between font-mono text-[9.5px] text-[#9AA6B2]">
+            <span>03:38 · Core Types</span>
+            <span>00:00 · 03:15 · 06:10</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (num === '03') {
+    const rows = [
+      { key: 'int', desc: 'Whole numbers (42, -7)' },
+      { key: 'double', desc: 'Decimal values (3.14)' },
+      { key: 'boolean', desc: 'True / false flags' },
+      { key: 'String', desc: 'Text sequences ("hi")' },
+    ];
+    return (
+      <div className="w-full max-w-[440px] border border-[#1D2B3A]/20 bg-[#FFFDF6] text-[#1D2B3A]">
+        <div className="flex items-center justify-between px-5 py-2.5 border-b border-[#1D2B3A]/14 bg-[#F6F1E6] font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E777F]">
+          <span>Napkin Note · Page 02</span>
+          <span className="text-[#6B2323]">Cheat Sheet</span>
+        </div>
+        <div className="px-5 py-3 border-b border-[#1D2B3A]/10">
+          <p className="font-display-serif text-[20px] leading-tight text-[#6B2323]">
+            Core Data Types
+          </p>
+        </div>
+        <div className="divide-y divide-[#1D2B3A]/10">
+          {rows.map((row) => (
+            <div
+              key={row.key}
+              className="flex items-center justify-between px-5 py-2 text-[12.5px]"
+            >
+              <code className="font-mono font-semibold text-[#1D2B3A] bg-[#F6F1E6] px-2 py-0.5 text-[11px]">
+                {row.key}
+              </code>
+              <span className="text-[#4E5A64]">{row.desc}</span>
+            </div>
+          ))}
+        </div>
+        <div className="px-5 py-2 border-t border-[#1D2B3A]/10 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#6E777F]">
+          ★ Built for 15-second revision
+        </div>
+      </div>
+    );
+  }
+
+  if (num === '04') {
+    return (
+      <div className="w-full max-w-[440px] border border-[#1D2B3A]/22 bg-[#F6F1E6] text-[#1D2B3A]">
+        <div className="flex items-center justify-between px-5 py-2.5 border-b border-[#1D2B3A]/14 bg-[#1D2B3A] text-[#FFFDF6] font-mono text-[10px] uppercase tracking-[0.14em]">
+          <span>Drill 03 · Quick Check</span>
+          <span className="text-[#88B8B0]">Easy</span>
+        </div>
+        <div className="p-4 sm:p-5 space-y-3">
+          <p className="font-sans text-[13px] font-medium leading-[1.45] text-[#1D2B3A]">
+            Print <code className="font-mono bg-[#FFFDF6] border border-[#1D2B3A]/14 px-1.5 py-0.5 text-[11px]">&quot;Ready&quot;</code> three times using a loop.
+          </p>
+          <pre className="bg-[#FFFDF6] border border-[#1D2B3A]/14 px-3.5 py-2.5 font-mono text-[11.5px] leading-[1.55] text-[#1D2B3A] overflow-x-auto">
+{`for (int i = 0; i < 3; i++) {
+  System.out.println("Ready");
+}`}
+          </pre>
+          <div className="flex items-center justify-between pt-0.5 font-mono text-[10.5px]">
+            <span className="text-[#4E5A64]">› Ready · Ready · Ready</span>
+            <span className="inline-flex items-center gap-1 bg-[#344E4C] text-[#FFFDF6] px-2 py-0.5 text-[9.5px] uppercase tracking-[0.1em]">
+              <Check className="w-3 h-3" />
+              Passed
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full max-w-[440px] bg-[#1B2127] border border-[#1D2B3A] text-[#F4F6F8] p-4 sm:p-5">
+      <div className="flex items-center justify-between pb-2 border-b border-white/10 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9AA6B2]">
+        <span>Main.java · Live Sandbox</span>
+        <span className="text-[#88B8B0]">● Zero Setup</span>
+      </div>
+      <pre className="mt-3 font-mono text-[12px] leading-[1.55] text-[#EAEFF2] overflow-x-auto">
+{`public class Main {
+  public static void main(String[] args) {
+    System.out.println("Ready on day one.");
+  }
+}`}
+      </pre>
+      <div className="mt-3 pt-2 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-[#9CC2BC]">
+        <span>› Ready on day one.</span>
+        <span className="text-[#A8B4BF]">0.14s</span>
+      </div>
+    </div>
+  );
+}
 
 export function StudioPillarsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -277,39 +447,7 @@ export function StudioPillarsSection() {
                   </div>
 
                   <div className="md:col-span-5 flex md:justify-end">
-                    {isLast ? (
-                      <div className="w-full max-w-[440px] bg-[#1B2127] border border-[#1D2B3A] text-[#F4F6F8] p-4 sm:p-5">
-                        <div className="flex items-center justify-between pb-2 border-b border-white/10 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9AA6B2]">
-                          <span>Main.java · Live Sandbox</span>
-                          <span className="text-[#88B8B0]">● Zero Setup</span>
-                        </div>
-                        <pre className="mt-3 font-mono text-[12px] leading-[1.55] text-[#EAEFF2] overflow-x-auto">
-{`public class Main {
-  public static void main(String[] args) {
-    System.out.println("Ready on day one.");
-  }
-}`}
-                        </pre>
-                        <div className="mt-3 pt-2 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-[#9CC2BC]">
-                          <span>› Ready on day one.</span>
-                          <span className="text-[#A8B4BF]">0.14s</span>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="w-full max-w-[300px] border border-[#1D2B3A]/14 bg-[#F6F1E6] px-5 py-4 flex items-center justify-between gap-4">
-                        <div>
-                          <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#6E777F]">
-                            Room {pillar.num} / 05
-                          </p>
-                          <p className="mt-1 font-sans text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#1D2B3A]">
-                            {pillar.pillText}
-                          </p>
-                        </div>
-                        <span className="font-mono text-[10px] text-[#344E4C]">
-                          {pillar.progressPct}%
-                        </span>
-                      </div>
-                    )}
+                    <PillarVisual num={pillar.num} />
                   </div>
                 </div>
               </div>
