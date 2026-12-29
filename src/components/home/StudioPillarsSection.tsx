@@ -319,7 +319,13 @@ export function StudioPillarsSection() {
       raf = 0;
       const scrollY = window.scrollY;
       const vh = window.innerHeight;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      // Anchor progress completion to #studio-flow's own bottom so sections below (#rewards)
+      // never stall 04 PRACTICE or 05 COMPILER progress lines
+      const secEl = sectionRef.current;
+      const secBottomDoc = secEl
+        ? secEl.getBoundingClientRect().bottom + scrollY
+        : document.documentElement.scrollHeight;
+      const maxScroll = Math.max(1, secBottomDoc - vh);
       const headerHeight = window.innerWidth >= 640 ? STICKY_BASE_TOP : 78;
       const isDesktopSticky = window.innerWidth >= 768;
 
@@ -377,7 +383,10 @@ export function StudioPillarsSection() {
       if (lastEl) {
         const lastRect = lastEl.getBoundingClientRect();
         const atBottomOfSection =
-          lastBarDone && lastRect.top < window.innerHeight && lastRect.bottom <= window.innerHeight + 20;
+          lastBarDone &&
+          lastRect.top < window.innerHeight &&
+          lastRect.bottom > 120 &&
+          lastRect.bottom <= window.innerHeight + 20;
         if (atBottomOfSection) {
           if (foldTimerRef.current === null) {
             foldTimerRef.current = window.setTimeout(() => {
