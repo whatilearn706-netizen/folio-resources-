@@ -11,9 +11,11 @@ interface OwlStop {
   logo: TechLogoId;
   caption: string;
   side: 'left' | 'right';
+  vbX: number;
+  vbY: number;
   xPct: number;
   yPct: number;
-  /** S-curve progress (0..1) where the owl arrives at this language */
+  /** S-curve arc-length progress (0..1) where the owl arrives at this language */
   threshold: number;
 }
 
@@ -21,17 +23,17 @@ const VB_W = 1000;
 const VB_H = 2140;
 
 const OWL_STOPS: OwlStop[] = [
-  { id: 'java', label: 'Java', logo: 'java', caption: 'Print your first line.', side: 'left', xPct: 16, yPct: (200 / VB_H) * 100, threshold: 0.08 },
-  { id: 'python', label: 'Python', logo: 'python', caption: 'Draw a spiral.', side: 'right', xPct: 84, yPct: (385 / VB_H) * 100, threshold: 0.17 },
-  { id: 'html', label: 'HTML', logo: 'html', caption: 'Build a page.', side: 'left', xPct: 16, yPct: (570 / VB_H) * 100, threshold: 0.26 },
-  { id: 'css', label: 'CSS', logo: 'css', caption: 'Add some color.', side: 'right', xPct: 84, yPct: (755 / VB_H) * 100, threshold: 0.35 },
-  { id: 'javascript', label: 'JavaScript', logo: 'javascript', caption: 'Make it come alive.', side: 'left', xPct: 16, yPct: (940 / VB_H) * 100, threshold: 0.44 },
-  { id: 'sql', label: 'SQL', logo: 'sql', caption: 'Find the top score.', side: 'right', xPct: 84, yPct: (1125 / VB_H) * 100, threshold: 0.53 },
-  { id: 'mysql', label: 'MySQL', logo: 'mysql', caption: 'Save a score.', side: 'left', xPct: 16, yPct: (1310 / VB_H) * 100, threshold: 0.62 },
-  { id: 'excel', label: 'Excel', logo: 'excel', caption: 'Spot the pattern.', side: 'right', xPct: 84, yPct: (1495 / VB_H) * 100, threshold: 0.71 },
-  { id: 'react', label: 'React', logo: 'react', caption: 'Build reusable UI.', side: 'left', xPct: 16, yPct: (1680 / VB_H) * 100, threshold: 0.80 },
-  { id: 'cpp', label: 'C++', logo: 'cpp', caption: 'Solve it faster.', side: 'right', xPct: 84, yPct: (1865 / VB_H) * 100, threshold: 0.89 },
-  { id: 'c', label: 'C', logo: 'c', caption: 'Touch the memory.', side: 'left', xPct: 16, yPct: (2050 / VB_H) * 100, threshold: 0.97 },
+  { id: 'java', label: 'Java', logo: 'java', caption: 'Print your first line.', side: 'left', vbX: 160, vbY: 200, xPct: 16, yPct: (200 / VB_H) * 100, threshold: 0.089 },
+  { id: 'python', label: 'Python', logo: 'python', caption: 'Draw a spiral.', side: 'right', vbX: 840, vbY: 385, xPct: 84, yPct: (385 / VB_H) * 100, threshold: 0.191 },
+  { id: 'html', label: 'HTML', logo: 'html', caption: 'Build a page.', side: 'left', vbX: 160, vbY: 570, xPct: 16, yPct: (570 / VB_H) * 100, threshold: 0.279 },
+  { id: 'css', label: 'CSS', logo: 'css', caption: 'Add some color.', side: 'right', vbX: 840, vbY: 755, xPct: 84, yPct: (755 / VB_H) * 100, threshold: 0.370 },
+  { id: 'javascript', label: 'JavaScript', logo: 'javascript', caption: 'Make it come alive.', side: 'left', vbX: 160, vbY: 940, xPct: 16, yPct: (940 / VB_H) * 100, threshold: 0.460 },
+  { id: 'sql', label: 'SQL', logo: 'sql', caption: 'Find the top score.', side: 'right', vbX: 840, vbY: 1125, xPct: 84, yPct: (1125 / VB_H) * 100, threshold: 0.550 },
+  { id: 'mysql', label: 'MySQL', logo: 'mysql', caption: 'Save a score.', side: 'left', vbX: 160, vbY: 1310, xPct: 16, yPct: (1310 / VB_H) * 100, threshold: 0.640 },
+  { id: 'excel', label: 'Excel', logo: 'excel', caption: 'Spot the pattern.', side: 'right', vbX: 840, vbY: 1495, xPct: 84, yPct: (1495 / VB_H) * 100, threshold: 0.730 },
+  { id: 'react', label: 'React', logo: 'react', caption: 'Build reusable UI.', side: 'left', vbX: 160, vbY: 1680, xPct: 16, yPct: (1680 / VB_H) * 100, threshold: 0.820 },
+  { id: 'cpp', label: 'C++', logo: 'cpp', caption: 'Solve it faster.', side: 'right', vbX: 840, vbY: 1865, xPct: 84, yPct: (1865 / VB_H) * 100, threshold: 0.910 },
+  { id: 'c', label: 'C', logo: 'c', caption: 'Touch the memory.', side: 'left', vbX: 160, vbY: 2050, xPct: 16, yPct: (2050 / VB_H) * 100, threshold: 1.0 },
 ];
 
 // Continuous alternating hand-drawn S-curve linking all 11 stops (1000 × 2140 viewBox)
@@ -79,34 +81,35 @@ interface OrganicLeaf {
   opacity: number;
 }
 
-// 26 irregularly scattered botanical leaves (clusters + quiet gaps) matching CodeNapkin's warm palette
+// 27 irregularly scattered botanical leaves placed in open curve stretches (>= 130 units clear of every logo)
 const ORGANIC_LEAVES: OrganicLeaf[] = [
   { t: 0.032, side: -1, angleOffset: -36, scale: 0.9, variant: 0, fill: '#7FA99B', opacity: 0.78 },
   { t: 0.044, side: 1, angleOffset: 42, scale: 0.72, variant: 1, fill: '#94A67A', opacity: 0.72 },
-  { t: 0.098, side: -1, angleOffset: -52, scale: 1.05, variant: 2, fill: '#6C9A94', opacity: 0.8 },
+  { t: 0.122, side: -1, angleOffset: -52, scale: 1.05, variant: 2, fill: '#6C9A94', opacity: 0.8 },
   { t: 0.135, side: 1, angleOffset: 30, scale: 0.82, variant: 0, fill: '#C59A5E', opacity: 0.68 },
   { t: 0.148, side: 1, angleOffset: 66, scale: 0.68, variant: 1, fill: '#7FA99B', opacity: 0.72 },
-  { t: 0.215, side: -1, angleOffset: -40, scale: 1.12, variant: 1, fill: '#628A80', opacity: 0.78 },
-  { t: 0.268, side: 1, angleOffset: 48, scale: 0.86, variant: 2, fill: '#8FA278', opacity: 0.75 },
-  { t: 0.281, side: -1, angleOffset: -28, scale: 0.66, variant: 0, fill: '#C99E64', opacity: 0.66 },
-  { t: 0.342, side: 1, angleOffset: 38, scale: 1.02, variant: 0, fill: '#7FA99B', opacity: 0.78 },
-  { t: 0.398, side: -1, angleOffset: -58, scale: 0.92, variant: 1, fill: '#6C9A94', opacity: 0.76 },
-  { t: 0.412, side: -1, angleOffset: -22, scale: 0.65, variant: 0, fill: '#94A67A', opacity: 0.7 },
-  { t: 0.464, side: 1, angleOffset: 44, scale: 1.16, variant: 2, fill: '#5F847B', opacity: 0.78 },
-  { t: 0.519, side: -1, angleOffset: -34, scale: 0.8, variant: 1, fill: '#C59A5E', opacity: 0.68 },
-  { t: 0.568, side: 1, angleOffset: 54, scale: 0.96, variant: 0, fill: '#8FA278', opacity: 0.76 },
-  { t: 0.579, side: 1, angleOffset: 20, scale: 0.68, variant: 1, fill: '#7FA99B', opacity: 0.72 },
-  { t: 0.633, side: -1, angleOffset: -46, scale: 1.08, variant: 2, fill: '#6C9A94', opacity: 0.8 },
-  { t: 0.684, side: 1, angleOffset: 32, scale: 0.76, variant: 0, fill: '#94A67A', opacity: 0.74 },
-  { t: 0.729, side: -1, angleOffset: -60, scale: 0.95, variant: 1, fill: '#628A80', opacity: 0.78 },
-  { t: 0.742, side: 1, angleOffset: 46, scale: 0.72, variant: 0, fill: '#C99E64', opacity: 0.68 },
-  { t: 0.794, side: -1, angleOffset: -30, scale: 1.14, variant: 2, fill: '#7FA99B', opacity: 0.8 },
-  { t: 0.842, side: 1, angleOffset: 50, scale: 0.84, variant: 1, fill: '#8FA278', opacity: 0.76 },
-  { t: 0.888, side: -1, angleOffset: -42, scale: 0.9, variant: 0, fill: '#6C9A94', opacity: 0.78 },
-  { t: 0.903, side: -1, angleOffset: -14, scale: 0.64, variant: 1, fill: '#C59A5E', opacity: 0.68 },
-  { t: 0.938, side: 1, angleOffset: 36, scale: 1.04, variant: 2, fill: '#5F847B', opacity: 0.78 },
-  { t: 0.964, side: -1, angleOffset: -52, scale: 0.78, variant: 0, fill: '#7FA99B', opacity: 0.75 },
-  { t: 0.985, side: 1, angleOffset: 28, scale: 0.88, variant: 1, fill: '#8FA278', opacity: 0.74 },
+  { t: 0.218, side: -1, angleOffset: -40, scale: 1.12, variant: 1, fill: '#628A80', opacity: 0.78 },
+  { t: 0.232, side: 1, angleOffset: 48, scale: 0.86, variant: 2, fill: '#8FA278', opacity: 0.75 },
+  { t: 0.246, side: -1, angleOffset: -28, scale: 0.66, variant: 0, fill: '#C99E64', opacity: 0.66 },
+  { t: 0.312, side: 1, angleOffset: 38, scale: 1.02, variant: 0, fill: '#7FA99B', opacity: 0.78 },
+  { t: 0.330, side: -1, angleOffset: -58, scale: 0.92, variant: 1, fill: '#6C9A94', opacity: 0.76 },
+  { t: 0.342, side: -1, angleOffset: -22, scale: 0.65, variant: 0, fill: '#94A67A', opacity: 0.7 },
+  { t: 0.398, side: 1, angleOffset: 44, scale: 1.16, variant: 2, fill: '#5F847B', opacity: 0.78 },
+  { t: 0.412, side: -1, angleOffset: -34, scale: 0.8, variant: 1, fill: '#C59A5E', opacity: 0.68 },
+  { t: 0.425, side: 1, angleOffset: 54, scale: 0.96, variant: 0, fill: '#8FA278', opacity: 0.76 },
+  { t: 0.492, side: 1, angleOffset: 20, scale: 0.68, variant: 1, fill: '#7FA99B', opacity: 0.72 },
+  { t: 0.514, side: -1, angleOffset: -46, scale: 1.08, variant: 2, fill: '#6C9A94', opacity: 0.8 },
+  { t: 0.578, side: 1, angleOffset: 32, scale: 0.76, variant: 0, fill: '#94A67A', opacity: 0.74 },
+  { t: 0.596, side: -1, angleOffset: -60, scale: 0.95, variant: 1, fill: '#628A80', opacity: 0.78 },
+  { t: 0.610, side: 1, angleOffset: 46, scale: 0.72, variant: 0, fill: '#C99E64', opacity: 0.68 },
+  { t: 0.668, side: -1, angleOffset: -30, scale: 1.14, variant: 2, fill: '#7FA99B', opacity: 0.8 },
+  { t: 0.684, side: 1, angleOffset: 50, scale: 0.84, variant: 1, fill: '#8FA278', opacity: 0.76 },
+  { t: 0.764, side: -1, angleOffset: -42, scale: 0.9, variant: 0, fill: '#6C9A94', opacity: 0.78 },
+  { t: 0.788, side: -1, angleOffset: -14, scale: 0.64, variant: 1, fill: '#C59A5E', opacity: 0.68 },
+  { t: 0.848, side: 1, angleOffset: 36, scale: 1.04, variant: 2, fill: '#5F847B', opacity: 0.78 },
+  { t: 0.872, side: -1, angleOffset: -52, scale: 0.78, variant: 0, fill: '#7FA99B', opacity: 0.75 },
+  { t: 0.942, side: 1, angleOffset: 28, scale: 0.88, variant: 1, fill: '#8FA278', opacity: 0.74 },
+  { t: 0.964, side: -1, angleOffset: -38, scale: 0.76, variant: 0, fill: '#6C9A94', opacity: 0.76 },
 ];
 
 function LeafGlyph({ variant, fill, opacity }: { variant: 0 | 1 | 2; fill: string; opacity: number }) {
@@ -210,6 +213,7 @@ export function OwlScrollPath({
   const actorRef = useRef<HTMLDivElement | null>(null);
   const uid = useId().replace(/:/g, '');
   const maskId = `cn-scroll-dash-mask-${uid}`;
+  const ghostMaskId = `cn-scroll-ghost-mask-${uid}`;
 
   const [pathProgress, setPathProgress] = useState(0);
   const [placedLeaves, setPlacedLeaves] = useState<PlacedLeaf[]>([]);
@@ -227,6 +231,7 @@ export function OwlScrollPath({
 
     let rafId: number | null = null;
     let totalLen = 0;
+    let stopArcLens: number[] = [];
 
     const getLogoOwlBox = () => {
       const el = document.getElementById('cn-hero-brandmark');
@@ -262,20 +267,47 @@ export function OwlScrollPath({
       if (totalLen === 0) {
         totalLen = pEl.getTotalLength();
         mEl.style.strokeDasharray = `${totalLen}`;
-        // Anchor all 26 organic leaves directly onto the exact curve coordinates
-        const computed: PlacedLeaf[] = ORGANIC_LEAVES.map((leaf) => {
+
+        // Compute exact arc-length position of every stop vertex along FLIGHT_PATH_D
+        const sampleCount = 800;
+        const sampled: Array<{ len: number; x: number; y: number }> = [];
+        for (let i = 0; i <= sampleCount; i++) {
+          const l = (i / sampleCount) * totalLen;
+          const pt = pEl.getPointAtLength(l);
+          sampled.push({ len: l, x: pt.x, y: pt.y });
+        }
+        stopArcLens = OWL_STOPS.map((stop) => {
+          let bestLen = stop.threshold * totalLen;
+          let bestDist = Infinity;
+          for (const s of sampled) {
+            const d = Math.hypot(s.x - stop.vbX, s.y - stop.vbY);
+            if (d < bestDist) {
+              bestDist = d;
+              bestLen = s.len;
+            }
+          }
+          return bestLen;
+        });
+
+        // Anchor organic leaves strictly along open stretches clear of every logo icon & label
+        const computed: PlacedLeaf[] = [];
+        for (const leaf of ORGANIC_LEAVES) {
           const l = leaf.t * totalLen;
           const pt = pEl.getPointAtLength(l);
+          const tooClose = OWL_STOPS.some(
+            (stop) => Math.hypot(pt.x - stop.vbX, pt.y - stop.vbY) < 118
+          );
+          if (tooClose) continue;
           const p1 = pEl.getPointAtLength(Math.max(0, l - 2));
           const p2 = pEl.getPointAtLength(Math.min(totalLen, l + 2));
           const tangentDeg = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
-          return {
+          computed.push({
             ...leaf,
             x: pt.x,
             y: pt.y,
             rot: tangentDeg + leaf.angleOffset,
-          };
-        });
+          });
+        }
         setPlacedLeaves(computed);
       }
 
@@ -350,11 +382,14 @@ export function OwlScrollPath({
       const pathStartPt = getPathViewportPoint(0);
       const pathEndPt = getPathViewportPoint(totalLen);
       const pathOwlSize = window.innerWidth < 640 ? 78 : window.innerWidth < 1024 ? 94 : 106;
+      const jumpHeight = window.innerWidth < 640 ? 58 : window.innerWidth < 1024 ? 68 : 78;
+      const jumpHalfLen = 200; // viewBox arc-length radius for smooth takeoff -> apex -> landing
 
       let cx = pathStartPt.x;
       let cy = pathStartPt.y;
       let size = pathOwlSize;
       let tilt = 0;
+      let jumpScale = 1;
 
       if (overall < pStart) {
         const rawT = Math.max(0, Math.min(1, overall / pStart));
@@ -393,29 +428,37 @@ export function OwlScrollPath({
         const ptPrev = getPathViewportPoint(Math.max(0, len - 4));
         const ptNext = getPathViewportPoint(Math.min(totalLen, len + 4));
 
-        // Gently perch owl cleanly above the top edge of each logo icon so no emblem pixels are covered
-        let iconLift = 0;
-        for (const stop of OWL_STOPS) {
-          const dist = Math.abs(curveT - stop.threshold);
-          if (dist < 0.065) {
-            const bell = Math.exp(-Math.pow(dist / 0.03, 2));
-            iconLift = Math.max(iconLift, bell * 40);
+        // Playful jump cleanly up and over each logo icon & caption using exact stop arc-lengths
+        let hop = 0;
+        let hopTilt = 0;
+        for (const sl of stopArcLens) {
+          const delta = len - sl;
+          if (Math.abs(delta) < jumpHalfLen) {
+            const u = delta / jumpHalfLen; // -1 (takeoff) -> 0 (logo apex) -> +1 (landing)
+            const h = Math.pow(Math.cos((u * Math.PI) / 2), 1.5);
+            if (h > hop) {
+              hop = h;
+              hopTilt = -u * 9 * Math.min(1, h * 1.4);
+            }
           }
         }
 
         cx = pt.x;
-        cy = pt.y - iconLift;
+        cy = pt.y - hop * jumpHeight;
         size = pathOwlSize;
-        tilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 1.1));
+        jumpScale = 1 + hop * 0.08;
+        const baseTilt = Math.max(-10, Math.min(10, (ptNext.x - ptPrev.x) * 1.0));
+        tilt = baseTilt * (1 - hop * 0.65) + hopTilt;
       } else {
         const rawT = Math.max(0, Math.min(1, (overall - pEnd) / (0.992 - pEnd)));
         const t = easeInOutCubic(rawT);
         const logoBox = getLogoOwlBox();
+        const launchPt = { x: pathEndPt.x, y: pathEndPt.y - jumpHeight };
         const ctrl = {
-          x: pathEndPt.x * 0.35 + logoBox.cx * 0.65,
-          y: pathEndPt.y * 0.25 + logoBox.cy * 0.75 + 80,
+          x: launchPt.x * 0.35 + logoBox.cx * 0.65,
+          y: launchPt.y * 0.25 + logoBox.cy * 0.75 + 80,
         };
-        const pt = quadBezier(pathEndPt, ctrl, { x: logoBox.cx, y: logoBox.cy }, t);
+        const pt = quadBezier(launchPt, ctrl, { x: logoBox.cx, y: logoBox.cy }, t);
         cx = pt.x;
         cy = pt.y;
         size = pathOwlSize + (logoBox.size - pathOwlSize) * t;
@@ -427,7 +470,7 @@ export function OwlScrollPath({
       // Anchor at owl's talons/branch (~84% down the icon box) so its feet ride directly ON the branch path
       const anchorY = overall <= pEnd && overall >= pStart ? size * 0.84 : size * 0.5;
       actor.style.transformOrigin = `50% ${overall <= pEnd && overall >= pStart ? '84%' : '50%'}`;
-      actor.style.transform = `translate3d(${cx - size / 2}px, ${cy - anchorY}px, 0) rotate(${tilt.toFixed(1)}deg)`;
+      actor.style.transform = `translate3d(${cx - size / 2}px, ${cy - anchorY}px, 0) rotate(${tilt.toFixed(1)}deg) scale(${jumpScale.toFixed(3)})`;
     };
 
     const onScrollOrResize = () => {
@@ -493,6 +536,22 @@ export function OwlScrollPath({
             className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
           >
             <defs>
+              {/* Static cutout mask so the faint ghost path also stops cleanly before every logo & label */}
+              <mask id={ghostMaskId}>
+                <rect x="-120" y="-120" width={VB_W + 240} height={VB_H + 240} fill="#FFFFFF" />
+                {OWL_STOPS.map((stop) => (
+                  <ellipse
+                    key={stop.id}
+                    cx={stop.vbX}
+                    cy={stop.vbY + 12}
+                    rx={68}
+                    ry={78}
+                    fill="#000000"
+                  />
+                ))}
+              </mask>
+
+              {/* Reveal mask + logo cutouts so neither stitched thread nor leaves touch any logo or label */}
               <mask id={maskId}>
                 <path
                   ref={maskPathRef}
@@ -502,6 +561,16 @@ export function OwlScrollPath({
                   strokeWidth="14"
                   strokeLinecap="round"
                 />
+                {OWL_STOPS.map((stop) => (
+                  <ellipse
+                    key={stop.id}
+                    cx={stop.vbX}
+                    cy={stop.vbY + 12}
+                    rx={68}
+                    ry={78}
+                    fill="#000000"
+                  />
+                ))}
               </mask>
             </defs>
 
@@ -514,6 +583,7 @@ export function OwlScrollPath({
               strokeWidth="1.8"
               strokeDasharray="5 10"
               strokeLinecap="round"
+              mask={`url(#${ghostMaskId})`}
             />
 
             {/* Active warm stitched-napkin dashed thread matching the owl's napkin stitch */}
@@ -528,7 +598,7 @@ export function OwlScrollPath({
                 strokeLinecap="round"
               />
 
-              {/* 26 organically placed botanical leaves sprouting directly from the stitched thread */}
+              {/* Organically placed botanical leaves sprouting along open stretches of the stitched thread */}
               {placedLeaves.map((leaf, i) => (
                 <g
                   key={i}
@@ -586,10 +656,10 @@ export function OwlScrollPath({
                     </span>
                   </Link>
 
-                  {/* Caption floated outside the icon box so it never shifts the icon off the path */}
+                  {/* Caption floated outside and slightly lower than the path lane so the jumping owl keeps it readable */}
                   <span
-                    className={`hidden sm:inline-block absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-display-serif italic text-lg lg:text-2xl text-[#2E3A4A] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isLeft ? 'left-full ml-6 lg:ml-8' : 'right-full mr-6 lg:mr-8'
+                    className={`hidden sm:inline-block absolute top-[68%] -translate-y-1/2 whitespace-nowrap font-display-serif italic text-lg lg:text-2xl text-[#2E3A4A] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isLeft ? 'left-full ml-8 lg:ml-10' : 'right-full mr-8 lg:mr-10'
                     } ${
                       reached
                         ? 'opacity-100'
