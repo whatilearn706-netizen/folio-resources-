@@ -103,7 +103,7 @@ export function RewardsSection() {
     <section
       id="rewards"
       aria-label="CodeNapkin rewards: Progression, Habits & Seals, and Skins & Proof"
-      className="relative w-full bg-[#FFFDF6] border-t border-[#1D2B3A]/16 text-[#1D2B3A]"
+      className="relative w-full bg-[#FFFDF6] text-[#1D2B3A]"
     >
       <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-16 sm:py-20 lg:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-[152px_1fr_1fr_1fr] items-stretch">
