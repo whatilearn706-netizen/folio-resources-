@@ -231,6 +231,13 @@ export function OwlScrollPath({
   const pathRef = useRef<SVGPathElement | null>(null);
   const maskPathRef = useRef<SVGPathElement | null>(null);
   const actorRef = useRef<HTMLDivElement | null>(null);
+  const veilRef = useRef<HTMLDivElement | null>(null);
+  const stopWrapperRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const stopLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const stopAuraRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const stopLabelRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const stopCaptionRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const stopPillRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const uid = useId().replace(/:/g, '');
   const maskId = `cn-scroll-dash-mask-${uid}`;
 
@@ -250,6 +257,12 @@ export function OwlScrollPath({
 
     let rafId: number | null = null;
     let totalLen = 0;
+    let stopArcLens: number[] = [];
+
+    const smoothstep = (e0: number, e1: number, x: number) => {
+      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    };
 
     const getLogoOwlBox = () => {
       const el = document.getElementById('cn-hero-brandmark');
@@ -274,17 +287,67 @@ export function OwlScrollPath({
       };
     };
 
+    const resetSpotlight = () => {
+      const veil = veilRef.current;
+      if (veil) {
+        veil.style.opacity = '0';
+        veil.style.visibility = 'hidden';
+        veil.style.backdropFilter = 'blur(0px)';
+        veil.style.setProperty('-webkit-backdrop-filter', 'blur(0px)');
+      }
+      for (let i = 0; i < OWL_STOPS.length; i++) {
+        const w = stopWrapperRefs.current[i];
+        const lk = stopLinkRefs.current[i];
+        const au = stopAuraRefs.current[i];
+        const lb = stopLabelRefs.current[i];
+        const cap = stopCaptionRefs.current[i];
+        const pill = stopPillRefs.current[i];
+        if (w) w.style.zIndex = '10';
+        if (lk) lk.style.transform = '';
+        if (au) au.style.boxShadow = '';
+        if (lb) lb.style.transform = '';
+        if (cap) cap.style.transform = '';
+        if (pill) {
+          pill.style.opacity = '0';
+          pill.style.transform = 'translateY(8px) scale(0.95)';
+          pill.style.pointerEvents = 'none';
+        }
+      }
+    };
+
     const update = () => {
       rafId = null;
       const sec = sectionRef.current;
       const pEl = pathRef.current;
       const mEl = maskPathRef.current;
       const actor = actorRef.current;
+      const veil = veilRef.current;
       if (!sec || !pEl || !mEl || !actor) return;
 
       if (totalLen === 0) {
         totalLen = pEl.getTotalLength();
         mEl.style.strokeDasharray = `${totalLen}`;
+
+        // Compute exact arc-length position of every stop along FLIGHT_PATH_D
+        const sampleCount = 1200;
+        const sampled: Array<{ len: number; x: number; y: number }> = [];
+        for (let i = 0; i <= sampleCount; i++) {
+          const l = (i / sampleCount) * totalLen;
+          const pt = pEl.getPointAtLength(l);
+          sampled.push({ len: l, x: pt.x, y: pt.y });
+        }
+        stopArcLens = OWL_STOPS.map((stop) => {
+          let bestLen = stop.threshold * totalLen;
+          let bestDist = Infinity;
+          for (const s of sampled) {
+            const d = Math.hypot(s.x - stop.vbX, s.y - stop.vbY);
+            if (d < bestDist) {
+              bestDist = d;
+              bestLen = s.len;
+            }
+          }
+          return bestLen;
+        });
 
         // Anchor organic leaves strictly along open stretches clear of every logo icon & label
         const computed: PlacedLeaf[] = [];
@@ -311,6 +374,7 @@ export function OwlScrollPath({
       if (reduced) {
         mEl.style.strokeDashoffset = '0';
         actor.style.opacity = '0';
+        resetSpotlight();
         setPathProgress(1);
         if (lastAwayRef.current !== false) {
           lastAwayRef.current = false;
@@ -336,6 +400,7 @@ export function OwlScrollPath({
       if (completedRef.current) {
         mEl.style.strokeDashoffset = '0';
         actor.style.opacity = '0';
+        resetSpotlight();
         setPathProgress(1);
         if (lastAwayRef.current !== false) {
           lastAwayRef.current = false;
@@ -371,6 +436,7 @@ export function OwlScrollPath({
 
       if (atTopOfHero) {
         actor.style.opacity = '0';
+        resetSpotlight();
         return;
       }
 
@@ -381,11 +447,15 @@ export function OwlScrollPath({
       const isMobile = window.innerWidth < 640;
       const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
       const pathOwlSize = isMobile ? 60 : isTablet ? 80 : 92;
+      const iconBaseSize = isMobile ? 62 : isTablet ? 80 : 116;
+      const maxZoom = isMobile ? 1.18 : isTablet ? 1.28 : 1.38;
 
       let cx = pathStartPt.x;
       let cy = pathStartPt.y;
       let size = pathOwlSize;
       let tilt = 0;
+      let activeIdx = -1;
+      let focusAmt = 0;
 
       if (overall < pStart) {
         const rawT = Math.max(0, Math.min(1, overall / pStart));
@@ -419,7 +489,6 @@ export function OwlScrollPath({
         size = startBox.size + (pathOwlSize - startBox.size) * t;
         tilt = Math.sin(t * Math.PI) * 14;
       } else if (overall <= pEnd) {
-        // Glide continuously along the unbroken stitched curve — smooth, natural, passing behind logos
         const len = curveT * totalLen;
         const pt = getPathViewportPoint(len);
         const ptPrev = getPathViewportPoint(Math.max(0, len - 6));
@@ -428,6 +497,39 @@ export function OwlScrollPath({
         cy = pt.y;
         size = pathOwlSize;
         tilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 0.9));
+
+        // Option 2 spotlight window (scroll-linked, no lock!) with soft rack-focus blur
+        for (let i = 0; i < stopArcLens.length; i++) {
+          const dist = Math.abs(len - stopArcLens[i]);
+          const outer = 260;
+          const inner = 85;
+          if (dist < outer) {
+            const f = 1 - smoothstep(inner, outer, dist);
+            if (f > focusAmt) {
+              focusAmt = f;
+              activeIdx = i;
+            }
+          }
+        }
+
+        // Smoothly glide owl beside the zoomed logo during spotlight so both stay razor-sharp & visible
+        if (activeIdx >= 0 && focusAmt > 0.005) {
+          const st = OWL_STOPS[activeIdx];
+          const sr = svgRef.current?.getBoundingClientRect();
+          if (sr) {
+            const sx = sr.left + (st.vbX / VB_W) * sr.width;
+            const sy = sr.top + (st.vbY / VB_H) * sr.height;
+            const dir = st.side === 'left' ? 1 : -1;
+            const zoom = 1 + (maxZoom - 1) * focusAmt;
+            const auraR = iconBaseSize * zoom * 0.56;
+            const targetOwlX = sx + dir * (auraR + pathOwlSize * 0.48 + (isMobile ? 4 : 10));
+            const targetOwlY = sy + pathOwlSize * 0.34;
+            cx = cx + (targetOwlX - cx) * focusAmt;
+            cy = cy + (targetOwlY - cy) * focusAmt;
+            size = pathOwlSize * (1 + 0.06 * focusAmt);
+            tilt = tilt * (1 - focusAmt);
+          }
+        }
       } else {
         const rawT = Math.max(0, Math.min(1, (overall - pEnd) / (0.992 - pEnd)));
         const t = easeInOutCubic(rawT);
@@ -443,8 +545,74 @@ export function OwlScrollPath({
         tilt = Math.sin(t * Math.PI) * -14;
       }
 
+      // Apply soft blur veil (Option 1's gentle 3.5px rack-focus blur + soft warm cream tint)
+      if (veil) {
+        if (focusAmt > 0.01) {
+          const blurPx = (focusAmt * 3.5).toFixed(2);
+          veil.style.visibility = 'visible';
+          veil.style.opacity = '1';
+          veil.style.backgroundColor = `rgba(255, 253, 246, ${(focusAmt * 0.34).toFixed(3)})`;
+          veil.style.backdropFilter = `blur(${blurPx}px)`;
+          veil.style.setProperty('-webkit-backdrop-filter', `blur(${blurPx}px)`);
+        } else {
+          veil.style.opacity = '0';
+          veil.style.visibility = 'hidden';
+          veil.style.backdropFilter = 'blur(0px)';
+          veil.style.setProperty('-webkit-backdrop-filter', 'blur(0px)');
+        }
+      }
+
+      // Update each stop's direct DOM spotlight styles (zero React re-renders!)
+      for (let i = 0; i < OWL_STOPS.length; i++) {
+        const w = stopWrapperRefs.current[i];
+        const lk = stopLinkRefs.current[i];
+        const au = stopAuraRefs.current[i];
+        const lb = stopLabelRefs.current[i];
+        const cap = stopCaptionRefs.current[i];
+        const pill = stopPillRefs.current[i];
+        const isFocused = i === activeIdx && focusAmt > 0.01;
+
+        if (w) w.style.zIndex = isFocused ? '28' : '10';
+        if (lk) {
+          const z = isFocused ? 1 + (maxZoom - 1) * focusAmt : 1;
+          lk.style.transform = isFocused ? `scale(${z.toFixed(3)})` : '';
+        }
+        if (au) {
+          au.style.boxShadow = isFocused
+            ? `0 ${Math.round(14 * focusAmt)}px ${Math.round(38 * focusAmt)}px rgba(29, 43, 58, ${(0.18 * focusAmt).toFixed(3)})`
+            : '';
+        }
+        if (lb) {
+          const lShift = isFocused ? Math.round(iconBaseSize * (maxZoom - 1) * 0.45 * focusAmt) : 0;
+          lb.style.transform = isFocused ? `translate(-50%, ${lShift}px)` : '';
+        }
+        if (cap) {
+          const dir = OWL_STOPS[i].side === 'left' ? 1 : -1;
+          const capShift = isFocused
+            ? dir * Math.round((pathOwlSize * 0.92 + iconBaseSize * (maxZoom - 1) * 0.56 + 18) * focusAmt)
+            : 0;
+          const capScale = isFocused ? 1 + 0.14 * focusAmt : 1;
+          cap.style.transform = isFocused
+            ? `translate(${capShift}px, -50%) scale(${capScale.toFixed(3)})`
+            : '';
+        }
+        if (pill) {
+          if (isFocused) {
+            const pAmt = smoothstep(0.15, 0.78, focusAmt);
+            pill.style.opacity = pAmt.toFixed(3);
+            pill.style.transform = `translateY(${((1 - pAmt) * 8).toFixed(1)}px) scale(${(0.94 + 0.06 * pAmt).toFixed(3)})`;
+            pill.style.pointerEvents = pAmt > 0.35 ? 'auto' : 'none';
+          } else {
+            pill.style.opacity = '0';
+            pill.style.transform = 'translateY(8px) scale(0.94)';
+            pill.style.pointerEvents = 'none';
+          }
+        }
+      }
+
       actor.style.width = `${size}px`;
       actor.style.height = `${size}px`;
+      actor.style.zIndex = focusAmt > 0.05 ? '27' : '9';
       // Anchor at owl's talons/branch (~84% down the icon box) so its feet ride directly ON the continuous thread
       const onPath = overall >= pStart && overall <= pEnd;
       const anchorY = onPath ? size * 0.84 : size * 0.5;
@@ -472,11 +640,19 @@ export function OwlScrollPath({
 
   return (
     <>
+      {/* Soft rack-focus blur veil behind the spotlighted language & owl (Option 2 + soft 3.5px blur) */}
+      <div
+        ref={veilRef}
+        aria-hidden="true"
+        style={{ opacity: 0, visibility: 'hidden' }}
+        className="pointer-events-none fixed inset-0 z-[15] will-change-[opacity,backdrop-filter]"
+      />
+
       <div
         ref={actorRef}
         aria-hidden="true"
-        style={{ opacity: 0, width: 92, height: 92 }}
-        className="pointer-events-none fixed top-0 left-0 z-10 will-change-transform drop-shadow-[0_14px_22px_rgba(29,43,58,0.18)]"
+        style={{ opacity: 0, width: 92, height: 92, zIndex: 9 }}
+        className="pointer-events-none fixed top-0 left-0 will-change-transform drop-shadow-[0_14px_22px_rgba(29,43,58,0.18)]"
       >
         <BrandMark variant="icon" className="w-full h-full" />
       </div>
@@ -567,35 +743,44 @@ export function OwlScrollPath({
             </g>
           </svg>
 
-          {OWL_STOPS.map((stop) => {
+          {OWL_STOPS.map((stop, idx) => {
             const reached = pathProgress >= stop.threshold - 0.03;
             const isLeft = stop.side === 'left';
 
             return (
               <div
                 key={stop.id}
+                ref={(el) => {
+                  stopWrapperRefs.current[idx] = el;
+                }}
                 style={{
                   left: `${stop.xPct}%`,
                   top: `${stop.yPct}%`,
+                  zIndex: 10,
                 }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 z-20"
+                className="absolute -translate-x-1/2 -translate-y-1/2"
               >
                 <div className="relative">
-                  {/* Logo sits cleanly in front of the unbroken thread & scrolling owl (z-20 > z-10 > z-0) */}
+                  {/* Solid opaque circular backing hides the path line cleanly behind every logo */}
                   <Link
+                    ref={(el) => {
+                      stopLinkRefs.current[idx] = el;
+                    }}
                     href={`/beginner?lang=${stop.id}`}
                     aria-label={`Open ${stop.label} track`}
-                    className={`group relative flex items-center justify-center w-[62px] h-[62px] sm:w-20 sm:h-20 lg:w-[116px] lg:h-[116px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      reached ? 'opacity-100 scale-100' : 'opacity-45 scale-[0.94]'
+                    className={`group relative flex items-center justify-center w-[62px] h-[62px] sm:w-20 sm:h-20 lg:w-[116px] lg:h-[116px] will-change-transform transition-opacity duration-500 ${
+                      reached ? 'opacity-100' : 'opacity-45'
                     }`}
                   >
-                    {/* Soft opaque paper backing directly under the icon so thread enters/exits flush with no visible gap */}
                     <span
+                      ref={(el) => {
+                        stopAuraRefs.current[idx] = el;
+                      }}
                       aria-hidden="true"
-                      className="pointer-events-none absolute -inset-1 rounded-full"
+                      className="pointer-events-none absolute -inset-2 rounded-full transition-shadow duration-200"
                       style={{
                         background:
-                          'radial-gradient(circle, #FFFDF6 48%, rgba(255,253,246,0.92) 62%, rgba(255,253,246,0) 78%)',
+                          'radial-gradient(circle, #FFFDF6 62%, rgba(255,253,246,0.98) 69%, rgba(255,253,246,0) 78%)',
                       }}
                     />
                     <span className="relative z-10 w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110">
@@ -604,23 +789,54 @@ export function OwlScrollPath({
                         className="w-full h-full drop-shadow-[0_6px_14px_rgba(29,43,58,0.14)]"
                       />
                     </span>
-                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 font-display-serif text-sm sm:text-base lg:text-xl text-[#1D2B3A] leading-none whitespace-nowrap">
-                      {stop.label}
-                    </span>
                   </Link>
 
-                  {/* Caption floated outside and slightly lower than the path lane so the jumping owl keeps it readable */}
                   <span
-                    className={`hidden sm:inline-block absolute top-[68%] -translate-y-1/2 whitespace-nowrap font-display-serif italic text-lg lg:text-2xl text-[#2E3A4A] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isLeft ? 'left-full ml-8 lg:ml-10' : 'right-full mr-8 lg:mr-10'
-                    } ${
-                      reached
-                        ? 'opacity-100'
-                        : 'opacity-30'
+                    ref={(el) => {
+                      stopLabelRefs.current[idx] = el;
+                    }}
+                    className={`absolute top-full left-1/2 -translate-x-1/2 mt-2.5 font-display-serif text-sm sm:text-base lg:text-xl text-[#1D2B3A] leading-none whitespace-nowrap will-change-transform transition-opacity duration-500 ${
+                      reached ? 'opacity-100' : 'opacity-45'
                     }`}
                   >
-                    {stop.caption}
+                    {stop.label}
                   </span>
+
+                  {/* Caption + Option 2 spotlight "Open <Language> →" pill */}
+                  <div
+                    ref={(el) => {
+                      stopCaptionRefs.current[idx] = el;
+                    }}
+                    className={`hidden sm:flex flex-col absolute top-1/2 -translate-y-1/2 whitespace-nowrap will-change-transform ${
+                      isLeft
+                        ? 'left-full ml-8 lg:ml-10 items-start origin-left'
+                        : 'right-full mr-8 lg:mr-10 items-end origin-right'
+                    }`}
+                  >
+                    <span
+                      className={`font-display-serif italic text-lg lg:text-2xl text-[#2E3A4A] transition-opacity duration-500 ${
+                        reached ? 'opacity-100' : 'opacity-30'
+                      }`}
+                    >
+                      {stop.caption}
+                    </span>
+
+                    <Link
+                      ref={(el) => {
+                        stopPillRefs.current[idx] = el;
+                      }}
+                      href={`/beginner?lang=${stop.id}`}
+                      style={{
+                        opacity: 0,
+                        transform: 'translateY(8px) scale(0.94)',
+                        pointerEvents: 'none',
+                      }}
+                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#2B3845] hover:bg-[#1D2B3A] text-[#FFFDF6] px-4 py-1.5 text-xs font-medium tracking-[0.03em] shadow-[0_8px_20px_rgba(29,43,58,0.22)] transition-colors"
+                    >
+                      <span>Open {stop.label}</span>
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
             );
