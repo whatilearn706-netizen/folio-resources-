@@ -716,7 +716,7 @@ export function OwlScrollPath({
         ref={sectionRef}
         id="owl-journey"
         aria-label="Scroll-guided CodeNapkin journey across all 11 languages"
-        className="relative w-full max-w-[1480px] mx-auto px-5 sm:px-6 lg:px-6 pt-20 pb-16 sm:pb-20"
+        className="relative w-full max-w-[1480px] mx-auto px-5 sm:px-6 lg:px-6 pt-20 pb-12 sm:pb-[60px]"
       >
         <span
           aria-hidden="true"
