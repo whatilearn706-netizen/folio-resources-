@@ -22,6 +22,12 @@ interface OwlStop {
 const VB_W = 1000;
 const VB_H = 2140;
 
+function getStopCutout(id: string): { rx: number; ry: number; cyOff: number } {
+  // Java's outgoing curve plunges steeply below its cup, so a slightly wider ellipse lands in the open lane
+  if (id === 'java') return { rx: 114, ry: 98, cyOff: 10 };
+  return { rx: 88, ry: 86, cyOff: 10 };
+}
+
 const OWL_STOPS: OwlStop[] = [
   { id: 'java', label: 'Java', logo: 'java', caption: 'Print your first line.', side: 'left', vbX: 160, vbY: 200, xPct: 16, yPct: (200 / VB_H) * 100, threshold: 0.089 },
   { id: 'python', label: 'Python', logo: 'python', caption: 'Draw a spiral.', side: 'right', vbX: 840, vbY: 385, xPct: 84, yPct: (385 / VB_H) * 100, threshold: 0.191 },
@@ -231,7 +237,15 @@ export function OwlScrollPath({
 
     let rafId: number | null = null;
     let totalLen = 0;
-    let stopArcLens: number[] = [];
+    let jumpZones: Array<{
+      id: string;
+      vbX: number;
+      vbY: number;
+      takeLen: number;
+      landLen: number;
+      p0: { x: number; y: number };
+      p2: { x: number; y: number };
+    }> = [];
 
     const getLogoOwlBox = () => {
       const el = document.getElementById('cn-hero-brandmark');
@@ -268,25 +282,53 @@ export function OwlScrollPath({
         totalLen = pEl.getTotalLength();
         mEl.style.strokeDasharray = `${totalLen}`;
 
-        // Compute exact arc-length position of every stop vertex along FLIGHT_PATH_D
-        const sampleCount = 800;
+        // Compute exact dash-to-dash jump zones matching each stop's cutout ellipse
+        const sampleCount = 1200;
         const sampled: Array<{ len: number; x: number; y: number }> = [];
         for (let i = 0; i <= sampleCount; i++) {
           const l = (i / sampleCount) * totalLen;
           const pt = pEl.getPointAtLength(l);
           sampled.push({ len: l, x: pt.x, y: pt.y });
         }
-        stopArcLens = OWL_STOPS.map((stop) => {
-          let bestLen = stop.threshold * totalLen;
+        jumpZones = OWL_STOPS.map((stop) => {
+          let bestIdx = 0;
           let bestDist = Infinity;
-          for (const s of sampled) {
-            const d = Math.hypot(s.x - stop.vbX, s.y - stop.vbY);
+          for (let i = 0; i < sampled.length; i++) {
+            const d = Math.hypot(sampled[i].x - stop.vbX, sampled[i].y - stop.vbY);
             if (d < bestDist) {
               bestDist = d;
-              bestLen = s.len;
+              bestIdx = i;
             }
           }
-          return bestLen;
+          const { rx, ry, cyOff } = getStopCutout(stop.id);
+          const isInside = (s: { x: number; y: number }) =>
+            Math.pow((s.x - stop.vbX) / rx, 2) +
+              Math.pow((s.y - (stop.vbY + cyOff)) / ry, 2) <
+            1;
+
+          let takeIdx = bestIdx;
+          for (let i = bestIdx; i >= 0; i--) {
+            if (!isInside(sampled[i])) {
+              takeIdx = i;
+              break;
+            }
+          }
+          let landIdx = sampled.length - 1;
+          for (let i = bestIdx; i < sampled.length; i++) {
+            if (!isInside(sampled[i])) {
+              landIdx = i;
+              break;
+            }
+          }
+          return {
+            id: stop.id,
+            vbX: stop.vbX,
+            vbY: stop.vbY,
+            takeLen: sampled[takeIdx].len,
+            landLen: sampled[landIdx].len,
+            p0: { x: sampled[takeIdx].x, y: sampled[takeIdx].y },
+            p2: { x: sampled[landIdx].x, y: sampled[landIdx].y },
+          };
         });
 
         // Anchor organic leaves strictly along open stretches clear of every logo icon & label
@@ -380,57 +422,48 @@ export function OwlScrollPath({
       actor.style.opacity = '1';
 
       const pathStartPt = getPathViewportPoint(0);
-      const pathEndPt = getPathViewportPoint(totalLen);
       const isMobile = window.innerWidth < 640;
       const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
-      const pathOwlSize = isMobile ? 60 : isTablet ? 94 : 106;
+      const pathOwlSize = isMobile ? 56 : isTablet ? 72 : 80;
       const iconHalf = isMobile ? 24 : isTablet ? 28 : 32;
-      const jumpHeight = isMobile ? 56 : isTablet ? 72 : 82;
-      const airGap = isMobile ? 12 : isTablet ? 16 : 22;
-      const jumpHalfLen = 250; // viewBox arc-length radius for smooth takeoff -> apex -> landing
+      const airGap = isMobile ? 8 : isTablet ? 10 : 12;
 
-      const smoothstep = (e0: number, e1: number, x: number) => {
-        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-        return t * t * (3 - 2 * t);
+      const sr = svgRef.current?.getBoundingClientRect();
+      const vbToVp = (x: number, y: number) =>
+        sr
+          ? { x: sr.left + (x / VB_W) * sr.width, y: sr.top + (y / VB_H) * sr.height }
+          : { x: 400, y: 400 };
+      const cubicPt = (
+        p0: { x: number; y: number },
+        p1: { x: number; y: number },
+        p2: { x: number; y: number },
+        p3: { x: number; y: number },
+        t: number
+      ) => {
+        const u = 1 - t;
+        return {
+          x:
+            u * u * u * p0.x +
+            3 * u * u * t * p1.x +
+            3 * u * t * t * p2.x +
+            t * t * t * p3.x,
+          y:
+            u * u * u * p0.y +
+            3 * u * u * t * p1.y +
+            3 * u * t * t * p2.y +
+            t * t * t * p3.y,
+        };
       };
 
-      const applyLogoClearance = (
-        x: number,
-        y: number,
-        arcLen: number
-      ): number => {
-        const sr = svgRef.current?.getBoundingClientRect();
-        if (!sr) return y;
-        const owlHalfW = pathOwlSize * 1.08 * 0.46;
-        const owlFeetBelow = pathOwlSize * 1.08 * 0.15;
-        const safeDxIn = iconHalf + owlHalfW + 6;
-        const safeDxOut = safeDxIn + (isMobile ? 54 : 96);
-        let outY = y;
-        for (let i = 0; i < OWL_STOPS.length; i++) {
-          const stop = OWL_STOPS[i];
-          const sl = stopArcLens[i];
-          if (sl === undefined) continue;
-          const arcD = Math.abs(arcLen - sl);
-          if (arcD >= (isMobile ? 480 : 420)) continue;
-          const wa = 1 - smoothstep(isMobile ? 320 : 260, isMobile ? 480 : 420, arcD);
-          const ix = sr.left + (stop.vbX / VB_W) * sr.width;
-          const iy = sr.top + (stop.vbY / VB_H) * sr.height;
-          const dx = Math.abs(x - ix);
-          if (dx >= safeDxOut) continue;
-          const wx = 1 - smoothstep(safeDxIn, safeDxOut, dx);
-          const targetY = iy - iconHalf - airGap - owlFeetBelow;
-          if (outY > targetY) {
-            outY = outY + (targetY - outY) * (wx * wa);
-          }
-        }
-        return outY;
-      };
+      const lastZone = jumpZones[jumpZones.length - 1];
+      const finalTakeLen = lastZone ? lastZone.takeLen : totalLen;
 
       let cx = pathStartPt.x;
       let cy = pathStartPt.y;
       let size = pathOwlSize;
       let tilt = 0;
       let jumpScale = 1;
+      let inJump = false;
 
       if (overall < pStart) {
         const rawT = Math.max(0, Math.min(1, overall / pStart));
@@ -463,43 +496,63 @@ export function OwlScrollPath({
         cy = pt.y;
         size = startBox.size + (pathOwlSize - startBox.size) * t;
         tilt = Math.sin(t * Math.PI) * 14;
-      } else if (overall <= pEnd) {
+      } else if (overall <= pEnd && curveT * totalLen <= finalTakeLen) {
         const len = curveT * totalLen;
-        const pt = getPathViewportPoint(len);
-        const ptPrev = getPathViewportPoint(Math.max(0, len - 4));
-        const ptNext = getPathViewportPoint(Math.min(totalLen, len + 4));
+        const zone = jumpZones.find(
+          (z) => z.id !== 'c' && len >= z.takeLen && len <= z.landLen
+        );
 
-        // Playful cosine jump around every stop's exact arc-length
-        let hop = 0;
-        let hopTilt = 0;
-        for (const sl of stopArcLens) {
-          const delta = len - sl;
-          if (Math.abs(delta) < jumpHalfLen) {
-            const u = delta / jumpHalfLen; // -1 (takeoff) -> 0 (logo apex) -> +1 (landing)
-            const h = Math.pow(Math.cos((u * Math.PI) / 2), 1.35);
-            if (h > hop) {
-              hop = h;
-              hopTilt = -u * 9 * Math.min(1, h * 1.4);
-            }
-          }
+        if (zone && sr) {
+          // Crisp dash-to-dash hop right across the empty cutout gap around this logo
+          inJump = true;
+          const u = (len - zone.takeLen) / Math.max(1, zone.landLen - zone.takeLen);
+          const scaleX = sr.width / VB_W;
+          const inward = zone.vbX < 500 ? 1 : -1;
+          const safeX =
+            zone.vbX + inward * ((iconHalf + pathOwlSize * 0.38 + airGap) / scaleX);
+          const hopVb = isMobile ? 34 : isTablet ? 44 : 48;
+          const basePeakY = Math.min(zone.p0.y, zone.p2.y);
+          const c1 = {
+            x: inward > 0 ? Math.max(zone.p0.x, safeX) : Math.min(zone.p0.x, safeX),
+            y: basePeakY - hopVb,
+          };
+          const c2 = {
+            x: inward > 0 ? Math.max(zone.p2.x, safeX) : Math.min(zone.p2.x, safeX),
+            y: basePeakY - hopVb * 0.7,
+          };
+          const vp = vbToVp(
+            cubicPt(zone.p0, c1, c2, zone.p2, u).x,
+            cubicPt(zone.p0, c1, c2, zone.p2, u).y
+          );
+          cx = vp.x;
+          cy = vp.y;
+          const arcEnv = Math.sin(u * Math.PI);
+          jumpScale = 1 + arcEnv * 0.06;
+          tilt = Math.cos(u * Math.PI) * inward * -9;
+        } else {
+          // Ride directly ON the stitched brown dashed thread (0px off the line!)
+          const pt = getPathViewportPoint(len);
+          const ptPrev = getPathViewportPoint(Math.max(0, len - 4));
+          const ptNext = getPathViewportPoint(Math.min(totalLen, len + 4));
+          cx = pt.x;
+          cy = pt.y;
+          tilt = Math.max(-10, Math.min(10, (ptNext.x - ptPrev.x) * 1.0));
         }
-
-        cx = pt.x;
-        cy = applyLogoClearance(pt.x, pt.y - hop * jumpHeight, len);
         size = pathOwlSize;
-        jumpScale = 1 + hop * 0.07;
-        const baseTilt = Math.max(-10, Math.min(10, (ptNext.x - ptPrev.x) * 1.0));
-        tilt = baseTilt * (1 - hop * 0.65) + hopTilt;
       } else {
-        const rawT = Math.max(0, Math.min(1, (overall - pEnd) / (0.992 - pEnd)));
+        // Launch seamlessly from the last dash before "C" up into the header logo "O"
+        const launchStartOverall = pStart + (finalTakeLen / totalLen) * (pEnd - pStart);
+        const rawT = Math.max(
+          0,
+          Math.min(1, (overall - launchStartOverall) / (0.992 - launchStartOverall))
+        );
         const t = easeInOutCubic(rawT);
         const logoBox = getLogoOwlBox();
-        const launchPt = {
-          x: pathEndPt.x,
-          y: applyLogoClearance(pathEndPt.x, pathEndPt.y - jumpHeight, totalLen),
-        };
+        const launchPt = lastZone
+          ? vbToVp(lastZone.p0.x, lastZone.p0.y)
+          : getPathViewportPoint(totalLen);
         const ctrl = {
-          x: launchPt.x * 0.35 + logoBox.cx * 0.65,
+          x: launchPt.x * 0.35 + logoBox.cx * 0.65 + 90,
           y: launchPt.y * 0.25 + logoBox.cy * 0.75 + 80,
         };
         const pt = quadBezier(launchPt, ctrl, { x: logoBox.cx, y: logoBox.cy }, t);
@@ -512,9 +565,10 @@ export function OwlScrollPath({
       actor.style.width = `${size}px`;
       actor.style.height = `${size}px`;
       // Anchor at owl's talons/branch (~84% down the icon box) so its feet ride directly ON the branch path
-      const anchorY = overall <= pEnd && overall >= pStart ? size * 0.84 : size * 0.5;
-      actor.style.transformOrigin = `50% ${overall <= pEnd && overall >= pStart ? '84%' : '50%'}`;
-      actor.style.transform = `translate3d(${cx - size / 2}px, ${cy - anchorY}px, 0) rotate(${tilt.toFixed(1)}deg) scale(${jumpScale.toFixed(3)})`;
+      const onPath = overall >= pStart && overall <= pEnd;
+      const anchorY = onPath ? size * 0.84 : size * 0.5;
+      actor.style.transformOrigin = `50% ${onPath ? '84%' : '50%'}`;
+      actor.style.transform = `translate3d(${cx - size / 2}px, ${cy - anchorY}px, 0) rotate(${tilt.toFixed(1)}deg) scale(${(inJump ? jumpScale : 1).toFixed(3)})`;
     };
 
     const onScrollOrResize = () => {
@@ -583,16 +637,19 @@ export function OwlScrollPath({
               {/* Static cutout mask so the faint ghost path also stops cleanly before every logo & label */}
               <mask id={ghostMaskId}>
                 <rect x="-120" y="-120" width={VB_W + 240} height={VB_H + 240} fill="#FFFFFF" />
-                {OWL_STOPS.map((stop) => (
-                  <ellipse
-                    key={stop.id}
-                    cx={stop.vbX}
-                    cy={stop.vbY + 12}
-                    rx={68}
-                    ry={78}
-                    fill="#000000"
-                  />
-                ))}
+                {OWL_STOPS.map((stop) => {
+                  const { rx, ry, cyOff } = getStopCutout(stop.id);
+                  return (
+                    <ellipse
+                      key={stop.id}
+                      cx={stop.vbX}
+                      cy={stop.vbY + cyOff}
+                      rx={rx}
+                      ry={ry}
+                      fill="#000000"
+                    />
+                  );
+                })}
               </mask>
 
               {/* Reveal mask + logo cutouts so neither stitched thread nor leaves touch any logo or label */}
@@ -605,16 +662,19 @@ export function OwlScrollPath({
                   strokeWidth="14"
                   strokeLinecap="round"
                 />
-                {OWL_STOPS.map((stop) => (
-                  <ellipse
-                    key={stop.id}
-                    cx={stop.vbX}
-                    cy={stop.vbY + 12}
-                    rx={68}
-                    ry={78}
-                    fill="#000000"
-                  />
-                ))}
+                {OWL_STOPS.map((stop) => {
+                  const { rx, ry, cyOff } = getStopCutout(stop.id);
+                  return (
+                    <ellipse
+                      key={stop.id}
+                      cx={stop.vbX}
+                      cy={stop.vbY + cyOff}
+                      rx={rx}
+                      ry={ry}
+                      fill="#000000"
+                    />
+                  );
+                })}
               </mask>
             </defs>
 
