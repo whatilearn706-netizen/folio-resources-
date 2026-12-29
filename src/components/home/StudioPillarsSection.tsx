@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, CornerDownRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface StudioPillar {
   num: string;
@@ -112,7 +112,6 @@ export function StudioPillarsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0, visible: false });
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -157,101 +156,33 @@ export function StudioPillarsSection() {
     });
   };
 
-  const nextIdx = (activeIdx + 1) % STUDIO_PILLARS.length;
-  const activePillar = STUDIO_PILLARS[activeIdx];
-  const nextPillar = STUDIO_PILLARS[nextIdx];
-
   return (
     <section
       ref={sectionRef}
       id="studio-flow"
       aria-label="Inside the CodeNapkin studio: Chapters, Videos, Notes, Practice, and Compiler"
-      onMouseMove={(e) => {
-        if (reducedMotion || !sectionRef.current) return;
-        const rect = sectionRef.current.getBoundingClientRect();
-        setCursorPos({
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top,
-          visible: true,
-        });
-      }}
-      onMouseLeave={() => setCursorPos((prev) => ({ ...prev, visible: false }))}
       className="relative w-full bg-[#FFFDF6] border-t border-[#1D2B3A]/14 text-[#1D2B3A]"
     >
-      {/* Subtle sharp-cornered cursor-following micro-tag (desktop pointer only) */}
-      {!reducedMotion && cursorPos.visible && (
-        <div
-          aria-hidden="true"
-          style={{
-            transform: `translate3d(${cursorPos.x + 18}px, ${cursorPos.y + 18}px, 0)`,
-          }}
-          className="hidden lg:block pointer-events-none absolute top-0 left-0 z-40 bg-white border border-[#1D2B3A]/18 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#1D2B3A] shadow-[0_6px_18px_rgba(29,43,58,0.08)]"
-        >
-          {activePillar.pillText}
-        </div>
-      )}
-
       <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-20 sm:pt-24 lg:pt-28 pb-6">
-        {/* Intro band matching the reference editorial layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start pb-14 sm:pb-16">
-          <div className="lg:col-span-6 space-y-10">
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="border border-[#1D2B3A]/16 bg-[#F6F1E6] px-4 py-3 min-w-[148px]">
-                <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#6E777F]">
-                  Structure
-                </p>
-                <p className="mt-1 font-sans text-[12px] font-semibold uppercase tracking-[0.06em] text-[#1D2B3A]">
-                  Zero-Fluff Flow
-                </p>
-              </div>
-              <div className="border border-[#1D2B3A]/16 bg-[#1D2B3A] px-4 py-3 min-w-[148px] text-[#FFFDF6]">
-                <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#A8B4BF]">
-                  Coverage
-                </p>
-                <p className="mt-1 font-sans text-[12px] font-semibold uppercase tracking-[0.06em]">
-                  11 Core Tracks
-                </p>
-              </div>
-            </div>
-
-            <p className="font-sans font-normal text-[18px] sm:text-[21px] lg:text-[23px] leading-[1.38] tracking-[-0.015em] text-[#1D2B3A] max-w-[540px]">
-              Our approach is built to shape real engineering skill with clarity and calm. Here&apos;s how every track moves you from your first line to working code.
+        {/* Clean minimal editorial intro band */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 items-end pb-12 sm:pb-16">
+          <div className="md:col-span-8 space-y-5">
+            <p className="font-mono text-[10.5px] tracking-[0.18em] uppercase text-[#6E777F]">
+              [ FIVE CONNECTED TOOLS · ONE CALM NOTEBOOK ]
+            </p>
+            <p className="font-sans font-normal text-[17px] sm:text-[20px] lg:text-[23px] leading-[1.42] tracking-[-0.015em] text-[#1D2B3A] max-w-[660px]">
+              Our approach is built to make learning code feel clear and unhurried. Here&apos;s how every track moves you from your first idea to working code.
             </p>
           </div>
 
-          <div className="lg:col-span-6 flex flex-col justify-between gap-8 lg:items-end">
-            <div className="w-full max-w-[420px] space-y-5">
-              <p className="font-sans text-[13.5px] sm:text-[14.5px] leading-[1.68] text-[#4E5A64]">
-                Every language shares the exact same five-room rhythm — chapters, curated videos, crisp napkin notes, guided drills, and a built-in runner. Because learning should move with you, not slow you down.
-              </p>
-
-              <Link
-                href="/beginner"
-                className="group inline-flex items-center gap-2.5 border border-[#1D2B3A] bg-transparent hover:bg-[#1D2B3A] text-[#1D2B3A] hover:text-[#FFFDF6] px-5 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.14em] transition-colors"
-              >
-                <span>Open Studio</span>
-                <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-            </div>
-
-            {/* Sharp-cornered 2-row utility widget */}
-            <div className="w-full max-w-[260px] border border-[#1D2B3A]/18 bg-white">
-              <Link
-                href="/beginner"
-                className="flex items-center justify-between gap-3 bg-[#344E4C] hover:bg-[#1D2B3A] text-[#FFFDF6] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors"
-              >
-                <span>Start Learning</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => scrollToStage(nextIdx)}
-                className="w-full flex items-center justify-between gap-3 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#1D2B3A] hover:bg-[#F6F1E6] transition-colors cursor-pointer"
-              >
-                <span>Next: {nextPillar.title}</span>
-                <CornerDownRight className="w-3 h-3 text-[#344E4C]" />
-              </button>
-            </div>
+          <div className="md:col-span-4 flex md:justify-end">
+            <Link
+              href="/beginner"
+              className="group inline-flex items-center gap-2.5 bg-[#1D2B3A] hover:bg-[#344E4C] text-[#FFFDF6] px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors"
+            >
+              <span>Open Studio</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Link>
           </div>
         </div>
 
