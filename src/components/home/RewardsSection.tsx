@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, X } from 'lucide-react';
 import Link from 'next/link';
 
 const TARGET_SECONDS = 3600; // 1 full hour of active study = +1 Napkin Coin
@@ -275,14 +275,20 @@ function OwlEvolutionPair() {
   );
 }
 
+type DayState = 'done' | 'missed' | 'coin' | 'today';
+
 function DayDot({
   label,
   state,
   todayMins,
+  coinTicked = false,
+  onToggleCoin,
 }: {
   label: string;
-  state: 'done' | 'skip' | 'today';
+  state: DayState;
   todayMins: number;
+  coinTicked?: boolean;
+  onToggleCoin?: () => void;
 }) {
   const isToday = state === 'today';
   return (
@@ -294,26 +300,60 @@ function DayDot({
       >
         {label}
       </span>
+
       {state === 'done' ? (
         <div
-          title="1 Napkin Earned (1 hr active study)"
+          title="1+ hr studied — Napkin earned"
           className="w-7 h-7 rounded-full bg-[#344E4C] flex items-center justify-center shrink-0"
-        >
-          <Check className="w-3.5 h-3.5 text-[#FFFDF6]" strokeWidth={2.5} />
-        </div>
-      ) : state === 'skip' ? (
-        <div
-          title="Extra Napkin (Streak Skip)"
-          className="w-7 h-7 rounded-full bg-[#C99A4E]/22 border border-[#C99A4E] flex items-center justify-center shrink-0"
         >
           <img
             src="/brand/codenapkin-streak-napkin.png?v=2"
-            alt="Extra Napkin Skip"
-            width={18}
-            height={18}
-            className="w-[18px] h-[18px] object-contain"
+            alt="Napkin Streak earned"
+            width={20}
+            height={20}
+            className="w-5 h-5 object-contain"
           />
         </div>
+      ) : state === 'missed' ? (
+        <div
+          title="Missed day — didn't study"
+          className="w-7 h-7 rounded-full bg-[#C65C3E]/12 border border-[#C65C3E]/70 flex items-center justify-center shrink-0"
+        >
+          <X className="w-3.5 h-3.5 text-[#C65C3E]" strokeWidth={2.5} />
+        </div>
+      ) : state === 'coin' ? (
+        <button
+          type="button"
+          onClick={onToggleCoin}
+          aria-pressed={coinTicked}
+          aria-label={
+            coinTicked
+              ? 'Streak restored with Napkin Coin (click to show coin)'
+              : 'Napkin Coin used (click to show tick)'
+          }
+          title={
+            coinTicked
+              ? 'Streak saved with Napkin Coin — click to show coin logo'
+              : 'Napkin Coin used — click to show tick'
+          }
+          className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#344E4C] ${
+            coinTicked
+              ? 'bg-[#344E4C] border border-[#344E4C]'
+              : 'bg-[#C99A4E]/18 border border-[#C99A4E] hover:bg-[#C99A4E]/30'
+          }`}
+        >
+          {coinTicked ? (
+            <Check className="w-3.5 h-3.5 text-[#FFFDF6]" strokeWidth={2.5} />
+          ) : (
+            <img
+              src="/brand/codenapkin-wax-seal.png?v=2"
+              alt="Napkin Coin used"
+              width={22}
+              height={22}
+              className="w-[22px] h-[22px] object-contain"
+            />
+          )}
+        </button>
       ) : (
         <div
           title={`Today — ${todayMins} / 60 min active study`}
@@ -336,11 +376,11 @@ const MINI_PAPERS = [
   { name: 'Sage Linen', bg: '#E8EEE8', border: 'rgba(52,78,76,0.28)' },
 ];
 
-const WEEK_DAYS: { label: string; state: 'done' | 'skip' | 'today' }[] = [
+const WEEK_DAYS: { label: string; state: DayState }[] = [
   { label: 'M', state: 'done' },
   { label: 'T', state: 'done' },
-  { label: 'W', state: 'done' },
-  { label: 'T', state: 'skip' },
+  { label: 'W', state: 'missed' },
+  { label: 'T', state: 'coin' },
   { label: 'F', state: 'done' },
   { label: 'S', state: 'done' },
   { label: 'S', state: 'today' },
@@ -348,6 +388,7 @@ const WEEK_DAYS: { label: string; state: 'done' | 'skip' | 'today' }[] = [
 
 export function RewardsSection() {
   const { elapsedSec, sealsEarned, isActive, mounted } = useActiveNapkinTimer();
+  const [coinTicked, setCoinTicked] = useState(false);
   const isTodayDone = sealsEarned > 0;
   const todayMins = Math.floor(elapsedSec / 60);
   const streakCount = 14 + (isTodayDone ? 1 : 0);
@@ -434,7 +475,7 @@ export function RewardsSection() {
                 </div>
               </div>
 
-              {/* Familiar M–S check row */}
+              {/* Familiar M–S 4-state row: Napkin (≥1h), Red X (missed), Clickable Coin (↔ tick), Minutes (<1h) */}
               <div className="flex items-center justify-between gap-1">
                 {WEEK_DAYS.map((d, i) => (
                   <DayDot
@@ -442,6 +483,10 @@ export function RewardsSection() {
                     label={d.label}
                     state={d.state === 'today' && isTodayDone ? 'done' : d.state}
                     todayMins={todayMins}
+                    coinTicked={d.state === 'coin' ? coinTicked : false}
+                    onToggleCoin={
+                      d.state === 'coin' ? () => setCoinTicked((prev) => !prev) : undefined
+                    }
                   />
                 ))}
               </div>
