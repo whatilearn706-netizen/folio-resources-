@@ -303,15 +303,15 @@ function DayDot({
 
       {state === 'done' ? (
         <div
-          title="1+ hr studied — Napkin Streak earned"
-          className="w-7 h-7 rounded-full bg-[#344E4C] flex items-center justify-center shrink-0"
+          title="1+ hr studied — Napkin Streak logo earned"
+          className="w-7 h-7 rounded-full bg-[#FFFDF6] border-[2.5px] border-[#344E4C] flex items-center justify-center shrink-0"
         >
           <img
             src="/brand/codenapkin-streak-napkin.png?v=3"
-            alt="Napkin Streak earned"
-            width={22}
-            height={22}
-            className="w-[22px] h-[22px] object-contain"
+            alt="Napkin Streak logo earned"
+            width={20}
+            height={20}
+            className="w-5 h-5 object-contain [filter:drop-shadow(0_0_0.5px_rgba(29,43,58,0.55))]"
           />
         </div>
       ) : state === 'missed' ? (
