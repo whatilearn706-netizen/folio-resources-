@@ -517,7 +517,11 @@ export function StudioPillarsSection() {
       style={{ overflowAnchor: 'none' }}
       className="relative w-full bg-[#FFFDF6] border-t border-[#1D2B3A]/14 text-[#1D2B3A]"
     >
-      <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-11 sm:pt-[52px] pb-16 sm:pb-20">
+      <div
+        className={`w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-11 sm:pt-[52px] transition-[padding] duration-[460ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          allFolded ? 'pb-12 sm:pb-14' : 'pb-16 sm:pb-20'
+        }`}
+      >
         {/* Clean minimal editorial intro band */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 items-end pb-12 sm:pb-16">
           <div className="md:col-span-8 space-y-5">
@@ -582,7 +586,7 @@ export function StudioPillarsSection() {
                 }`}
               >
                 {/* Full-width 1px hairline rule with live sequential scroll-driven completion bar */}
-                <div className="relative w-full h-px bg-[#1D2B3A]/18">
+                <div className="relative w-full h-px bg-[#1D2B3A]/14">
                   <div
                     ref={(el) => {
                       progressBarRefs.current[idx] = el;
@@ -592,42 +596,70 @@ export function StudioPillarsSection() {
                       transformOrigin: 'left center',
                       opacity: 0,
                     }}
-                    className={`absolute left-0 top-0 w-full h-[2px] -translate-y-px will-change-transform transition-colors duration-300 ${
-                      isRowActive ? 'bg-[#344E4C]' : 'bg-[#1D2B3A]/65'
+                    className={`absolute left-0 top-0 w-full will-change-transform transition-[height,background-color,transform] duration-300 ${
+                      allFolded && !isBodyOpen
+                        ? 'h-px bg-[#1D2B3A]/35'
+                        : isRowActive
+                          ? 'h-[2px] -translate-y-px bg-[#344E4C]'
+                          : 'h-[2px] -translate-y-px bg-[#1D2B3A]/60'
                     }`}
                   />
                 </div>
 
-                {/* Fixed-height 64px header strip — clicking unfolds or refolds cleanly */}
+                {/* Minimal sleek index strip (48px when folded, smoothly expands to 64px when active/open) */}
                 <button
                   type="button"
                   aria-expanded={allFolded ? isBodyOpen : isRowActive}
                   onClick={() => handleRowClick(idx)}
-                  className={`w-full h-[64px] grid grid-cols-12 gap-4 md:gap-8 items-center text-left transition-colors cursor-pointer px-1 ${
-                    allFolded && isBodyOpen
-                      ? 'bg-[#F6F1E6]/50'
-                      : 'bg-[#FFFDF6] hover:bg-[#F6F1E6]/65'
+                  className={`w-full grid grid-cols-12 gap-4 md:gap-8 items-center text-left transition-[height,background-color,padding] duration-[460ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer px-1 ${
+                    allFolded && !isBodyOpen
+                      ? 'h-[48px] bg-[#FFFDF6] hover:bg-[#F6F1E6]/55'
+                      : allFolded && isBodyOpen
+                        ? 'h-[58px] bg-[#F6F1E6]/55'
+                        : 'h-[64px] bg-[#FFFDF6] hover:bg-[#F6F1E6]/65'
                   }`}
                 >
-                  <span className="col-span-2 font-sans font-semibold tabular-nums text-[26px] sm:text-[32px] lg:text-[34px] leading-none tracking-[-0.03em] text-[#1D2B3A]">
+                  <span
+                    className={`col-span-2 font-sans tabular-nums leading-none transition-[font-size,color] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      allFolded && !isBodyOpen
+                        ? 'font-medium text-[13px] sm:text-[14px] tracking-[0.04em] text-[#6E777F]'
+                        : 'font-semibold text-[26px] sm:text-[32px] lg:text-[34px] tracking-[-0.03em] text-[#1D2B3A]'
+                    }`}
+                  >
                     {pillar.num}
                   </span>
 
-                  <span className="col-span-7 md:col-span-6 font-sans font-bold uppercase text-[28px] sm:text-[34px] lg:text-[38px] leading-none tracking-[-0.03em] text-[#1D2B3A]">
+                  <span
+                    className={`col-span-7 md:col-span-6 font-sans uppercase leading-none transition-[font-size,letter-spacing,color] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      allFolded && !isBodyOpen
+                        ? 'font-medium text-[14px] sm:text-[16px] tracking-[0.12em] text-[#1D2B3A]/88'
+                        : 'font-bold text-[28px] sm:text-[34px] lg:text-[38px] tracking-[-0.03em] text-[#1D2B3A]'
+                    }`}
+                  >
                     {pillar.title}
                   </span>
 
                   <span className="col-span-3 md:col-span-4 flex items-center justify-end gap-2.5 font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.14em] text-[#6E777F]">
-                    <span className="hidden sm:inline">{pillar.pillText}</span>
                     <span
-                      className={`inline-block w-1.5 h-1.5 rounded-full ${
-                        isRowActive ? 'bg-[#344E4C]' : 'bg-[#1D2B3A]/20'
+                      className={`hidden sm:inline transition-opacity duration-300 ${
+                        allFolded && !isBodyOpen ? 'opacity-65' : 'opacity-100'
+                      }`}
+                    >
+                      {pillar.pillText}
+                    </span>
+                    <span
+                      className={`inline-block rounded-full transition-all duration-300 ${
+                        allFolded && !isBodyOpen
+                          ? 'w-1 h-1 bg-[#344E4C]/55'
+                          : isRowActive
+                            ? 'w-1.5 h-1.5 bg-[#344E4C]'
+                            : 'w-1.5 h-1.5 bg-[#1D2B3A]/20'
                       }`}
                     />
                     <ChevronDown
-                      className={`w-3.5 h-3.5 text-[#4E5A64] transition-transform duration-300 ${
-                        isRowActive ? 'rotate-180 text-[#344E4C]' : ''
-                      }`}
+                      className={`transition-all duration-300 ${
+                        allFolded && !isBodyOpen ? 'w-3 h-3 text-[#6E777F]/75' : 'w-3.5 h-3.5 text-[#4E5A64]'
+                      } ${isRowActive ? 'rotate-180 text-[#344E4C]' : ''}`}
                     />
                   </span>
                 </button>
