@@ -154,9 +154,9 @@ function LiveNapkinRing({
   sealsEarned: number;
   isActive: boolean;
 }) {
-  const size = 122;
+  const size = 108;
   const center = size / 2;
-  const radius = 52;
+  const radius = 44;
   const strokeWidth = 5;
   const circumference = 2 * Math.PI * radius;
   const progress = Math.max(0, Math.min(1, elapsedSec / TARGET_SECONDS));
@@ -166,14 +166,17 @@ function LiveNapkinRing({
     <div
       className="relative shrink-0 select-none"
       style={{ width: size, height: size }}
-      aria-label={`Next Napkin Wax Seal progress: ${formatClock(elapsedSec)} of 60 minutes`}
-      title={`${formatClock(elapsedSec)} / 60:00 toward your next Napkin Wax Seal (${isActive ? 'counting live' : 'paused while idle'})`}
+      aria-label={`Today's active study streak ring: ${formatClock(elapsedSec)} of 60 minutes`}
+      title={`${formatClock(elapsedSec)} / 60:00 active study (${isActive ? 'counting live' : 'paused while idle'})`}
     >
       <svg
         viewBox={`0 0 ${size} ${size}`}
         className="w-full h-full overflow-visible"
         aria-hidden="true"
       >
+        {/* Warm soft medallion center */}
+        <circle cx={center} cy={center} r={radius - 5} fill="#FFFDF6" />
+
         {/* 4 delicate Antique Gold quarter-hour ticks (0 / 15m / 30m / 45m) */}
         {[0, 90, 180, 270].map((deg) => {
           const rad = ((deg - 90) * Math.PI) / 180;
@@ -221,13 +224,13 @@ function LiveNapkinRing({
         />
       </svg>
 
-      {/* Official scalloped Pine-Teal Napkin Wax Seal logo inside the live ring */}
+      {/* Reward 1 Logo: Real draped napkin on gold bar (separate from Wax Seal!) */}
       <img
-        src="/brand/codenapkin-wax-seal.png"
-        alt="CodeNapkin Wax Seal"
-        width={88}
-        height={88}
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[88px] h-[88px] object-contain"
+        src="/brand/codenapkin-streak-napkin.png"
+        alt="Daily Napkin Streak emblem"
+        width={66}
+        height={66}
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[66px] h-[66px] object-contain"
       />
     </div>
   );
@@ -340,15 +343,15 @@ function DayDot({
         </div>
       ) : state === 'skip' ? (
         <div
-          title="Extra Napkin Wax Seal (Streak Skip)"
+          title="Extra Napkin (Streak Skip)"
           className="w-8 h-8 rounded-full bg-[#C99A4E]/22 border border-[#C99A4E] flex items-center justify-center shrink-0"
         >
           <img
-            src="/brand/codenapkin-wax-seal.png"
-            alt="Napkin Wax Seal Skip"
-            width={24}
-            height={24}
-            className="w-6 h-6 object-contain"
+            src="/brand/codenapkin-streak-napkin.png"
+            alt="Extra Napkin Skip"
+            width={20}
+            height={20}
+            className="w-5 h-5 object-contain"
           />
         </div>
       ) : (
@@ -387,6 +390,7 @@ export function RewardsSection() {
   const { elapsedSec, sealsEarned, isActive, mounted } = useActiveNapkinTimer();
   const isTodayDone = sealsEarned > 0;
   const todayMins = Math.floor(elapsedSec / 60);
+  const streakCount = 14 + (isTodayDone ? 1 : 0);
   const totalSeals = 14 + sealsEarned;
   const rankNumber = Math.max(1, 14 - Math.floor(sealsEarned / 2));
   return (
@@ -452,9 +456,12 @@ export function RewardsSection() {
               </p>
             </div>
 
-            {/* Live 60-Min Ring wrapping the real Napkin Wax Seal logo + normal M–S streak row */}
-            <div className="space-y-5 max-w-[330px] py-2">
-              <div className="flex items-center gap-5">
+            {/* Two clearly separated rewards inside Column 02:
+                1) Daily Napkin Streak (real draped napkin inside live 0->60m ring + M–S row)
+                2) Napkin Wax Seal (separate collectible reward driving Rank & Video Reach) */}
+            <div className="space-y-4 max-w-[336px] py-1">
+              {/* REWARD A: Daily Napkin Streak (Logo 2 — real draped napkin + live ring) */}
+              <div className="flex items-center gap-4">
                 <LiveNapkinRing
                   elapsedSec={elapsedSec}
                   sealsEarned={sealsEarned}
@@ -462,13 +469,13 @@ export function RewardsSection() {
                 />
 
                 <div className="min-w-0">
-                  <div className="font-sans font-bold tabular-nums text-[54px] leading-[0.9] tracking-[-0.04em] text-[#1D2B3A]">
-                    {totalSeals}
+                  <div className="font-sans font-bold tabular-nums text-[48px] leading-[0.9] tracking-[-0.04em] text-[#1D2B3A]">
+                    {streakCount}
                   </div>
-                  <p className="mt-2 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#344E4C]">
-                    Wax Seals
+                  <p className="mt-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#344E4C]">
+                    Napkin Streak
                   </p>
-                  <div className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] tabular-nums text-[#1D2B3A]">
+                  <div className="mt-1 flex items-center gap-1.5 font-mono text-[10px] tabular-nums text-[#1D2B3A]">
                     <span
                       className={`inline-block w-1.5 h-1.5 rounded-full transition-colors ${
                         isActive ? 'bg-[#344E4C] animate-pulse' : 'bg-[#6E777F]/50'
@@ -479,14 +486,14 @@ export function RewardsSection() {
                       <span className="text-[#6E777F]"> / 60m</span>
                     </span>
                   </div>
-                  <p className="mt-1 font-mono text-[8.5px] uppercase tracking-[0.12em] text-[#B48536] font-semibold">
-                    Rank #{rankNumber} · {isActive ? '+1 Seal / Hr' : 'Paused'}
+                  <p className="mt-0.5 font-mono text-[8.5px] uppercase tracking-[0.11em] text-[#B48536] font-semibold">
+                    {isActive ? 'Counting Live · 1× Skip' : 'Paused · 1× Skip'}
                   </p>
                 </div>
               </div>
 
               {/* Familiar M–S check row */}
-              <div className="flex items-center justify-between gap-1.5 pt-1">
+              <div className="flex items-center justify-between gap-1.5">
                 {WEEK_DAYS.map((d, i) => (
                   <DayDot
                     key={i}
@@ -497,21 +504,32 @@ export function RewardsSection() {
                 ))}
               </div>
 
-              {/* Subtle Seal → Rank → Student Video Reach → Likes loop strip */}
-              <div className="flex items-center justify-between gap-2 border-t border-[#1D2B3A]/12 pt-2.5 font-mono text-[8.5px] tracking-[0.06em] uppercase text-[#6E777F]">
-                <span className="text-[#344E4C] font-semibold">1 Hr → Seal</span>
-                <span>→</span>
-                <span>Rank Up</span>
-                <span>→</span>
-                <span className="text-[#B48536] font-semibold">Likes = Seals</span>
+              {/* REWARD B: Separate Napkin Wax Seal card (Rank + Video Reach + Likes -> More Seals) */}
+              <div className="border border-[#1D2B3A]/16 bg-[#F6F1E6]/65 px-3 py-2.5 flex items-center gap-3">
+                <img
+                  src="/brand/codenapkin-wax-seal.png"
+                  alt="Napkin Wax Seal reward badge"
+                  width={46}
+                  height={46}
+                  className="w-[46px] h-[46px] object-contain shrink-0 select-none"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.12em]">
+                    <span className="text-[#1D2B3A] font-semibold">Wax Seals · {totalSeals}</span>
+                    <span className="text-[#B48536] font-semibold shrink-0">Rank #{rankNumber}</span>
+                  </div>
+                  <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.06em] text-[#6E777F] leading-[1.45]">
+                    +1 every hr · Boosts video reach · Likes earn bonus seals
+                  </p>
+                </div>
               </div>
             </div>
 
             <ul className="space-y-1.5 font-sans text-[15px] sm:text-[16px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
-              <li>1 Hr Active Study = +1 Wax Seal</li>
+              <li>Daily Napkin Streak (Live Ring)</li>
+              <li>1 Hr Study = +1 Wax Seal</li>
               <li>Collect Seals To Rank Up</li>
               <li>Higher Rank Boosts Video Reach</li>
-              <li>Share Helpful Videos To Peers</li>
               <li>Student Likes = +Bonus Seals</li>
               <li>15-Day Extra Napkin Skip</li>
             </ul>
