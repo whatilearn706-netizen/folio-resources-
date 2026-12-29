@@ -544,25 +544,6 @@ export function OwlScrollPath({
             }
           }
         }
-
-        // Smoothly glide owl beside the zoomed logo during spotlight so both stay razor-sharp & visible
-        if (activeIdx >= 0 && focusAmt > 0.005) {
-          const st = OWL_STOPS[activeIdx];
-          const sr = svgRef.current?.getBoundingClientRect();
-          if (sr) {
-            const sx = sr.left + (st.vbX / VB_W) * sr.width;
-            const sy = sr.top + (st.vbY / VB_H) * sr.height;
-            const dir = st.side === 'left' ? 1 : -1;
-            const zoom = 1 + (maxZoom - 1) * focusAmt;
-            const auraR = iconBaseSize * zoom * 0.56;
-            const targetOwlX = sx + dir * (auraR + pathOwlSize * 0.48 + (isMobile ? 4 : 10));
-            const targetOwlY = sy + pathOwlSize * 0.34;
-            cx = cx + (targetOwlX - cx) * focusAmt;
-            cy = cy + (targetOwlY - cy) * focusAmt;
-            size = pathOwlSize * (1 + 0.06 * focusAmt);
-            tilt = tilt * (1 - focusAmt);
-          }
-        }
       } else {
         const rawT = Math.max(0, Math.min(1, (overall - pEnd) / (0.992 - pEnd)));
         const t = easeInOutCubic(rawT);
@@ -616,7 +597,7 @@ export function OwlScrollPath({
         if (cap) {
           const dir = OWL_STOPS[i].side === 'left' ? 1 : -1;
           const capShift = isFocused
-            ? dir * Math.round((pathOwlSize * 0.92 + iconBaseSize * (maxZoom - 1) * 0.56 + 18) * focusAmt)
+            ? dir * Math.round((iconBaseSize * (maxZoom - 1) * 0.52 + 12) * focusAmt)
             : 0;
           const capScale = isFocused ? 1 + 0.14 * focusAmt : 1;
           cap.style.transform = isFocused
@@ -637,9 +618,12 @@ export function OwlScrollPath({
         }
       }
 
+      // Smoothly hide owl during language spotlight so the zoomed logo owns the frame
+      const owlOpacity = Math.max(0, 1 - smoothstep(0.06, 0.55, focusAmt));
+      actor.style.opacity = owlOpacity.toFixed(3);
       actor.style.width = `${size}px`;
       actor.style.height = `${size}px`;
-      actor.style.zIndex = focusAmt > 0.05 ? '27' : '9';
+      actor.style.zIndex = '9';
       // Anchor at owl's talons/branch (~84% down the icon box) so its feet ride directly ON the continuous thread
       const onPath = overall >= pStart && overall <= pEnd;
       const anchorY = onPath ? size * 0.84 : size * 0.5;
