@@ -264,6 +264,23 @@ export function OwlScrollPath({
       return t * t * (3 - 2 * t);
     };
 
+    // Subtle magnetic dwell: smoothly eases scroll speed down to ~24% right at each stop
+    // so every opened language lingers calmly before gliding back onto the ribbon (100% monotonic, no scroll lock!)
+    const remapLenWithDwell = (rawLen: number) => {
+      const W = 290;
+      const AMP = 0.76 * (W / Math.PI);
+      let out = rawLen;
+      for (let i = 0; i < stopArcLens.length; i++) {
+        const d = rawLen - stopArcLens[i];
+        if (Math.abs(d) < W) {
+          const u = d / W;
+          const env = 0.5 * (1 + Math.cos(Math.PI * u));
+          out -= AMP * Math.sin(Math.PI * u) * env;
+        }
+      }
+      return Math.max(0, Math.min(totalLen, out));
+    };
+
     const getLogoOwlBox = () => {
       const el = document.getElementById('cn-hero-brandmark');
       if (!el) return { cx: 92, cy: 44, size: 32 };
@@ -419,8 +436,12 @@ export function OwlScrollPath({
       const atTopOfHero = scrollY < 10;
       const restingInHero = atTopOfHero && isHeroOwlSlideRef.current;
 
-      mEl.style.strokeDashoffset = `${totalLen * (1 - curveT)}`;
-      setPathProgress((prev) => (Math.abs(prev - curveT) < 0.005 ? prev : curveT));
+      const rawLen = curveT * totalLen;
+      const dwelledLen = totalLen > 0 ? remapLenWithDwell(rawLen) : rawLen;
+      const dwelledT = totalLen > 0 ? dwelledLen / totalLen : curveT;
+
+      mEl.style.strokeDashoffset = `${totalLen - dwelledLen}`;
+      setPathProgress((prev) => (Math.abs(prev - dwelledT) < 0.005 ? prev : dwelledT));
 
       const shouldLogoBeO = !(atTopOfHero && !isHeroOwlSlideRef.current);
       if (shouldLogoBeO !== lastAwayRef.current) {
@@ -489,7 +510,7 @@ export function OwlScrollPath({
         size = startBox.size + (pathOwlSize - startBox.size) * t;
         tilt = Math.sin(t * Math.PI) * 14;
       } else if (overall <= pEnd) {
-        const len = curveT * totalLen;
+        const len = dwelledLen;
         const pt = getPathViewportPoint(len);
         const ptPrev = getPathViewportPoint(Math.max(0, len - 6));
         const ptNext = getPathViewportPoint(Math.min(totalLen, len + 6));
@@ -498,11 +519,11 @@ export function OwlScrollPath({
         size = pathOwlSize;
         tilt = Math.max(-11, Math.min(11, (ptNext.x - ptPrev.x) * 0.9));
 
-        // Option 2 spotlight window (scroll-linked, no lock!) with soft rack-focus blur
+        // Option 2 spotlight window (scroll-linked with subtle dwell pause!) + soft rack-focus blur
         for (let i = 0; i < stopArcLens.length; i++) {
           const dist = Math.abs(len - stopArcLens[i]);
-          const outer = 260;
-          const inner = 85;
+          const outer = 265;
+          const inner = 105;
           if (dist < outer) {
             const f = 1 - smoothstep(inner, outer, dist);
             if (f > focusAmt) {
