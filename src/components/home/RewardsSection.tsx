@@ -227,7 +227,7 @@ function LiveNapkinRing({
 
       {/* Reward 1 Logo: Real draped napkin on gold bar (separate from Napkin Coin!) */}
       <img
-        src="/brand/codenapkin-streak-napkin.png?v=2"
+        src="/brand/codenapkin-streak-napkin.png?v=3"
         alt="Daily Napkin Streak emblem"
         width={58}
         height={58}
@@ -307,7 +307,7 @@ function DayDot({
           className="w-7 h-7 rounded-full bg-[#344E4C] flex items-center justify-center shrink-0"
         >
           <img
-            src="/brand/codenapkin-streak-napkin.png?v=2"
+            src="/brand/codenapkin-streak-napkin.png?v=3"
             alt="Napkin Streak earned"
             width={20}
             height={20}
@@ -346,7 +346,7 @@ function DayDot({
             <Check className="w-3.5 h-3.5 text-[#FFFDF6]" strokeWidth={2.5} />
           ) : (
             <img
-              src="/brand/codenapkin-wax-seal.png?v=2"
+              src="/brand/codenapkin-wax-seal.png?v=3"
               alt="Napkin Coin used"
               width={22}
               height={22}
@@ -515,7 +515,7 @@ export function RewardsSection() {
             <div className="flex flex-col items-center space-y-3 py-2">
               <div className="relative flex items-center justify-center">
                 <img
-                  src="/brand/codenapkin-wax-seal.png?v=2"
+                  src="/brand/codenapkin-wax-seal.png?v=3"
                   alt="CodeNapkin Coin"
                   width={104}
                   height={104}
