@@ -19,44 +19,47 @@ interface OwlStop {
   threshold: number;
 }
 
-const VB_W = 1000;
+const VB_W = 1400;
 const VB_H = 2140;
 
 function getStopCutout(id: string): { rx: number; ry: number; cyOff: number } {
   // Java's outgoing curve plunges steeply below its cup, so a slightly wider ellipse lands in the open lane
   if (id === 'java') return { rx: 114, ry: 98, cyOff: 10 };
-  return { rx: 88, ry: 86, cyOff: 10 };
+  return { rx: 90, ry: 86, cyOff: 10 };
 }
 
+const LEFT_X = 76;
+const RIGHT_X = 1324;
+
 const OWL_STOPS: OwlStop[] = [
-  { id: 'java', label: 'Java', logo: 'java', caption: 'Print your first line.', side: 'left', vbX: 160, vbY: 200, xPct: 16, yPct: (200 / VB_H) * 100, threshold: 0.089 },
-  { id: 'python', label: 'Python', logo: 'python', caption: 'Draw a spiral.', side: 'right', vbX: 840, vbY: 385, xPct: 84, yPct: (385 / VB_H) * 100, threshold: 0.191 },
-  { id: 'html', label: 'HTML', logo: 'html', caption: 'Build a page.', side: 'left', vbX: 160, vbY: 570, xPct: 16, yPct: (570 / VB_H) * 100, threshold: 0.279 },
-  { id: 'css', label: 'CSS', logo: 'css', caption: 'Add some color.', side: 'right', vbX: 840, vbY: 755, xPct: 84, yPct: (755 / VB_H) * 100, threshold: 0.370 },
-  { id: 'javascript', label: 'JavaScript', logo: 'javascript', caption: 'Make it come alive.', side: 'left', vbX: 160, vbY: 940, xPct: 16, yPct: (940 / VB_H) * 100, threshold: 0.460 },
-  { id: 'sql', label: 'SQL', logo: 'sql', caption: 'Find the top score.', side: 'right', vbX: 840, vbY: 1125, xPct: 84, yPct: (1125 / VB_H) * 100, threshold: 0.550 },
-  { id: 'mysql', label: 'MySQL', logo: 'mysql', caption: 'Save a score.', side: 'left', vbX: 160, vbY: 1310, xPct: 16, yPct: (1310 / VB_H) * 100, threshold: 0.640 },
-  { id: 'excel', label: 'Excel', logo: 'excel', caption: 'Spot the pattern.', side: 'right', vbX: 840, vbY: 1495, xPct: 84, yPct: (1495 / VB_H) * 100, threshold: 0.730 },
-  { id: 'react', label: 'React', logo: 'react', caption: 'Build reusable UI.', side: 'left', vbX: 160, vbY: 1680, xPct: 16, yPct: (1680 / VB_H) * 100, threshold: 0.820 },
-  { id: 'cpp', label: 'C++', logo: 'cpp', caption: 'Solve it faster.', side: 'right', vbX: 840, vbY: 1865, xPct: 84, yPct: (1865 / VB_H) * 100, threshold: 0.910 },
-  { id: 'c', label: 'C', logo: 'c', caption: 'Touch the memory.', side: 'left', vbX: 160, vbY: 2050, xPct: 16, yPct: (2050 / VB_H) * 100, threshold: 1.0 },
+  { id: 'java', label: 'Java', logo: 'java', caption: 'Print your first line.', side: 'left', vbX: LEFT_X, vbY: 200, xPct: (LEFT_X / VB_W) * 100, yPct: (200 / VB_H) * 100, threshold: 0.092 },
+  { id: 'python', label: 'Python', logo: 'python', caption: 'Draw a spiral.', side: 'right', vbX: RIGHT_X, vbY: 385, xPct: (RIGHT_X / VB_W) * 100, yPct: (385 / VB_H) * 100, threshold: 0.188 },
+  { id: 'html', label: 'HTML', logo: 'html', caption: 'Build a page.', side: 'left', vbX: LEFT_X, vbY: 570, xPct: (LEFT_X / VB_W) * 100, yPct: (570 / VB_H) * 100, threshold: 0.278 },
+  { id: 'css', label: 'CSS', logo: 'css', caption: 'Add some color.', side: 'right', vbX: RIGHT_X, vbY: 755, xPct: (RIGHT_X / VB_W) * 100, yPct: (755 / VB_H) * 100, threshold: 0.368 },
+  { id: 'javascript', label: 'JavaScript', logo: 'javascript', caption: 'Make it come alive.', side: 'left', vbX: LEFT_X, vbY: 940, xPct: (LEFT_X / VB_W) * 100, yPct: (940 / VB_H) * 100, threshold: 0.459 },
+  { id: 'sql', label: 'SQL', logo: 'sql', caption: 'Find the top score.', side: 'right', vbX: RIGHT_X, vbY: 1125, xPct: (RIGHT_X / VB_W) * 100, yPct: (1125 / VB_H) * 100, threshold: 0.549 },
+  { id: 'mysql', label: 'MySQL', logo: 'mysql', caption: 'Save a score.', side: 'left', vbX: LEFT_X, vbY: 1310, xPct: (LEFT_X / VB_W) * 100, yPct: (1310 / VB_H) * 100, threshold: 0.639 },
+  { id: 'excel', label: 'Excel', logo: 'excel', caption: 'Spot the pattern.', side: 'right', vbX: RIGHT_X, vbY: 1495, xPct: (RIGHT_X / VB_W) * 100, yPct: (1495 / VB_H) * 100, threshold: 0.729 },
+  { id: 'react', label: 'React', logo: 'react', caption: 'Build reusable UI.', side: 'left', vbX: LEFT_X, vbY: 1680, xPct: (LEFT_X / VB_W) * 100, yPct: (1680 / VB_H) * 100, threshold: 0.820 },
+  { id: 'cpp', label: 'C++', logo: 'cpp', caption: 'Solve it faster.', side: 'right', vbX: RIGHT_X, vbY: 1865, xPct: (RIGHT_X / VB_W) * 100, yPct: (1865 / VB_H) * 100, threshold: 0.910 },
+  { id: 'c', label: 'C', logo: 'c', caption: 'Touch the memory.', side: 'left', vbX: LEFT_X, vbY: 2050, xPct: (LEFT_X / VB_W) * 100, yPct: (2050 / VB_H) * 100, threshold: 1.0 },
 ];
 
-// Continuous alternating hand-drawn S-curve linking all 11 stops (1000 × 2140 viewBox)
+// Wide alternating hand-drawn S-curve linking all 11 stops edge-to-edge (1400 × 2140 viewBox)
 const FLIGHT_PATH_D = [
-  'M 860 36',
-  'C 640 36, 360 118, 160 200',
-  'C 62 240, 120 302, 500 326',
-  'C 760 342, 860 356, 840 385',
-  'C 818 426, 260 478, 160 570',
-  'C 84 640, 520 680, 840 755',
-  'C 924 776, 520 842, 160 940',
-  'C 80 962, 520 1050, 840 1125',
-  'C 920 1144, 520 1212, 160 1310',
-  'C 84 1332, 520 1420, 840 1495',
-  'C 920 1514, 520 1582, 160 1680',
-  'C 84 1702, 520 1790, 840 1865',
-  'C 920 1884, 520 1952, 160 2050',
+  'M 1204 36',
+  'C 920 36, 443 118, 76 200',
+  'C 26 240, 26 302, 700 326',
+  'C 1177 342, 1361 356, 1324 385',
+  'C 1284 426, 260 478, 76 570',
+  'C 26 640, 737 680, 1324 755',
+  'C 1374 776, 737 842, 76 940',
+  'C 26 962, 737 1050, 1324 1125',
+  'C 1374 1144, 737 1212, 76 1310',
+  'C 26 1332, 737 1420, 1324 1495',
+  'C 1374 1514, 737 1582, 76 1680',
+  'C 26 1702, 737 1790, 1324 1865',
+  'C 1374 1884, 737 1952, 76 2050',
 ].join(' ');
 
 function easeInOutCubic(t: number): number {
@@ -507,7 +510,7 @@ export function OwlScrollPath({
           inJump = true;
           const u = (len - zone.takeLen) / Math.max(1, zone.landLen - zone.takeLen);
           const scaleX = sr.width / VB_W;
-          const inward = zone.vbX < 500 ? 1 : -1;
+          const inward = zone.vbX < VB_W / 2 ? 1 : -1;
           const safeX =
             zone.vbX + inward * ((iconHalf + pathOwlSize * 0.38 + airGap) / scaleX);
           const hopVb = isMobile ? 34 : isTablet ? 44 : 48;
@@ -604,28 +607,28 @@ export function OwlScrollPath({
         ref={sectionRef}
         id="owl-journey"
         aria-label="Scroll-guided CodeNapkin journey across all 11 languages"
-        className="relative w-full max-w-[1180px] mx-auto px-6 sm:px-10 lg:px-14 pt-20 pb-52 sm:pb-64"
+        className="relative w-full max-w-[1480px] mx-auto px-5 sm:px-6 lg:px-6 pt-20 pb-52 sm:pb-64"
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute left-6 lg:left-10 top-20 font-display-serif italic text-xl text-[#411E04]/55 select-none"
+          className="pointer-events-none hidden md:block absolute left-6 lg:left-8 top-6 font-display-serif italic text-xl text-[#411E04]/55 select-none"
         >
           Page 1
         </span>
         <span
           aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute left-6 lg:left-10 top-[34%] font-display-serif italic text-xl text-[#411E04]/55 select-none"
+          className="pointer-events-none hidden md:block absolute left-6 lg:left-8 top-[30%] font-display-serif italic text-xl text-[#411E04]/55 select-none"
         >
           Page 2
         </span>
         <span
           aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute left-6 lg:left-10 top-[68%] font-display-serif italic text-xl text-[#411E04]/55 select-none"
+          className="pointer-events-none hidden md:block absolute left-6 lg:left-8 top-[64%] font-display-serif italic text-xl text-[#411E04]/55 select-none"
         >
           Page 3
         </span>
 
-        <div className="relative mx-auto w-full max-w-[960px] aspect-[1000/2140]">
+        <div className="relative mx-auto w-full max-w-[1400px] aspect-[1400/2140]">
           <svg
             ref={svgRef}
             viewBox={`0 0 ${VB_W} ${VB_H}`}
