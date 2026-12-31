@@ -1,7 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, X } from 'lucide-react';
+import {
+  appendRewardEvent,
+  getSignedInUserId,
+  loadRewardsSnapshot,
+  localDateKey,
+  updateProfileRewards,
+  upsertDailyStudy,
+} from '@/lib/codenapkinSync';
+import type { NapkinThemeId, UserDailyStudy } from '@/types/database';
 
 const TARGET_SECONDS = 3600; // 1 full hour of active study = +1 Napkin Coin
 const MAX_COIN_RESTORE_DAYS = 3; // Napkin Coin can restore a missed streak for up to 3 days max
@@ -35,6 +44,14 @@ function useActiveNapkinTimer() {
   const [sealsEarned, setSealsEarned] = useState(0);
   const [isActive, setIsActive] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [cloudStreak, setCloudStreak] = useState<number | null>(null);
+  const [cloudCoins, setCloudCoins] = useState<number | null>(null);
+  const [cloudRank, setCloudRank] = useState<number | null>(null);
+  const [cloudThemeId, setCloudThemeId] = useState<NapkinThemeId | null>(null);
+  const [cloudRecentDays, setCloudRecentDays] = useState<UserDailyStudy[] | null>(null);
+  const cloudCoinsRef = useRef<number>(0);
+  const cloudStreakRef = useRef<number>(0);
 
   useEffect(() => {
     setMounted(true);
@@ -63,8 +80,10 @@ function useActiveNapkinTimer() {
     let lastActivityAt = Date.now();
     let currentSec = initialSec;
     let currentSeals = initialSeals;
+    let activeUserId: string | null = null;
+    let cancelled = false;
 
-    const persist = () => {
+    const persistLocal = () => {
       try {
         window.localStorage.setItem(
           TIMER_STORAGE_KEY,
@@ -79,6 +98,62 @@ function useActiveNapkinTimer() {
       }
     };
 
+    const persistCloud = () => {
+      if (!activeUserId) return;
+      const dateKey = localDateKey(0);
+      const totalTodaySeconds = currentSeals * TARGET_SECONDS + currentSec;
+      void upsertDailyStudy(activeUserId, dateKey, {
+        active_seconds: totalTodaySeconds,
+        status: currentSeals > 0 ? 'studied_hour' : 'studied_partial',
+        coins_earned_today: currentSeals,
+      });
+    };
+
+    // Hydrate from Supabase if user is authenticated (graceful no-op for guests)
+    void (async () => {
+      const uid = await getSignedInUserId();
+      if (!uid || cancelled) return;
+      activeUserId = uid;
+      setUserId(uid);
+
+      const snapshot = await loadRewardsSnapshot(uid);
+      if (!snapshot || cancelled) return;
+
+      if (snapshot.profile) {
+        const coins = snapshot.profile.napkin_coins ?? 0;
+        const streak = snapshot.profile.current_streak ?? 0;
+        const score = snapshot.profile.rank_score ?? coins;
+        cloudCoinsRef.current = coins;
+        cloudStreakRef.current = streak;
+        setCloudCoins(coins);
+        setCloudStreak(streak);
+        setCloudRank(Math.max(1, 100 - Math.min(99, score)));
+        if (snapshot.profile.active_compiler_theme) {
+          setCloudThemeId(snapshot.profile.active_compiler_theme);
+        }
+      }
+
+      setCloudRecentDays(snapshot.recentDays);
+
+      const todayRow = snapshot.recentDays.find((row) => row.study_date === localDateKey(0));
+      if (todayRow) {
+        const cloudTotalSec = Math.max(0, todayRow.active_seconds ?? 0);
+        const cloudTodaySeals = Math.max(
+          todayRow.coins_earned_today ?? 0,
+          Math.floor(cloudTotalSec / TARGET_SECONDS)
+        );
+        const cloudRemainderSec = cloudTotalSec % TARGET_SECONDS;
+        const localTotalSec = currentSeals * TARGET_SECONDS + currentSec;
+        if (cloudTotalSec > localTotalSec) {
+          currentSec = cloudRemainderSec;
+          currentSeals = cloudTodaySeals;
+          setElapsedSec(currentSec);
+          setSealsEarned(currentSeals);
+          persistLocal();
+        }
+      }
+    })();
+
     const markActive = () => {
       lastActivityAt = Date.now();
       if (document.visibilityState === 'visible') {
@@ -92,8 +167,14 @@ function useActiveNapkinTimer() {
         setIsActive(true);
       } else {
         setIsActive(false);
-        persist();
+        persistLocal();
+        persistCloud();
       }
+    };
+
+    const handleUnload = () => {
+      persistLocal();
+      persistCloud();
     };
 
     const events: (keyof WindowEventMap)[] = [
@@ -105,7 +186,7 @@ function useActiveNapkinTimer() {
     ];
     events.forEach((ev) => window.addEventListener(ev, markActive, { passive: true }));
     document.addEventListener('visibilitychange', handleVisibility);
-    window.addEventListener('beforeunload', persist);
+    window.addEventListener('beforeunload', handleUnload);
 
     setIsActive(document.visibilityState === 'visible');
 
@@ -122,27 +203,71 @@ function useActiveNapkinTimer() {
         currentSeals += 1;
         setSealsEarned(currentSeals);
         setElapsedSec(0);
-        persist();
+        persistLocal();
+
+        if (activeUserId) {
+          const nextCoins = cloudCoinsRef.current + 1;
+          const nextStreak =
+            currentSeals === 1 ? cloudStreakRef.current + 1 : cloudStreakRef.current;
+          cloudCoinsRef.current = nextCoins;
+          cloudStreakRef.current = nextStreak;
+          setCloudCoins(nextCoins);
+          setCloudStreak(nextStreak);
+
+          const dateKey = localDateKey(0);
+          void upsertDailyStudy(activeUserId, dateKey, {
+            active_seconds: currentSeals * TARGET_SECONDS,
+            status: 'studied_hour',
+            coins_earned_today: currentSeals,
+          });
+          void updateProfileRewards(activeUserId, {
+            napkin_coins: nextCoins,
+            current_streak: nextStreak,
+            last_check_in_date: dateKey,
+          });
+          void appendRewardEvent(activeUserId, {
+            event_type: 'hour_coin',
+            coin_delta: 1,
+            reference_date: dateKey,
+            metadata: { hour_index: currentSeals },
+          });
+        }
         return;
       }
 
       setElapsedSec(currentSec);
       tickCount += 1;
       if (tickCount % 5 === 0) {
-        persist();
+        persistLocal();
+      }
+      if (tickCount % 30 === 0) {
+        persistCloud();
       }
     }, 1000);
 
     return () => {
+      cancelled = true;
       window.clearInterval(interval);
-      persist();
+      persistLocal();
+      persistCloud();
       events.forEach((ev) => window.removeEventListener(ev, markActive));
       document.removeEventListener('visibilitychange', handleVisibility);
-      window.removeEventListener('beforeunload', persist);
+      window.removeEventListener('beforeunload', handleUnload);
     };
   }, []);
 
-  return { elapsedSec, sealsEarned, isActive, mounted };
+  return {
+    elapsedSec,
+    sealsEarned,
+    isActive,
+    mounted,
+    userId,
+    cloudStreak,
+    cloudCoins,
+    cloudRank,
+    cloudThemeId,
+    cloudRecentDays,
+  };
 }
 
 function LiveNapkinRing({
@@ -367,8 +492,19 @@ function DayDot({
   );
 }
 
-const NAPKIN_THEMES = [
+const NAPKIN_THEMES: Array<{
+  id: NapkinThemeId;
+  name: string;
+  bg: string;
+  headerBg: string;
+  border: string;
+  text: string;
+  muted: string;
+  accent: string;
+  codeBg: string;
+}> = [
   {
+    id: 'cream-dot',
     name: 'Cream Dot',
     bg: '#FFFDF6',
     headerBg: '#F6F1E6',
@@ -379,6 +515,7 @@ const NAPKIN_THEMES = [
     codeBg: '#F6F1E6',
   },
   {
+    id: 'warm-graph',
     name: 'Warm Graph',
     bg: '#F8F3E7',
     headerBg: '#EFE7D4',
@@ -389,6 +526,7 @@ const NAPKIN_THEMES = [
     codeBg: '#EFE7D4',
   },
   {
+    id: 'midnight',
     name: 'Midnight',
     bg: '#181D24',
     headerBg: '#12161C',
@@ -399,6 +537,7 @@ const NAPKIN_THEMES = [
     codeBg: '#1F2630',
   },
   {
+    id: 'blueprint',
     name: 'Blueprint',
     bg: '#203E56',
     headerBg: '#183044',
@@ -409,6 +548,7 @@ const NAPKIN_THEMES = [
     codeBg: '#193247',
   },
   {
+    id: 'sage-linen',
     name: 'Sage Linen',
     bg: '#E8EEE8',
     headerBg: '#DCE5DC',
@@ -431,15 +571,64 @@ const WEEK_DAYS: { label: string; state: DayState }[] = [
 ];
 
 export function RewardsSection() {
-  const { elapsedSec, sealsEarned, isActive, mounted } = useActiveNapkinTimer();
+  const {
+    elapsedSec,
+    sealsEarned,
+    isActive,
+    mounted,
+    userId,
+    cloudStreak,
+    cloudCoins,
+    cloudRank,
+    cloudThemeId,
+    cloudRecentDays,
+  } = useActiveNapkinTimer();
   const [coinTicked, setCoinTicked] = useState(false);
   const [activeThemeIdx, setActiveThemeIdx] = useState(2); // Default preview: Midnight (pops crisply on cream!)
+
+  useEffect(() => {
+    if (!cloudThemeId) return;
+    const found = NAPKIN_THEMES.findIndex((theme) => theme.id === cloudThemeId);
+    if (found >= 0) setActiveThemeIdx(found);
+  }, [cloudThemeId]);
+
   const activeTheme = NAPKIN_THEMES[activeThemeIdx];
   const isTodayDone = sealsEarned > 0;
   const todayMins = Math.floor(elapsedSec / 60);
-  const streakCount = 14 + (isTodayDone ? 1 : 0);
-  const totalSeals = 14 + sealsEarned;
-  const rankNumber = Math.max(1, 14 - Math.floor(sealsEarned / 2));
+  const streakCount =
+    cloudStreak !== null ? cloudStreak : 14 + (isTodayDone ? 1 : 0);
+  const totalSeals = cloudCoins !== null ? cloudCoins : 14 + sealsEarned;
+  const rankNumber =
+    cloudRank !== null ? cloudRank : Math.max(1, 14 - Math.floor(sealsEarned / 2));
+
+  const dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  const displayedWeek: { label: string; state: DayState }[] =
+    cloudRecentDays && cloudRecentDays.length > 0
+      ? Array.from({ length: 7 }, (_, i) => {
+          const offset = i - 6;
+          const dateStr = localDateKey(offset);
+          const dt = new Date();
+          dt.setDate(dt.getDate() + offset);
+          const label = dayLetters[dt.getDay()];
+          if (offset === 0) return { label, state: isTodayDone ? 'done' : 'today' };
+          const row = cloudRecentDays.find((r) => r.study_date === dateStr);
+          if (!row) return { label, state: 'missed' };
+          if (row.status === 'studied_hour') return { label, state: 'done' };
+          if (row.status === 'coin_restored') return { label, state: 'coin' };
+          return { label, state: 'missed' };
+        })
+      : WEEK_DAYS;
+
+  const handleSelectTheme = (idx: number) => {
+    setActiveThemeIdx(idx);
+    if (userId) {
+      const themeId = NAPKIN_THEMES[idx].id;
+      void updateProfileRewards(userId, {
+        active_compiler_theme: themeId,
+        active_practice_theme: themeId,
+      });
+    }
+  };
   return (
     <section
       id="rewards"
@@ -501,7 +690,7 @@ export function RewardsSection() {
 
               {/* Familiar M–S 4-state row: Napkin (≥1h), Red X (missed), Clickable Coin (↔ tick), Minutes (<1h) */}
               <div className="flex items-center justify-between gap-1">
-                {WEEK_DAYS.map((d, i) => (
+                {displayedWeek.map((d, i) => (
                   <DayDot
                     key={i}
                     label={d.label}
@@ -593,7 +782,7 @@ export function RewardsSection() {
                         aria-checked={selected}
                         aria-label={`Preview ${theme.name} theme`}
                         title={`${theme.name} theme`}
-                        onClick={() => setActiveThemeIdx(idx)}
+                        onClick={() => handleSelectTheme(idx)}
                         style={{
                           backgroundColor: theme.bg,
                           borderColor: selected ? '#344E4C' : theme.border,
