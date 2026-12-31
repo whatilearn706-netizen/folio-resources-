@@ -45,12 +45,12 @@ export function BonsaiHome() {
       <ScrollProgressBar />
 
       <div className="min-h-[100dvh] w-full cb-home-paper-bg text-[#22262B] overflow-x-clip flex flex-col">
-        {/* Clean top bar — blends seamlessly into the hero paper at top, frosts gently on scroll */}
+        {/* Clean top bar — blends seamlessly into the hero paper at top, solid frosted cream on scroll */}
         <header
-          className={`sticky top-0 z-30 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${
+          className={`sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
             headerScrolled
-              ? 'bg-[#FFFDF6]/92 backdrop-blur-md border-[#411E04]/[0.06]'
-              : 'bg-[#F7F2E9] border-transparent'
+              ? 'bg-[#FFFDF6]/95 backdrop-blur-md border-[#411E04]/10 shadow-[0_6px_20px_-16px_rgba(29,43,58,0.16)]'
+              : 'bg-[#F7F2E9] border-transparent shadow-none'
           }`}
         >
           <div className="relative w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-14 h-[86px] sm:h-[104px] flex items-center justify-between gap-4">
