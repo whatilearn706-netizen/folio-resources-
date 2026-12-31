@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, ChevronDown, Play } from 'lucide-react';
+import { ElasticThread, type ElasticThreadHandle } from '@/components/home/ElasticThread';
 
 interface StudioPillar {
   num: string;
@@ -282,7 +283,10 @@ export function StudioPillarsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const progressBarRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const threadRefs = useRef<Array<ElasticThreadHandle | null>>([]);
+  const bottomThreadRef = useRef<ElasticThreadHandle | null>(null);
+  const progressValuesRef = useRef<number[]>(STUDIO_PILLARS.map(() => 0));
+  const ripplePlayedRef = useRef(false);
   const foldTimerRef = useRef<number | null>(null);
   const foldRafRef = useRef<number | null>(null);
   const isAutoScrollingRef = useRef(false);
@@ -368,19 +372,72 @@ export function StudioPillarsSection() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  // One-time gentle staggered ripple when #studio-flow scrolls into view
+  useEffect(() => {
+    const sec = sectionRef.current;
+    if (!sec || reducedMotion || ripplePlayedRef.current) return;
+    const timers: number[] = [];
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (ripplePlayedRef.current) return;
+        if (!entries.some((e) => e.isIntersecting)) return;
+        ripplePlayedRef.current = true;
+        io.disconnect();
+        const peaks = [0.76, 0.56, 0.44, 0.28, 0.62, 0.5];
+        const dirs = [1, -1, -1, -1, 1, -1];
+        for (let i = 0; i <= STUDIO_PILLARS.length; i++) {
+          const t = window.setTimeout(() => {
+            const handle = i < STUDIO_PILLARS.length ? threadRefs.current[i] : bottomThreadRef.current;
+            handle?.pluck(peaks[i] ?? 0.5, dirs[i] * 210, dirs[i] * 6);
+          }, i * 85);
+          timers.push(t);
+        }
+      },
+      { threshold: 0.18 }
+    );
+    io.observe(sec);
+    return () => {
+      io.disconnect();
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [reducedMotion]);
+
+  // Sync elastic thread progress bar styling whenever folded/active state changes
+  useEffect(() => {
+    for (let i = 0; i < STUDIO_PILLARS.length; i++) {
+      const isRowActive = allFolded ? openIdx === i : i === activeIdx;
+      const isBodyOpen = allFolded ? openIdx === i : true;
+      const pct = allFolded ? 1 : progressValuesRef.current[i] ?? 0;
+      const stroke =
+        allFolded && !isBodyOpen
+          ? 'rgba(29,43,58,0.35)'
+          : isRowActive
+            ? '#344E4C'
+            : 'rgba(29,43,58,0.6)';
+      const strokeWidth = allFolded && !isBodyOpen ? 1.1 : 2;
+      threadRefs.current[i]?.setProgress(pct, {
+        stroke,
+        strokeWidth,
+        opacity: pct > 0.002 ? 1 : 0,
+      });
+    }
+  }, [activeIdx, allFolded, openIdx]);
+
   useEffect(() => {
     if (allFolded) {
       if (foldTimerRef.current !== null) {
         window.clearTimeout(foldTimerRef.current);
         foldTimerRef.current = null;
       }
-      // Once folded after revealing everything, leave all 5 top lines cleanly completed (100%)
+      // Once folded after revealing everything, leave all 5 top threads cleanly completed (100%)
       for (let i = 0; i < STUDIO_PILLARS.length; i++) {
-        const bar = progressBarRefs.current[i];
-        if (bar) {
-          bar.style.transform = 'scaleX(1)';
-          bar.style.opacity = '1';
-        }
+        progressValuesRef.current[i] = 1;
+        const isBodyOpen = openIdx === i;
+        threadRefs.current[i]?.setProgress(1, {
+          stroke: isBodyOpen ? '#344E4C' : 'rgba(29,43,58,0.35)',
+          strokeWidth: isBodyOpen ? 2 : 1.1,
+          opacity: 1,
+        });
       }
       return;
     }
@@ -437,11 +494,12 @@ export function StudioPillarsSection() {
           const pct = Math.max(0, Math.min(1, (scrollY - startY) / (endY - startY)));
           if (scrollY >= startY) current = i;
           if (i === STUDIO_PILLARS.length - 1 && pct >= 0.99) lastBarDone = true;
-          const bar = progressBarRefs.current[i];
-          if (bar) {
-            bar.style.transform = `scaleX(${pct.toFixed(4)})`;
-            bar.style.opacity = pct > 0.002 ? '1' : '0';
-          }
+          progressValuesRef.current[i] = pct;
+          threadRefs.current[i]?.setProgress(pct, {
+            stroke: i === current ? '#344E4C' : 'rgba(29,43,58,0.6)',
+            strokeWidth: 2,
+            opacity: pct > 0.002 ? 1 : 0,
+          });
         }
         setActiveIdx(current);
       } else {
@@ -485,6 +543,7 @@ export function StudioPillarsSection() {
   }, [allFolded, reducedMotion]);
 
   const handleRowClick = (idx: number) => {
+    threadRefs.current[idx]?.pluck(0.45, idx % 2 === 0 ? 185 : -185, idx % 2 === 0 ? 5 : -5);
     if (allFolded) {
       setOpenIdx((prev) => (prev === idx ? null : idx));
       return;
@@ -556,8 +615,8 @@ export function StudioPillarsSection() {
           </div>
         </div>
 
-        {/* Clean non-clipping sticky-stacking rows (auto-folds into a compact 64px accordion once revealed) */}
-        <div ref={containerRef} className="relative border-b border-[#1D2B3A]/18">
+        {/* Clean non-clipping sticky-stacking rows with interactive taut-rule elastic threads */}
+        <div ref={containerRef} className="relative">
           {STUDIO_PILLARS.map((pillar, idx) => {
             const isLast = idx === STUDIO_PILLARS.length - 1;
             const stickyTop = STICKY_BASE_TOP + idx * STRIP_HEIGHT_PX;
@@ -582,26 +641,20 @@ export function StudioPillarsSection() {
                   allFolded ? '' : 'md:sticky'
                 }`}
               >
-                {/* Full-width 1px hairline rule with live sequential scroll-driven completion bar */}
-                <div className="relative w-full h-px bg-[#1D2B3A]/14">
-                  <div
-                    ref={(el) => {
-                      progressBarRefs.current[idx] = el;
-                    }}
-                    style={{
-                      transform: 'scaleX(0)',
-                      transformOrigin: 'left center',
-                      opacity: 0,
-                    }}
-                    className={`absolute left-0 top-0 w-full will-change-transform transition-[height,background-color,transform] duration-300 ${
-                      allFolded && !isBodyOpen
-                        ? 'h-px bg-[#1D2B3A]/35'
-                        : isRowActive
-                          ? 'h-[2px] -translate-y-px bg-[#344E4C]'
-                          : 'h-[2px] -translate-y-px bg-[#1D2B3A]/60'
-                    }`}
-                  />
-                </div>
+                {/* Elastic taut hairline rule with live sequential scroll-driven completion bar */}
+                <ElasticThread
+                  ref={(el) => {
+                    threadRefs.current[idx] = el;
+                  }}
+                  orientation="horizontal"
+                  color="rgba(29,43,58,0.16)"
+                  strokeWidth={1}
+                  showProgress
+                  progressColor={isRowActive ? '#344E4C' : 'rgba(29,43,58,0.6)'}
+                  progressWidth={2}
+                  maxDeflection={22}
+                  className="z-20"
+                />
 
                 {/* Fixed-height 64px header strip — exact same bold typography whether folded or open */}
                 <button
@@ -693,6 +746,21 @@ export function StudioPillarsSection() {
               </div>
             );
           })}
+
+          {/* Closing bottom elastic thread */}
+          <ElasticThread
+            ref={bottomThreadRef}
+            orientation="horizontal"
+            color="rgba(29,43,58,0.22)"
+            strokeWidth={1}
+            maxDeflection={20}
+            className="z-20"
+          />
+        </div>
+
+        <div className="mt-4 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#6E777F]">
+          <span>Pull a rule, let it go</span>
+          <span className="hidden sm:inline">05 rulings · held taut</span>
         </div>
       </div>
     </section>
