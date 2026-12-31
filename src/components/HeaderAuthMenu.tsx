@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ChevronDown,
   Loader2,
@@ -348,91 +349,97 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
         )
       ) : null}
 
-      {!user && isModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="codexbase-login-title"
-          className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center p-4"
-        >
+      {!user &&
+        isModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            onClick={() => {
-              if (!isLoading) {
-                setIsModalOpen(false);
-                setAuthError(null);
-              }
-            }}
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-          />
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="codexbase-login-title"
+            className="pointer-events-auto fixed inset-0 z-[9999] flex items-center justify-center p-4"
+          >
+            <div
+              onClick={() => {
+                if (!isLoading) {
+                  setIsModalOpen(false);
+                  setAuthError(null);
+                }
+              }}
+              className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            />
 
-          <div className="relative z-10 w-full max-w-sm rounded-2xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-6">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex flex-col items-start">
-                <BrandMark className="h-12 w-auto shrink-0" />
-                <span className="mt-0.5 pl-1 text-[9px] font-mono tracking-[0.14em] text-[#8A909A]">
-                  Built by Kollabrix
-                </span>
+            <div className="relative z-10 w-full max-w-sm rounded-2xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col items-start">
+                  <div className="rounded-lg bg-[#FFFDF6] px-2.5 py-1">
+                    <BrandMark className="h-9 w-auto shrink-0" />
+                  </div>
+                  <span className="mt-1.5 pl-0.5 text-[9px] font-mono tracking-[0.14em] text-[#8A909A]">
+                    Built by Kollabrix
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Close login dialog"
+                  onClick={() => {
+                    setIsModalOpen(false);
+                    setAuthError(null);
+                  }}
+                  className="w-8 h-8 rounded-lg bg-[#14141B] hover:bg-[#1C1C25] border border-white/[0.1] text-[#8A909A] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
+
+              <div className="space-y-2">
+                <h2
+                  id="codexbase-login-title"
+                  className="text-xl sm:text-2xl font-bold tracking-tight text-white"
+                >
+                  Welcome to CodeNapkin
+                </h2>
+                <p className="text-sm leading-relaxed text-[#8A909A]">
+                  Sign in with Google to save your track progress, streaks, and snippets.
+                </p>
+              </div>
+
+              {authError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200 leading-relaxed"
+                >
+                  {authError}
+                </div>
+              )}
 
               <button
                 type="button"
-                aria-label="Close login dialog"
-                onClick={() => {
-                  setIsModalOpen(false);
-                  setAuthError(null);
-                }}
-                className="w-8 h-8 rounded-lg bg-[#14141B] hover:bg-[#1C1C25] border border-white/[0.1] text-[#8A909A] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                disabled={isLoading}
+                onClick={handleGoogleSignIn}
+                className="w-full min-h-[46px] rounded-xl bg-white hover:bg-[#E4E7EC] disabled:opacity-70 text-[#040406] font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-[0_8px_22px_rgba(255,255,255,0.12)]"
               >
-                <X className="w-4 h-4" />
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Connecting to Google...</span>
+                  </>
+                ) : (
+                  <>
+                    <GoogleGlyph />
+                    <span>Continue with Google</span>
+                  </>
+                )}
               </button>
-            </div>
 
-            <div className="space-y-2">
-              <h2
-                id="codexbase-login-title"
-                className="text-xl sm:text-2xl font-bold tracking-tight text-white"
-              >
-                Welcome to CodeNapkin
-              </h2>
-              <p className="text-sm leading-relaxed text-[#8A909A]">
-                Sign in with Google to save your track progress, streaks, and snippets.
+              <p className="text-center text-[11px] font-mono text-[#8A909A]">
+                Secured by CodeNapkin Auth
               </p>
             </div>
-
-            {authError && (
-              <div
-                role="alert"
-                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200 leading-relaxed"
-              >
-                {authError}
-              </div>
-            )}
-
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={handleGoogleSignIn}
-              className="w-full min-h-[46px] rounded-xl bg-white hover:bg-[#E4E7EC] disabled:opacity-70 text-[#040406] font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-[0_8px_22px_rgba(255,255,255,0.12)]"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Connecting to Google...</span>
-                </>
-              ) : (
-                <>
-                  <GoogleGlyph />
-                  <span>Continue with Google</span>
-                </>
-              )}
-            </button>
-
-            <p className="text-center text-[11px] font-mono text-[#8A909A]">
-              Secured by CodeNapkin Auth
-            </p>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }
