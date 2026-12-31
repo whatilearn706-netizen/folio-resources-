@@ -4,6 +4,9 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Terms of Service — CodeNapkin',
   description: 'Terms and guidelines for using CodeNapkin.',
+  alternates: {
+    canonical: '/terms',
+  },
 };
 
 export default function TermsPage() {

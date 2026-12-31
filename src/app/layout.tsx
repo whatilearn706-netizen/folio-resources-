@@ -44,6 +44,11 @@ const playfairDisplay = Playfair_Display({
   variable: '--font-serif-display',
 });
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://codenapkin.com').replace(/\/$/, '');
+const SITE_TITLE = 'CodeNapkin — Beginner to Mastery Software Engineering';
+const SITE_DESCRIPTION =
+  'A practical 3-tier Software Engineering academy (Beginner, Intermediate, Mastery) built so anyone can start from zero and grow to market-ready skills.';
+
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -51,19 +56,50 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'CodeNapkin — From Scratch to Skills | Built by Kollabrix',
-  description:
-    'A calm, distraction-free software engineering academy (Beginner, Intermediate, Mastery) built so anyone can start from zero and grow to market-ready skills.',
+  metadataBase: new URL(SITE_URL),
+  applicationName: 'CodeNapkin',
+  title: {
+    default: SITE_TITLE,
+    template: '%s',
+  },
+  description: SITE_DESCRIPTION,
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icon-96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   verification: {
     google:
       process.env.GOOGLE_SITE_VERIFICATION ||
-      'Nip0S24l9-HxIGHXhqpB3rERUxLZfqt13oilx1UjlHY',
+      'Uj0Ue9lXavhx2znmUm-St-eDz9vznv6yMg8fQPTFZig',
   },
   openGraph: {
-    title: 'CodeNapkin — From Scratch to Skills | Built by Kollabrix',
-    description:
-      'Replace hundreds of scattered playlists with one calm digital notebook: chapters, videos, notes, practice, and a built-in compiler.',
+    siteName: 'CodeNapkin',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
     type: 'website',
+    locale: 'en_US',
+    images: [
+      {
+        url: '/icon-512.png',
+        width: 512,
+        height: 512,
+        alt: 'CodeNapkin logo',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ['/icon-512.png'],
   },
 };
 
