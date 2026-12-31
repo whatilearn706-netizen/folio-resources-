@@ -112,8 +112,8 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
     };
   }, [isModalOpen]);
 
-  // After a signed-out visitor finishes scrolling to the end of the homepage,
-  // wait 3 seconds and gently open the Login modal once per session.
+  // Wait until the signed-out visitor actually reaches the end of the <footer>
+  // and stays there for 3 full seconds, then gently open the Login modal once per session.
   useEffect(() => {
     if (!isAuthResolved || user || isModalOpen) return;
     if (typeof window === 'undefined' || window.location.pathname !== '/') return;
@@ -126,34 +126,53 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
     }
 
     let timerId: number | null = null;
-    let reachedBottom = false;
 
-    const checkReachedEnd = () => {
-      if (reachedBottom) return;
-      const scrollBottom = window.scrollY + window.innerHeight;
-      const docHeight = document.documentElement.scrollHeight;
-      if (docHeight > window.innerHeight + 200 && scrollBottom >= docHeight - 240) {
-        reachedBottom = true;
-        window.removeEventListener('scroll', checkReachedEnd);
-        timerId = window.setTimeout(() => {
-          try {
-            if (window.sessionStorage.getItem(PROMPT_KEY) === '1') return;
-            window.sessionStorage.setItem(PROMPT_KEY, '1');
-          } catch {
-            // ignore storage errors
-          }
-          setAuthError(null);
-          setIsModalOpen(true);
-        }, 3_000);
+    const cancelTimer = () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
       }
     };
 
-    window.addEventListener('scroll', checkReachedEnd, { passive: true });
-    checkReachedEnd();
+    const isAtFooterEnd = () => {
+      const footer = document.querySelector('footer');
+      if (footer) {
+        const rect = footer.getBoundingClientRect();
+        return rect.height > 0 && rect.bottom <= window.innerHeight + 12;
+      }
+      const scrollBottom = window.scrollY + window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+      return docHeight > window.innerHeight + 200 && scrollBottom >= docHeight - 16;
+    };
+
+    const handleScroll = () => {
+      if (isAtFooterEnd()) {
+        if (timerId === null) {
+          timerId = window.setTimeout(() => {
+            timerId = null;
+            try {
+              if (window.sessionStorage.getItem(PROMPT_KEY) === '1') return;
+              window.sessionStorage.setItem(PROMPT_KEY, '1');
+            } catch {
+              // ignore storage errors
+            }
+            setAuthError(null);
+            setIsModalOpen(true);
+          }, 3_000);
+        }
+      } else {
+        cancelTimer();
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    handleScroll();
 
     return () => {
-      window.removeEventListener('scroll', checkReachedEnd);
-      if (timerId !== null) window.clearTimeout(timerId);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      cancelTimer();
     };
   }, [isAuthResolved, user, isModalOpen]);
 
