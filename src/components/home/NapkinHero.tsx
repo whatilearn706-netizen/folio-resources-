@@ -1,0 +1,231 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight, Check, Code2 } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
+
+interface NapkinHeroProps {
+  heroOwlHidden: boolean;
+  journeyDone: boolean;
+}
+
+/**
+ * EdgeDrop-inspired warm sunlit top-down desk hero for CodeNapkin:
+ *  - Warm matte cream/linen desk surface with diagonal dappled sunlight shadows
+ *  - Centered chunky Cherry Bomb One headline ("Learn. Sketch. Ship.")
+ *  - Warm cocoa subheadline + two tactile liquid-glass capsule CTAs
+ *  - Wide-tracked ochre micro-tagline ("FREE   BEAUTIFUL   ZERO SETUP")
+ *  - Perimeter desk props (yellow & blue sticky notes, open spiral notebook,
+ *    perched CodeNapkin owl wired cleanly to #bn-hero-owl-slot for OwlScrollPath)
+ */
+export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => setMounted(true));
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <section
+      id="tracks"
+      aria-label="CodeNapkin Hero"
+      className="relative w-full min-h-[calc(100dvh-104px)] bg-[#F4EFE4] border-b border-[#4A301A]/12 overflow-hidden flex items-center justify-center"
+    >
+      {/* Subtle matte paper/linen base tone + fine radial warmth */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 75% 70% at 50% 42%, rgba(255, 252, 245, 0.92) 0%, rgba(244, 238, 226, 0.72) 55%, rgba(226, 217, 200, 0.85) 100%)',
+        }}
+      />
+
+      {/* Diagonal dappled morning-sunlight / soft leaf shadows across upper-left & center */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.42]"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 40% 18% at 18% 22%, rgba(112, 92, 68, 0.16) 0%, transparent 72%), radial-gradient(ellipse 46% 20% at 8% 58%, rgba(102, 82, 58, 0.18) 0%, transparent 70%), radial-gradient(ellipse 35% 16% at 32% 78%, rgba(112, 92, 68, 0.14) 0%, transparent 72%), radial-gradient(ellipse 38% 18% at 84% 26%, rgba(120, 100, 74, 0.12) 0%, transparent 70%)',
+        }}
+      />
+
+      {/* Subtle fine linen grain */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.22]"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(74, 48, 26, 0.16) 0.6px, transparent 0.6px)',
+          backgroundSize: '4px 4px',
+        }}
+      />
+
+      {/* TOP-LEFT PROP: Tilted warm butter-yellow sticky note */}
+      <div
+        aria-hidden="true"
+        className="hidden md:flex flex-col justify-between pointer-events-none absolute left-6 lg:left-14 top-12 lg:top-16 w-[132px] lg:w-[152px] h-[126px] lg:h-[144px] -rotate-[9deg] bg-gradient-to-br from-[#F7E596] via-[#F2DC79] to-[#E6CA59] p-4 shadow-[0_18px_28px_-14px_rgba(74,48,26,0.42),0_3px_6px_rgba(74,48,26,0.16)] border border-[#DFC45B]/60 select-none"
+      >
+        <p
+          style={{ fontFamily: 'var(--font-hand), cursive' }}
+          className="text-[22px] lg:text-[25px] leading-[1.05] text-[#2E241E] font-semibold"
+        >
+          Start from
+          <br />
+          zero.
+        </p>
+        <svg viewBox="0 0 60 32" className="w-10 h-6 self-end text-[#2E241E]/75" fill="none">
+          <path
+            d="M8 6 C22 4, 38 12, 46 26 M46 26 L38 23 M46 26 L48 18"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+
+      {/* TOP-RIGHT PROP: Tilted soft sky-blue sticky note */}
+      <div
+        aria-hidden="true"
+        className="hidden md:flex flex-col justify-between pointer-events-none absolute right-6 lg:right-16 top-12 lg:top-16 w-[134px] lg:w-[154px] h-[126px] lg:h-[144px] rotate-[8deg] bg-gradient-to-br from-[#CBE5F9] via-[#B4D8F3] to-[#98C5E8] p-4 shadow-[0_18px_28px_-14px_rgba(52,78,108,0.38),0_3px_6px_rgba(52,78,108,0.16)] border border-[#8CBCE0]/60 select-none"
+      >
+        <p
+          style={{ fontFamily: 'var(--font-hand), cursive' }}
+          className="text-[22px] lg:text-[25px] leading-[1.05] text-[#1D2B3A] font-semibold"
+        >
+          Run on
+          <br />
+          day one.
+        </p>
+        <svg viewBox="0 0 60 32" className="w-10 h-6 self-start text-[#1D2B3A]/75" fill="none">
+          <path
+            d="M48 6 C34 8, 20 14, 14 26 M14 26 L13 18 M14 26 L22 23"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+
+      {/* BOTTOM-LEFT PROP: Open ruled spiral notebook spread */}
+      <div
+        aria-hidden="true"
+        className="hidden lg:flex pointer-events-none absolute -left-8 -bottom-10 w-[330px] h-[200px] -rotate-[12deg] rounded-[10px] bg-[#FBF8F1] border border-[#D9CEB8] shadow-[0_24px_44px_-16px_rgba(74,48,26,0.36)] overflow-hidden select-none"
+      >
+        {/* Left faint ruled page */}
+        <div
+          className="w-[34%] h-full border-r border-[#C9BDA7]/70"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(46, 58, 74, 0.14) 28px)',
+          }}
+        />
+        {/* Right page with 3 checked learning steps */}
+        <div
+          className="flex-1 h-full px-6 pt-6 space-y-3"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(46, 58, 74, 0.14) 28px)',
+          }}
+        >
+          {['Learn calmly.', 'Sketch notes.', 'Run code live.'].map((label) => (
+            <div key={label} className="flex items-center gap-2.5">
+              <span className="w-4 h-4 rounded-[3px] border-[1.6px] border-[#2E3A4A] flex items-center justify-center text-[#2E3A4A]">
+                <Check className="w-3 h-3 stroke-[2.8]" />
+              </span>
+              <span
+                style={{ fontFamily: 'var(--font-hand), cursive' }}
+                className="text-[22px] leading-none text-[#2E3A4A] font-semibold"
+              >
+                {label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* BOTTOM-RIGHT PROP: Perched CodeNapkin Owl beside subtle track card (connects seamlessly to OwlScrollPath) */}
+      <div className="hidden md:flex items-center gap-3 absolute right-6 lg:right-12 bottom-6 lg:bottom-8 z-20">
+        {!journeyDone && (
+          <div
+            id="bn-hero-owl-slot"
+            className={`pointer-events-none select-none transition-opacity duration-200 bn-float ${
+              heroOwlHidden ? 'opacity-0' : 'opacity-100'
+            }`}
+          >
+            <BrandMark
+              variant="icon"
+              className="w-[88px] h-[88px] lg:w-[104px] lg:h-[104px] drop-shadow-[0_14px_20px_rgba(74,48,26,0.22)]"
+            />
+          </div>
+        )}
+        <Link
+          href="/beginner"
+          className="group flex items-center gap-3 rounded-[16px] bg-[#FBF7EF]/95 backdrop-blur-sm border border-[#EADFCB] px-4 py-3 shadow-[0_16px_34px_-14px_rgba(74,48,26,0.28)] hover:border-[#8C5E14]/45 transition-all"
+        >
+          <div className="w-10 h-10 rounded-[10px] bg-[#2E241E] text-[#FBF7EF] flex items-center justify-center shrink-0">
+            <Code2 className="w-5 h-5" />
+          </div>
+          <div className="leading-tight">
+            <p className="text-[13px] font-semibold text-[#1A1412] flex items-center gap-1">
+              <span>11 Core Tracks</span>
+              <ArrowRight className="w-3 h-3 text-[#8C5E14] transition-transform duration-200 group-hover:translate-x-0.5" />
+            </p>
+            <p className="text-[11px] text-[#5C3826]/80 mt-0.5">
+              Java · Python · Web · SQL
+            </p>
+          </div>
+        </Link>
+      </div>
+
+      {/* CENTER HERO COPY & LIQUID-GLASS CAPSULE CTAs */}
+      <div
+        className={`relative z-10 w-full max-w-[880px] mx-auto px-6 py-16 text-center flex flex-col items-center gap-6 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mounted ? 'opacity-100 translate-y-0 blur-0' : 'opacity-0 translate-y-3 blur-[4px]'
+        }`}
+      >
+        <h1
+          style={{ fontFamily: 'var(--font-cherry), var(--font-sans), sans-serif' }}
+          className="text-[clamp(3.15rem,7.2vw,5.6rem)] font-normal leading-[1.06] tracking-[-0.01em] text-[#09090B] select-none"
+        >
+          Learn. Sketch. Ship.
+        </h1>
+
+        <p className="font-sans text-[17px] sm:text-[21px] font-medium leading-[1.52] text-[#5C3826]/90 max-w-[620px]">
+          Turn 400 scattered playlists into one calm digital notebook. Study chapters, notes, and live code with zero friction.
+        </p>
+
+        {/* Side-by-side liquid-glass warm ivory capsule buttons matching EdgeDrop */}
+        <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
+          <Link
+            href="/beginner"
+            className="group h-[52px] px-7 rounded-full bg-gradient-to-b from-[#FFFCF5] to-[#EFE6D6] border border-[#D8C7AE] text-[#2E241E] text-[15px] font-medium tracking-[-0.01em] inline-flex items-center gap-2.5 shadow-[0_14px_28px_-14px_rgba(74,48,26,0.45),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(107,74,42,0.12)] hover:-translate-y-0.5 hover:from-[#FFFFFF] hover:to-[#F3EBDC] active:translate-y-0 transition-all"
+          >
+            <span>Open Beginner Studio</span>
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Link>
+
+          <Link
+            href="/beginner?lang=java&section=compiler"
+            className="group h-[52px] px-7 rounded-full bg-gradient-to-b from-[#FFFCF5]/95 to-[#EAE0CE]/95 border border-[#D8C7AE] text-[#2E241E] text-[15px] font-medium tracking-[-0.01em] inline-flex items-center gap-2.5 shadow-[0_14px_28px_-14px_rgba(74,48,26,0.38),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(107,74,42,0.12)] hover:-translate-y-0.5 hover:from-[#FFFFFF] hover:to-[#F3EBDC] active:translate-y-0 transition-all"
+          >
+            <Code2 className="w-4 h-4 text-[#8C5E14]" />
+            <span>Try Live Compiler</span>
+          </Link>
+        </div>
+
+        {/* Wide-tracked ochre-gold micro-tagline */}
+        <p className="pt-2 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 font-sans text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#8C5E14]">
+          <span>Free</span>
+          <span>Calm</span>
+          <span>Zero Setup</span>
+        </p>
+      </div>
+    </section>
+  );
+}

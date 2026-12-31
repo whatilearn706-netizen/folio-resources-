@@ -105,7 +105,7 @@ const STUDIO_PILLARS: StudioPillar[] = [
 ];
 
 // Sticky offsets: header (88px) + crisp 64px non-clipping strip per stage
-const STICKY_BASE_TOP = 88;
+const STICKY_BASE_TOP = 104;
 const STRIP_HEIGHT_PX = 64;
 
 function PillarVisual({ num }: { num: string }) {

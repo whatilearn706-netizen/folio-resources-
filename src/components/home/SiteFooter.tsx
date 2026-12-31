@@ -40,9 +40,9 @@ export function SiteFooter() {
             <Link
               href="/"
               title="CodeNapkin Home"
-              className="inline-block hover:opacity-90 transition-opacity"
+              className="inline-block hover:opacity-95 transition-opacity"
             >
-              <BrandMark className="h-12 sm:h-14 w-auto" />
+              <BrandMark className="h-16 sm:h-[76px] w-auto contrast-[1.08] saturate-[1.08] drop-shadow-[0_2px_6px_rgba(29,43,58,0.08)]" />
             </Link>
 
             <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#344E4C]">
