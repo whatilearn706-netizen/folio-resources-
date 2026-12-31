@@ -12,8 +12,8 @@ import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { AppShell } from '@/components/AppShell';
 
 export function BonsaiHome() {
-  const [owlAway, setOwlAway] = useState(true);
-  const [heroOwlHidden, setHeroOwlHidden] = useState(false);
+  const [owlAway, setOwlAway] = useState(false);
+  const [heroOwlHidden, setHeroOwlHidden] = useState(true);
 
   // Always start at the very top of the page on refresh/reload
   useEffect(() => {
@@ -60,9 +60,9 @@ export function BonsaiHome() {
           journeyDone={!owlAway && heroOwlHidden}
         />
 
-        {/* Single continuous scroll-driven owl: Hero -> S-curve -> Logo "O" slot */}
+        {/* Single continuous scroll-driven owl: Logo "O" slot -> S-curve (Java..C) -> Logo "O" slot */}
         <OwlScrollPath
-          isHeroOwlSlide={true}
+          isHeroOwlSlide={false}
           onOwlAwayChange={setOwlAway}
           onHeroOwlHiddenChange={setHeroOwlHidden}
         />

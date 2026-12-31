@@ -495,7 +495,7 @@ export function OwlScrollPath({
         return smoothstep(sl - 420, sl - 170, pathLen);
       };
 
-      const shouldLogoBeO = !(atTopOfHero && !isHeroOwlSlideRef.current);
+      const shouldLogoBeO = !atTopOfHero || isHeroOwlSlideRef.current;
       if (shouldLogoBeO !== lastAwayRef.current) {
         lastAwayRef.current = shouldLogoBeO;
         onOwlAwayChange(shouldLogoBeO);
@@ -574,10 +574,16 @@ export function OwlScrollPath({
               return { x: lb.cx, y: lb.cy, size: lb.size };
             })();
 
-        const ctrl = {
-          x: Math.max(startBox.x, pathStartPt.x) + 72,
-          y: (startBox.y + pathStartPt.y) * 0.52,
-        };
+        const ctrl = isHeroOwlSlideRef.current
+          ? {
+              x: Math.max(startBox.x, pathStartPt.x) + 72,
+              y: (startBox.y + pathStartPt.y) * 0.52,
+            }
+          : {
+              // Swoop gracefully down from the header logo "O" across the hero into the Java->C path
+              x: startBox.x + (pathStartPt.x - startBox.x) * 0.34,
+              y: startBox.y + (pathStartPt.y - startBox.y) * 0.72,
+            };
 
         const pt = quadBezier({ x: startBox.x, y: startBox.y }, ctrl, pathStartPt, t);
         cx = pt.x;
@@ -716,7 +722,8 @@ export function OwlScrollPath({
       actor.style.opacity = owlOpacity.toFixed(3);
       actor.style.width = `${size}px`;
       actor.style.height = `${size}px`;
-      actor.style.zIndex = '9';
+      // Fly above header/hero content when launching from or returning to the logo "O" slot
+      actor.style.zIndex = overall < pStart || overall > pEnd ? '35' : '9';
       // Anchor at owl's talons/branch (~84% down the icon box) so its feet ride directly ON the continuous thread
       const onPath = overall >= pStart && overall <= pEnd;
       const anchorY = onPath ? size * 0.84 : size * 0.5;
