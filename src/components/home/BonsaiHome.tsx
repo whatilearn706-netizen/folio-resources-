@@ -34,7 +34,7 @@ export function BonsaiHome() {
 
       <div className="min-h-[100dvh] w-full cb-home-paper-bg text-[#22262B] overflow-x-clip flex flex-col">
         {/* Clean top bar with full enhanced CodeNapkin wordmark */}
-        <header className="sticky top-0 z-30 bg-[#FFFDF6]/95 backdrop-blur-sm border-b border-[#411E04]/[0.06]">
+        <header className="sticky top-0 z-30 bg-[#FBF7EE]/90 backdrop-blur-md border-b border-[#411E04]/[0.08]">
           <div className="relative w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-14 h-[86px] sm:h-[104px] flex items-center justify-between gap-4">
             <a
               id="cn-hero-brandmark"

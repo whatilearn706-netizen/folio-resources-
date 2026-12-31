@@ -574,10 +574,15 @@ export function StudioPillarsSection() {
       id="studio-flow"
       aria-label="Inside the CodeNapkin studio: Chapters, Videos, Notes, Practice, and Compiler"
       style={{ overflowAnchor: 'none' }}
-      className="relative w-full bg-[#FFFDF6] border-t border-[#1D2B3A]/14 text-[#1D2B3A]"
+      className="relative w-full cb-studio-paper-bg border-t border-[#411E04]/10 text-[#1D2B3A]"
     >
+      {/* Ultra-subtle tactile cotton paper grain */}
       <div
-        className={`w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-11 sm:pt-[52px] transition-[padding] duration-[460ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 cb-paper-grain opacity-[0.045]"
+      />
+      <div
+        className={`relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-11 sm:pt-[52px] transition-[padding] duration-[460ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
           allFolded ? 'pb-12 sm:pb-14' : 'pb-16 sm:pb-20'
         }`}
       >
@@ -637,7 +642,7 @@ export function StudioPillarsSection() {
                         zIndex: 10 + idx,
                       }
                 }
-                className={`relative bg-[#FFFDF6] ${
+                className={`relative cb-studio-row-bg ${
                   allFolded ? '' : 'md:sticky'
                 }`}
               >
@@ -663,8 +668,8 @@ export function StudioPillarsSection() {
                   onClick={() => handleRowClick(idx)}
                   className={`w-full h-[64px] grid grid-cols-12 gap-4 md:gap-8 items-center text-left transition-colors duration-300 cursor-pointer px-1 ${
                     allFolded && isBodyOpen
-                      ? 'bg-[#F6F1E6]/55'
-                      : 'bg-[#FFFDF6] hover:bg-[#F6F1E6]/65'
+                      ? 'bg-[#EFE8D8]/65'
+                      : 'bg-transparent hover:bg-[#EFE8D8]/55'
                   }`}
                 >
                   <span className="col-span-2 font-sans font-semibold tabular-nums text-[26px] sm:text-[32px] lg:text-[34px] leading-none tracking-[-0.03em] text-[#1D2B3A]">
@@ -698,7 +703,7 @@ export function StudioPillarsSection() {
                 >
                   <div className="overflow-hidden">
                     <div
-                      className={`grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start bg-[#FFFDF6] ${
+                      className={`grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start bg-transparent ${
                         allFolded
                           ? 'pt-6 sm:pt-8 pb-10 sm:pb-12'
                           : isLast

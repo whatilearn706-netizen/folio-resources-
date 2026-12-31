@@ -164,25 +164,60 @@ body {
 }
 
 .cb-home-paper-bg {
-  background-color: #fffdf6;
-  background-image: radial-gradient(
-    circle,
-    rgba(65, 30, 4, 0.175) 1.1px,
-    transparent 1.2px
-  );
+  background-color: #faf5ea;
+  background-image:
+    radial-gradient(ellipse 75% 520px at 14% 0%, rgba(255, 252, 244, 0.85) 0%, rgba(255, 252, 244, 0) 70%),
+    radial-gradient(ellipse 68% 480px at 88% 18%, rgba(232, 219, 194, 0.42) 0%, rgba(232, 219, 194, 0) 72%),
+    radial-gradient(circle, rgba(65, 30, 4, 0.115) 1.05px, transparent 1.15px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-position: top left, top right, top center;
+}
+
+.cb-studio-paper-bg {
+  background-color: #fbf7ee;
+  background-image:
+    radial-gradient(ellipse 70% 560px at 82% 8%, rgba(201, 154, 78, 0.085) 0%, rgba(201, 154, 78, 0) 70%),
+    radial-gradient(ellipse 60% 480px at 10% 82%, rgba(52, 78, 76, 0.055) 0%, rgba(52, 78, 76, 0) 72%),
+    radial-gradient(circle, rgba(29, 43, 58, 0.08) 1px, transparent 1.15px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-position: top right, bottom left, top center;
+}
+
+.cb-studio-row-bg {
+  background-color: #fbf7ee;
+  background-image: radial-gradient(circle, rgba(29, 43, 58, 0.075) 1px, transparent 1.15px);
   background-size: 24px 24px;
   background-position: top center;
 }
 
-.cb-studio-paper-bg {
-  background-color: #fffdf6;
-  background-image: radial-gradient(
-    circle,
-    rgba(65, 30, 4, 0.115) 1.05px,
-    transparent 1.15px
-  );
-  background-size: 24px 24px;
-  background-position: top center;
+.cb-rewards-ledger-bg {
+  background-color: #f3ece0;
+  background-image:
+    radial-gradient(ellipse 52% 460px at 78% 42%, rgba(201, 154, 78, 0.12) 0%, rgba(201, 154, 78, 0) 72%),
+    radial-gradient(ellipse 46% 420px at 18% 58%, rgba(52, 78, 76, 0.075) 0%, rgba(52, 78, 76, 0) 72%),
+    linear-gradient(to bottom, rgba(251, 247, 238, 0.72) 0%, rgba(243, 236, 224, 0.92) 18%, rgba(243, 236, 224, 0.96) 100%),
+    linear-gradient(to right, rgba(29, 43, 58, 0.042) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 43, 58, 0.042) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-position: center, center, center, top center, top center;
+}
+
+.cb-footer-linen-bg {
+  background-color: #ece4d3;
+  background-image:
+    radial-gradient(ellipse 65% 280px at 20% 0%, rgba(255, 252, 244, 0.45) 0%, rgba(255, 252, 244, 0) 70%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(65, 30, 4, 0.018) 0px,
+      rgba(65, 30, 4, 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+.cb-paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
 }
 
 .no-scrollbar {

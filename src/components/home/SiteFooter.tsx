@@ -30,9 +30,9 @@ export function SiteFooter() {
   return (
     <footer
       aria-label="CodeNapkin Footer"
-      className="relative w-full bg-[#F6F1E6] border-t border-[#1D2B3A]/15 text-[#1D2B3A]"
+      className="relative w-full cb-footer-linen-bg border-t border-[#411E04]/12 shadow-[inset_0_16px_28px_-22px_rgba(65,30,4,0.22)] text-[#1D2B3A]"
     >
-      <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
         {/* Main 4-column editorial index */}
         <div className="py-12 sm:py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Col 1: Brand mark & Kollabrix attribution */}
