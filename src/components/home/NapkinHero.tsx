@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Code2 } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 
 interface NapkinHeroProps {
@@ -10,221 +10,304 @@ interface NapkinHeroProps {
   journeyDone: boolean;
 }
 
+// Jagged paper edge SVG clip paths for realistic torn perforation seams
+const TORN_RIGHT_PATH =
+  'polygon(0% 0%, 96% 0%, 100% 7%, 95% 15%, 100% 24%, 96% 32%, 100% 41%, 95% 50%, 100% 59%, 96% 68%, 100% 77%, 95% 86%, 100% 94%, 96% 100%, 0% 100%)';
+
+const TORN_LEFT_PATH =
+  'polygon(4% 0%, 100% 0%, 100% 100%, 4% 100%, 0% 94%, 5% 86%, 0% 77%, 4% 68%, 0% 59%, 5% 50%, 0% 41%, 4% 32%, 0% 24%, 5% 15%, 0% 7%)';
+
+const TORN_TOP_PATH =
+  'polygon(0% 12%, 7% 0%, 15% 14%, 24% 0%, 32% 12%, 41% 0%, 50% 14%, 59% 0%, 68% 12%, 77% 0%, 86% 14%, 94% 0%, 100% 12%, 100% 100%, 0% 100%)';
+
+const TORN_BOTTOM_PATH =
+  'polygon(0% 0%, 100% 0%, 100% 88%, 93% 100%, 84% 86%, 76% 100%, 67% 88%, 58% 100%, 49% 86%, 40% 100%, 31% 88%, 22% 100%, 14% 86%, 6% 100%, 0% 88%)';
+
 /**
- * EdgeDrop-inspired warm sunlit top-down desk hero for CodeNapkin:
- *  - Warm matte cream/linen desk surface with diagonal dappled sunlight shadows
- *  - Centered chunky Cherry Bomb One headline ("Learn. Sketch. Ship.")
- *  - Warm cocoa subheadline + two tactile liquid-glass capsule CTAs
- *  - Wide-tracked ochre micro-tagline ("FREE   BEAUTIFUL   ZERO SETUP")
- *  - Perimeter desk props (yellow & blue sticky notes, open spiral notebook,
- *    perched CodeNapkin owl wired cleanly to #bn-hero-owl-slot for OwlScrollPath)
+ * Perforated Tear-Off Ticket Hero (inspired by the uploaded recording):
+ *  - Seamless warm vintage dot-grid notebook paper (cb-home-paper-bg)
+ *  - 3 interactive tactile cards with realistic jagged tear seams:
+ *      1. Left Wide Coupon Ticket ("Code you can feel.") — tear off right "11" stub -> reveals FREE / BEGINNER
+ *      2. Middle Pull-Tab Box ("Eleven skills inside.") — pull top strip -> reveals Open Beginner Studio CTA
+ *      3. Right Admit-One Ticket ("Code studio") — tear bottom stub -> reveals CHECKED IN / Launch Compiler
+ *  - Perched CodeNapkin owl wired to #bn-hero-owl-slot for OwlScrollPath
  */
 export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
-  const [mounted, setMounted] = useState(false);
+  const [couponTorn, setCouponTorn] = useState(false);
+  const [boxOpened, setBoxOpened] = useState(false);
+  const [ticketTorn, setTicketTorn] = useState(false);
 
-  useEffect(() => {
-    const raf = window.requestAnimationFrame(() => setMounted(true));
-    return () => window.cancelAnimationFrame(raf);
-  }, []);
+  const anyTorn = couponTorn || boxOpened || ticketTorn;
+
+  const resetAll = () => {
+    setCouponTorn(false);
+    setBoxOpened(false);
+    setTicketTorn(false);
+  };
 
   return (
     <section
       id="tracks"
-      aria-label="CodeNapkin Hero"
-      className="relative w-full min-h-[calc(100dvh-104px)] bg-[#F4EFE4] border-b border-[#4A301A]/12 overflow-hidden flex items-center justify-center"
+      aria-label="CodeNapkin Interactive Tear-Off Hero"
+      className="relative w-full min-h-[calc(100dvh-104px)] cb-hero-paper-bg text-[#1D2B3A] border-b border-[#411E04]/10 overflow-hidden flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-8 sm:py-10"
     >
-      {/* Subtle matte paper/linen base tone + fine radial warmth */}
+      {/* Subtle warm radial vignette grounding the paper cards */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage:
-            'radial-gradient(ellipse 75% 70% at 50% 42%, rgba(255, 252, 245, 0.92) 0%, rgba(244, 238, 226, 0.72) 55%, rgba(226, 217, 200, 0.85) 100%)',
+          background:
+            'radial-gradient(ellipse 75% 68% at 50% 48%, rgba(255, 253, 246, 0.2) 0%, rgba(235, 224, 202, 0.45) 72%, rgba(220, 206, 180, 0.62) 100%)',
         }}
       />
 
-      {/* Diagonal dappled morning-sunlight / soft leaf shadows across upper-left & center */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.42]"
-        style={{
-          backgroundImage:
-            'radial-gradient(ellipse 40% 18% at 18% 22%, rgba(112, 92, 68, 0.16) 0%, transparent 72%), radial-gradient(ellipse 46% 20% at 8% 58%, rgba(102, 82, 58, 0.18) 0%, transparent 70%), radial-gradient(ellipse 35% 16% at 32% 78%, rgba(112, 92, 68, 0.14) 0%, transparent 72%), radial-gradient(ellipse 38% 18% at 84% 26%, rgba(120, 100, 74, 0.12) 0%, transparent 70%)',
-        }}
-      />
-
-      {/* Subtle fine linen grain */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.22]"
-        style={{
-          backgroundImage:
-            'radial-gradient(rgba(74, 48, 26, 0.16) 0.6px, transparent 0.6px)',
-          backgroundSize: '4px 4px',
-        }}
-      />
-
-      {/* TOP-LEFT PROP: Tilted warm butter-yellow sticky note */}
-      <div
-        aria-hidden="true"
-        className="hidden md:flex flex-col justify-between pointer-events-none absolute left-6 lg:left-14 top-12 lg:top-16 w-[132px] lg:w-[152px] h-[126px] lg:h-[144px] -rotate-[9deg] bg-gradient-to-br from-[#F7E596] via-[#F2DC79] to-[#E6CA59] p-4 shadow-[0_18px_28px_-14px_rgba(74,48,26,0.42),0_3px_6px_rgba(74,48,26,0.16)] border border-[#DFC45B]/60 select-none"
-      >
-        <p
-          style={{ fontFamily: 'var(--font-hand), cursive' }}
-          className="text-[22px] lg:text-[25px] leading-[1.05] text-[#2E241E] font-semibold"
-        >
-          Start from
-          <br />
-          zero.
-        </p>
-        <svg viewBox="0 0 60 32" className="w-10 h-6 self-end text-[#2E241E]/75" fill="none">
-          <path
-            d="M8 6 C22 4, 38 12, 46 26 M46 26 L38 23 M46 26 L48 18"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
-
-      {/* TOP-RIGHT PROP: Tilted soft sky-blue sticky note */}
-      <div
-        aria-hidden="true"
-        className="hidden md:flex flex-col justify-between pointer-events-none absolute right-6 lg:right-16 top-12 lg:top-16 w-[134px] lg:w-[154px] h-[126px] lg:h-[144px] rotate-[8deg] bg-gradient-to-br from-[#CBE5F9] via-[#B4D8F3] to-[#98C5E8] p-4 shadow-[0_18px_28px_-14px_rgba(52,78,108,0.38),0_3px_6px_rgba(52,78,108,0.16)] border border-[#8CBCE0]/60 select-none"
-      >
-        <p
-          style={{ fontFamily: 'var(--font-hand), cursive' }}
-          className="text-[22px] lg:text-[25px] leading-[1.05] text-[#1D2B3A] font-semibold"
-        >
-          Run on
-          <br />
-          day one.
-        </p>
-        <svg viewBox="0 0 60 32" className="w-10 h-6 self-start text-[#1D2B3A]/75" fill="none">
-          <path
-            d="M48 6 C34 8, 20 14, 14 26 M14 26 L13 18 M14 26 L22 23"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
-
-      {/* BOTTOM-LEFT PROP: Open ruled spiral notebook spread */}
-      <div
-        aria-hidden="true"
-        className="hidden lg:flex pointer-events-none absolute -left-8 -bottom-10 w-[330px] h-[200px] -rotate-[12deg] rounded-[10px] bg-[#FBF8F1] border border-[#D9CEB8] shadow-[0_24px_44px_-16px_rgba(74,48,26,0.36)] overflow-hidden select-none"
-      >
-        {/* Left faint ruled page */}
-        <div
-          className="w-[34%] h-full border-r border-[#C9BDA7]/70"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(46, 58, 74, 0.14) 28px)',
-          }}
-        />
-        {/* Right page with 3 checked learning steps */}
-        <div
-          className="flex-1 h-full px-6 pt-6 space-y-3"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(46, 58, 74, 0.14) 28px)',
-          }}
-        >
-          {['Learn calmly.', 'Sketch notes.', 'Run code live.'].map((label) => (
-            <div key={label} className="flex items-center gap-2.5">
-              <span className="w-4 h-4 rounded-[3px] border-[1.6px] border-[#2E3A4A] flex items-center justify-center text-[#2E3A4A]">
-                <Check className="w-3 h-3 stroke-[2.8]" />
-              </span>
-              <span
-                style={{ fontFamily: 'var(--font-hand), cursive' }}
-                className="text-[22px] leading-none text-[#2E3A4A] font-semibold"
-              >
-                {label}
-              </span>
-            </div>
-          ))}
+      {/* Top micro metadata bar */}
+      <div className="relative z-10 flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.18em] text-[#6E6254]">
+        <span>Digital Notebook · 11 Tracks</span>
+        <div className="flex items-center gap-4">
+          {anyTorn && (
+            <button
+              type="button"
+              onClick={resetAll}
+              className="inline-flex items-center gap-1.5 text-[#1D2B3A] hover:text-[#FF4D00] transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset cards</span>
+            </button>
+          )}
+          <span className="hidden sm:inline">Tear any perforation</span>
         </div>
       </div>
 
-      {/* BOTTOM-RIGHT PROP: Perched CodeNapkin Owl beside subtle track card (connects seamlessly to OwlScrollPath) */}
-      <div className="hidden md:flex items-center gap-3 absolute right-6 lg:right-12 bottom-6 lg:bottom-8 z-20">
-        {!journeyDone && (
-          <div
-            id="bn-hero-owl-slot"
-            className={`pointer-events-none select-none transition-opacity duration-200 bn-float ${
-              heroOwlHidden ? 'opacity-0' : 'opacity-100'
-            }`}
+      {/* Main 3-Card Interactive Tear-Off Stage */}
+      <div className="relative z-10 flex-1 w-full max-w-[1320px] mx-auto flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-10 py-10 lg:py-6">
+        {/* 1. LEFT WIDE COUPON TICKET ("Code you can feel.") */}
+        <div className="relative w-full max-w-[560px] h-[290px] sm:h-[310px] -rotate-[2deg] shrink-0 flex shadow-[0_26px_54px_-18px_rgba(65,30,4,0.22),0_4px_12px_rgba(65,30,4,0.08)] rounded-[14px]">
+          {/* Underlying revealed vermilion layer behind the right stub */}
+          <div className="w-full h-full flex rounded-[14px] overflow-hidden bg-[#FF4D00]">
+            {/* Left crisp cream body */}
+            <div
+              className="relative z-10 flex-1 bg-[#FFFDF6] border-y border-l border-[#1D2B3A]/15 rounded-l-[14px] p-6 sm:p-8 flex flex-col justify-between"
+              style={{
+                clipPath: couponTorn ? TORN_RIGHT_PATH : undefined,
+              }}
+            >
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#6E6254]">
+                <span>CodeNapkin</span>
+                <span>No. 0011</span>
+              </div>
+
+              <h1 className="font-sans font-bold text-[42px] sm:text-[54px] leading-[0.98] tracking-[-0.04em] text-[#1D2B3A]">
+                Code you can
+                <br />
+                feel.
+              </h1>
+
+              <div className="flex items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6254]">
+                <span>Zero setup · Free forever</span>
+                {!couponTorn && (
+                  <span className="text-[#FF4D00] font-semibold">Tear stub →</span>
+                )}
+              </div>
+            </div>
+
+            {/* Revealed vermilion slot under the right stub */}
+            <Link
+              href="/beginner"
+              className="w-[144px] sm:w-[162px] shrink-0 bg-[#FF4D00] hover:bg-[#E64500] text-[#11100E] p-5 flex flex-col justify-between items-center text-center transition-colors"
+            >
+              <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em]">
+                Unlocked
+              </span>
+              <div className="space-y-1">
+                <p className="font-sans font-bold text-[24px] leading-none tracking-[-0.02em]">
+                  FREE
+                </p>
+                <p className="font-mono text-[9.5px] uppercase tracking-[0.12em]">
+                  Start now
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em]">
+                <span>Enter</span>
+                <ArrowRight className="w-3 h-3" />
+              </span>
+            </Link>
+          </div>
+
+          {/* Perforated tear-off right stub (slides & tilts away on click) */}
+          <button
+            type="button"
+            aria-label="Tear off right coupon stub"
+            aria-pressed={couponTorn}
+            onClick={() => setCouponTorn((prev) => !prev)}
+            style={{
+              clipPath: couponTorn ? TORN_LEFT_PATH : undefined,
+              transform: couponTorn
+                ? 'translate3d(46px, 130px, 0) rotate(18deg)'
+                : 'translate3d(0, 0, 0) rotate(0deg)',
+              transition: 'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease 140ms',
+              opacity: couponTorn ? 0 : 1,
+              pointerEvents: couponTorn ? 'none' : 'auto',
+            }}
+            className="absolute top-0 bottom-0 right-0 z-20 w-[144px] sm:w-[162px] rounded-r-[14px] bg-[#FFFDF6] hover:bg-[#F9F3E6] border-y border-r border-[#1D2B3A]/15 border-l-2 border-l-[#FF4D00] border-dashed p-5 flex flex-col justify-between items-center text-center cursor-pointer shadow-[0_14px_26px_rgba(65,30,4,0.16)]"
           >
-            <BrandMark
-              variant="icon"
-              className="w-[88px] h-[88px] lg:w-[104px] lg:h-[104px] drop-shadow-[0_14px_20px_rgba(74,48,26,0.22)]"
-            />
-          </div>
-        )}
-        <Link
-          href="/beginner"
-          className="group flex items-center gap-3 rounded-[16px] bg-[#FBF7EF]/95 backdrop-blur-sm border border-[#EADFCB] px-4 py-3 shadow-[0_16px_34px_-14px_rgba(74,48,26,0.28)] hover:border-[#8C5E14]/45 transition-all"
-        >
-          <div className="w-10 h-10 rounded-[10px] bg-[#2E241E] text-[#FBF7EF] flex items-center justify-center shrink-0">
-            <Code2 className="w-5 h-5" />
-          </div>
-          <div className="leading-tight">
-            <p className="text-[13px] font-semibold text-[#1A1412] flex items-center gap-1">
-              <span>11 Core Tracks</span>
-              <ArrowRight className="w-3 h-3 text-[#8C5E14] transition-transform duration-200 group-hover:translate-x-0.5" />
-            </p>
-            <p className="text-[11px] text-[#5C3826]/80 mt-0.5">
-              Java · Python · Web · SQL
-            </p>
-          </div>
-        </Link>
-      </div>
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#6E6254]">
+              Tracks
+            </span>
+            <span className="font-sans font-bold text-[44px] leading-none tracking-[-0.04em] text-[#1D2B3A]">
+              11
+            </span>
+            <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#FF4D00]">
+              {couponTorn ? 'Put back' : 'Tear off'}
+            </span>
+          </button>
+        </div>
 
-      {/* CENTER HERO COPY & LIQUID-GLASS CAPSULE CTAs */}
-      <div
-        className={`relative z-10 w-full max-w-[880px] mx-auto px-6 py-16 text-center flex flex-col items-center gap-6 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          mounted ? 'opacity-100 translate-y-0 blur-0' : 'opacity-0 translate-y-3 blur-[4px]'
-        }`}
-      >
-        <h1
-          style={{ fontFamily: 'var(--font-cherry), var(--font-sans), sans-serif' }}
-          className="text-[clamp(3.15rem,7.2vw,5.6rem)] font-normal leading-[1.06] tracking-[-0.01em] text-[#09090B] select-none"
-        >
-          Learn. Sketch. Ship.
-        </h1>
-
-        <p className="font-sans text-[17px] sm:text-[21px] font-medium leading-[1.52] text-[#5C3826]/90 max-w-[620px]">
-          Turn 400 scattered playlists into one calm digital notebook. Study chapters, notes, and live code with zero friction.
-        </p>
-
-        {/* Side-by-side liquid-glass warm ivory capsule buttons matching EdgeDrop */}
-        <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
+        {/* 2. MIDDLE DARK PULL-TAB BOX ("Eleven skills inside.") */}
+        <div className="relative w-[274px] sm:w-[290px] h-[270px] rotate-[2deg] shrink-0 rounded-[14px] bg-[#1D2B3A] text-[#FFFDF6] shadow-[0_26px_50px_-18px_rgba(29,43,58,0.34)] flex flex-col justify-between overflow-visible">
+          {/* Revealed vermilion top bar behind the pull tab */}
           <Link
             href="/beginner"
-            className="group h-[52px] px-7 rounded-full bg-gradient-to-b from-[#FFFCF5] to-[#EFE6D6] border border-[#D8C7AE] text-[#2E241E] text-[15px] font-medium tracking-[-0.01em] inline-flex items-center gap-2.5 shadow-[0_14px_28px_-14px_rgba(74,48,26,0.45),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(107,74,42,0.12)] hover:-translate-y-0.5 hover:from-[#FFFFFF] hover:to-[#F3EBDC] active:translate-y-0 transition-all"
+            className="h-[64px] rounded-t-[14px] bg-[#FF4D00] hover:bg-[#E64500] text-[#11100E] px-5 flex items-center justify-between font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] transition-colors"
           >
-            <span>Open Beginner Studio</span>
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            <span>Open Studio</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
 
-          <Link
-            href="/beginner?lang=java&section=compiler"
-            className="group h-[52px] px-7 rounded-full bg-gradient-to-b from-[#FFFCF5]/95 to-[#EAE0CE]/95 border border-[#D8C7AE] text-[#2E241E] text-[15px] font-medium tracking-[-0.01em] inline-flex items-center gap-2.5 shadow-[0_14px_28px_-14px_rgba(74,48,26,0.38),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(107,74,42,0.12)] hover:-translate-y-0.5 hover:from-[#FFFFFF] hover:to-[#F3EBDC] active:translate-y-0 transition-all"
+          {/* Lower dark box body with jagged torn top edge when opened */}
+          <div
+            style={{
+              clipPath: boxOpened ? TORN_TOP_PATH : undefined,
+            }}
+            className="flex-1 bg-[#1D2B3A] rounded-b-[14px] px-6 pb-6 pt-5 flex flex-col justify-between"
           >
-            <Code2 className="w-4 h-4 text-[#8C5E14]" />
-            <span>Try Live Compiler</span>
-          </Link>
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#A9B7C4]">
+              Sample Box
+            </span>
+            <h2 className="font-sans font-bold text-[30px] leading-[1.04] tracking-[-0.03em] text-[#FFFDF6]">
+              Eleven skills
+              <br />
+              inside.
+            </h2>
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#A9B7C4]">
+              Java · Python · Web · SQL
+            </span>
+          </div>
+
+          {/* Perforated pull-to-open top strip */}
+          <button
+            type="button"
+            aria-label="Pull tab to open beginner studio"
+            aria-pressed={boxOpened}
+            onClick={() => setBoxOpened((prev) => !prev)}
+            style={{
+              clipPath: boxOpened ? TORN_BOTTOM_PATH : undefined,
+              transform: boxOpened
+                ? 'translate3d(38px, -96px, 0) rotate(-14deg)'
+                : 'translate3d(0, 0, 0) rotate(0deg)',
+              transition: 'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease 140ms',
+              opacity: boxOpened ? 0 : 1,
+              pointerEvents: boxOpened ? 'none' : 'auto',
+            }}
+            className="absolute top-0 left-0 right-0 z-20 h-[64px] rounded-t-[14px] bg-[#1D2B3A] hover:bg-[#243547] border-b-2 border-dashed border-[#FF4D00] px-5 flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FF7A3D] cursor-pointer shadow-[0_8px_18px_rgba(0,0,0,0.22)]"
+          >
+            <span>{boxOpened ? 'Close strip' : 'Pull to open'}</span>
+            <span className="text-[#FFFDF6]/70">Box 11</span>
+          </button>
         </div>
 
-        {/* Wide-tracked ochre-gold micro-tagline */}
-        <p className="pt-2 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 font-sans text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#8C5E14]">
-          <span>Free</span>
-          <span>Calm</span>
-          <span>Zero Setup</span>
-        </p>
+        {/* 3. RIGHT TALL VERMILION ADMIT-ONE TICKET + PERCHED OWL */}
+        <div className="relative flex flex-col items-center">
+          {/* Perched CodeNapkin Owl (connects seamlessly to OwlScrollPath) */}
+          {!journeyDone && (
+            <div
+              id="bn-hero-owl-slot"
+              className={`hidden sm:block absolute -top-16 -right-3 z-30 pointer-events-none select-none transition-opacity duration-200 bn-float ${
+                heroOwlHidden ? 'opacity-0' : 'opacity-100'
+              }`}
+            >
+              <BrandMark
+                variant="icon"
+                className="w-[82px] h-[82px] drop-shadow-[0_14px_20px_rgba(65,30,4,0.2)]"
+              />
+            </div>
+          )}
+
+          <div className="relative w-[224px] sm:w-[236px] h-[318px] -rotate-[3deg] shrink-0 rounded-[14px] bg-[#1D2B3A] shadow-[0_26px_50px_-18px_rgba(65,30,4,0.28)] flex flex-col overflow-visible">
+            {/* Main vermilion ticket upper body */}
+            <div
+              style={{
+                clipPath: ticketTorn ? TORN_BOTTOM_PATH : undefined,
+              }}
+              className="relative z-10 flex-1 bg-[#FF4D00] text-[#11100E] rounded-t-[14px] p-5 flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#11100E]/80">
+                <span>Admit One</span>
+                <span>Stage 01</span>
+              </div>
+
+              <div className="space-y-1">
+                <p className="font-sans font-bold text-[36px] leading-[0.96] tracking-[-0.035em]">
+                  Code
+                  <br />
+                  studio
+                </p>
+              </div>
+
+              <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#11100E]/80">
+                Zero setup runner
+              </p>
+            </div>
+
+            {/* Revealed dark checked-in slot behind bottom stub */}
+            <Link
+              href="/beginner?lang=java&section=compiler"
+              className="h-[78px] rounded-b-[14px] bg-[#1D2B3A] hover:bg-[#344E4C] text-[#FFFDF6] px-5 flex items-center justify-between transition-colors"
+            >
+              <div className="leading-tight">
+                <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#FF7A3D] flex items-center gap-1">
+                  <Check className="w-3 h-3" />
+                  <span>Checked In</span>
+                </p>
+                <p className="font-sans text-[13px] font-semibold mt-0.5">
+                  Launch Compiler
+                </p>
+              </div>
+              <ArrowRight className="w-4 h-4 text-[#FFFDF6]" />
+            </Link>
+
+            {/* Perforated bottom tear-off stub */}
+            <button
+              type="button"
+              aria-label="Tear bottom admit-one ticket stub"
+              aria-pressed={ticketTorn}
+              onClick={() => setTicketTorn((prev) => !prev)}
+              style={{
+                clipPath: ticketTorn ? TORN_TOP_PATH : undefined,
+                transform: ticketTorn
+                  ? 'translate3d(-32px, 108px, 0) rotate(-12deg)'
+                  : 'translate3d(0, 0, 0) rotate(0deg)',
+                transition: 'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease 140ms',
+                opacity: ticketTorn ? 0 : 1,
+                pointerEvents: ticketTorn ? 'none' : 'auto',
+              }}
+              className="absolute bottom-0 left-0 right-0 z-20 h-[78px] rounded-b-[14px] bg-[#FF4D00] hover:bg-[#F24900] border-t-2 border-dashed border-[#11100E]/75 text-[#11100E] px-5 flex flex-col justify-center items-start gap-1 cursor-pointer shadow-[0_12px_24px_rgba(65,30,4,0.22)]"
+            >
+              <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.14em]">
+                {ticketTorn ? 'Put stub back' : 'Tear to enter'}
+              </span>
+              <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#11100E]/75">
+                Seat 01 · Beginner
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom micro metadata row */}
+      <div className="relative z-10 flex items-center justify-between font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.18em] text-[#6E6254]">
+        <span>Click any dotted seam to tear</span>
+        <span>Built by Kollabrix</span>
       </div>
     </section>
   );
