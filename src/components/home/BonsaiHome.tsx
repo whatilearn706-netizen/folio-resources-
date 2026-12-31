@@ -14,6 +14,7 @@ import { BrandMark } from '@/components/BrandMark';
 import { HeaderAuthMenu } from '@/components/HeaderAuthMenu';
 import { OwlScrollPath } from '@/components/home/OwlScrollPath';
 import { RewardsSection } from '@/components/home/RewardsSection';
+import { SiteFooter } from '@/components/home/SiteFooter';
 import { StudioPillarsSection } from '@/components/home/StudioPillarsSection';
 import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { TechLogo, type TechLogoId } from '@/components/TechLogos';
@@ -621,6 +622,9 @@ export function BonsaiHome() {
 
         {/* 3-column Swiss-grid rewards overview: 01 Progression / 02 Habits & Seals / 03 Skins & Proof */}
         <RewardsSection />
+
+        {/* Calm Swiss-editorial footer with full CodeNapkin logo & Built by Kollabrix */}
+        <SiteFooter />
       </div>
     </AppShell>
   );
