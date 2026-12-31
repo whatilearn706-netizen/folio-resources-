@@ -1,73 +1,45 @@
-# CarePlus+ | Doctor Discovery, Hospital Timings & Slot Allotment Network
+# CodeNapkin — Built by Kollabrix
 
-**CarePlus+** is a modern healthcare web application designed to help patients discover and book verified doctors for any health condition. It provides transparent details including doctor weekly schedules, hospital affiliations and room allotments, authentic patient reviews, consultation fees (clinic vs video), and instant digital queue tokens.
+A calm, distraction-free software engineering academy taking beginners from zero to market-ready skills across **11 core tracks** (`Java`, `Python`, `HTML`, `CSS`, `JavaScript`, `SQL`, `MySQL`, `Excel`, `React`, `C++`, and `C`).
 
----
+Live at **https://codenapkin.vercel.app/**
 
-## 🌟 Key Features
+## Architecture
 
-### 1. Doctor Discovery for Any Health Problem
-- **Smart Symptom-to-Specialist Engine**: Search by symptoms (e.g., *"chest pain"*, *"skin rash"*, *"migraine"*, *"fever"*, *"knee pain"*) or specialties to instantly find matching certified physicians.
-- **Interactive Symptom Guide**: Step-by-step triage guide that maps organ systems and daily discomforts to the right medical department.
+- **Framework:** Next.js 14 (App Router) + TypeScript + Tailwind CSS
+- **Typography:** `Playfair Display`, `Plus Jakarta Sans`, `Space Grotesk`, `JetBrains Mono`, `IBM Plex Mono`
+- **Motion:** Shared GPU-accelerated easing tokens in `src/lib/motion.ts` (`cubic-bezier(0.22, 1, 0.36, 1)`) with `prefers-reduced-motion` support
+- **Auth & Persistence:** Supabase free-tier OAuth (**Google**, **GitHub**, **Discord** via PKCE `/auth/callback`) with `localStorage` fallback for guest learners
+- **Dual Atmosphere:**
+  - **`/` (Homepage):** Dark obsidian (`#040406` + `#161617` spotlight) with Three-Tier Roadmap, 11 Core Tracks filterable index, 6-step Study Flow preview, and scroll-triggered `FooterDoorReveal` curtain
+  - **`/beginner` (Learning Studio):** Vintage notebook framed in `3.5px` Deep Umber (`#411E04`), Oxblood Burgundy (`#6B2323`) foundation headings, unified top pill bar (`Chapters`, `Videos`, `Notes`, `Practice`, `Compiler`), `Dashboard / Planner`, and carved liquid-notch bottom dock with macOS-style magnification
 
-### 2. Comprehensive Doctor Profile & Timings
-- **Weekly OPD Schedules**: View morning, afternoon, and evening session timings, consulting days, and next available slots.
-- **Hospital Affiliations & Room Allotment**: Complete transparency on which hospital(s) the doctor is serving, including specific OPD rooms/cabins (e.g., *OPD Suite 304, 3rd Floor*).
-- **Qualifications & Experience**: Verified badges, board certifications (MBBS, MD, FRCS), years of practice, and spoken languages.
+## Local Development
 
-### 3. Patient Reviews & Ratings
-- Verified patient ratings with specific wait-time indicators (`< 10 mins`, `15 mins`, etc.) and treatment outcomes (`Excellent`, `Good`).
-- In-app **Write a Review** feature allowing patients to submit ratings and feedback, dynamically updating doctor scorecards.
+```bash
+cp .env.example .env.local
+npm install
+npm run dev
+```
 
-### 4. Interactive Allotment & Slot Booking Workflow
-- **Date & Slot Selector**: Browse today and upcoming days with real-time slot availability.
-- **Consultation Modes**: Choose between **In-Person Hospital Visit** and **HD Teleconsultation**.
-- **Digital Allotment Token Pass**: Instant generation of an official appointment slip with unique token code (e.g., `CP-CAR-408`), hospital room allotment, arrival instructions, and print/download capability.
+Visit `http://localhost:3000`. Guest mode works out of the box even without Supabase credentials.
 
-### 5. My Appointments & Hospital Hub
-- **Appointment Manager**: View active, scheduled, and past visits; access video consultation rooms; or cancel bookings.
-- **Hospital Directory**: Explore partnered multi-speciality hospitals, emergency bed capacities, trauma helplines, and available facilities.
+## Database Setup (Supabase)
 
----
+1. Enable **Google**, **GitHub**, and/or **Discord** under **Authentication → Providers** in Supabase.
+2. Add your redirect URL: `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback` for local dev).
+3. Review and execute `supabase/migrations/20261227_codenapkin_schema.sql` in the Supabase SQL Editor to create `user_progress`, `user_snippets`, and `user_planner` with strict RLS policies (`auth.uid() = user_id`).
 
-## 🚀 Getting Started
+## Verification & Deployment
 
-### Prerequisites
-- Node.js (v18+)
-- npm (v9+)
+```bash
+npm run typecheck
+npm run build
+vercel --prod --yes
+```
 
-### Installation & Running Locally
-
-1. **Clone or open the project folder**:
-   ```bash
-   cd /Users/velith.exe/Downloads/folio-resources
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server**:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-4. **Run Automated Test Suite**:
-   ```bash
-   npx vitest run
-   ```
-
-5. **Build for Production**:
-   ```bash
-   npm run build
-   ```
+Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and optional `GOOGLE_SITE_VERIFICATION` in your Vercel project environment variables.
 
 ---
 
-## 🏗️ Tech Stack
-- **Framework**: React 18 + TypeScript + Vite
-- **Styling**: Tailwind CSS + Plus Jakarta Sans typography
-- **Icons**: Lucide React
-- **Testing**: Vitest + React Testing Library + JSDOM
+**CodeNapkin — Built by Kollabrix.**

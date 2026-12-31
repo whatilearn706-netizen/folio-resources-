@@ -1,9 +1,106 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import {
+  IBM_Plex_Mono,
+  JetBrains_Mono,
+  Playfair_Display,
+  Plus_Jakarta_Sans,
+  Space_Grotesk,
+} from 'next/font/google';
 import './globals.css';
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-sans',
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600'],
+  display: 'swap',
+  variable: '--font-space',
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['300', '400', '500'],
+  display: 'swap',
+  variable: '--font-code-minimal',
+});
+
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-mono',
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['400', '600', '700'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-serif-display',
+});
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://codenapkin.com').replace(/\/$/, '');
+const SITE_TITLE = 'CodeNapkin — Beginner to Mastery Software Engineering';
+const SITE_DESCRIPTION =
+  'A practical 3-tier Software Engineering academy (Beginner, Intermediate, Mastery) built so anyone can start from zero and grow to market-ready skills.';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#040406',
+};
+
 export const metadata: Metadata = {
-  title: 'CodexBase — Built by Kollabrix',
-  description: 'Structured CS roadmaps, interactive study planners, boilerplate starter kits, and verified student developer perks.',
+  metadataBase: new URL(SITE_URL),
+  applicationName: 'CodeNapkin',
+  title: {
+    default: SITE_TITLE,
+    template: '%s',
+  },
+  description: SITE_DESCRIPTION,
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icon-96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  verification: {
+    google:
+      process.env.GOOGLE_SITE_VERIFICATION ||
+      'Uj0Ue9lXavhx2znmUm-St-eDz9vznv6yMg8fQPTFZig',
+  },
+  openGraph: {
+    siteName: 'CodeNapkin',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    type: 'website',
+    locale: 'en_US',
+    images: [
+      {
+        url: '/icon-512.png',
+        width: 512,
+        height: 512,
+        alt: 'CodeNapkin logo',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ['/icon-512.png'],
+  },
 };
 
 export default function RootLayout({
@@ -12,8 +109,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#050608] text-zinc-100 antialiased selection:bg-white/20 selection:text-white">
+    <html
+      lang="en"
+      className={`dark ${plusJakarta.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable} ${jetBrainsMono.variable} ${playfairDisplay.variable}`}
+    >
+      <body className="m-0 p-0 w-full min-h-[100dvh] overflow-x-clip bg-[#040406] font-sans text-[#F5F6F8] antialiased selection:bg-white/20 selection:text-white">
         {children}
       </body>
     </html>

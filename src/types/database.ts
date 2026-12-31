@@ -85,6 +85,14 @@ export interface Profile {
   longest_streak?: number;
   last_check_in_date?: string | null;
   total_check_ins?: number;
+  napkin_coins?: number;
+  extra_napkin_skips?: number;
+  nappedowl_level?: 1 | 2 | 3 | 4 | 5 | 6;
+  rank_score?: number;
+  active_compiler_theme?: NapkinThemeId;
+  active_practice_theme?: NapkinThemeId;
+  focus_mode?: boolean;
+  daily_study_time?: string;
   created_at: string;
   updated_at: string;
 }
@@ -743,5 +751,131 @@ export interface AdminUserListItem {
   owned_projects?: Array<{ id: string; title: string; status: string }>;
   memberships?: Array<{ id: string; project_id: string; project_title: string; role: string }>;
   hackathon_teams?: Array<{ id: string; team_name: string; hackathon_id: string; hackathon_title: string; role: string }>;
+}
+
+// ==========================================
+// CODENAPKIN REWARDS, PROGRESS & SYNC TYPES
+// (Mirrors live Supabase schema: codenapkin-in)
+// ==========================================
+
+export type CodeNapkinTrackId =
+  | 'java'
+  | 'python'
+  | 'html'
+  | 'css'
+  | 'javascript'
+  | 'react'
+  | 'sql'
+  | 'mysql'
+  | 'excel'
+  | 'cpp'
+  | 'c';
+
+export type NapkinThemeId =
+  | 'cream-dot'
+  | 'warm-graph'
+  | 'midnight'
+  | 'blueprint'
+  | 'sage-linen';
+
+export type NapkinThemeSurface = 'compiler' | 'practice';
+
+export type DailyStudyStatus =
+  | 'studied_hour'
+  | 'studied_partial'
+  | 'coin_restored'
+  | 'missed';
+
+export type RewardLedgerEventType =
+  | 'hour_coin'
+  | 'streak_restore_coin'
+  | 'like_bonus_coin'
+  | 'extra_napkin_skip'
+  | 'theme_unlock'
+  | 'nappedowl_upgrade';
+
+export interface UserDailyStudy {
+  user_id: string;
+  study_date: string;
+  active_seconds: number;
+  questions_solved: number;
+  status: DailyStudyStatus;
+  coin_used: boolean;
+  coins_earned_today: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UserRewardsLedgerEntry {
+  id: string;
+  user_id: string;
+  event_type: RewardLedgerEventType;
+  coin_delta: number;
+  reference_date?: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface UserThemeUnlock {
+  user_id: string;
+  theme_id: NapkinThemeId;
+  surface: NapkinThemeSurface;
+  unlocked_at: string;
+}
+
+export interface UserProgress {
+  id: string;
+  user_id: string;
+  track_id: CodeNapkinTrackId;
+  completed_chapters: string[];
+  watched_videos: string[];
+  solved_drills: string[];
+  solved_external: string[];
+  struggled_topics: string[];
+  updated_at: string;
+}
+
+export interface UserSnippet {
+  id: string;
+  user_id: string;
+  track_id: CodeNapkinTrackId;
+  filename: string;
+  topic_id?: string | null;
+  code: string;
+  updated_at: string;
+}
+
+export interface UserPlannerItem {
+  id: string;
+  user_id: string;
+  track_id: CodeNapkinTrackId;
+  day_of_week: 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
+  scheduled_time: string;
+  title: string;
+  duration_min: number;
+  is_recall: boolean;
+  completed: boolean;
+  topic_id?: string | null;
+  updated_at: string;
+}
+
+export interface VideoRecommendation {
+  id: string;
+  user_id: string;
+  track_id: CodeNapkinTrackId;
+  title: string;
+  video_url: string;
+  notes?: string | null;
+  likes_count: number;
+  reach_score: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface VideoLike {
+  video_id: string;
+  user_id: string;
+  created_at: string;
 }
 
