@@ -117,6 +117,11 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
 
   useEffect(() => {
     if (!isModalOpen) return;
+    try {
+      window.sessionStorage.setItem('codenapkin:end-login-prompted', '1');
+    } catch {
+      // ignore storage errors
+    }
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
@@ -131,6 +136,51 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [isModalOpen]);
+
+  // After a signed-out visitor finishes scrolling to the end of the homepage,
+  // wait 1 minute and gently open the Login modal once per session.
+  useEffect(() => {
+    if (!isAuthResolved || user || isModalOpen) return;
+    if (typeof window === 'undefined' || window.location.pathname !== '/') return;
+
+    const PROMPT_KEY = 'codenapkin:end-login-prompted';
+    try {
+      if (window.sessionStorage.getItem(PROMPT_KEY) === '1') return;
+    } catch {
+      // proceed even if sessionStorage is unavailable
+    }
+
+    let timerId: number | null = null;
+    let reachedBottom = false;
+
+    const checkReachedEnd = () => {
+      if (reachedBottom) return;
+      const scrollBottom = window.scrollY + window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+      if (docHeight > window.innerHeight + 200 && scrollBottom >= docHeight - 240) {
+        reachedBottom = true;
+        window.removeEventListener('scroll', checkReachedEnd);
+        timerId = window.setTimeout(() => {
+          try {
+            if (window.sessionStorage.getItem(PROMPT_KEY) === '1') return;
+            window.sessionStorage.setItem(PROMPT_KEY, '1');
+          } catch {
+            // ignore storage errors
+          }
+          setAuthError(null);
+          setIsModalOpen(true);
+        }, 60_000);
+      }
+    };
+
+    window.addEventListener('scroll', checkReachedEnd, { passive: true });
+    checkReachedEnd();
+
+    return () => {
+      window.removeEventListener('scroll', checkReachedEnd);
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [isAuthResolved, user, isModalOpen]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
