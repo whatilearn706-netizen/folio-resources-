@@ -39,7 +39,11 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            'radial-gradient(ellipse 75% 70% at 50% 42%, rgba(255, 252, 245, 0.92) 0%, rgba(244, 238, 226, 0.54) 55%, rgba(226, 217, 200, 0.64) 100%)',
+            'radial-gradient(ellipse 82% 76% at 50% 42%, rgba(255, 252, 245, 0.72) 0%, rgba(244, 238, 226, 0.36) 58%, rgba(226, 217, 200, 0.48) 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, black 32%, black 100%)',
+          maskImage:
+            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, black 32%, black 100%)',
         }}
       />
 
@@ -50,6 +54,10 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
         style={{
           backgroundImage:
             'radial-gradient(ellipse 40% 18% at 18% 22%, rgba(112, 92, 68, 0.16) 0%, transparent 72%), radial-gradient(ellipse 46% 20% at 8% 58%, rgba(102, 82, 58, 0.18) 0%, transparent 70%), radial-gradient(ellipse 35% 16% at 32% 78%, rgba(112, 92, 68, 0.14) 0%, transparent 72%), radial-gradient(ellipse 38% 18% at 84% 26%, rgba(120, 100, 74, 0.12) 0%, transparent 70%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 16%, black 34%, black 100%)',
+          maskImage:
+            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 16%, black 34%, black 100%)',
         }}
       />
 
@@ -61,6 +69,10 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
           backgroundImage:
             'radial-gradient(rgba(74, 48, 26, 0.16) 0.6px, transparent 0.6px)',
           backgroundSize: '4px 4px',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0%, black 22%, black 100%)',
+          maskImage:
+            'linear-gradient(to bottom, transparent 0%, black 22%, black 100%)',
         }}
       />
 

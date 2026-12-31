@@ -14,6 +14,18 @@ import { AppShell } from '@/components/AppShell';
 export function BonsaiHome() {
   const [owlAway, setOwlAway] = useState(false);
   const [heroOwlHidden, setHeroOwlHidden] = useState(true);
+  const [headerScrolled, setHeaderScrolled] = useState(false);
+
+  // Track scroll depth so the header blends invisibly into the hero at top
+  // and smoothly adopts a soft frosted cream bar once scrolled past the hero
+  useEffect(() => {
+    const onScroll = () => {
+      setHeaderScrolled(window.scrollY > 40);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Always start at the very top of the page on refresh/reload
   useEffect(() => {
@@ -33,8 +45,14 @@ export function BonsaiHome() {
       <ScrollProgressBar />
 
       <div className="min-h-[100dvh] w-full cb-home-paper-bg text-[#22262B] overflow-x-clip flex flex-col">
-        {/* Clean top bar with full enhanced CodeNapkin wordmark */}
-        <header className="sticky top-0 z-30 bg-[#FFFDF6]/95 backdrop-blur-sm border-b border-[#411E04]/[0.06]">
+        {/* Clean top bar — blends seamlessly into the hero paper at top, frosts gently on scroll */}
+        <header
+          className={`sticky top-0 z-30 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${
+            headerScrolled
+              ? 'bg-[#FFFDF6]/92 backdrop-blur-md border-[#411E04]/[0.06]'
+              : 'bg-[#F7F2E9] border-transparent'
+          }`}
+        >
           <div className="relative w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-14 h-[86px] sm:h-[104px] flex items-center justify-between gap-4">
             <a
               id="cn-hero-brandmark"
