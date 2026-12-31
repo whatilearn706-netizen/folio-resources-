@@ -1,33 +1,21 @@
-import { NextResponse } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { NextRequest, NextResponse } from 'next/server';
+import { getPublicOrigin, sanitizeNextPath } from '@/lib/server/auth';
 
-export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get('code');
-  const rawNext = searchParams.get('next') || '/';
-  const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
+export const dynamic = 'force-dynamic';
 
-  if (code && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    const cookieStore = cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet: Array<{ name: string; value: string; options?: Record<string, unknown> }>) {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options as Parameters<typeof cookieStore.set>[2])
-            );
-          },
-        },
-      }
+/**
+ * Legacy `/auth/callback` route preserved for compatibility:
+ * forwards OAuth callbacks to `/api/auth/google/callback` or redirects cleanly.
+ */
+export async function GET(req: NextRequest) {
+  const origin = getPublicOrigin(req);
+  const code = req.nextUrl.searchParams.get('code');
+  const state = req.nextUrl.searchParams.get('state');
+  if (code && state) {
+    return NextResponse.redirect(
+      `${origin}/api/auth/google/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`
     );
-    await supabase.auth.exchangeCodeForSession(code);
   }
-
+  const safeNext = sanitizeNextPath(req.nextUrl.searchParams.get('next'));
   return NextResponse.redirect(`${origin}${safeNext}`);
 }

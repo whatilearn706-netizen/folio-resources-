@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import type { User } from '@supabase/supabase-js';
 import {
   ChevronDown,
   Loader2,
@@ -11,8 +10,14 @@ import {
   X,
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
-import { supabase } from '@/lib/supabase/client';
-import { isSupabaseConfigured } from '@/lib/supabase/isConfigured';
+
+interface SessionUser {
+  id: string;
+  email: string;
+  display_name: string;
+  avatar_url?: string | null;
+  provider?: string;
+}
 
 function GoogleGlyph() {
   return (
@@ -37,40 +42,9 @@ function GoogleGlyph() {
   );
 }
 
-function GitHubGlyph() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="w-5 h-5 shrink-0 fill-current"
-      aria-hidden="true"
-    >
-      <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .5Z" />
-    </svg>
-  );
-}
-
-function DiscordGlyph() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="w-5 h-5 shrink-0 fill-[#5865F2]"
-      aria-hidden="true"
-    >
-      <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z" />
-    </svg>
-  );
-}
-
-type OAuthProviderId = 'google' | 'github' | 'discord';
-
-const PROVIDER_LABELS: Record<OAuthProviderId, string> = {
-  google: 'Google',
-  github: 'GitHub',
-  discord: 'Discord',
-};
-
 let cachedAuthResolved = false;
-let cachedAuthUser: User | null = null;
+let cachedAuthUser: SessionUser | null = null;
+let cachedGoogleEnabled = false;
 
 interface HeaderAuthMenuProps {
   variant?:
@@ -84,23 +58,17 @@ interface HeaderAuthMenuProps {
 }
 
 /**
- * Authentication trigger & modal linked to CodeNapkin's Supabase OAuth
- * (Google, GitHub, Discord) via `/auth/callback`.
+ * Self-hosted authentication trigger & modal powered by CodeNapkin's
+ * direct Google OAuth (`/api/auth/google`) and SQLite sessions.
  */
 export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
-  const configured = isSupabaseConfigured();
-  const [user, setUser] = useState<User | null>(() =>
-    configured ? cachedAuthUser : null
-  );
-  const [isAuthResolved, setIsAuthResolved] = useState<boolean>(
-    () => !configured || cachedAuthResolved
-  );
+  const [user, setUser] = useState<SessionUser | null>(() => cachedAuthUser);
+  const [googleEnabled, setGoogleEnabled] = useState<boolean>(() => cachedGoogleEnabled);
+  const [isAuthResolved, setIsAuthResolved] = useState<boolean>(() => cachedAuthResolved);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [loadingProvider, setLoadingProvider] =
-    useState<OAuthProviderId | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const isLoading = loadingProvider !== null;
 
   const menuRef = useRef<HTMLDivElement | null>(null);
   const isSidebar = variant === 'sidebar-dark' || variant === 'sidebar-light';
@@ -109,78 +77,53 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
   const isPaper = variant === 'paper';
 
   useEffect(() => {
-    if (!configured) {
-      setIsAuthResolved(true);
-      return;
-    }
-
     let mounted = true;
-
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
-        if (!mounted) return;
-        const sessionUser = data.session?.user ?? null;
-        if (sessionUser) {
-          cachedAuthUser = sessionUser;
-          cachedAuthResolved = true;
-          setUser(sessionUser);
-          setIsModalOpen(false);
-          setIsAuthResolved(true);
-        }
-        return supabase.auth.getUser();
-      })
-      .then((res) => {
-        if (!mounted || !res) return;
-        const verifiedUser = res.data.user ?? null;
-        cachedAuthUser = verifiedUser;
+    fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { user?: SessionUser | null; providers?: { google?: boolean } } | null) => {
+        if (!mounted || !data) return;
+        const nextUser = data.user ?? null;
+        cachedAuthUser = nextUser;
+        cachedGoogleEnabled = Boolean(data.providers?.google);
         cachedAuthResolved = true;
-        setUser(verifiedUser);
-        if (verifiedUser) {
-          setIsModalOpen(false);
-        }
+        setUser(nextUser);
+        setGoogleEnabled(Boolean(data.providers?.google));
+        if (nextUser) setIsModalOpen(false);
         setIsAuthResolved(true);
       })
       .catch(() => {
         if (mounted) {
+          cachedAuthResolved = true;
           setIsAuthResolved(true);
         }
       });
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!mounted) return;
-      const nextUser = session?.user ?? null;
-      cachedAuthUser = nextUser;
-      cachedAuthResolved = true;
-      setUser(nextUser);
-      if (nextUser) {
-        setIsModalOpen(false);
-      }
-      setIsAuthResolved(true);
-    });
+    // Surface any OAuth error returned in query string
+    const errParam = new URLSearchParams(window.location.search).get('authError');
+    if (errParam) {
+      setAuthError(
+        errParam === 'google_not_configured'
+          ? 'Google Sign-In keys are not configured on the server yet.'
+          : 'Google sign-in could not be completed. Please try again.'
+      );
+      setIsModalOpen(true);
+    }
 
     return () => {
       mounted = false;
-      subscription.unsubscribe();
     };
-  }, [configured]);
+  }, []);
 
-  // Close login dialog on Escape and lock body scroll while open
   useEffect(() => {
     if (!isModalOpen) return;
-
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsModalOpen(false);
         setAuthError(null);
       }
     };
-
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -188,7 +131,6 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
     };
   }, [isModalOpen]);
 
-  // Close signed-in dropdown when clicking outside
   useEffect(() => {
     if (!isMenuOpen) return;
     const onPointerDown = (e: MouseEvent) => {
@@ -200,83 +142,32 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
     return () => window.removeEventListener('mousedown', onPointerDown);
   }, [isMenuOpen]);
 
-  const handleOAuthSignIn = async (provider: OAuthProviderId) => {
-    const label = PROVIDER_LABELS[provider];
+  const handleGoogleSignIn = () => {
     setAuthError(null);
-    if (!configured) {
-      setAuthError(`${label} sign-in is not configured in this local environment.`);
+    if (!googleEnabled) {
+      setAuthError('Google Sign-In is not configured on this server yet.');
       return;
     }
-
-    setLoadingProvider(provider);
-    try {
-      const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-      if (sbUrl && sbKey) {
-        const res = await fetch(`${sbUrl}/auth/v1/settings`, {
-          headers: { apikey: sbKey },
-        }).catch(() => null);
-        if (res && res.ok) {
-          const settings = (await res.json()) as {
-            external?: Record<string, boolean>;
-          };
-          if (settings?.external?.[provider] === false) {
-            setAuthError(
-              `${label} Sign-In is not enabled in Supabase yet. Please enable ${label} in Supabase Authentication → Providers.`
-            );
-            setLoadingProvider(null);
-            return;
-          }
-        }
-      }
-
-      const nextPath = `${window.location.pathname}${window.location.search}`;
-      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
-        nextPath || '/'
-      )}`;
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo,
-          queryParams:
-            provider === 'google' ? { prompt: 'select_account' } : undefined,
-        },
-      });
-
-      if (error) {
-        setAuthError(
-          error.message || `Unable to start ${label} sign-in. Please try again.`
-        );
-        setLoadingProvider(null);
-      }
-    } catch {
-      setAuthError(`Network error while connecting to ${label}. Please try again.`);
-      setLoadingProvider(null);
-    }
+    setIsLoading(true);
+    const nextPath = `${window.location.pathname}${window.location.search}`;
+    window.location.href = `/api/auth/google?next=${encodeURIComponent(nextPath || '/')}`;
   };
 
   const handleSignOut = async () => {
     setIsMenuOpen(false);
     try {
-      await supabase.auth.signOut();
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
       cachedAuthUser = null;
       cachedAuthResolved = true;
       setUser(null);
+      window.location.reload();
     } catch {
       // Ignore signout errors silently
     }
   };
 
-  const displayName =
-    (user?.user_metadata?.full_name as string | undefined) ||
-    (user?.user_metadata?.name as string | undefined) ||
-    user?.email?.split('@')[0] ||
-    'Account';
-
-  const handleSubtitle = user?.email
-    ? `@${user.email.split('@')[0]}`
-    : 'Synced learner';
-
+  const displayName = user?.display_name || user?.email?.split('@')[0] || 'Account';
+  const handleSubtitle = user?.email ? `@${user.email.split('@')[0]}` : 'Synced learner';
   const avatarInitial = displayName.trim().charAt(0).toUpperCase() || 'C';
 
   return (
@@ -284,9 +175,7 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
       {user ? (
         <div
           ref={menuRef}
-          className={`pointer-events-auto relative ${
-            isSidebar ? 'w-full' : 'shrink-0'
-          }`}
+          className={`pointer-events-auto relative ${isSidebar ? 'w-full' : 'shrink-0'}`}
         >
           {isSidebar ? (
             <button
@@ -351,14 +240,14 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
                   : 'bg-[#0C0C11] hover:bg-[#15151C] border-white/[0.12] text-white'
               }`}
             >
-              <span className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
-                isPaper ? 'bg-[#FFFDF5] text-[#2C3848]' : 'bg-white text-[#040406]'
-              }`}>
+              <span
+                className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
+                  isPaper ? 'bg-[#FFFDF5] text-[#2C3848]' : 'bg-white text-[#040406]'
+                }`}
+              >
                 {avatarInitial}
               </span>
-              <span className="max-w-[110px] sm:max-w-[160px] truncate">
-                {displayName}
-              </span>
+              <span className="max-w-[110px] sm:max-w-[160px] truncate">{displayName}</span>
               <ChevronDown className={`w-3.5 h-3.5 ${isPaper ? 'text-[#E5DEC9]' : 'text-[#8A909A]'}`} />
             </button>
           )}
@@ -367,15 +256,11 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
             <div
               role="menu"
               className={`absolute ${
-                isSidebar
-                  ? 'left-0 bottom-full mb-2 w-full'
-                  : 'right-0 mt-2 w-60'
+                isSidebar ? 'left-0 bottom-full mb-2 w-full' : 'right-0 mt-2 w-60'
               } rounded-xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] p-2 z-50 space-y-1.5`}
             >
               <div className="px-2.5 py-1.5 border-b border-white/[0.08]">
-                <p className="text-xs font-semibold truncate text-white">
-                  {displayName}
-                </p>
+                <p className="text-xs font-semibold truncate text-white">{displayName}</p>
                 {user.email && (
                   <p className="text-[11px] font-mono truncate mt-0.5 text-[#8A909A]">
                     {user.email}
@@ -463,7 +348,6 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
         )
       ) : null}
 
-      {/* Dark Login Modal */}
       {!user && isModalOpen && (
         <div
           role="dialog"
@@ -471,7 +355,6 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
           aria-labelledby="codexbase-login-title"
           className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center p-4"
         >
-          {/* Backdrop */}
           <div
             onClick={() => {
               if (!isLoading) {
@@ -482,7 +365,6 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
             className="absolute inset-0 bg-black/75 backdrop-blur-sm"
           />
 
-          {/* Modal Card */}
           <div className="relative z-10 w-full max-w-sm rounded-2xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col items-start">
@@ -513,8 +395,7 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
                 Welcome to CodeNapkin
               </h2>
               <p className="text-sm leading-relaxed text-[#8A909A]">
-                Sign in to save your track progress and continue seamlessly
-                across web and mobile.
+                Sign in with Google to save your track progress, streaks, and snippets.
               </p>
             </div>
 
@@ -527,64 +408,24 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
               </div>
             )}
 
-            <div className="space-y-2.5">
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => handleOAuthSignIn('google')}
-                className="w-full min-h-[46px] rounded-xl bg-white hover:bg-[#E4E7EC] disabled:opacity-70 text-[#040406] font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-[0_8px_22px_rgba(255,255,255,0.12)]"
-              >
-                {loadingProvider === 'google' ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Connecting to Google...</span>
-                  </>
-                ) : (
-                  <>
-                    <GoogleGlyph />
-                    <span>Continue with Google</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => handleOAuthSignIn('github')}
-                className="w-full min-h-[46px] rounded-xl bg-[#14141B] hover:bg-[#1C1C25] border border-white/[0.12] disabled:opacity-70 text-white font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer"
-              >
-                {loadingProvider === 'github' ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Connecting to GitHub...</span>
-                  </>
-                ) : (
-                  <>
-                    <GitHubGlyph />
-                    <span>Continue with GitHub</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => handleOAuthSignIn('discord')}
-                className="w-full min-h-[46px] rounded-xl bg-[#14141B] hover:bg-[#1C1C25] border border-white/[0.12] disabled:opacity-70 text-white font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer"
-              >
-                {loadingProvider === 'discord' ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Connecting to Discord...</span>
-                  </>
-                ) : (
-                  <>
-                    <DiscordGlyph />
-                    <span>Continue with Discord</span>
-                  </>
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={handleGoogleSignIn}
+              className="w-full min-h-[46px] rounded-xl bg-white hover:bg-[#E4E7EC] disabled:opacity-70 text-[#040406] font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-[0_8px_22px_rgba(255,255,255,0.12)]"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Connecting to Google...</span>
+                </>
+              ) : (
+                <>
+                  <GoogleGlyph />
+                  <span>Continue with Google</span>
+                </>
+              )}
+            </button>
 
             <p className="text-center text-[11px] font-mono text-[#8A909A]">
               Secured by CodeNapkin Auth

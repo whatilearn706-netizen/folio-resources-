@@ -1,6 +1,5 @@
 'use client';
 
-import { createClient } from '@/lib/supabase/client';
 import type {
   CodeNapkinTrackId,
   DailyStudyStatus,
@@ -51,53 +50,44 @@ export function localDateKey(offsetDays = 0): string {
   return `${y}-${m}-${day}`;
 }
 
+async function postJson(url: string, body: Record<string, unknown>): Promise<void> {
+  await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify(body),
+  });
+}
+
 export async function getSignedInUserId(): Promise<string | null> {
   try {
-    const supabase = createClient();
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data?.user?.id) return null;
-    return data.user.id;
+    const res = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { user?: { id?: string } | null };
+    return data.user?.id ?? null;
   } catch {
     return null;
   }
 }
 
 export async function loadRewardsSnapshot(
-  userId: string
+  _userId: string
 ): Promise<RewardsCloudSnapshot | null> {
   try {
-    const supabase = createClient();
     const weekAgo = localDateKey(-6);
-
-    const [profileRes, daysRes, themesRes] = await Promise.all([
-      supabase
-        .from('profiles')
-        .select(
-          'user_id, current_streak, longest_streak, last_check_in_date, total_check_ins, napkin_coins, extra_napkin_skips, nappedowl_level, rank_score, active_compiler_theme, active_practice_theme'
-        )
-        .eq('user_id', userId)
-        .maybeSingle(),
-      supabase
-        .from('user_daily_study')
-        .select('*')
-        .eq('user_id', userId)
-        .gte('study_date', weekAgo)
-        .order('study_date', { ascending: true }),
-      supabase.from('user_theme_unlocks').select('*').eq('user_id', userId),
-    ]);
-
-    return {
-      profile: (profileRes.data as RewardsCloudSnapshot['profile']) ?? null,
-      recentDays: (daysRes.data as UserDailyStudy[]) ?? [],
-      unlockedThemes: (themesRes.data as UserThemeUnlock[]) ?? [],
-    };
+    const res = await fetch(`/api/sync/rewards?since=${encodeURIComponent(weekAgo)}`, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as RewardsCloudSnapshot;
   } catch {
     return null;
   }
 }
 
 export async function upsertDailyStudy(
-  userId: string,
+  _userId: string,
   studyDate: string,
   patch: {
     active_seconds: number;
@@ -108,26 +98,18 @@ export async function upsertDailyStudy(
   }
 ): Promise<void> {
   try {
-    const supabase = createClient();
-    await supabase.from('user_daily_study').upsert(
-      {
-        user_id: userId,
-        study_date: studyDate,
-        active_seconds: Math.max(0, Math.floor(patch.active_seconds)),
-        status: patch.status,
-        coin_used: patch.coin_used ?? false,
-        coins_earned_today: Math.max(0, Math.floor(patch.coins_earned_today ?? 0)),
-        questions_solved: Math.max(0, Math.floor(patch.questions_solved ?? 0)),
-      },
-      { onConflict: 'user_id,study_date' }
-    );
+    await postJson('/api/sync/rewards', {
+      action: 'daily_study',
+      study_date: studyDate,
+      ...patch,
+    });
   } catch {
     // Keep local timer resilient even while offline
   }
 }
 
 export async function updateProfileRewards(
-  userId: string,
+  _userId: string,
   patch: Partial<
     Pick<
       Profile,
@@ -147,15 +129,17 @@ export async function updateProfileRewards(
   >
 ): Promise<void> {
   try {
-    const supabase = createClient();
-    await supabase.from('profiles').update(patch).eq('user_id', userId);
+    await postJson('/api/sync/rewards', {
+      action: 'profile_patch',
+      patch,
+    });
   } catch {
     // Non-fatal background sync
   }
 }
 
 export async function appendRewardEvent(
-  userId: string,
+  _userId: string,
   event: {
     event_type: RewardLedgerEventType;
     coin_delta: number;
@@ -164,13 +148,9 @@ export async function appendRewardEvent(
   }
 ): Promise<void> {
   try {
-    const supabase = createClient();
-    await supabase.from('user_rewards_ledger').insert({
-      user_id: userId,
-      event_type: event.event_type,
-      coin_delta: event.coin_delta,
-      reference_date: event.reference_date ?? null,
-      metadata: event.metadata ?? {},
+    await postJson('/api/sync/rewards', {
+      action: 'reward_event',
+      ...event,
     });
   } catch {
     // Non-fatal background sync
@@ -178,61 +158,38 @@ export async function appendRewardEvent(
 }
 
 export async function ensureThemeUnlocked(
-  userId: string,
+  _userId: string,
   themeId: NapkinThemeId,
   surface: NapkinThemeSurface
 ): Promise<void> {
   try {
-    const supabase = createClient();
-    await supabase.from('user_theme_unlocks').upsert(
-      { user_id: userId, theme_id: themeId, surface },
-      { onConflict: 'user_id,theme_id,surface' }
-    );
+    await postJson('/api/sync/rewards', {
+      action: 'theme_unlock',
+      theme_id: themeId,
+      surface,
+    });
   } catch {
     // Non-fatal
   }
 }
 
 export async function loadBeginnerCloudState(
-  userId: string
+  _userId: string
 ): Promise<BeginnerCloudSnapshot | null> {
   try {
-    const supabase = createClient();
-    const [profileRes, progressRes, snippetsRes, plannerRes] = await Promise.all([
-      supabase
-        .from('profiles')
-        .select('focus_mode, daily_study_time')
-        .eq('user_id', userId)
-        .maybeSingle(),
-      supabase.from('user_progress').select('*').eq('user_id', userId),
-      supabase
-        .from('user_snippets')
-        .select('*')
-        .eq('user_id', userId)
-        .order('updated_at', { ascending: false }),
-      supabase.from('user_planner').select('*').eq('user_id', userId),
-    ]);
-
-    return {
-      focusMode:
-        typeof profileRes.data?.focus_mode === 'boolean'
-          ? profileRes.data.focus_mode
-          : undefined,
-      dailyStudyTime:
-        typeof profileRes.data?.daily_study_time === 'string'
-          ? profileRes.data.daily_study_time
-          : undefined,
-      progress: (progressRes.data as UserProgress[]) ?? [],
-      snippets: (snippetsRes.data as UserSnippet[]) ?? [],
-      planner: (plannerRes.data as UserPlannerItem[]) ?? [],
-    };
+    const res = await fetch('/api/sync/beginner', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as BeginnerCloudSnapshot;
   } catch {
     return null;
   }
 }
 
 export async function upsertTrackProgress(
-  userId: string,
+  _userId: string,
   trackId: CodeNapkinTrackId,
   payload: {
     completed_chapters: string[];
@@ -243,26 +200,18 @@ export async function upsertTrackProgress(
   }
 ): Promise<void> {
   try {
-    const supabase = createClient();
-    await supabase.from('user_progress').upsert(
-      {
-        user_id: userId,
-        track_id: trackId,
-        completed_chapters: payload.completed_chapters,
-        watched_videos: payload.watched_videos,
-        solved_drills: payload.solved_drills,
-        solved_external: payload.solved_external,
-        struggled_topics: payload.struggled_topics,
-      },
-      { onConflict: 'user_id,track_id' }
-    );
+    await postJson('/api/sync/beginner', {
+      action: 'track_progress',
+      track_id: trackId,
+      ...payload,
+    });
   } catch {
     // Non-fatal
   }
 }
 
 export async function upsertCloudSnippet(
-  userId: string,
+  _userId: string,
   snippet: {
     track_id: CodeNapkinTrackId;
     filename: string;
@@ -271,42 +220,33 @@ export async function upsertCloudSnippet(
   }
 ): Promise<void> {
   try {
-    const supabase = createClient();
-    await supabase.from('user_snippets').upsert(
-      {
-        user_id: userId,
-        track_id: snippet.track_id,
-        filename: snippet.filename,
-        topic_id: snippet.topic_id ?? null,
-        code: snippet.code,
-      },
-      { onConflict: 'user_id,track_id,filename' }
-    );
+    await postJson('/api/sync/beginner', {
+      action: 'snippet_upsert',
+      ...snippet,
+    });
   } catch {
     // Non-fatal
   }
 }
 
 export async function deleteCloudSnippet(
-  userId: string,
+  _userId: string,
   trackId: CodeNapkinTrackId,
   filename: string
 ): Promise<void> {
   try {
-    const supabase = createClient();
-    await supabase
-      .from('user_snippets')
-      .delete()
-      .eq('user_id', userId)
-      .eq('track_id', trackId)
-      .eq('filename', filename);
+    await postJson('/api/sync/beginner', {
+      action: 'snippet_delete',
+      track_id: trackId,
+      filename,
+    });
   } catch {
     // Non-fatal
   }
 }
 
 export async function replaceCloudPlanner(
-  userId: string,
+  _userId: string,
   items: Array<{
     track_id: CodeNapkinTrackId;
     day_of_week: UserPlannerItem['day_of_week'];
@@ -319,22 +259,10 @@ export async function replaceCloudPlanner(
   }>
 ): Promise<void> {
   try {
-    const supabase = createClient();
-    await supabase.from('user_planner').delete().eq('user_id', userId);
-    if (items.length === 0) return;
-    await supabase.from('user_planner').insert(
-      items.map((item) => ({
-        user_id: userId,
-        track_id: item.track_id,
-        day_of_week: item.day_of_week,
-        scheduled_time: item.scheduled_time,
-        title: item.title,
-        duration_min: item.duration_min,
-        is_recall: item.is_recall,
-        completed: item.completed,
-        topic_id: item.topic_id ?? null,
-      }))
-    );
+    await postJson('/api/sync/beginner', {
+      action: 'planner_replace',
+      items,
+    });
   } catch {
     // Non-fatal
   }
