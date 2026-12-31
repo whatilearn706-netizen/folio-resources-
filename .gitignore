@@ -1,14 +1,33 @@
+# Dependencies & build output
 /node_modules
 /.next/
 /out/
 /build
+*.tsbuildinfo
+next-env.d.ts
+
+# OS & logs
 .DS_Store
 *.pem
 npm-debug.log*
+
+# Secrets & environment files (never commit real values)
 .env
+.env.local
 .env*.local
 .env.production
 .env*
-*.tsbuildinfo
-next-env.d.ts
+!.env.example
+
+# Hosting, IDE & agent folders
+.vercel/
+.gemini/
+.agents/
+.vscode/
 scratch/
+
+# Accidental database dumps / backups
+*.dump
+*.sql.bak
+dump*.sql
+backup*.sql
