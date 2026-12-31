@@ -682,14 +682,9 @@ export function RewardsSection() {
       ref={sectionRef}
       id="rewards"
       aria-label="CodeNapkin rewards: Napkin Streak, Napkin Coin, Napkin Themes, and NappedOwl"
-      className="relative w-full cb-rewards-ledger-bg border-t border-[#411E04]/10 text-[#1D2B3A]"
+      className="relative w-full bg-[#FFFDF6] text-[#1D2B3A]"
     >
-      {/* Ultra-subtle tactile archival parchment grain */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 cb-paper-grain opacity-[0.055]"
-      />
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 py-16 sm:py-20 lg:py-24">
+      <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 py-16 sm:py-20 lg:py-24">
         <div className="relative">
           {/* Desktop top horizontal taut thread framing the 4-column reward sheet */}
           <div className="hidden lg:block lg:pl-[120px]">
@@ -713,7 +708,7 @@ export function RewardsSection() {
             </div>
 
             {/* 01 — NAPKIN STREAK (Real Draped Napkin + Live 0 -> 60m Ring) */}
-            <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#FFFDF6]/55">
+            <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
               <ElasticThread
                 ref={(el) => {
                   hThreadRefs.current[0] = el;
@@ -797,7 +792,7 @@ export function RewardsSection() {
           </div>
 
           {/* 02 — NAPKIN COIN */}
-          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#FFFDF6]/55">
+          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <ElasticThread
               ref={(el) => {
                 hThreadRefs.current[1] = el;
@@ -857,7 +852,7 @@ export function RewardsSection() {
           </div>
 
           {/* 03 — NAPKIN THEMES (Unlocked by 3 questions/day for 5 days on Practice/Compiler) */}
-          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#FFFDF6]/55">
+          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <ElasticThread
               ref={(el) => {
                 hThreadRefs.current[2] = el;
@@ -973,7 +968,7 @@ export function RewardsSection() {
           </div>
 
           {/* 04 — NAPPEDOWL (Owl Evolution) */}
-          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#FFFDF6]/55">
+          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <ElasticThread
               ref={(el) => {
                 hThreadRefs.current[3] = el;
