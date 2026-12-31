@@ -587,7 +587,6 @@ export function RewardsSection() {
   const [coinTicked, setCoinTicked] = useState(false);
   const [activeThemeIdx, setActiveThemeIdx] = useState(2); // Default preview: Midnight (pops crisply on cream!)
   const sectionRef = useRef<HTMLElement | null>(null);
-  const bottomThreadRef = useRef<ElasticThreadHandle | null>(null);
   const vThreadRefs = useRef<Array<ElasticThreadHandle | null>>([]);
   const hThreadRefs = useRef<Array<ElasticThreadHandle | null>>([]);
   const ripplePlayedRef = useRef(false);
@@ -621,7 +620,6 @@ export function RewardsSection() {
             }, i * 80)
           );
         }
-        timers.push(window.setTimeout(() => bottomThreadRef.current?.pluck(0.38, -185, -5), 300));
       },
       { threshold: 0.2 }
     );
@@ -979,23 +977,6 @@ export function RewardsSection() {
               <li>20-Day Streak = New Owl</li>
             </ul>
           </div>
-          </div>
-
-          {/* Closing bottom horizontal taut thread */}
-          <div className="lg:pl-[120px]">
-            <ElasticThread
-              ref={bottomThreadRef}
-              orientation="horizontal"
-              color="rgba(29,43,58,0.22)"
-              strokeWidth={1}
-              maxDeflection={20}
-              className="z-20"
-            />
-          </div>
-
-          <div className="mt-4 lg:ml-[120px] flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#6E777F]">
-            <span>Pull a rule, let it go</span>
-            <span className="hidden sm:inline">04 rewards · held taut</span>
           </div>
         </div>
       </div>
