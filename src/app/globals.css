@@ -164,6 +164,17 @@ body {
 }
 
 .cb-home-paper-bg {
+  background-color: #fffdf6;
+  background-image: radial-gradient(
+    circle,
+    rgba(65, 30, 4, 0.175) 1.1px,
+    transparent 1.2px
+  );
+  background-size: 24px 24px;
+  background-position: top center;
+}
+
+.cb-hero-paper-bg {
   background-color: #faf5ea;
   background-image:
     radial-gradient(ellipse 75% 520px at 14% 0%, rgba(255, 252, 244, 0.85) 0%, rgba(255, 252, 244, 0) 70%),
