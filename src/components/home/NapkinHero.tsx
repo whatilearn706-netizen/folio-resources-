@@ -31,22 +31,22 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
     <section
       id="tracks"
       aria-label="CodeNapkin Hero"
-      className="relative w-full min-h-[calc(100dvh-104px)] bg-[#F5F0E6] border-b border-[#4A301A]/10 overflow-hidden flex items-center justify-center"
+      className="relative w-full min-h-[calc(100dvh-104px)] bg-[#F7F2E9] border-b border-[#4A301A]/9 overflow-hidden flex items-center justify-center"
     >
-      {/* Subtle matte paper/linen base tone + fine radial warmth (90% intensity) */}
+      {/* Subtle matte paper/linen base tone + fine radial warmth (75% intensity) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            'radial-gradient(ellipse 75% 70% at 50% 42%, rgba(255, 252, 245, 0.92) 0%, rgba(244, 238, 226, 0.65) 55%, rgba(226, 217, 200, 0.76) 100%)',
+            'radial-gradient(ellipse 75% 70% at 50% 42%, rgba(255, 252, 245, 0.92) 0%, rgba(244, 238, 226, 0.54) 55%, rgba(226, 217, 200, 0.64) 100%)',
         }}
       />
 
       {/* Diagonal dappled morning-sunlight / soft leaf shadows across upper-left & center */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.38]"
+        className="pointer-events-none absolute inset-0 opacity-[0.32]"
         style={{
           backgroundImage:
             'radial-gradient(ellipse 40% 18% at 18% 22%, rgba(112, 92, 68, 0.16) 0%, transparent 72%), radial-gradient(ellipse 46% 20% at 8% 58%, rgba(102, 82, 58, 0.18) 0%, transparent 70%), radial-gradient(ellipse 35% 16% at 32% 78%, rgba(112, 92, 68, 0.14) 0%, transparent 72%), radial-gradient(ellipse 38% 18% at 84% 26%, rgba(120, 100, 74, 0.12) 0%, transparent 70%)',
@@ -56,7 +56,7 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
       {/* Subtle fine linen grain */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.20]"
+        className="pointer-events-none absolute inset-0 opacity-[0.17]"
         style={{
           backgroundImage:
             'radial-gradient(rgba(74, 48, 26, 0.16) 0.6px, transparent 0.6px)',
@@ -64,10 +64,10 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
         }}
       />
 
-      {/* TOP-LEFT PROP: Tilted warm butter-yellow sticky note (90% intensity) */}
+      {/* TOP-LEFT PROP: Tilted warm butter-yellow sticky note (75% intensity) */}
       <div
         aria-hidden="true"
-        className="hidden md:flex flex-col justify-between pointer-events-none absolute left-6 lg:left-14 top-12 lg:top-16 w-[132px] lg:w-[152px] h-[126px] lg:h-[144px] -rotate-[9deg] bg-gradient-to-br from-[#F8E7A0] via-[#F3DF86] to-[#E8CF68] p-4 shadow-[0_18px_28px_-14px_rgba(74,48,26,0.38),0_3px_6px_rgba(74,48,26,0.14)] border border-[#DFC45B]/50 select-none"
+        className="hidden md:flex flex-col justify-between pointer-events-none absolute left-6 lg:left-14 top-12 lg:top-16 w-[132px] lg:w-[152px] h-[126px] lg:h-[144px] -rotate-[9deg] bg-gradient-to-br from-[#F9EBAE] via-[#F5E498] to-[#EBD67F] p-4 shadow-[0_18px_28px_-14px_rgba(74,48,26,0.32),0_3px_6px_rgba(74,48,26,0.12)] border border-[#DFC45B]/42 select-none"
       >
         <p
           style={{ fontFamily: 'var(--font-hand), cursive' }}
@@ -88,10 +88,10 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
         </svg>
       </div>
 
-      {/* TOP-RIGHT PROP: Tilted soft sky-blue sticky note (90% intensity) */}
+      {/* TOP-RIGHT PROP: Tilted soft sky-blue sticky note (75% intensity) */}
       <div
         aria-hidden="true"
-        className="hidden md:flex flex-col justify-between pointer-events-none absolute right-6 lg:right-16 top-12 lg:top-16 w-[134px] lg:w-[154px] h-[126px] lg:h-[144px] rotate-[8deg] bg-gradient-to-br from-[#D0E7F9] via-[#BBDCF4] to-[#A1CAEA] p-4 shadow-[0_18px_28px_-14px_rgba(52,78,108,0.34),0_3px_6px_rgba(52,78,108,0.14)] border border-[#8CBCE0]/50 select-none"
+        className="hidden md:flex flex-col justify-between pointer-events-none absolute right-6 lg:right-16 top-12 lg:top-16 w-[134px] lg:w-[154px] h-[126px] lg:h-[144px] rotate-[8deg] bg-gradient-to-br from-[#D6EAFA] via-[#C5E1F5] to-[#AED1EC] p-4 shadow-[0_18px_28px_-14px_rgba(52,78,108,0.29),0_3px_6px_rgba(52,78,108,0.12)] border border-[#8CBCE0]/42 select-none"
       >
         <p
           style={{ fontFamily: 'var(--font-hand), cursive' }}
@@ -174,7 +174,7 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
           <div className="leading-tight">
             <p className="text-[13px] font-semibold text-[#1A1412] flex items-center gap-1">
               <span>11 Core Tracks</span>
-              <ArrowRight className="w-3 h-3 text-[#895E19] transition-transform duration-200 group-hover:translate-x-0.5" />
+              <ArrowRight className="w-3 h-3 text-[#845E21] transition-transform duration-200 group-hover:translate-x-0.5" />
             </p>
             <p className="text-[11px] text-[#5C3826]/80 mt-0.5">
               Java · Python · Web · SQL
@@ -204,7 +204,7 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
         <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/beginner"
-            className="group h-[52px] px-7 rounded-full bg-gradient-to-b from-[#FFFCF5] to-[#F0E8D9] border border-[#DACAB2] text-[#2E241E] text-[15px] font-medium tracking-[-0.01em] inline-flex items-center gap-2.5 shadow-[0_14px_28px_-14px_rgba(74,48,26,0.42),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(107,74,42,0.11)] hover:-translate-y-0.5 hover:from-[#FFFFFF] hover:to-[#F3EBDC] active:translate-y-0 transition-all"
+            className="group h-[52px] px-7 rounded-full bg-gradient-to-b from-[#FFFCF5] to-[#F2EADD] border border-[#DCCEB8] text-[#2E241E] text-[15px] font-medium tracking-[-0.01em] inline-flex items-center gap-2.5 shadow-[0_14px_28px_-14px_rgba(74,48,26,0.36),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(107,74,42,0.09)] hover:-translate-y-0.5 hover:from-[#FFFFFF] hover:to-[#F3EBDC] active:translate-y-0 transition-all"
           >
             <span>Open Beginner Studio</span>
             <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -212,15 +212,15 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
 
           <Link
             href="/beginner?lang=java&section=compiler"
-            className="group h-[52px] px-7 rounded-full bg-gradient-to-b from-[#FFFCF5]/95 to-[#ECE2D2]/95 border border-[#DACAB2] text-[#2E241E] text-[15px] font-medium tracking-[-0.01em] inline-flex items-center gap-2.5 shadow-[0_14px_28px_-14px_rgba(74,48,26,0.35),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(107,74,42,0.11)] hover:-translate-y-0.5 hover:from-[#FFFFFF] hover:to-[#F3EBDC] active:translate-y-0 transition-all"
+            className="group h-[52px] px-7 rounded-full bg-gradient-to-b from-[#FFFCF5]/95 to-[#EEE6D7]/95 border border-[#DCCEB8] text-[#2E241E] text-[15px] font-medium tracking-[-0.01em] inline-flex items-center gap-2.5 shadow-[0_14px_28px_-14px_rgba(74,48,26,0.3),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(107,74,42,0.09)] hover:-translate-y-0.5 hover:from-[#FFFFFF] hover:to-[#F3EBDC] active:translate-y-0 transition-all"
           >
-            <Code2 className="w-4 h-4 text-[#895E19]" />
+            <Code2 className="w-4 h-4 text-[#845E21]" />
             <span>Try Live Compiler</span>
           </Link>
         </div>
 
         {/* Wide-tracked ochre-gold micro-tagline */}
-        <p className="pt-2 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 font-sans text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#895E19]">
+        <p className="pt-2 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 font-sans text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#845E21]">
           <span>Free</span>
           <span>Calm</span>
           <span>Zero Setup</span>
