@@ -692,7 +692,7 @@ export function RewardsSection() {
             </div>
 
             {/* 01 — NAPKIN STREAK (Real Draped Napkin + Live 0 -> 60m Ring) */}
-            <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+            <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[500px] flex flex-col justify-between gap-10 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
               <ElasticThread
                 ref={(el) => {
                   hThreadRefs.current[0] = el;
@@ -702,12 +702,11 @@ export function RewardsSection() {
                 className="lg:hidden !absolute left-0 right-0 top-0 z-20"
               />
             <div>
-              <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                01
-              </div>
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
-                Napkin Streak
-              </p>
+              <h3 className="font-sans font-extrabold uppercase text-[32px] sm:text-[38px] lg:text-[34px] xl:text-[40px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
+                Napkin
+                <br />
+                Streak
+              </h3>
             </div>
 
             <div className="space-y-5 py-2">
@@ -768,7 +767,7 @@ export function RewardsSection() {
           </div>
 
           {/* 02 — NAPKIN COIN */}
-          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[500px] flex flex-col justify-between gap-10 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <ElasticThread
               ref={(el) => {
                 hThreadRefs.current[1] = el;
@@ -786,12 +785,11 @@ export function RewardsSection() {
               className="hidden md:block !absolute left-0 top-0 bottom-0 z-20"
             />
             <div>
-              <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                02
-              </div>
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
-                Napkin Coin
-              </p>
+              <h3 className="font-sans font-extrabold uppercase text-[32px] sm:text-[38px] lg:text-[34px] xl:text-[40px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
+                Napkin
+                <br />
+                Coin
+              </h3>
             </div>
 
             {/* Hero standalone Napkin Coin visual */}
@@ -828,7 +826,7 @@ export function RewardsSection() {
           </div>
 
           {/* 03 — NAPKIN THEMES (Unlocked by 3 questions/day for 5 days on Practice/Compiler) */}
-          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[500px] flex flex-col justify-between gap-10 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <ElasticThread
               ref={(el) => {
                 hThreadRefs.current[2] = el;
@@ -846,12 +844,11 @@ export function RewardsSection() {
               className="hidden lg:block !absolute left-0 top-0 bottom-0 z-20"
             />
             <div>
-              <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                03
-              </div>
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
-                Napkin Themes
-              </p>
+              <h3 className="font-sans font-extrabold uppercase text-[32px] sm:text-[38px] lg:text-[34px] xl:text-[40px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
+                Napkin
+                <br />
+                Themes
+              </h3>
             </div>
 
             {/* Interactive 5 Napkin Theme swatches + live Compiler & Practice preview card */}
@@ -944,7 +941,7 @@ export function RewardsSection() {
           </div>
 
           {/* 04 — NAPPEDOWL (Owl Evolution) */}
-          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[500px] flex flex-col justify-between gap-10 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
             <ElasticThread
               ref={(el) => {
                 hThreadRefs.current[3] = el;
@@ -962,12 +959,11 @@ export function RewardsSection() {
               className="hidden md:block !absolute left-0 top-0 bottom-0 z-20"
             />
             <div>
-              <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                04
-              </div>
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
-                NappedOwl
-              </p>
+              <h3 className="font-sans font-extrabold uppercase text-[32px] sm:text-[38px] lg:text-[34px] xl:text-[40px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
+                Napped
+                <br />
+                Owl
+              </h3>
             </div>
 
             {/* Static Lvl 01 → Lvl 02 owl evolution showcase */}
