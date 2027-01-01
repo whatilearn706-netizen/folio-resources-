@@ -9,6 +9,7 @@ import { OwlScrollPath } from '@/components/home/OwlScrollPath';
 import { RewardsSection } from '@/components/home/RewardsSection';
 import { SiteFooter } from '@/components/home/SiteFooter';
 import { StudioPillarsSection } from '@/components/home/StudioPillarsSection';
+import { WhyDifferentSection } from '@/components/home/WhyDifferentSection';
 import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { AppShell } from '@/components/AppShell';
 
@@ -109,6 +110,9 @@ export function BonsaiHome() {
 
         {/* 3-column Swiss-grid rewards overview: 01 Progression / 02 Habits & Seals / 03 Skins & Proof */}
         <RewardsSection />
+
+        {/* CodeNapkin vs. Everyone Else comparison ledger */}
+        <WhyDifferentSection />
 
         {/* Calm Swiss-editorial footer with full CodeNapkin logo & Built by Kollabrix */}
         <SiteFooter />
