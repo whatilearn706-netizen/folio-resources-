@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { BrandMark } from '@/components/BrandMark';
 import { TechLogo, type TechLogoId } from '@/components/TechLogos';
@@ -229,7 +229,7 @@ export function OwlScrollPath({
   const sectionRef = useRef<HTMLElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
-  const maskPathRef = useRef<SVGPathElement | null>(null);
+  const activeClipRef = useRef<SVGSVGElement | null>(null);
   const actorRef = useRef<HTMLDivElement | null>(null);
   const veilRef = useRef<HTMLDivElement | null>(null);
   const stopWrapperRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -238,12 +238,8 @@ export function OwlScrollPath({
   const stopCaptionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const stopCaptionTextRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const stopPillRefs = useRef<Array<HTMLAnchorElement | null>>([]);
-  const ghostCutoutRefs = useRef<Array<SVGEllipseElement | null>>([]);
-  const activeCutoutRefs = useRef<Array<SVGEllipseElement | null>>([]);
+  const cutoutRefs = useRef<Array<SVGEllipseElement | null>>([]);
   const leafRefs = useRef<Array<SVGGElement | null>>([]);
-  const uid = useId().replace(/:/g, '');
-  const maskId = `cn-scroll-dash-mask-${uid}`;
-  const ghostMaskId = `cn-scroll-ghost-mask-${uid}`;
 
   const [placedLeaves, setPlacedLeaves] = useState<PlacedLeaf[]>([]);
   const [isVisible, setIsVisible] = useState(true);
@@ -274,11 +270,43 @@ export function OwlScrollPath({
     let rafId: number | null = null;
     let totalLen = 0;
     let stopArcLens: number[] = [];
+    // Pre-sampled curve lookup tables (eliminates ALL getPointAtLength calls during scroll!)
+    const SAMPLE_N = 260;
+    const sampleX = new Float32Array(SAMPLE_N + 1);
+    const sampleY = new Float32Array(SAMPLE_N + 1);
+    let secBottomDoc = 0;
+    let lastClipPct = '';
     let smoothOverall: number | null = null;
     let smoothTilt = 0;
     let lastFrameTs = 0;
     let lastVeilOpacity = '';
-    let lastDashOffset = '';
+
+    const setRevealClip = (bottomPct: number) => {
+      const clipEl = activeClipRef.current;
+      if (!clipEl) return;
+      const clamped = Math.max(0, Math.min(100, bottomPct));
+      const key = clamped.toFixed(2);
+      if (lastClipPct === key) return;
+      lastClipPct = key;
+      clipEl.style.clipPath = `inset(0px 0px ${key}% 0px)`;
+    };
+
+    const lookupCurvePt = (len: number) => {
+      if (totalLen <= 0) return { x: RIGHT_X, y: 0 };
+      const f = Math.max(0, Math.min(1, len / totalLen)) * SAMPLE_N;
+      const i0 = Math.floor(f);
+      const i1 = Math.min(SAMPLE_N, i0 + 1);
+      const t = f - i0;
+      return {
+        x: sampleX[i0] + (sampleX[i1] - sampleX[i0]) * t,
+        y: sampleY[i0] + (sampleY[i1] - sampleY[i0]) * t,
+      };
+    };
+
+    const measureSectionBottom = () => {
+      const sec = sectionRef.current;
+      if (sec) secBottomDoc = sec.getBoundingClientRect().bottom + window.scrollY;
+    };
 
     const smoothstep = (e0: number, e1: number, x: number) => {
       const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
@@ -297,9 +325,7 @@ export function OwlScrollPath({
     };
 
     const getPathViewportPoint = (len: number, sr: DOMRect) => {
-      const pEl = pathRef.current;
-      if (!pEl) return { x: 400, y: 400 };
-      const pt = pEl.getPointAtLength(len);
+      const pt = lookupCurvePt(len);
       return {
         x: sr.left + (pt.x / VB_W) * sr.width,
         y: sr.top + (pt.y / VB_H) * sr.height,
@@ -335,31 +361,29 @@ export function OwlScrollPath({
       rafId = null;
       const sec = sectionRef.current;
       const pEl = pathRef.current;
-      const mEl = maskPathRef.current;
       const actor = actorRef.current;
       const veil = veilRef.current;
-      if (!sec || !pEl || !mEl || !actor) return;
+      if (!sec || !pEl || !actor) return;
 
       if (totalLen === 0) {
         totalLen = pEl.getTotalLength();
-        mEl.style.strokeDasharray = `${totalLen}`;
+        measureSectionBottom();
 
-        // Compute exact arc-length position of every stop along FLIGHT_PATH_D
-        const sampleCount = 1200;
-        const sampled: Array<{ len: number; x: number; y: number }> = [];
-        for (let i = 0; i <= sampleCount; i++) {
-          const l = (i / sampleCount) * totalLen;
+        // Pre-sample curve once into fast Float32 arrays (260 pts instead of 1,200)
+        for (let i = 0; i <= SAMPLE_N; i++) {
+          const l = (i / SAMPLE_N) * totalLen;
           const pt = pEl.getPointAtLength(l);
-          sampled.push({ len: l, x: pt.x, y: pt.y });
+          sampleX[i] = pt.x;
+          sampleY[i] = pt.y;
         }
         stopArcLens = OWL_STOPS.map((stop) => {
           let bestLen = stop.threshold * totalLen;
           let bestDist = Infinity;
-          for (const s of sampled) {
-            const d = Math.hypot(s.x - stop.vbX, s.y - stop.vbY);
+          for (let i = 0; i <= SAMPLE_N; i++) {
+            const d = Math.hypot(sampleX[i] - stop.vbX, sampleY[i] - stop.vbY);
             if (d < bestDist) {
               bestDist = d;
-              bestLen = s.len;
+              bestLen = (i / SAMPLE_N) * totalLen;
             }
           }
           return bestLen;
@@ -369,13 +393,13 @@ export function OwlScrollPath({
         const computed: PlacedLeaf[] = [];
         for (const leaf of ORGANIC_LEAVES) {
           const l = leaf.t * totalLen;
-          const pt = pEl.getPointAtLength(l);
+          const pt = lookupCurvePt(l);
           const tooClose = OWL_STOPS.some(
             (stop) => Math.hypot(pt.x - stop.vbX, pt.y - stop.vbY) < 130
           );
           if (tooClose) continue;
-          const p1 = pEl.getPointAtLength(Math.max(0, l - 2));
-          const p2 = pEl.getPointAtLength(Math.min(totalLen, l + 2));
+          const p1 = lookupCurvePt(Math.max(0, l - 12));
+          const p2 = lookupCurvePt(Math.min(totalLen, l + 12));
           const tangentDeg = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
           computed.push({
             ...leaf,
@@ -388,15 +412,14 @@ export function OwlScrollPath({
       }
 
       if (reduced) {
-        mEl.style.strokeDashoffset = '0';
+        setRevealClip(0);
         actor.style.opacity = '0';
         resetSpotlight();
         for (let i = 0; i < OWL_STOPS.length; i++) {
           const lk = stopLinkRefs.current[i];
           const lb = stopLabelRefs.current[i];
           const ct = stopCaptionTextRefs.current[i];
-          const gc = ghostCutoutRefs.current[i];
-          const ac = activeCutoutRefs.current[i];
+          const cut = cutoutRefs.current[i];
           if (lk) {
             lk.style.opacity = '1';
             lk.style.transform = '';
@@ -404,8 +427,7 @@ export function OwlScrollPath({
           }
           if (lb) lb.style.opacity = '1';
           if (ct) ct.style.opacity = '1';
-          if (gc) gc.style.opacity = '1';
-          if (ac) ac.style.opacity = '1';
+          if (cut) cut.style.opacity = '1';
         }
         for (let i = 0; i < leafRefs.current.length; i++) {
           const lf = leafRefs.current[i];
@@ -428,8 +450,7 @@ export function OwlScrollPath({
 
       const scrollY = window.scrollY;
       const vh = window.innerHeight;
-      // Anchor journey completion to #owl-journey's bottom so sections below never delay owl docking
-      const secBottomDoc = sec.getBoundingClientRect().bottom + scrollY;
+      if (secBottomDoc <= 0) measureSectionBottom();
       const journeyEndScroll = Math.max(1, secBottomDoc - vh);
       const targetOverall = Math.max(0, Math.min(1, scrollY / journeyEndScroll));
 
@@ -459,10 +480,7 @@ export function OwlScrollPath({
       }
 
       if (completedRef.current) {
-        if (lastDashOffset !== '0') {
-          mEl.style.strokeDashoffset = '0';
-          lastDashOffset = '0';
-        }
+        setRevealClip(0);
         actor.style.opacity = '0';
         lastFrameTs = 0;
         resetSpotlight();
@@ -470,8 +488,7 @@ export function OwlScrollPath({
           const lk = stopLinkRefs.current[i];
           const lb = stopLabelRefs.current[i];
           const ct = stopCaptionTextRefs.current[i];
-          const gc = ghostCutoutRefs.current[i];
-          const ac = activeCutoutRefs.current[i];
+          const cut = cutoutRefs.current[i];
           if (lk) {
             lk.style.opacity = '1';
             lk.style.transform = '';
@@ -479,8 +496,7 @@ export function OwlScrollPath({
           }
           if (lb) lb.style.opacity = '1';
           if (ct) ct.style.opacity = '1';
-          if (gc) gc.style.opacity = '1';
-          if (ac) ac.style.opacity = '1';
+          if (cut) cut.style.opacity = '1';
         }
         for (let i = 0; i < leafRefs.current.length; i++) {
           const lf = leafRefs.current[i];
@@ -504,11 +520,8 @@ export function OwlScrollPath({
       const restingInHero = atTopOfHero && isHeroOwlSlideRef.current;
 
       const pathLen = curveT * totalLen;
-      const nextDash = `${(totalLen - pathLen).toFixed(1)}`;
-      if (lastDashOffset !== nextDash) {
-        mEl.style.strokeDashoffset = nextDash;
-        lastDashOffset = nextDash;
-      }
+      const headPt = lookupCurvePt(pathLen);
+      setRevealClip(100 - (headPt.y / VB_H) * 100);
 
       // Progressive one-by-one reveal helper (0 before owl approaches -> 1 once revealed & passed)
       const getStopReveal = (i: number) => {
@@ -538,8 +551,7 @@ export function OwlScrollPath({
           const lk = stopLinkRefs.current[i];
           const lb = stopLabelRefs.current[i];
           const ct = stopCaptionTextRefs.current[i];
-          const gc = ghostCutoutRefs.current[i];
-          const ac = activeCutoutRefs.current[i];
+          const cut = cutoutRefs.current[i];
           if (lk) {
             lk.style.opacity = '0';
             lk.style.transform = 'translateY(18px) scale(0.84)';
@@ -547,8 +559,7 @@ export function OwlScrollPath({
           }
           if (lb) lb.style.opacity = '0';
           if (ct) ct.style.opacity = '0';
-          if (gc) gc.style.opacity = '0';
-          if (ac) ac.style.opacity = '0';
+          if (cut) cut.style.opacity = '0';
         }
         for (let i = 0; i < leafRefs.current.length; i++) {
           const lf = leafRefs.current[i];
@@ -686,15 +697,13 @@ export function OwlScrollPath({
         const cap = stopCaptionRefs.current[i];
         const ct = stopCaptionTextRefs.current[i];
         const pill = stopPillRefs.current[i];
-        const gc = ghostCutoutRefs.current[i];
-        const ac = activeCutoutRefs.current[i];
+        const cut = cutoutRefs.current[i];
         const isFocused = i === activeIdx && focusAmt > 0.01;
         const rev = getStopReveal(i);
         const textRev = smoothstep(0.2, 1.0, rev);
-        // Only mask the thread cutout once its logo actually begins revealing (zero gap on unrevealed turns!)
+        // Only reveal the cream backing ellipse behind the logo once it actually appears
         const cutOpacity = smoothstep(0.05, 0.45, rev).toFixed(3);
-        if (gc) gc.style.opacity = cutOpacity;
-        if (ac) ac.style.opacity = cutOpacity;
+        if (cut) cut.style.opacity = cutOpacity;
 
         if (w) w.style.zIndex = isFocused ? '28' : '10';
         if (lk) {
@@ -777,13 +786,18 @@ export function OwlScrollPath({
       rafId = window.requestAnimationFrame(update);
     };
 
+    const onResize = () => {
+      measureSectionBottom();
+      onScrollOrResize();
+    };
+
     update();
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
       window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('resize', onResize);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       onOwlAwayChange(false);
       onHeroOwlHiddenChange(false);
@@ -842,6 +856,7 @@ export function OwlScrollPath({
         </span>
 
         <div className="relative mx-auto w-full max-w-[1400px] aspect-[1400/2595]">
+          {/* Base ghost dashed path + uncut leaves (NO expensive 1400x2595 SVG mask!) */}
           <svg
             ref={svgRef}
             viewBox={`0 0 ${VB_W} ${VB_H}`}
@@ -849,54 +864,9 @@ export function OwlScrollPath({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
           >
-            <defs>
-              {/* Cutouts stay opacity 0 until each logo reveals — zero gap in unrevealed dashed path! */}
-              <mask id={ghostMaskId}>
-                <rect x="-120" y="-120" width={VB_W + 240} height={VB_H + 240} fill="#FFFFFF" />
-                {OWL_STOPS.map((stop, idx) => (
-                  <ellipse
-                    key={stop.id}
-                    ref={(el) => {
-                      ghostCutoutRefs.current[idx] = el;
-                    }}
-                    cx={stop.vbX}
-                    cy={stop.vbY}
-                    rx={52}
-                    ry={54}
-                    fill="#000000"
-                    style={{ opacity: 0 }}
-                  />
-                ))}
-              </mask>
-
-              <mask id={maskId}>
-                <path
-                  ref={maskPathRef}
-                  d={FLIGHT_PATH_D}
-                  fill="none"
-                  stroke="#FFFFFF"
-                  strokeWidth="14"
-                  strokeLinecap="round"
-                />
-                {OWL_STOPS.map((stop, idx) => (
-                  <ellipse
-                    key={stop.id}
-                    ref={(el) => {
-                      activeCutoutRefs.current[idx] = el;
-                    }}
-                    cx={stop.vbX}
-                    cy={stop.vbY}
-                    rx={52}
-                    ry={54}
-                    fill="#000000"
-                    style={{ opacity: 0 }}
-                  />
-                ))}
-              </mask>
-            </defs>
-
             {/* Soft continuous ghost stitched thread showing the unbroken winding path ahead */}
             <path
+              ref={pathRef}
               d={FLIGHT_PATH_D}
               fill="none"
               stroke="#7A4116"
@@ -904,23 +874,51 @@ export function OwlScrollPath({
               strokeWidth="1.8"
               strokeDasharray="5 10"
               strokeLinecap="round"
-              mask={`url(#${ghostMaskId})`}
             />
+          </svg>
 
-            {/* Active warm stitched-napkin dashed thread matching the owl's napkin stitch */}
-            <g mask={`url(#${maskId})`}>
-              <path
-                ref={pathRef}
-                d={FLIGHT_PATH_D}
-                fill="none"
-                stroke="#7A4116"
-                strokeWidth="2.3"
-                strokeDasharray="6 9"
-                strokeLinecap="round"
+          {/* Active warm stitched-napkin dashed thread revealed via cheap CSS clip-path inset() */}
+          <svg
+            ref={activeClipRef}
+            viewBox={`0 0 ${VB_W} ${VB_H}`}
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+            style={{ clipPath: 'inset(0px 0px 100% 0px)' }}
+            className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
+          >
+            <path
+              d={FLIGHT_PATH_D}
+              fill="none"
+              stroke="#7A4116"
+              strokeWidth="2.3"
+              strokeDasharray="6 9"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          {/* Separate lightweight SVG for soft logo backing cutouts + uncut swaying botanical leaves */}
+          <svg
+            viewBox={`0 0 ${VB_W} ${VB_H}`}
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
+          >
+            {OWL_STOPS.map((stop, idx) => (
+              <ellipse
+                key={stop.id}
+                ref={(el) => {
+                  cutoutRefs.current[idx] = el;
+                }}
+                cx={stop.vbX}
+                cy={stop.vbY}
+                rx={52}
+                ry={54}
+                fill="#FFFDF6"
+                style={{ opacity: 0 }}
               />
-            </g>
+            ))}
 
-            {/* Uncut organic botanical leaves sprouting outside the 14px line mask, swaying gently from each stem */}
+            {/* Uncut organic botanical leaves sprouting along open stretches, swaying gently from each stem */}
             <g>
               {placedLeaves.map((leaf, i) => (
                 <g

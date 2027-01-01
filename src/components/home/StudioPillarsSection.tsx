@@ -443,32 +443,53 @@ export function StudioPillarsSection() {
     }
 
     let raf = 0;
+    let lastActive = -1;
+    // Cached geometry eliminates forced synchronous layout reflows during scroll
+    let secBottomDoc = 0;
+    let containerTopDoc = 0;
+    let lastRowTopDoc = 0;
+    let lastRowBottomDoc = 0;
+    let rowHeights = STUDIO_PILLARS.map(() => 0);
+
+    const refreshGeometry = () => {
+      const sy = window.scrollY;
+      const secEl = sectionRef.current;
+      const container = containerRef.current;
+      secBottomDoc = secEl
+        ? secEl.getBoundingClientRect().bottom + sy
+        : document.documentElement.scrollHeight;
+      if (container) {
+        containerTopDoc = container.getBoundingClientRect().top + sy;
+      }
+      rowHeights = STUDIO_PILLARS.map((_, i) => rowRefs.current[i]?.offsetHeight ?? 0);
+      const lastEl = rowRefs.current[STUDIO_PILLARS.length - 1];
+      if (lastEl) {
+        const lr = lastEl.getBoundingClientRect();
+        lastRowTopDoc = lr.top + sy;
+        lastRowBottomDoc = lr.bottom + sy;
+      }
+    };
+
+    refreshGeometry();
+    const ro = new ResizeObserver(refreshGeometry);
+    if (sectionRef.current) ro.observe(sectionRef.current);
+
     const measure = () => {
       raf = 0;
       const scrollY = window.scrollY;
       const vh = window.innerHeight;
-      // Anchor progress completion to #studio-flow's own bottom so sections below (#rewards)
-      // never stall 04 PRACTICE or 05 COMPILER progress lines
-      const secEl = sectionRef.current;
-      const secBottomDoc = secEl
-        ? secEl.getBoundingClientRect().bottom + scrollY
-        : document.documentElement.scrollHeight;
       const maxScroll = Math.max(1, secBottomDoc - vh);
       const headerHeight = window.innerWidth >= 640 ? STICKY_BASE_TOP : 78;
       const isDesktopSticky = window.innerWidth >= 768;
 
-      // Compute strict sequential non-overlapping scroll ranges bounded to maxScroll
-      // so EVERY row — including 04 PRACTICE and 05 COMPILER — smoothly completes 0% -> 100%
-      const container = containerRef.current;
       let lastBarDone = false;
-      if (container) {
-        const containerTopDoc = container.getBoundingClientRect().top + scrollY;
+      if (containerRef.current) {
         const triggers: number[] = [];
         let accH = 0;
         for (let i = 0; i < STUDIO_PILLARS.length; i++) {
           const stickyOffset = isDesktopSticky ? headerHeight + i * STRIP_HEIGHT_PX : headerHeight;
           triggers.push(containerTopDoc + accH - stickyOffset);
-          accH += rowRefs.current[i]?.offsetHeight ?? 0;
+          accH += rowHeights[i];
         }
 
         const rawStart0 = Math.max(0, triggers[0] - 240);
@@ -478,11 +499,9 @@ export function StudioPillarsSection() {
         const bounds = new Array<number>(STUDIO_PILLARS.length + 1);
         bounds[0] = rawStart0;
         bounds[STUDIO_PILLARS.length] = maxScroll;
-        // Walk backwards from maxScroll so 04 PRACTICE & 05 COMPILER always finish inside the scrollable page
         for (let i = STUDIO_PILLARS.length - 1; i >= 1; i--) {
           bounds[i] = Math.min(triggers[i], bounds[i + 1] - minSeg);
         }
-        // Guarantee strictly ascending bounds
         for (let i = 1; i < STUDIO_PILLARS.length; i++) {
           bounds[i] = Math.max(bounds[i - 1] + 1, bounds[i]);
         }
@@ -501,21 +520,23 @@ export function StudioPillarsSection() {
             opacity: pct > 0.002 ? 1 : 0,
           });
         }
-        setActiveIdx(current);
-      } else {
+        if (current !== lastActive) {
+          lastActive = current;
+          setActiveIdx(current);
+        }
+      } else if (lastActive !== 0) {
+        lastActive = 0;
         setActiveIdx(0);
       }
 
-      // Once the user finishes revealing all 5 stages (05 line hits 100%) and rests on 05 COMPILER,
-      // smoothly glide to #studio-flow top and fold every row into crisp 64px strips (zero jerk!)
-      const lastEl = rowRefs.current[STUDIO_PILLARS.length - 1];
-      if (lastEl && !isAutoScrollingRef.current) {
-        const lastRect = lastEl.getBoundingClientRect();
+      if (lastRowBottomDoc > 0 && !isAutoScrollingRef.current) {
+        const lastTop = lastRowTopDoc - scrollY;
+        const lastBottom = lastRowBottomDoc - scrollY;
         const atBottomOfSection =
           lastBarDone &&
-          lastRect.top < window.innerHeight &&
-          lastRect.bottom > 120 &&
-          lastRect.bottom <= window.innerHeight + 20;
+          lastTop < vh &&
+          lastBottom > 120 &&
+          lastBottom <= vh + 20;
         if (atBottomOfSection) {
           if (foldTimerRef.current === null) {
             foldTimerRef.current = window.setTimeout(() => {
@@ -532,10 +553,17 @@ export function StudioPillarsSection() {
     const onScroll = () => {
       if (!raf) raf = window.requestAnimationFrame(measure);
     };
+    const onResize = () => {
+      refreshGeometry();
+      onScroll();
+    };
     measure();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
+      ro.disconnect();
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
       if (raf) window.cancelAnimationFrame(raf);
       cancelFoldTransition();
     };

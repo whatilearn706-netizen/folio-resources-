@@ -127,6 +127,19 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
     }
 
     let timerId: number | null = null;
+    let rafId = 0;
+    let footerBottomDoc = 0;
+    let footerEl: Element | null = null;
+
+    const refreshFooterPos = () => {
+      footerEl = document.querySelector('footer');
+      if (footerEl) {
+        const r = footerEl.getBoundingClientRect();
+        footerBottomDoc = r.height > 0 ? r.bottom + window.scrollY : 0;
+      } else {
+        footerBottomDoc = 0;
+      }
+    };
 
     const cancelTimer = () => {
       if (timerId !== null) {
@@ -136,17 +149,17 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
     };
 
     const isAtFooterEnd = () => {
-      const footer = document.querySelector('footer');
-      if (footer) {
-        const rect = footer.getBoundingClientRect();
-        return rect.height > 0 && rect.bottom <= window.innerHeight + 12;
+      const vh = window.innerHeight;
+      if (footerBottomDoc > 0) {
+        return footerBottomDoc - window.scrollY <= vh + 12;
       }
-      const scrollBottom = window.scrollY + window.innerHeight;
+      const scrollBottom = window.scrollY + vh;
       const docHeight = document.documentElement.scrollHeight;
-      return docHeight > window.innerHeight + 200 && scrollBottom >= docHeight - 16;
+      return docHeight > vh + 200 && scrollBottom >= docHeight - 16;
     };
 
-    const handleScroll = () => {
+    const checkFooter = () => {
+      rafId = 0;
       if (isAtFooterEnd()) {
         if (timerId === null) {
           timerId = window.setTimeout(() => {
@@ -166,13 +179,28 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
       }
     };
 
+    const handleScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(checkFooter);
+    };
+
+    const handleResize = () => {
+      refreshFooterPos();
+      handleScroll();
+    };
+
+    refreshFooterPos();
+    const ro = new ResizeObserver(refreshFooterPos);
+    if (document.body) ro.observe(document.body);
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
-    handleScroll();
+    window.addEventListener('resize', handleResize, { passive: true });
+    checkFooter();
 
     return () => {
+      ro.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('resize', handleResize);
       cancelTimer();
     };
   }, [isAuthResolved, user, isModalOpen]);

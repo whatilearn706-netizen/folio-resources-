@@ -17,15 +17,27 @@ export function BonsaiHome() {
   const [heroOwlHidden, setHeroOwlHidden] = useState(true);
   const [headerScrolled, setHeaderScrolled] = useState(false);
 
-  // Track scroll depth so the header blends invisibly into the hero at top
-  // and smoothly adopts a soft frosted cream bar once scrolled past the hero
+  // rAF-throttled scroll watcher with edge-triggered state updates (zero redundant renders)
   useEffect(() => {
-    const onScroll = () => {
-      setHeaderScrolled(window.scrollY > 40);
+    let raf = 0;
+    let last = false;
+    const check = () => {
+      raf = 0;
+      const next = window.scrollY > 40;
+      if (next !== last) {
+        last = next;
+        setHeaderScrolled(next);
+      }
     };
-    onScroll();
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(check);
+    };
+    check();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
   }, []);
 
   // Always start at the very top of the page on refresh/reload
