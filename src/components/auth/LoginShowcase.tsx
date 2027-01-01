@@ -333,16 +333,7 @@ export function LoginShowcase({
               )}
             </button>
 
-            {mode === 'modal' && onClose ? (
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={onClose}
-                className="w-full min-h-[44px] rounded-xl border border-[#E5E7EB] hover:border-[#1D2B3A]/35 bg-white hover:bg-[#F9FAFB] text-[#374151] font-medium text-[13px] px-5 py-2.5 transition-colors cursor-pointer"
-              >
-                Continue as guest
-              </button>
-            ) : (
+            {mode !== 'modal' && (
               <Link
                 href="/"
                 className="w-full min-h-[44px] rounded-xl border border-[#E5E7EB] hover:border-[#1D2B3A]/35 bg-white hover:bg-[#F9FAFB] text-[#374151] font-medium text-[13px] px-5 py-2.5 inline-flex items-center justify-center gap-2 transition-colors"
