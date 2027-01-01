@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Code2 } from 'lucide-react';
 
@@ -19,30 +19,43 @@ interface NapkinHeroProps {
  *    perched CodeNapkin owl wired cleanly to #bn-hero-owl-slot for OwlScrollPath)
  */
 export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journeyDone }: NapkinHeroProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => setMounted(true));
-    return () => window.cancelAnimationFrame(raf);
+    const sec = sectionRef.current;
+    let io: IntersectionObserver | null = null;
+    if (sec) {
+      io = new IntersectionObserver(
+        (entries) => setHeroVisible(entries.some((e) => e.isIntersecting)),
+        { rootMargin: '120px 0px' }
+      );
+      io.observe(sec);
+    }
+    return () => {
+      window.cancelAnimationFrame(raf);
+      io?.disconnect();
+    };
   }, []);
 
   return (
     <section
+      ref={sectionRef}
       id="tracks"
       aria-label="CodeNapkin Hero"
-      className="relative w-full min-h-[calc(100dvh-104px)] bg-[#F7F2E9] border-b border-[#4A301A]/9 overflow-hidden flex items-center justify-center"
+      className={`relative w-full min-h-[calc(100dvh-104px)] bg-[#F7F2E9] border-b border-[#4A301A]/9 overflow-hidden flex items-center justify-center ${
+        heroVisible ? '' : 'cn-paused'
+      }`}
     >
-      {/* Subtle matte paper/linen base tone + fine radial warmth (75% intensity) */}
+      {/* Subtle matte paper/linen base tone + fine radial warmth (75% intensity, zero expensive CSS mask!) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
             'radial-gradient(ellipse 82% 76% at 50% 42%, rgba(255, 252, 245, 0.72) 0%, rgba(244, 238, 226, 0.36) 58%, rgba(226, 217, 200, 0.48) 100%)',
-          WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, black 32%, black 100%)',
-          maskImage:
-            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, black 32%, black 100%)',
         }}
       />
 
@@ -53,25 +66,16 @@ export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journe
         style={{
           backgroundImage:
             'radial-gradient(ellipse 40% 18% at 18% 22%, rgba(112, 92, 68, 0.16) 0%, transparent 72%), radial-gradient(ellipse 46% 20% at 8% 58%, rgba(102, 82, 58, 0.18) 0%, transparent 70%), radial-gradient(ellipse 35% 16% at 32% 78%, rgba(112, 92, 68, 0.14) 0%, transparent 72%), radial-gradient(ellipse 38% 18% at 84% 26%, rgba(120, 100, 74, 0.12) 0%, transparent 70%)',
-          WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 16%, black 34%, black 100%)',
-          maskImage:
-            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 16%, black 34%, black 100%)',
         }}
       />
 
-      {/* Subtle fine linen grain */}
+      {/* Cheap single top-edge blend gradient matching header #F7F2E9 (replaces 3 full-viewport mask-image passes!) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.17]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-44"
         style={{
           backgroundImage:
-            'radial-gradient(rgba(74, 48, 26, 0.16) 0.6px, transparent 0.6px)',
-          backgroundSize: '4px 4px',
-          WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0%, black 22%, black 100%)',
-          maskImage:
-            'linear-gradient(to bottom, transparent 0%, black 22%, black 100%)',
+            'linear-gradient(to bottom, #F7F2E9 0%, rgba(247, 242, 233, 0.55) 45%, rgba(247, 242, 233, 0) 100%)',
         }}
       />
 
@@ -176,7 +180,7 @@ export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journe
         {/* Subtle translucent masking tape strip at top center */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-[2deg] w-14 h-5 bg-[#EDE4CC]/85 border border-[#D4C7A6]/50 shadow-[0_2px_4px_rgba(74,48,26,0.08)] backdrop-blur-[1px]"
+          className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-[2deg] w-14 h-5 bg-[#EDE4CC]/85 border border-[#D4C7A6]/50 shadow-[0_2px_4px_rgba(74,48,26,0.08)]"
         />
         <div className="w-[218px] bg-[#FFFCF6] border border-[#DFD5C2] rounded-[4px] shadow-[0_18px_32px_-16px_rgba(74,48,26,0.34),0_3px_8px_rgba(74,48,26,0.08)] group-hover:shadow-[0_24px_38px_-16px_rgba(74,48,26,0.42),0_5px_12px_rgba(74,48,26,0.1)] transition-shadow duration-300 overflow-hidden">
           <div className="px-3.5 py-2 border-b border-[#E8DFCE] bg-[#F6F0E4]/80 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.12em] text-[#6E6254]">

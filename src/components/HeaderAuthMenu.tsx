@@ -420,7 +420,7 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
                   setAuthError(null);
                 }
               }}
-              className="fixed inset-0 bg-gradient-to-b from-[#7BBCE6]/92 via-[#C7E4F6]/90 to-[#EDF5FC]/92 backdrop-blur-md"
+              className="fixed inset-0 bg-gradient-to-b from-[#7BBCE6]/95 via-[#C7E4F6]/90 to-[#EDF5FC]/95 backdrop-blur-sm"
             />
 
             <LoginShowcase

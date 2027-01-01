@@ -278,20 +278,49 @@ export const ElasticThread = React.forwardRef<ElasticThreadHandle, ElasticThread
     }, [orientation, paint]);
 
     // Passive pointer crossing & pull-and-release detection (never blocks buttons/links!)
+    // Optimized with IntersectionObserver + cached DOMRect so offscreen threads do ZERO work
+    // and mouse moves never trigger forced synchronous layout reflows across all 13 threads.
     useEffect(() => {
+      const el = wrapperRef.current;
+      if (!el) return;
+
       let prevX = -9999;
       let prevY = -9999;
       let lastMoveAt = 0;
       let activePointerId: number | null = null;
+      let inViewport = false;
+      let cachedRect: DOMRect | null = null;
+      let rectDirty = true;
+
+      const getRect = (): DOMRect => {
+        if (rectDirty || !cachedRect) {
+          cachedRect = el.getBoundingClientRect();
+          rectDirty = false;
+        }
+        return cachedRect;
+      };
+
+      const markDirty = () => {
+        rectDirty = true;
+      };
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          inViewport = entries.some((entry) => entry.isIntersecting);
+          if (inViewport) rectDirty = true;
+        },
+        { rootMargin: '180px 0px' }
+      );
+      io.observe(el);
 
       const onPointerMove = (e: PointerEvent) => {
-        const el = wrapperRef.current;
         const s = stateRef.current;
-        if (!el || s.reducedMotion) return;
+        if (s.reducedMotion) return;
+        if (!inViewport && !s.grabbed) return;
 
         const now = performance.now();
         const dt = Math.max(8, now - (lastMoveAt || now - 16));
-        const rect = el.getBoundingClientRect();
+        const rect = getRect();
 
         if (s.grabbed && activePointerId === e.pointerId) {
           if (orientation === 'horizontal') {
@@ -358,14 +387,15 @@ export const ElasticThread = React.forwardRef<ElasticThreadHandle, ElasticThread
       };
 
       const onPointerDown = (e: PointerEvent) => {
-        const el = wrapperRef.current;
         const s = stateRef.current;
-        if (!el || s.reducedMotion) return;
+        if (!inViewport || s.reducedMotion) return;
         const target = e.target as HTMLElement | null;
         if (target && target.closest('button, a, input, select, textarea, [role="radio"]')) {
           return;
         }
         const rect = el.getBoundingClientRect();
+        cachedRect = rect;
+        rectDirty = false;
         if (rect.width < 2 && rect.height < 2) return;
 
         if (orientation === 'horizontal') {
@@ -412,13 +442,18 @@ export const ElasticThread = React.forwardRef<ElasticThreadHandle, ElasticThread
       window.addEventListener('pointerdown', onPointerDown, { passive: true });
       window.addEventListener('pointerup', releaseGrab, { passive: true });
       window.addEventListener('pointercancel', releaseGrab, { passive: true });
+      window.addEventListener('scroll', markDirty, { passive: true });
+      window.addEventListener('resize', markDirty, { passive: true });
       window.addEventListener('blur', releaseGrab);
 
       return () => {
+        io.disconnect();
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerdown', onPointerDown);
         window.removeEventListener('pointerup', releaseGrab);
         window.removeEventListener('pointercancel', releaseGrab);
+        window.removeEventListener('scroll', markDirty);
+        window.removeEventListener('resize', markDirty);
         window.removeEventListener('blur', releaseGrab);
       };
     }, [ensureLoop, maxDeflection, orientation]);

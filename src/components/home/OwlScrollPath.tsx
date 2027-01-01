@@ -246,8 +246,21 @@ export function OwlScrollPath({
   const ghostMaskId = `cn-scroll-ghost-mask-${uid}`;
 
   const [placedLeaves, setPlacedLeaves] = useState<PlacedLeaf[]>([]);
+  const [isVisible, setIsVisible] = useState(true);
   const isHeroOwlSlideRef = useRef(isHeroOwlSlide);
   isHeroOwlSlideRef.current = isHeroOwlSlide;
+
+  // Pause leaf breeze animations whenever #owl-journey is offscreen (zero idle CPU/GPU burn)
+  useEffect(() => {
+    const sec = sectionRef.current;
+    if (!sec) return;
+    const io = new IntersectionObserver(
+      (entries) => setIsVisible(entries.some((e) => e.isIntersecting)),
+      { rootMargin: '200px 0px' }
+    );
+    io.observe(sec);
+    return () => io.disconnect();
+  }, []);
 
   const lastAwayRef = useRef<boolean | null>(null);
   const lastHeroHiddenRef = useRef<boolean | null>(null);
@@ -796,7 +809,7 @@ export function OwlScrollPath({
         ref={actorRef}
         aria-hidden="true"
         style={{ opacity: 0, width: 150, height: 150, zIndex: 9 }}
-        className="pointer-events-none fixed top-0 left-0 will-change-transform drop-shadow-[0_14px_22px_rgba(29,43,58,0.18)]"
+        className="pointer-events-none fixed top-0 left-0 will-change-transform"
       >
         <BrandMark variant="icon" className="w-full h-full" />
       </div>
@@ -805,7 +818,9 @@ export function OwlScrollPath({
         ref={sectionRef}
         id="owl-journey"
         aria-label="Scroll-guided CodeNapkin journey across all 11 languages"
-        className="relative w-full max-w-[1480px] mx-auto px-5 sm:px-6 lg:px-6 pt-20 pb-12 sm:pb-[60px]"
+        className={`relative w-full max-w-[1480px] mx-auto px-5 sm:px-6 lg:px-6 pt-20 pb-12 sm:pb-[60px] ${
+          isVisible ? '' : 'cn-paused'
+        }`}
       >
         <span
           aria-hidden="true"
@@ -914,7 +929,7 @@ export function OwlScrollPath({
                     leafRefs.current[i] = el;
                   }}
                   data-t={leaf.t}
-                  style={{ opacity: 0, transition: 'opacity 320ms ease-out' }}
+                  style={{ opacity: 0 }}
                   transform={`translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.rot.toFixed(1)}) scale(${(leaf.scale * 0.5).toFixed(3)} ${(leaf.side * leaf.scale * 0.5).toFixed(3)})`}
                 >
                   <g
@@ -960,12 +975,12 @@ export function OwlScrollPath({
                     href={`/beginner?lang=${stop.id}`}
                     aria-label={`Open ${stop.label} track`}
                     style={{ opacity: 0, transform: 'translateY(18px) scale(0.84)', pointerEvents: 'none' }}
-                    className="group relative flex items-center justify-center w-[62px] h-[62px] sm:w-20 sm:h-20 lg:w-[116px] lg:h-[116px] will-change-[transform,opacity]"
+                    className="group relative flex items-center justify-center w-[62px] h-[62px] sm:w-20 sm:h-20 lg:w-[116px] lg:h-[116px]"
                   >
                     <span className="relative z-10 w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110">
                       <TechLogo
                         id={stop.logo}
-                        className="w-full h-full drop-shadow-[0_6px_14px_rgba(29,43,58,0.14)]"
+                        className="w-full h-full"
                       />
                     </span>
                   </Link>
@@ -975,7 +990,7 @@ export function OwlScrollPath({
                       stopLabelRefs.current[idx] = el;
                     }}
                     style={{ opacity: 0 }}
-                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 font-display-serif text-sm sm:text-base lg:text-xl text-[#1D2B3A] leading-none whitespace-nowrap will-change-[transform,opacity]"
+                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 font-display-serif text-sm sm:text-base lg:text-xl text-[#1D2B3A] leading-none whitespace-nowrap"
                   >
                     {stop.label}
                   </span>
@@ -985,7 +1000,7 @@ export function OwlScrollPath({
                     ref={(el) => {
                       stopCaptionRefs.current[idx] = el;
                     }}
-                    className={`hidden sm:flex flex-col absolute top-1/2 -translate-y-1/2 whitespace-nowrap will-change-transform ${
+                    className={`hidden sm:flex flex-col absolute top-1/2 -translate-y-1/2 whitespace-nowrap ${
                       isLeft
                         ? 'left-full ml-8 lg:ml-10 items-start origin-left'
                         : 'right-full mr-8 lg:mr-10 items-end origin-right'

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
@@ -20,7 +20,21 @@ const DOCK_TOOLS = [
 ];
 
 export function SiteFooter() {
+  const footerRef = useRef<HTMLElement | null>(null);
   const [spinning, setSpinning] = useState(true);
+  const [inView, setInView] = useState(false);
+
+  // Pause vinyl spin whenever the footer is offscreen (zero wasted GPU frames)
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries.some((e) => e.isIntersecting)),
+      { rootMargin: '120px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const handleBackToTop = () => {
     const reduced =
@@ -31,8 +45,11 @@ export function SiteFooter() {
 
   return (
     <footer
+      ref={footerRef}
       aria-label="CodeNapkin Footer"
-      className="relative w-full min-h-[540px] sm:min-h-[590px] bg-[#FDFCF9] border-t border-[#1D2B3A]/10 text-[#1D2B3A] overflow-hidden flex flex-col justify-between"
+      className={`relative w-full min-h-[540px] sm:min-h-[590px] bg-[#FDFCF9] border-t border-[#1D2B3A]/10 text-[#1D2B3A] overflow-hidden flex flex-col justify-between ${
+        inView ? '' : 'cn-paused'
+      }`}
     >
       {/* LEFT DESK COLLAGE: Angled open notebook, clipping, pen & laptop */}
       <div

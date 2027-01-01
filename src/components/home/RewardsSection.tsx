@@ -40,7 +40,7 @@ function formatClock(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-function useActiveNapkinTimer() {
+function useActiveNapkinTimer(isVisibleRef: React.MutableRefObject<boolean>) {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [sealsEarned, setSealsEarned] = useState(0);
   const [isActive, setIsActive] = useState(false);
@@ -236,7 +236,9 @@ function useActiveNapkinTimer() {
         return;
       }
 
-      setElapsedSec(currentSec);
+      if (isVisibleRef.current) {
+        setElapsedSec(currentSec);
+      }
       tickCount += 1;
       if (tickCount % 5 === 0) {
         persistLocal();
@@ -572,6 +574,8 @@ const WEEK_DAYS: { label: string; state: DayState }[] = [
 ];
 
 export function RewardsSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isVisibleRef = useRef(false);
   const {
     elapsedSec,
     sealsEarned,
@@ -583,13 +587,26 @@ export function RewardsSection() {
     cloudRank,
     cloudThemeId,
     cloudRecentDays,
-  } = useActiveNapkinTimer();
+  } = useActiveNapkinTimer(isVisibleRef);
   const [coinTicked, setCoinTicked] = useState(false);
   const [activeThemeIdx, setActiveThemeIdx] = useState(2); // Default preview: Midnight (pops crisply on cream!)
-  const sectionRef = useRef<HTMLElement | null>(null);
   const vThreadRefs = useRef<Array<ElasticThreadHandle | null>>([]);
   const hThreadRefs = useRef<Array<ElasticThreadHandle | null>>([]);
   const ripplePlayedRef = useRef(false);
+
+  // Track visibility so background timer ticks stop triggering React re-renders when offscreen
+  useEffect(() => {
+    const sec = sectionRef.current;
+    if (!sec) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisibleRef.current = entries.some((e) => e.isIntersecting);
+      },
+      { rootMargin: '200px 0px' }
+    );
+    io.observe(sec);
+    return () => io.disconnect();
+  }, []);
 
   // One-time gentle staggered pluck ripple when #rewards scrolls into view
   useEffect(() => {
