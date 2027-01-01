@@ -288,7 +288,7 @@ export function LoginShowcase({
               id="codexbase-login-title"
               className="font-sans font-black uppercase text-[32px] sm:text-[36px] leading-[0.98] tracking-[-0.035em] text-[#111317]"
             >
-              WELCOME BACK
+              WELCOME
             </h2>
             <p className="text-[13.5px] leading-[1.6] text-[#6B7280]">
               Sign in with your Google account to sync track progress, streaks, and notebook snippets.

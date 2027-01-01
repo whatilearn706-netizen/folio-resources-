@@ -800,16 +800,16 @@ body {
     transform: translate3d(0px, 0px, 0) rotate(0deg);
   }
   30% {
-    transform: translate3d(1.4px, -0.8px, 0) rotate(7.2deg);
+    transform: translate3d(2.2px, -1.2px, 0) rotate(10.5deg);
   }
   65% {
-    transform: translate3d(-0.9px, 0.6px, 0) rotate(-5.2deg);
+    transform: translate3d(-1.4px, 0.8px, 0) rotate(-7.8deg);
   }
 }
 
 .cn-leaf-breeze {
   transform-origin: 0px 0px;
-  animation: cn-leaf-breeze 4.8s ease-in-out infinite;
+  animation: cn-leaf-breeze 4.1s ease-in-out infinite;
   will-change: transform;
 }
 
