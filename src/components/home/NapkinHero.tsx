@@ -235,11 +235,14 @@ export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journe
           </Link>
         </div>
 
-        {/* Wide-tracked ochre-gold micro-tagline */}
-        <p className="pt-2 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 font-sans text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#845E21]">
-          <span>Calm</span>
-          <span>Zero Setup</span>
-        </p>
+        {/* Balanced editorial micro-tagline */}
+        <div className="pt-2 flex items-center justify-center gap-3.5 font-mono text-[11px] sm:text-[11.5px] font-semibold uppercase tracking-[0.22em] text-[#845E21]">
+          <span aria-hidden="true" className="w-6 h-px bg-[#845E21]/30" />
+          <span className="whitespace-nowrap">Calm</span>
+          <span aria-hidden="true" className="w-1 h-1 rounded-full bg-[#845E21]/45" />
+          <span className="whitespace-nowrap">Zero Setup</span>
+          <span aria-hidden="true" className="w-6 h-px bg-[#845E21]/30" />
+        </div>
       </div>
     </section>
   );
