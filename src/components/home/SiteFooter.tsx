@@ -1,15 +1,19 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
+  ChevronUp,
+  Code2,
   FileText,
   Folder,
+  LogIn,
   PenTool,
   Play,
   Terminal,
 } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
 
 const DOCK_TOOLS = [
   { label: 'Chapters', href: '/beginner?lang=java&section=chapters', Icon: BookOpen },
@@ -20,25 +24,7 @@ const DOCK_TOOLS = [
 ];
 
 export function SiteFooter() {
-  const footerRef = useRef<HTMLElement | null>(null);
   const [spinning, setSpinning] = useState(true);
-  const [inView, setInView] = useState(false);
-
-  // Pause vinyl spin whenever the footer is offscreen (zero wasted GPU frames)
-  useEffect(() => {
-    const el = footerRef.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      setInView(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => setInView(entries.some((e) => e.isIntersecting)),
-      { rootMargin: '120px 0px' }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   const handleBackToTop = () => {
     const reduced =
@@ -49,13 +35,10 @@ export function SiteFooter() {
 
   return (
     <footer
-      ref={footerRef}
       aria-label="CodeNapkin Footer"
-      className={`relative w-full min-h-[540px] sm:min-h-[590px] bg-[#FDFCF9] border-t border-[#1D2B3A]/10 text-[#1D2B3A] overflow-hidden flex flex-col justify-between ${
-        inView ? '' : 'cn-paused'
-      }`}
+      className="relative w-full min-h-[540px] sm:min-h-[590px] bg-[#FDFCF9] border-t border-[#1D2B3A]/10 text-[#1D2B3A] overflow-hidden flex flex-col justify-between"
     >
-      {/* LEFT DESK COLLAGE: Angled open notebook, clipping, pen & laptop */}
+      {/* LEFT DESK COLLAGE: Angled open notebook, clipping, pen & owl */}
       <div
         aria-hidden="true"
         className="hidden lg:block pointer-events-none select-none absolute left-0 top-0 bottom-0 w-[340px]"
@@ -87,44 +70,12 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* Minimalist aluminum laptop sitting playfully beside the desk collage */}
-        <div className="absolute left-[18px] top-[36px] -rotate-[8deg] drop-shadow-[0_14px_22px_rgba(29,43,58,0.18)]">
-          <div className="w-[104px] flex flex-col items-center">
-            {/* Screen lid */}
-            <div className="w-[88px] h-[58px] rounded-t-[7px] bg-gradient-to-b from-[#2A3340] to-[#171E27] p-[4px] border border-[#1D2B3A]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex flex-col">
-              {/* Tiny webcam dot */}
-              <div className="w-full flex justify-center pb-[2px]">
-                <span className="w-[2.5px] h-[2.5px] rounded-full bg-[#4A5565]" />
-              </div>
-              {/* Code editor display */}
-              <div className="flex-1 rounded-[3px] bg-[#10161D] px-2 py-1.5 flex flex-col gap-[3.5px] overflow-hidden">
-                <div className="flex items-center gap-[2.5px] mb-[1px]">
-                  <span className="w-[3px] h-[3px] rounded-full bg-[#E06C5A]" />
-                  <span className="w-[3px] h-[3px] rounded-full bg-[#E5B85C]" />
-                  <span className="w-[3px] h-[3px] rounded-full bg-[#68B89A]" />
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="h-[2.5px] w-4 rounded-full bg-[#C99A4E]" />
-                  <span className="h-[2.5px] w-7 rounded-full bg-[#E9ECEF]/75" />
-                </div>
-                <div className="flex items-center gap-1 pl-2">
-                  <span className="h-[2.5px] w-6 rounded-full bg-[#88B8B0]" />
-                  <span className="h-[2.5px] w-5 rounded-full bg-[#E9ECEF]/55" />
-                </div>
-                <div className="flex items-center gap-1 pl-2">
-                  <span className="h-[2.5px] w-8 rounded-full bg-[#E9ECEF]/45" />
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="h-[2.5px] w-3 rounded-full bg-[#C99A4E]/80" />
-                  <span className="h-[2.5px] w-9 rounded-full bg-[#88B8B0]/70" />
-                </div>
-              </div>
-            </div>
-            {/* Brushed aluminum base deck */}
-            <div className="relative w-[104px] h-[7px] rounded-b-[5px] rounded-t-[1.5px] bg-gradient-to-b from-[#E5E8EC] via-[#CBD1D8] to-[#A6B0BA] border border-[#8E98A4]/50 shadow-[0_2px_4px_rgba(29,43,58,0.16)] flex justify-center">
-              <span className="w-5 h-[2.5px] rounded-b-[2px] bg-[#95A0AC]/80" />
-            </div>
-          </div>
+        {/* CodeNapkin owl perched playfully beside the desk collage */}
+        <div className="absolute left-[18px] top-[34px]">
+          <BrandMark
+            variant="icon"
+            className="w-[82px] h-[82px] drop-shadow-[0_12px_18px_rgba(46,36,26,0.16)] -rotate-[6deg]"
+          />
         </div>
       </div>
 
@@ -212,43 +163,93 @@ export function SiteFooter() {
         </nav>
       </div>
 
-      {/* CENTER SIGNATURE STACK (faithful to Jackie Hu reference) */}
+      {/* CENTER SIGNATURE STACK */}
       <div className="relative z-10 flex-1 w-full max-w-[540px] mx-auto px-6 pt-20 sm:pt-24 pb-10 flex flex-col items-center justify-center text-center space-y-5">
-        <div className="flex flex-col items-center gap-1.5">
-          <Link
-            href="/"
-            title="CodeNapkin Home"
-            className="inline-block hover:opacity-85 transition-opacity"
+        <Link
+          href="/"
+          title="CodeNapkin Home"
+          className="inline-block hover:opacity-85 transition-opacity"
+        >
+          <span
+            style={{ fontFamily: 'var(--font-hand), cursive' }}
+            className="text-[58px] sm:text-[68px] font-bold leading-none tracking-[-0.01em] text-[#1D2B3A]"
           >
-            <span
-              style={{ fontFamily: 'var(--font-hand), cursive' }}
-              className="text-[58px] sm:text-[68px] font-bold leading-none tracking-[-0.01em] text-[#1D2B3A]"
+            CodeNapkin
+          </span>
+        </Link>
+
+        <div className="space-y-1 font-mono">
+          <p className="text-[12px] font-semibold tracking-[0.04em] text-[#1D2B3A]">
+            Software Engineering Academy
+          </p>
+          <p className="text-[10.5px] uppercase tracking-[0.16em] text-[#6E777F]">
+            Built by{' '}
+            <a
+              href="https://kollabrix.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#1D2B3A] hover:underline underline-offset-4 transition-colors"
             >
-              CodeNapkin
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="w-5 h-px bg-[#1D2B3A]/20" />
-            <span className="font-mono text-[9.5px] font-medium uppercase tracking-[0.22em] text-[#6E777F] whitespace-nowrap">
-              Built by <span className="font-semibold text-[#1D2B3A]">Kollabrix</span>
-            </span>
-            <span aria-hidden="true" className="w-5 h-px bg-[#1D2B3A]/20" />
-          </div>
+              Kollabrix
+            </a>
+          </p>
         </div>
-
-        <p className="font-mono text-[12px] font-semibold tracking-[0.04em] text-[#1D2B3A]">
-          Software Engineering Academy
-        </p>
 
         <p className="font-mono text-[12.5px] leading-[1.7] text-[#4E5A64] max-w-[430px]">
           a calm digital notebook for learning code from scratch — chapters, notes, practice, and live code under one roof.
         </p>
+
+        {/* 3 tiny tactile rounded-square icon buttons */}
+        <div className="pt-6 flex items-center justify-center gap-3">
+          <Link
+            href="/beginner"
+            title="Beginner Studio"
+            aria-label="Open Beginner Studio"
+            className="w-10 h-10 rounded-[10px] bg-[#EFECE6] hover:bg-[#1D2B3A] border border-[#1D2B3A]/14 text-[#1D2B3A] hover:text-white flex items-center justify-center transition-colors"
+          >
+            <BookOpen className="w-4 h-4" />
+          </Link>
+          <Link
+            href="/beginner?lang=java&section=compiler"
+            title="Live Compiler"
+            aria-label="Open Live Compiler"
+            className="w-10 h-10 rounded-[10px] bg-[#EFECE6] hover:bg-[#1D2B3A] border border-[#1D2B3A]/14 text-[#1D2B3A] hover:text-white flex items-center justify-center transition-colors"
+          >
+            <Code2 className="w-4 h-4" />
+          </Link>
+          <Link
+            href="/login"
+            title="Login"
+            aria-label="Login"
+            className="w-10 h-10 rounded-[10px] bg-[#EFECE6] hover:bg-[#1D2B3A] border border-[#1D2B3A]/14 text-[#1D2B3A] hover:text-white flex items-center justify-center transition-colors"
+          >
+            <LogIn className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleBackToTop}
+          aria-label="Back to top"
+          className="pt-4 text-[#6E777F] hover:text-[#1D2B3A] transition-colors cursor-pointer"
+        >
+          <ChevronUp className="w-4 h-4" />
+        </button>
       </div>
 
       {/* Subtle bottom baseline strip */}
       <div className="relative z-10 w-full px-6 sm:px-12 pb-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A848C]">
-        <span>© 2026 CodeNapkin · Built by Kollabrix</span>
+        <span>
+          © 2026 CodeNapkin · Built by{' '}
+          <a
+            href="https://kollabrix.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#1D2B3A] hover:underline underline-offset-2 transition-colors"
+          >
+            Kollabrix
+          </a>
+        </span>
         <Link href="/privacy" className="hover:text-[#1D2B3A] transition-colors">
           Privacy
         </Link>
