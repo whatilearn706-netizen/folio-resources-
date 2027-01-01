@@ -185,11 +185,11 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
           </div>
           <div className="leading-tight">
             <p className="text-[13px] font-semibold text-[#1A1412] flex items-center gap-1">
-              <span>11 Core Tracks</span>
+              <span>Digital Notebook</span>
               <ArrowRight className="w-3 h-3 text-[#845E21] transition-transform duration-200 group-hover:translate-x-0.5" />
             </p>
             <p className="text-[11px] text-[#5C3826]/80 mt-0.5">
-              Java · Python · Web · SQL
+              Chapters · Notes · Compiler
             </p>
           </div>
         </Link>
@@ -233,7 +233,6 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
 
         {/* Wide-tracked ochre-gold micro-tagline */}
         <p className="pt-2 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 font-sans text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#845E21]">
-          <span>Free</span>
           <span>Calm</span>
           <span>Zero Setup</span>
         </p>
