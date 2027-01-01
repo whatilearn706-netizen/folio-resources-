@@ -6,7 +6,6 @@ import {
   ChevronDown,
   LayoutDashboard,
   LogIn,
-  LogOut,
   MoreVertical,
 } from 'lucide-react';
 import { LoginShowcase } from '@/components/auth/LoginShowcase';
@@ -48,6 +47,7 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const hasAutoPromptedRef = useRef(false);
   const isSidebar = variant === 'sidebar-dark' || variant === 'sidebar-light';
   const isCompact = variant === 'compact-dark' || variant === 'light';
   const isAvatar = variant === 'avatar-dark';
@@ -93,11 +93,6 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
 
   useEffect(() => {
     if (!isModalOpen) return;
-    try {
-      window.sessionStorage.setItem('codenapkin:end-login-prompted', '1');
-    } catch {
-      // ignore storage errors
-    }
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
@@ -113,33 +108,16 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
     };
   }, [isModalOpen]);
 
-  // Wait until the signed-out visitor actually reaches the end of the <footer>
-  // and stays there for 3 full seconds, then gently open the Login modal once per session.
+  // When a signed-out visitor reaches the <footer> on the homepage and stays
+  // there for 3 full seconds, open the Login modal automatically.
+  // Uses IntersectionObserver (with scroll fallback) so it triggers reliably on every screen height.
   useEffect(() => {
-    if (!isAuthResolved || user || isModalOpen) return;
+    if (!isAuthResolved || user || isModalOpen || hasAutoPromptedRef.current) return;
     if (typeof window === 'undefined' || window.location.pathname !== '/') return;
 
-    const PROMPT_KEY = 'codenapkin:end-login-prompted';
-    try {
-      if (window.sessionStorage.getItem(PROMPT_KEY) === '1') return;
-    } catch {
-      // proceed even if sessionStorage is unavailable
-    }
-
+    const footerEl = document.querySelector('footer');
     let timerId: number | null = null;
     let rafId = 0;
-    let footerBottomDoc = 0;
-    let footerEl: Element | null = null;
-
-    const refreshFooterPos = () => {
-      footerEl = document.querySelector('footer');
-      if (footerEl) {
-        const r = footerEl.getBoundingClientRect();
-        footerBottomDoc = r.height > 0 ? r.bottom + window.scrollY : 0;
-      } else {
-        footerBottomDoc = 0;
-      }
-    };
 
     const cancelTimer = () => {
       if (timerId !== null) {
@@ -148,59 +126,71 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
       }
     };
 
-    const isAtFooterEnd = () => {
-      const vh = window.innerHeight;
-      if (footerBottomDoc > 0) {
-        return footerBottomDoc - window.scrollY <= vh + 12;
-      }
-      const scrollBottom = window.scrollY + vh;
-      const docHeight = document.documentElement.scrollHeight;
-      return docHeight > vh + 200 && scrollBottom >= docHeight - 16;
+    const startTimer = () => {
+      if (hasAutoPromptedRef.current || timerId !== null) return;
+      timerId = window.setTimeout(() => {
+        timerId = null;
+        if (hasAutoPromptedRef.current) return;
+        hasAutoPromptedRef.current = true;
+        setAuthError(null);
+        setIsModalOpen(true);
+      }, 3_000);
     };
 
-    const checkFooter = () => {
+    const checkFooterScroll = () => {
       rafId = 0;
-      if (isAtFooterEnd()) {
-        if (timerId === null) {
-          timerId = window.setTimeout(() => {
-            timerId = null;
-            try {
-              if (window.sessionStorage.getItem(PROMPT_KEY) === '1') return;
-              window.sessionStorage.setItem(PROMPT_KEY, '1');
-            } catch {
-              // ignore storage errors
-            }
-            setAuthError(null);
-            setIsModalOpen(true);
-          }, 3_000);
+      const el = footerEl || document.querySelector('footer');
+      const vh = window.innerHeight;
+      if (el) {
+        const r = el.getBoundingClientRect();
+        // Trigger once a meaningful portion of the footer is visible on screen
+        const visiblePx = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+        const visibleRatio = r.height > 0 ? visiblePx / r.height : 0;
+        if (visibleRatio >= 0.45 || r.bottom <= vh + 40) {
+          startTimer();
+        } else {
+          cancelTimer();
         }
+        return;
+      }
+      const docHeight = document.documentElement.scrollHeight;
+      if (docHeight > vh + 200 && window.scrollY + vh >= docHeight - 120) {
+        startTimer();
       } else {
         cancelTimer();
       }
     };
 
     const handleScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(checkFooter);
+      if (!rafId) rafId = window.requestAnimationFrame(checkFooterScroll);
     };
 
-    const handleResize = () => {
-      refreshFooterPos();
-      handleScroll();
-    };
-
-    refreshFooterPos();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refreshFooterPos) : null;
-    if (ro && document.body) ro.observe(document.body);
+    let io: IntersectionObserver | null = null;
+    if (footerEl && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+            startTimer();
+          } else {
+            cancelTimer();
+          }
+        },
+        { threshold: [0, 0.45, 0.85] }
+      );
+      io.observe(footerEl);
+    }
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleResize, { passive: true });
-    checkFooter();
+    window.addEventListener('resize', handleScroll, { passive: true });
+    checkFooterScroll();
 
     return () => {
-      ro?.disconnect();
+      io?.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', handleScroll);
       cancelTimer();
     };
   }, [isAuthResolved, user, isModalOpen]);
@@ -225,19 +215,6 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
     setIsLoading(true);
     const nextPath = `${window.location.pathname}${window.location.search}`;
     window.location.href = `/api/auth/google?next=${encodeURIComponent(nextPath || '/')}`;
-  };
-
-  const handleSignOut = async () => {
-    setIsMenuOpen(false);
-    try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-      cachedAuthUser = null;
-      cachedAuthResolved = true;
-      setUser(null);
-      window.location.reload();
-    } catch {
-      // Ignore signout errors silently
-    }
   };
 
   const displayName = user?.display_name || user?.email?.split('@')[0] || 'Account';
@@ -349,15 +326,6 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
                 <LayoutDashboard className="w-3.5 h-3.5 text-[#8A909A]" />
                 <span>Dashboard</span>
               </a>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={handleSignOut}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#D4D8DF] hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5 text-[#8A909A]" />
-                <span>Sign out</span>
-              </button>
             </div>
           )}
         </div>
