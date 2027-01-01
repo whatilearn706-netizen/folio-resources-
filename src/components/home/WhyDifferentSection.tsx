@@ -63,8 +63,8 @@ export function WhyDifferentSection() {
   const mobileRowRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   // GPU-composited scroll-linked zoom:
-  // 1) Full-page 2-column comparison board smoothly zooms in from 0.92 -> 1.00 as it enters view
-  // 2) Active row near viewport center gently zooms up (1.0 -> 1.018) for a crisp reading spotlight
+  // 1) Full-page 2-column comparison board smoothly zooms in from 0.93 -> 1.00 as it enters view
+  // 2) Active row near viewport center gently zooms up (1.0 -> 1.016) for a crisp reading spotlight
   // Zero React re-renders, zero getBoundingClientRect() during scroll, paused offscreen.
   useEffect(() => {
     const sec = sectionRef.current;
@@ -142,13 +142,13 @@ export function WhyDifferentSection() {
       const displayTop = displayTopDoc - sy;
 
       // 1) Whole display frame zoom-in: enters from bottom of viewport -> hits crisp 1.00
-      const enterProgress = clamp((vh - displayTop) / (vh * 0.68), 0, 1);
+      const enterProgress = clamp((vh - displayTop) / (vh * 0.65), 0, 1);
       const eased = 1 - Math.pow(1 - enterProgress, 3);
 
-      const minScale = isDesktop ? 0.92 : 0.96;
+      const minScale = isDesktop ? 0.93 : 0.96;
       const frameScale = minScale + (1 - minScale) * eased;
-      const frameOpacity = 0.76 + 0.24 * eased;
-      const liftY = (1 - eased) * (isDesktop ? 26 : 14);
+      const frameOpacity = 0.78 + 0.22 * eased;
+      const liftY = (1 - eased) * (isDesktop ? 22 : 12);
 
       display.style.transform = `translate3d(0, ${liftY.toFixed(1)}px, 0) scale(${frameScale.toFixed(4)})`;
       display.style.opacity = frameOpacity.toFixed(3);
@@ -166,7 +166,7 @@ export function WhyDifferentSection() {
           const focus = t * t * (3 - 2 * t);
 
           if (focus > 0.02) {
-            const s = 1 + 0.018 * focus;
+            const s = 1 + 0.016 * focus;
             row.style.transform = `scale(${s.toFixed(4)})`;
             row.style.zIndex = '5';
             row.style.backgroundColor = `rgba(255, 253, 246, ${(0.92 + 0.08 * focus).toFixed(2)})`;
@@ -246,20 +246,20 @@ export function WhyDifferentSection() {
     <section
       ref={sectionRef}
       id="why-different"
-      aria-label="Why We comparison"
-      className="relative w-full bg-[#FFFDF6] border-t border-[#1D2B3A]/14 text-[#1D2B3A] overflow-x-clip py-16 sm:py-20 lg:py-24"
+      aria-label="Why We? comparison"
+      className="relative w-full min-h-[100dvh] flex flex-col bg-[#FFFDF6] border-t border-[#1D2B3A]/14 text-[#1D2B3A] overflow-x-clip"
     >
-      {/* Minimal Editorial Headline */}
-      <div className="w-full px-6 sm:px-10 lg:px-16 pb-10 sm:pb-12">
+      {/* Minimal Headline pinned cleanly at the top */}
+      <div className="w-full px-6 sm:px-10 lg:px-16 pt-8 sm:pt-10 pb-6 sm:pb-7 shrink-0">
         <h2 className="font-sans font-extrabold uppercase text-[32px] sm:text-[42px] lg:text-[48px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A]">
-          Why We
+          Why We?
         </h2>
       </div>
 
-      {/* Full-width scroll-zoomed 2-column comparison board */}
+      {/* Full-viewport edge-to-edge 2-column comparison board stretching to the bottom */}
       <div
         ref={displayRef}
-        className="relative w-full origin-top bg-[#FFFDF6] border-y border-[#1D2B3A]/14 will-change-transform"
+        className="relative flex-1 flex flex-col w-full origin-top bg-[#FFFDF6] border-t border-[#1D2B3A]/14 will-change-transform"
       >
         {/* Elastic top rule matching Chapters & Rewards */}
         <ElasticThread
@@ -267,13 +267,13 @@ export function WhyDifferentSection() {
           color="rgba(29,43,58,0.16)"
           strokeWidth={1}
           maxDeflection={18}
-          className="z-10"
+          className="z-10 shrink-0"
         />
 
-        {/* Desktop & Tablet Full-Width 50/50 Ledger */}
-        <div className="hidden md:block w-full">
+        {/* Desktop & Tablet Full-Height, Full-Width 50/50 Ledger */}
+        <div className="hidden md:flex md:flex-col md:flex-1 w-full">
           {/* Column Header Row */}
-          <div className="grid grid-cols-2 items-stretch border-b border-[#1D2B3A]/18 bg-[#FFFDF6]">
+          <div className="grid grid-cols-2 items-stretch border-b border-[#1D2B3A]/18 bg-[#FFFDF6] shrink-0">
             <div className="py-5 px-8 lg:px-16 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
               <X className="w-3.5 h-3.5 text-[#B85D43]/80" strokeWidth={2.2} />
               <span>Everyone</span>
@@ -286,19 +286,19 @@ export function WhyDifferentSection() {
             </div>
           </div>
 
-          {/* 10 Full-Width Comparison Rows */}
-          <div>
+          {/* 10 Rows stretching evenly from top header down to the bottom edge */}
+          <div className="flex-1 flex flex-col">
             {COMPARISON_ROWS.map((row, idx) => (
               <div
                 key={row.codenapkin}
                 ref={(el) => {
                   desktopRowRefs.current[idx] = el;
                 }}
-                className={`relative group grid grid-cols-2 items-stretch origin-center transition-colors duration-200 hover:bg-[#F6F1E6]/35 ${
+                className={`relative flex-1 min-h-[60px] group grid grid-cols-2 items-stretch origin-center transition-colors duration-200 hover:bg-[#F6F1E6]/35 ${
                   idx < COMPARISON_ROWS.length - 1 ? 'border-b border-[#1D2B3A]/10' : ''
                 }`}
               >
-                <div className="py-6 px-8 lg:px-16 flex items-center gap-3.5 text-[15.5px] lg:text-[16.5px] leading-[1.48] text-[#6E777F]">
+                <div className="py-4 px-8 lg:px-16 flex items-center gap-3.5 text-[15.5px] lg:text-[17px] leading-[1.45] text-[#6E777F]">
                   <X
                     className="w-4 h-4 text-[#B85D43]/70 shrink-0"
                     strokeWidth={2}
@@ -307,7 +307,7 @@ export function WhyDifferentSection() {
                   <span>{row.others}</span>
                 </div>
 
-                <div className="py-6 px-8 lg:px-16 flex items-center gap-3.5 border-l border-[#344E4C]/18 bg-[#F6F1E6]/55 group-hover:bg-[#EFE8D8]/75 transition-colors text-[15.5px] lg:text-[16.5px] leading-[1.48] font-medium text-[#1D2B3A]">
+                <div className="py-4 px-8 lg:px-16 flex items-center gap-3.5 border-l border-[#344E4C]/18 bg-[#F6F1E6]/55 group-hover:bg-[#EFE8D8]/75 transition-colors text-[15.5px] lg:text-[17px] leading-[1.45] font-medium text-[#1D2B3A]">
                   <Check
                     className="w-4 h-4 text-[#344E4C] shrink-0"
                     strokeWidth={2.5}
@@ -320,15 +320,15 @@ export function WhyDifferentSection() {
           </div>
         </div>
 
-        {/* Mobile Full-Width Stacked Comparison Rows */}
-        <div className="md:hidden divide-y divide-[#1D2B3A]/12 px-5">
+        {/* Mobile Full-Height Stacked Comparison Rows */}
+        <div className="md:hidden flex-1 flex flex-col divide-y divide-[#1D2B3A]/12 px-5">
           {COMPARISON_ROWS.map((row, idx) => (
             <div
               key={row.codenapkin}
               ref={(el) => {
                 mobileRowRefs.current[idx] = el;
               }}
-              className="py-4 space-y-2 origin-center"
+              className="flex-1 flex flex-col justify-center py-3.5 space-y-2 origin-center"
             >
               <div className="flex items-start gap-2.5 text-[13.5px] leading-[1.45] text-[#6E777F] pl-0.5">
                 <X
@@ -351,13 +351,13 @@ export function WhyDifferentSection() {
           ))}
         </div>
 
-        {/* Elastic bottom rule */}
+        {/* Elastic bottom rule flush with section end */}
         <ElasticThread
           orientation="horizontal"
           color="rgba(29,43,58,0.16)"
           strokeWidth={1}
           maxDeflection={18}
-          className="z-10"
+          className="z-10 shrink-0"
         />
       </div>
     </section>
