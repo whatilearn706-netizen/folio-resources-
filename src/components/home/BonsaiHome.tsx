@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { BrandMark } from '@/components/BrandMark';
 import { HeaderAuthMenu } from '@/components/HeaderAuthMenu';
 import { NapkinHero } from '@/components/home/NapkinHero';
@@ -66,7 +67,13 @@ export function BonsaiHome() {
               />
             </a>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center rounded-full border border-[#1D2B3A]/20 bg-[#FFFDF6]/80 hover:bg-[#1D2B3A] text-[#1D2B3A] hover:text-[#FFFDF6] px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+              >
+                Dashboard
+              </Link>
               <HeaderAuthMenu variant="paper" />
             </div>
           </div>
