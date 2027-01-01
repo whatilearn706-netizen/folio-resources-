@@ -760,22 +760,18 @@ body {
 
 .bn-desk-note-l {
   animation: bn-desk-note-l 6.4s ease-in-out infinite;
-  will-change: transform;
 }
 
 .bn-desk-note-r {
   animation: bn-desk-note-r 7.1s ease-in-out -1.4s infinite;
-  will-change: transform;
 }
 
 .bn-desk-notebook {
   animation: bn-desk-notebook 8.2s ease-in-out -0.8s infinite;
-  will-change: transform;
 }
 
 .bn-desk-card {
   animation: bn-desk-card 6.8s ease-in-out -2.2s infinite;
-  will-change: transform;
 }
 
 .bn-desk-note-l:hover,
@@ -810,7 +806,13 @@ body {
 .cn-leaf-breeze {
   transform-origin: 0px 0px;
   animation: cn-leaf-breeze 4.1s ease-in-out infinite;
-  will-change: transform;
+}
+
+/* Pause all child CSS animations whenever a section scrolls offscreen (zero idle CPU/GPU burn) */
+.cn-paused *,
+.cn-paused *::before,
+.cn-paused *::after {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

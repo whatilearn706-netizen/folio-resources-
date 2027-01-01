@@ -40,7 +40,10 @@ function formatClock(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-function useActiveNapkinTimer() {
+function useActiveNapkinTimer(
+  isVisibleRef: React.MutableRefObject<boolean>,
+  syncElapsedRef: React.MutableRefObject<(() => void) | null>
+) {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [sealsEarned, setSealsEarned] = useState(0);
   const [isActive, setIsActive] = useState(false);
@@ -83,6 +86,17 @@ function useActiveNapkinTimer() {
     let currentSeals = initialSeals;
     let activeUserId: string | null = null;
     let cancelled = false;
+    let lastActiveState: boolean | null = null;
+
+    const setActiveEdge = (next: boolean) => {
+      if (lastActiveState === next) return;
+      lastActiveState = next;
+      setIsActive(next);
+    };
+
+    syncElapsedRef.current = () => {
+      setElapsedSec(currentSec);
+    };
 
     const persistLocal = () => {
       try {
@@ -158,16 +172,16 @@ function useActiveNapkinTimer() {
     const markActive = () => {
       lastActivityAt = Date.now();
       if (document.visibilityState === 'visible') {
-        setIsActive(true);
+        setActiveEdge(true);
       }
     };
 
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
         lastActivityAt = Date.now();
-        setIsActive(true);
+        setActiveEdge(true);
       } else {
-        setIsActive(false);
+        setActiveEdge(false);
         persistLocal();
         persistCloud();
       }
@@ -189,13 +203,13 @@ function useActiveNapkinTimer() {
     document.addEventListener('visibilitychange', handleVisibility);
     window.addEventListener('beforeunload', handleUnload);
 
-    setIsActive(document.visibilityState === 'visible');
+    setActiveEdge(document.visibilityState === 'visible');
 
     let tickCount = 0;
     const interval = window.setInterval(() => {
       const activeNow =
         document.visibilityState === 'visible' && Date.now() - lastActivityAt < IDLE_PAUSE_MS;
-      setIsActive(activeNow);
+      setActiveEdge(activeNow);
       if (!activeNow) return;
 
       currentSec += 1;
@@ -236,7 +250,9 @@ function useActiveNapkinTimer() {
         return;
       }
 
-      setElapsedSec(currentSec);
+      if (isVisibleRef.current) {
+        setElapsedSec(currentSec);
+      }
       tickCount += 1;
       if (tickCount % 5 === 0) {
         persistLocal();
@@ -248,6 +264,7 @@ function useActiveNapkinTimer() {
 
     return () => {
       cancelled = true;
+      syncElapsedRef.current = null;
       window.clearInterval(interval);
       persistLocal();
       persistCloud();
@@ -572,6 +589,9 @@ const WEEK_DAYS: { label: string; state: DayState }[] = [
 ];
 
 export function RewardsSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isVisibleRef = useRef(false);
+  const syncElapsedRef = useRef<(() => void) | null>(null);
   const {
     elapsedSec,
     sealsEarned,
@@ -583,18 +603,40 @@ export function RewardsSection() {
     cloudRank,
     cloudThemeId,
     cloudRecentDays,
-  } = useActiveNapkinTimer();
+  } = useActiveNapkinTimer(isVisibleRef, syncElapsedRef);
   const [coinTicked, setCoinTicked] = useState(false);
   const [activeThemeIdx, setActiveThemeIdx] = useState(2); // Default preview: Midnight (pops crisply on cream!)
-  const sectionRef = useRef<HTMLElement | null>(null);
   const vThreadRefs = useRef<Array<ElasticThreadHandle | null>>([]);
   const hThreadRefs = useRef<Array<ElasticThreadHandle | null>>([]);
   const ripplePlayedRef = useRef(false);
 
+  // Track visibility so background timer ticks stop triggering React re-renders when offscreen
+  useEffect(() => {
+    const sec = sectionRef.current;
+    if (!sec) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      isVisibleRef.current = true;
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((e) => e.isIntersecting);
+        const wasVisible = isVisibleRef.current;
+        isVisibleRef.current = visible;
+        if (visible && !wasVisible) {
+          syncElapsedRef.current?.();
+        }
+      },
+      { rootMargin: '200px 0px' }
+    );
+    io.observe(sec);
+    return () => io.disconnect();
+  }, []);
+
   // One-time gentle staggered pluck ripple when #rewards scrolls into view
   useEffect(() => {
     const sec = sectionRef.current;
-    if (!sec || ripplePlayedRef.current) return;
+    if (!sec || ripplePlayedRef.current || typeof IntersectionObserver === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timers: number[] = [];
     const io = new IntersectionObserver(

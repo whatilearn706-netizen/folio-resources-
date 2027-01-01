@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
@@ -20,7 +20,25 @@ const DOCK_TOOLS = [
 ];
 
 export function SiteFooter() {
+  const footerRef = useRef<HTMLElement | null>(null);
   const [spinning, setSpinning] = useState(true);
+  const [inView, setInView] = useState(false);
+
+  // Pause vinyl spin whenever the footer is offscreen (zero wasted GPU frames)
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries.some((e) => e.isIntersecting)),
+      { rootMargin: '120px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const handleBackToTop = () => {
     const reduced =
@@ -31,8 +49,11 @@ export function SiteFooter() {
 
   return (
     <footer
+      ref={footerRef}
       aria-label="CodeNapkin Footer"
-      className="relative w-full min-h-[540px] sm:min-h-[590px] bg-[#FDFCF9] border-t border-[#1D2B3A]/10 text-[#1D2B3A] overflow-hidden flex flex-col justify-between"
+      className={`relative w-full min-h-[540px] sm:min-h-[590px] bg-[#FDFCF9] border-t border-[#1D2B3A]/10 text-[#1D2B3A] overflow-hidden flex flex-col justify-between ${
+        inView ? '' : 'cn-paused'
+      }`}
     >
       {/* LEFT DESK COLLAGE: Angled open notebook, clipping, pen & laptop */}
       <div
@@ -210,7 +231,15 @@ export function SiteFooter() {
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="w-5 h-px bg-[#1D2B3A]/20" />
             <span className="font-mono text-[9.5px] font-medium uppercase tracking-[0.22em] text-[#6E777F] whitespace-nowrap">
-              Built by <span className="font-semibold text-[#1D2B3A]">Kollabrix</span>
+              Built by{' '}
+              <a
+                href="https://kollabrix.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#1D2B3A] hover:underline underline-offset-4 transition-colors"
+              >
+                Kollabrix
+              </a>
             </span>
             <span aria-hidden="true" className="w-5 h-px bg-[#1D2B3A]/20" />
           </div>
@@ -227,7 +256,17 @@ export function SiteFooter() {
 
       {/* Subtle bottom baseline strip */}
       <div className="relative z-10 w-full px-6 sm:px-12 pb-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A848C]">
-        <span>© 2026 CodeNapkin · Built by Kollabrix</span>
+        <span>
+          © 2026 CodeNapkin · Built by{' '}
+          <a
+            href="https://kollabrix.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#1D2B3A] hover:underline underline-offset-2 transition-colors"
+          >
+            Kollabrix
+          </a>
+        </span>
         <Link href="/privacy" className="hover:text-[#1D2B3A] transition-colors">
           Privacy
         </Link>

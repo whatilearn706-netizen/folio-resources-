@@ -9,6 +9,7 @@ import { OwlScrollPath } from '@/components/home/OwlScrollPath';
 import { RewardsSection } from '@/components/home/RewardsSection';
 import { SiteFooter } from '@/components/home/SiteFooter';
 import { StudioPillarsSection } from '@/components/home/StudioPillarsSection';
+import { WhyDifferentSection } from '@/components/home/WhyDifferentSection';
 import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { AppShell } from '@/components/AppShell';
 
@@ -17,15 +18,27 @@ export function BonsaiHome() {
   const [heroOwlHidden, setHeroOwlHidden] = useState(true);
   const [headerScrolled, setHeaderScrolled] = useState(false);
 
-  // Track scroll depth so the header blends invisibly into the hero at top
-  // and smoothly adopts a soft frosted cream bar once scrolled past the hero
+  // rAF-throttled scroll watcher with edge-triggered state updates (zero redundant renders)
   useEffect(() => {
-    const onScroll = () => {
-      setHeaderScrolled(window.scrollY > 40);
+    let raf = 0;
+    let last = false;
+    const check = () => {
+      raf = 0;
+      const next = window.scrollY > 40;
+      if (next !== last) {
+        last = next;
+        setHeaderScrolled(next);
+      }
     };
-    onScroll();
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(check);
+    };
+    check();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
   }, []);
 
   // Always start at the very top of the page on refresh/reload
@@ -46,11 +59,11 @@ export function BonsaiHome() {
       <ScrollProgressBar />
 
       <div className="min-h-[100dvh] w-full cb-home-paper-bg text-[#22262B] overflow-x-clip flex flex-col">
-        {/* Clean top bar — blends seamlessly into the hero paper at top, solid frosted cream on scroll */}
+        {/* Clean top bar — blends seamlessly into the hero paper at top, crisp frosted ivory on scroll (zero expensive blur lag!) */}
         <header
-          className={`sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
+          className={`sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
             headerScrolled
-              ? 'bg-[#FFFDF6]/95 backdrop-blur-md border-[#411E04]/10 shadow-[0_6px_20px_-16px_rgba(29,43,58,0.16)]'
+              ? 'bg-[#FFFDF6]/95 border-[#411E04]/10 shadow-[0_6px_20px_-16px_rgba(29,43,58,0.16)]'
               : 'bg-[#F7F2E9] border-transparent shadow-none'
           }`}
         >
@@ -97,6 +110,9 @@ export function BonsaiHome() {
 
         {/* 3-column Swiss-grid rewards overview: 01 Progression / 02 Habits & Seals / 03 Skins & Proof */}
         <RewardsSection />
+
+        {/* CodeNapkin vs. Everyone Else comparison ledger */}
+        <WhyDifferentSection />
 
         {/* Calm Swiss-editorial footer with full CodeNapkin logo & Built by Kollabrix */}
         <SiteFooter />

@@ -58,7 +58,6 @@ export function LoginShowcase({
   const targetRef = useRef({ nx: 0, ny: 0 });
   const currentRef = useRef({ nx: 0, ny: 0 });
 
-  const [isBlinking, setIsBlinking] = useState(false);
   const [isCtaHovered, setIsCtaHovered] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -67,23 +66,15 @@ export function LoginShowcase({
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     setReducedMotion(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  // Natural blinking loop (every ~3.2s)
-  useEffect(() => {
-    if (reducedMotion) return;
-    let blinkTimeout: number | null = null;
-    const interval = window.setInterval(() => {
-      setIsBlinking(true);
-      blinkTimeout = window.setTimeout(() => setIsBlinking(false), 170);
-    }, 3200);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+    }
     return () => {
-      window.clearInterval(interval);
-      if (blinkTimeout !== null) window.clearTimeout(blinkTimeout);
+      if (typeof mq.removeEventListener === 'function') {
+        mq.removeEventListener('change', onChange);
+      }
     };
-  }, [reducedMotion]);
+  }, []);
 
   // Smooth 60fps pointer tracking across the entire viewport / card
   useEffect(() => {
@@ -232,8 +223,7 @@ export function LoginShowcase({
                   top: '31.7%',
                   width: '13.5%',
                   height: '13.5%',
-                  transform: `translate(-50%, -50%) scaleY(${isBlinking ? 0.1 : 1})`,
-                  transition: 'transform 110ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  transform: 'translate(-50%, -50%)',
                 }}
                 className="absolute rounded-full bg-[#25747E] flex items-center justify-center overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]"
               >
@@ -253,8 +243,7 @@ export function LoginShowcase({
                   top: '31.7%',
                   width: '13.5%',
                   height: '13.5%',
-                  transform: `translate(-50%, -50%) scaleY(${isBlinking ? 0.1 : 1})`,
-                  transition: 'transform 110ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  transform: 'translate(-50%, -50%)',
                 }}
                 className="absolute rounded-full bg-[#25747E] flex items-center justify-center overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]"
               >
@@ -333,16 +322,7 @@ export function LoginShowcase({
               )}
             </button>
 
-            {mode === 'modal' && onClose ? (
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={onClose}
-                className="w-full min-h-[44px] rounded-xl border border-[#E5E7EB] hover:border-[#1D2B3A]/35 bg-white hover:bg-[#F9FAFB] text-[#374151] font-medium text-[13px] px-5 py-2.5 transition-colors cursor-pointer"
-              >
-                Continue as guest
-              </button>
-            ) : (
+            {mode !== 'modal' && (
               <Link
                 href="/"
                 className="w-full min-h-[44px] rounded-xl border border-[#E5E7EB] hover:border-[#1D2B3A]/35 bg-white hover:bg-[#F9FAFB] text-[#374151] font-medium text-[13px] px-5 py-2.5 inline-flex items-center justify-center gap-2 transition-colors"
