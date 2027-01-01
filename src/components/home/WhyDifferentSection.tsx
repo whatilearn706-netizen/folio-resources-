@@ -412,16 +412,14 @@ export function WhyDifferentSection() {
     <section
       ref={sectionRef}
       id="why-different"
-      aria-label="Everyone vs. CodeNapkin comparison"
+      aria-label="Why We comparison"
       className="relative w-full bg-[#FFFDF6] border-t border-[#1D2B3A]/14 text-[#1D2B3A] overflow-x-clip"
     >
       <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 py-16 sm:py-20 lg:py-24">
         {/* Minimal Editorial Headline */}
         <div className="pb-10 sm:pb-12">
           <h2 className="font-sans font-extrabold uppercase text-[32px] sm:text-[42px] lg:text-[48px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A]">
-            Everyone
-            <span className="text-[#845E21]"> vs. </span>
-            CodeNapkin
+            Why We
           </h2>
         </div>
 
