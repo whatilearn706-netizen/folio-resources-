@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ChevronDown,
+  LayoutDashboard,
   LogIn,
   LogOut,
   MoreVertical,
@@ -312,6 +313,14 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
                   </p>
                 )}
               </div>
+              <a
+                href="/dashboard"
+                role="menuitem"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#D4D8DF] hover:text-white hover:bg-white/[0.07] transition-colors"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5 text-[#8A909A]" />
+                <span>Dashboard</span>
+              </a>
               <button
                 type="button"
                 role="menuitem"
