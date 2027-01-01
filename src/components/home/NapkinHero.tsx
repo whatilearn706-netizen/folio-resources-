@@ -235,7 +235,7 @@ export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journe
             className="group h-[52px] px-7 rounded-full bg-gradient-to-b from-[#FFFCF5]/95 to-[#EEE6D7]/95 border border-[#DCCEB8] text-[#2E241E] text-[15px] font-medium tracking-[-0.01em] inline-flex items-center gap-2.5 shadow-[0_14px_28px_-14px_rgba(74,48,26,0.3),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(107,74,42,0.09)] hover:-translate-y-0.5 hover:from-[#FFFFFF] hover:to-[#F3EBDC] active:translate-y-0 transition-all"
           >
             <Code2 className="w-4 h-4 text-[#845E21]" />
-            <span>Try Live Compiler</span>
+            <span>Live Compiler</span>
           </Link>
         </div>
 
