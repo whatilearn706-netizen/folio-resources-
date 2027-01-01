@@ -27,7 +27,7 @@ export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journe
     const raf = window.requestAnimationFrame(() => setMounted(true));
     const sec = sectionRef.current;
     let io: IntersectionObserver | null = null;
-    if (sec) {
+    if (sec && typeof IntersectionObserver !== 'undefined') {
       io = new IntersectionObserver(
         (entries) => setHeroVisible(entries.some((e) => e.isIntersecting)),
         { rootMargin: '120px 0px' }

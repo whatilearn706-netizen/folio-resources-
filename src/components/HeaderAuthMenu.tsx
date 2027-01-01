@@ -189,15 +189,15 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
     };
 
     refreshFooterPos();
-    const ro = new ResizeObserver(refreshFooterPos);
-    if (document.body) ro.observe(document.body);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refreshFooterPos) : null;
+    if (ro && document.body) ro.observe(document.body);
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
     checkFooter();
 
     return () => {
-      ro.disconnect();
+      ro?.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);

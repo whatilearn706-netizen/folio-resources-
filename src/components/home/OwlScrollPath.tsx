@@ -249,7 +249,7 @@ export function OwlScrollPath({
   // Pause leaf breeze animations whenever #owl-journey is offscreen (zero idle CPU/GPU burn)
   useEffect(() => {
     const sec = sectionRef.current;
-    if (!sec) return;
+    if (!sec || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(
       (entries) => setIsVisible(entries.some((e) => e.isIntersecting)),
       { rootMargin: '200px 0px' }
@@ -366,7 +366,9 @@ export function OwlScrollPath({
       if (!sec || !pEl || !actor) return;
 
       if (totalLen === 0) {
-        totalLen = pEl.getTotalLength();
+        const measuredLen = pEl.getTotalLength();
+        if (!measuredLen || !Number.isFinite(measuredLen)) return;
+        totalLen = measuredLen;
         measureSectionBottom();
 
         // Pre-sample curve once into fast Float32 arrays (260 pts instead of 1,200)
@@ -474,8 +476,9 @@ export function OwlScrollPath({
 
       const overall = smoothOverall;
 
-      // Once the journey finishes, lock the owl in the header logo "O" so scrolling back up never replays anything
-      if (overall >= 0.992) {
+      // Once the real journey finishes, lock the owl in the header logo "O" so scrolling back up never replays anything.
+      // Guard prevents premature locking on short laptop viewports while initial layout/fonts settle.
+      if (totalLen > 0 && secBottomDoc > vh + 200 && overall >= 0.992) {
         completedRef.current = true;
       }
 

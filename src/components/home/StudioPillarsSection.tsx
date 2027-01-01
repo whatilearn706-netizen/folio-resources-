@@ -368,14 +368,20 @@ export function StudioPillarsSection() {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     setReducedMotion(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+    }
+    return () => {
+      if (typeof mq.removeEventListener === 'function') {
+        mq.removeEventListener('change', onChange);
+      }
+    };
   }, []);
 
   // One-time gentle staggered ripple when #studio-flow scrolls into view
   useEffect(() => {
     const sec = sectionRef.current;
-    if (!sec || reducedMotion || ripplePlayedRef.current) return;
+    if (!sec || reducedMotion || ripplePlayedRef.current || typeof IntersectionObserver === 'undefined') return;
     const timers: number[] = [];
     const io = new IntersectionObserver(
       (entries) => {
@@ -471,8 +477,8 @@ export function StudioPillarsSection() {
     };
 
     refreshGeometry();
-    const ro = new ResizeObserver(refreshGeometry);
-    if (sectionRef.current) ro.observe(sectionRef.current);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refreshGeometry) : null;
+    if (ro && sectionRef.current) ro.observe(sectionRef.current);
 
     const measure = () => {
       raf = 0;
@@ -561,7 +567,7 @@ export function StudioPillarsSection() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     return () => {
-      ro.disconnect();
+      ro?.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       if (raf) window.cancelAnimationFrame(raf);

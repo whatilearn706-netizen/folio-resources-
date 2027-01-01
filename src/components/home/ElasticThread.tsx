@@ -246,7 +246,9 @@ export const ElasticThread = React.forwardRef<ElasticThreadHandle, ElasticThread
           paint();
         }
       };
-      mq.addEventListener('change', onMotionChange);
+      if (typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', onMotionChange);
+      }
 
       const updateSize = () => {
         const el = wrapperRef.current;
@@ -264,12 +266,14 @@ export const ElasticThread = React.forwardRef<ElasticThreadHandle, ElasticThread
       };
 
       updateSize();
-      const ro = new ResizeObserver(updateSize);
-      if (wrapperRef.current) ro.observe(wrapperRef.current);
+      const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateSize) : null;
+      if (ro && wrapperRef.current) ro.observe(wrapperRef.current);
 
       return () => {
-        mq.removeEventListener('change', onMotionChange);
-        ro.disconnect();
+        if (typeof mq.removeEventListener === 'function') {
+          mq.removeEventListener('change', onMotionChange);
+        }
+        ro?.disconnect();
         if (s.rafId) {
           window.cancelAnimationFrame(s.rafId);
           s.rafId = 0;
@@ -288,7 +292,7 @@ export const ElasticThread = React.forwardRef<ElasticThreadHandle, ElasticThread
       let prevY = -9999;
       let lastMoveAt = 0;
       let activePointerId: number | null = null;
-      let inViewport = false;
+      let inViewport = typeof IntersectionObserver === 'undefined';
       let cachedRect: DOMRect | null = null;
       let rectDirty = true;
 
@@ -304,14 +308,17 @@ export const ElasticThread = React.forwardRef<ElasticThreadHandle, ElasticThread
         rectDirty = true;
       };
 
-      const io = new IntersectionObserver(
-        (entries) => {
-          inViewport = entries.some((entry) => entry.isIntersecting);
-          if (inViewport) rectDirty = true;
-        },
-        { rootMargin: '180px 0px' }
-      );
-      io.observe(el);
+      const io =
+        typeof IntersectionObserver !== 'undefined'
+          ? new IntersectionObserver(
+              (entries) => {
+                inViewport = entries.some((entry) => entry.isIntersecting);
+                if (inViewport) rectDirty = true;
+              },
+              { rootMargin: '180px 0px' }
+            )
+          : null;
+      io?.observe(el);
 
       const onPointerMove = (e: PointerEvent) => {
         const s = stateRef.current;
@@ -447,7 +454,7 @@ export const ElasticThread = React.forwardRef<ElasticThreadHandle, ElasticThread
       window.addEventListener('blur', releaseGrab);
 
       return () => {
-        io.disconnect();
+        io?.disconnect();
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerdown', onPointerDown);
         window.removeEventListener('pointerup', releaseGrab);

@@ -28,6 +28,10 @@ export function SiteFooter() {
   useEffect(() => {
     const el = footerRef.current;
     if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => setInView(entries.some((e) => e.isIntersecting)),
       { rootMargin: '120px 0px' }
