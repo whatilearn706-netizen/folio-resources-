@@ -797,19 +797,19 @@ body {
 @keyframes cn-leaf-breeze {
   0%,
   100% {
-    transform: rotate(0deg);
+    transform: translate3d(0px, 0px, 0) rotate(0deg);
   }
-  35% {
-    transform: rotate(3.6deg);
+  30% {
+    transform: translate3d(1.4px, -0.8px, 0) rotate(7.2deg);
   }
-  70% {
-    transform: rotate(-2.4deg);
+  65% {
+    transform: translate3d(-0.9px, 0.6px, 0) rotate(-5.2deg);
   }
 }
 
 .cn-leaf-breeze {
   transform-origin: 0px 0px;
-  animation: cn-leaf-breeze 5.8s ease-in-out infinite;
+  animation: cn-leaf-breeze 4.8s ease-in-out infinite;
   will-change: transform;
 }
 

@@ -915,13 +915,13 @@ export function OwlScrollPath({
                   }}
                   data-t={leaf.t}
                   style={{ opacity: 0, transition: 'opacity 320ms ease-out' }}
-                  transform={`translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.rot.toFixed(1)}) scale(${leaf.scale} ${leaf.side * leaf.scale})`}
+                  transform={`translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.rot.toFixed(1)}) scale(${(leaf.scale * 0.65).toFixed(3)} ${(leaf.side * leaf.scale * 0.65).toFixed(3)})`}
                 >
                   <g
                     className="cn-leaf-breeze"
                     style={{
-                      animationDuration: `${(5.0 + (i % 5) * 0.65).toFixed(2)}s`,
-                      animationDelay: `${(-((i * 1.13) % 5.5)).toFixed(2)}s`,
+                      animationDuration: `${(4.2 + (i % 5) * 0.5).toFixed(2)}s`,
+                      animationDelay: `${(-((i * 0.97) % 4.6)).toFixed(2)}s`,
                     }}
                   >
                     <LeafGlyph
