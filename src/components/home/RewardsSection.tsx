@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, X } from 'lucide-react';
+import { ElasticThread, type ElasticThreadHandle } from '@/components/home/ElasticThread';
 import {
   appendRewardEvent,
   getSignedInUserId,
@@ -585,6 +586,49 @@ export function RewardsSection() {
   } = useActiveNapkinTimer();
   const [coinTicked, setCoinTicked] = useState(false);
   const [activeThemeIdx, setActiveThemeIdx] = useState(2); // Default preview: Midnight (pops crisply on cream!)
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const vThreadRefs = useRef<Array<ElasticThreadHandle | null>>([]);
+  const hThreadRefs = useRef<Array<ElasticThreadHandle | null>>([]);
+  const ripplePlayedRef = useRef(false);
+
+  // One-time gentle staggered pluck ripple when #rewards scrolls into view
+  useEffect(() => {
+    const sec = sectionRef.current;
+    if (!sec || ripplePlayedRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timers: number[] = [];
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (ripplePlayedRef.current) return;
+        if (!entries.some((e) => e.isIntersecting)) return;
+        ripplePlayedRef.current = true;
+        io.disconnect();
+
+        const vPeaks = [0.52, 0.44, 0.64];
+        const vDirs = [-1, 1, -1];
+        for (let i = 0; i < 3; i++) {
+          timers.push(
+            window.setTimeout(() => {
+              vThreadRefs.current[i]?.pluck(vPeaks[i], vDirs[i] * 210, vDirs[i] * 6);
+            }, 60 + i * 75)
+          );
+        }
+        for (let i = 0; i < 4; i++) {
+          timers.push(
+            window.setTimeout(() => {
+              hThreadRefs.current[i]?.pluck(0.32 + i * 0.12, i % 2 === 0 ? -180 : 180, i % 2 === 0 ? -5 : 5);
+            }, i * 80)
+          );
+        }
+      },
+      { threshold: 0.2 }
+    );
+    io.observe(sec);
+    return () => {
+      io.disconnect();
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
 
   useEffect(() => {
     if (!cloudThemeId) return;
@@ -631,29 +675,38 @@ export function RewardsSection() {
   };
   return (
     <section
+      ref={sectionRef}
       id="rewards"
       aria-label="CodeNapkin rewards: Napkin Streak, Napkin Coin, Napkin Themes, and NappedOwl"
       className="relative w-full bg-[#FFFDF6] text-[#1D2B3A]"
     >
       <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 py-16 sm:py-20 lg:py-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[120px_1fr_1fr_1fr_1fr] items-stretch">
-          {/* Left editorial gutter kicker */}
-          <div className="md:col-span-2 lg:col-span-1 flex lg:flex-col items-center lg:items-start justify-between pb-8 lg:pb-0 lg:pt-3 lg:pr-4">
-            <div className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#6E777F]">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#344E4C]" />
-              <span>Rewards</span>
-            </div>
-          </div>
-
-          {/* 01 — NAPKIN STREAK (Real Draped Napkin + Live 0 -> 60m Ring) */}
-          <div className="group border-t lg:border-t-0 lg:border-l border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
-            <div>
-              <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                01
+        <div className="relative">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[120px_1fr_1fr_1fr_1fr] items-stretch">
+            {/* Left editorial gutter kicker */}
+            <div className="md:col-span-2 lg:col-span-1 flex lg:flex-col items-center lg:items-start justify-between pb-8 lg:pb-0 lg:pt-8 lg:pr-4">
+              <div className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#6E777F]">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#344E4C]" />
+                <span>Rewards</span>
               </div>
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
-                Napkin Streak
-              </p>
+            </div>
+
+            {/* 01 — NAPKIN STREAK (Real Draped Napkin + Live 0 -> 60m Ring) */}
+            <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[500px] flex flex-col justify-between gap-10 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+              <ElasticThread
+                ref={(el) => {
+                  hThreadRefs.current[0] = el;
+                }}
+                orientation="horizontal"
+                color="rgba(29,43,58,0.22)"
+                className="lg:hidden !absolute left-0 right-0 top-0 z-20"
+              />
+            <div>
+              <h3 className="font-sans font-extrabold uppercase text-[32px] sm:text-[38px] lg:text-[34px] xl:text-[40px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
+                Napkin
+                <br />
+                Streak
+              </h3>
             </div>
 
             <div className="space-y-5 py-2">
@@ -714,14 +767,29 @@ export function RewardsSection() {
           </div>
 
           {/* 02 — NAPKIN COIN */}
-          <div className="group border-t md:border-l lg:border-t-0 border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[500px] flex flex-col justify-between gap-10 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+            <ElasticThread
+              ref={(el) => {
+                hThreadRefs.current[1] = el;
+              }}
+              orientation="horizontal"
+              color="rgba(29,43,58,0.22)"
+              className="lg:hidden !absolute left-0 right-0 top-0 z-20"
+            />
+            <ElasticThread
+              ref={(el) => {
+                vThreadRefs.current[0] = el;
+              }}
+              orientation="vertical"
+              color="rgba(29,43,58,0.22)"
+              className="hidden md:block !absolute left-0 top-0 bottom-0 z-20"
+            />
             <div>
-              <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                02
-              </div>
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
-                Napkin Coin
-              </p>
+              <h3 className="font-sans font-extrabold uppercase text-[32px] sm:text-[38px] lg:text-[34px] xl:text-[40px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
+                Napkin
+                <br />
+                Coin
+              </h3>
             </div>
 
             {/* Hero standalone Napkin Coin visual */}
@@ -758,14 +826,29 @@ export function RewardsSection() {
           </div>
 
           {/* 03 — NAPKIN THEMES (Unlocked by 3 questions/day for 5 days on Practice/Compiler) */}
-          <div className="group border-t lg:border-t-0 lg:border-l border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[500px] flex flex-col justify-between gap-10 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+            <ElasticThread
+              ref={(el) => {
+                hThreadRefs.current[2] = el;
+              }}
+              orientation="horizontal"
+              color="rgba(29,43,58,0.22)"
+              className="lg:hidden !absolute left-0 right-0 top-0 z-20"
+            />
+            <ElasticThread
+              ref={(el) => {
+                vThreadRefs.current[1] = el;
+              }}
+              orientation="vertical"
+              color="rgba(29,43,58,0.22)"
+              className="hidden lg:block !absolute left-0 top-0 bottom-0 z-20"
+            />
             <div>
-              <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                03
-              </div>
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
-                Napkin Themes
-              </p>
+              <h3 className="font-sans font-extrabold uppercase text-[32px] sm:text-[38px] lg:text-[34px] xl:text-[40px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
+                Napkin
+                <br />
+                Themes
+              </h3>
             </div>
 
             {/* Interactive 5 Napkin Theme swatches + live Compiler & Practice preview card */}
@@ -858,14 +941,29 @@ export function RewardsSection() {
           </div>
 
           {/* 04 — NAPPEDOWL (Owl Evolution) */}
-          <div className="group border-t md:border-l lg:border-t-0 lg:border-r border-[#1D2B3A]/20 py-10 md:px-6 lg:py-0 lg:px-6 lg:min-h-[580px] flex flex-col justify-between gap-12 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+          <div className="relative group py-10 md:px-6 lg:py-10 lg:px-6 lg:min-h-[500px] flex flex-col justify-between gap-10 transition-colors duration-300 hover:bg-[#F6F1E6]/42">
+            <ElasticThread
+              ref={(el) => {
+                hThreadRefs.current[3] = el;
+              }}
+              orientation="horizontal"
+              color="rgba(29,43,58,0.22)"
+              className="lg:hidden !absolute left-0 right-0 top-0 z-20"
+            />
+            <ElasticThread
+              ref={(el) => {
+                vThreadRefs.current[2] = el;
+              }}
+              orientation="vertical"
+              color="rgba(29,43,58,0.22)"
+              className="hidden md:block !absolute left-0 top-0 bottom-0 z-20"
+            />
             <div>
-              <div className="font-sans font-bold tabular-nums text-[88px] sm:text-[108px] lg:text-[116px] xl:text-[128px] leading-[0.88] tracking-[-0.055em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
-                04
-              </div>
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E777F]">
-                NappedOwl
-              </p>
+              <h3 className="font-sans font-extrabold uppercase text-[32px] sm:text-[38px] lg:text-[34px] xl:text-[40px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A] transition-colors duration-300 group-hover:text-[#344E4C]">
+                Napped
+                <br />
+                Owl
+              </h3>
             </div>
 
             {/* Static Lvl 01 → Lvl 02 owl evolution showcase */}
@@ -874,6 +972,7 @@ export function RewardsSection() {
             <ul className="space-y-1.5 font-sans text-[14.5px] sm:text-[15px] leading-[1.45] tracking-[0.01em] uppercase text-[#1D2B3A]">
               <li>20-Day Streak = New Owl</li>
             </ul>
+          </div>
           </div>
         </div>
       </div>

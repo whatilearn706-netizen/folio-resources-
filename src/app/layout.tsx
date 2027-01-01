@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import {
+  Caveat,
   IBM_Plex_Mono,
   JetBrains_Mono,
   Playfair_Display,
@@ -42,6 +43,13 @@ const playfairDisplay = Playfair_Display({
   style: ['normal', 'italic'],
   display: 'swap',
   variable: '--font-serif-display',
+});
+
+const caveat = Caveat({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  display: 'swap',
+  variable: '--font-hand',
 });
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://codenapkin.com').replace(/\/$/, '');
@@ -111,8 +119,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${plusJakarta.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable} ${jetBrainsMono.variable} ${playfairDisplay.variable}`}
+      style={{ '--font-cherry': "'Cherry Bomb One', system-ui, sans-serif" } as React.CSSProperties}
+      className={`dark ${plusJakarta.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable} ${jetBrainsMono.variable} ${playfairDisplay.variable} ${caveat.variable}`}
     >
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=swap"
+        />
+      </head>
       <body className="m-0 p-0 w-full min-h-[100dvh] overflow-x-clip bg-[#040406] font-sans text-[#F5F6F8] antialiased selection:bg-white/20 selection:text-white">
         {children}
       </body>

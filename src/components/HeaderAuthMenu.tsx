@@ -1,15 +1,15 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ChevronDown,
-  Loader2,
+  LayoutDashboard,
   LogIn,
   LogOut,
   MoreVertical,
-  X,
 } from 'lucide-react';
-import { BrandMark } from '@/components/BrandMark';
+import { LoginShowcase } from '@/components/auth/LoginShowcase';
 
 interface SessionUser {
   id: string;
@@ -17,29 +17,6 @@ interface SessionUser {
   display_name: string;
   avatar_url?: string | null;
   provider?: string;
-}
-
-function GoogleGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.28v3.09A12 12 0 0 0 12 24Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28V6.63H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.37l4-3.09Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.63l4 3.09C6.23 6.87 8.88 4.76 12 4.76Z"
-      />
-    </svg>
-  );
 }
 
 let cachedAuthResolved = false;
@@ -116,6 +93,11 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
 
   useEffect(() => {
     if (!isModalOpen) return;
+    try {
+      window.sessionStorage.setItem('codenapkin:end-login-prompted', '1');
+    } catch {
+      // ignore storage errors
+    }
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
@@ -130,6 +112,70 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [isModalOpen]);
+
+  // Wait until the signed-out visitor actually reaches the end of the <footer>
+  // and stays there for 3 full seconds, then gently open the Login modal once per session.
+  useEffect(() => {
+    if (!isAuthResolved || user || isModalOpen) return;
+    if (typeof window === 'undefined' || window.location.pathname !== '/') return;
+
+    const PROMPT_KEY = 'codenapkin:end-login-prompted';
+    try {
+      if (window.sessionStorage.getItem(PROMPT_KEY) === '1') return;
+    } catch {
+      // proceed even if sessionStorage is unavailable
+    }
+
+    let timerId: number | null = null;
+
+    const cancelTimer = () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+    };
+
+    const isAtFooterEnd = () => {
+      const footer = document.querySelector('footer');
+      if (footer) {
+        const rect = footer.getBoundingClientRect();
+        return rect.height > 0 && rect.bottom <= window.innerHeight + 12;
+      }
+      const scrollBottom = window.scrollY + window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+      return docHeight > window.innerHeight + 200 && scrollBottom >= docHeight - 16;
+    };
+
+    const handleScroll = () => {
+      if (isAtFooterEnd()) {
+        if (timerId === null) {
+          timerId = window.setTimeout(() => {
+            timerId = null;
+            try {
+              if (window.sessionStorage.getItem(PROMPT_KEY) === '1') return;
+              window.sessionStorage.setItem(PROMPT_KEY, '1');
+            } catch {
+              // ignore storage errors
+            }
+            setAuthError(null);
+            setIsModalOpen(true);
+          }, 3_000);
+        }
+      } else {
+        cancelTimer();
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    handleScroll();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      cancelTimer();
+    };
+  }, [isAuthResolved, user, isModalOpen]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -267,6 +313,14 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
                   </p>
                 )}
               </div>
+              <a
+                href="/dashboard"
+                role="menuitem"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#D4D8DF] hover:text-white hover:bg-white/[0.07] transition-colors"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5 text-[#8A909A]" />
+                <span>Dashboard</span>
+              </a>
               <button
                 type="button"
                 role="menuitem"
@@ -348,91 +402,42 @@ export function HeaderAuthMenu({ variant = 'dark' }: HeaderAuthMenuProps) {
         )
       ) : null}
 
-      {!user && isModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="codexbase-login-title"
-          className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center p-4"
-        >
+      {!user &&
+        isModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            onClick={() => {
-              if (!isLoading) {
-                setIsModalOpen(false);
-                setAuthError(null);
-              }
-            }}
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-          />
-
-          <div className="relative z-10 w-full max-w-sm rounded-2xl bg-[#0B0B0F] border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-6">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex flex-col items-start">
-                <BrandMark className="h-12 w-auto shrink-0" />
-                <span className="mt-0.5 pl-1 text-[9px] font-mono tracking-[0.14em] text-[#8A909A]">
-                  Built by Kollabrix
-                </span>
-              </div>
-
-              <button
-                type="button"
-                aria-label="Close login dialog"
-                onClick={() => {
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="codexbase-login-title"
+            className="pointer-events-auto fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+          >
+            {/* Atmospheric sky backdrop matching the reference login experience */}
+            <div
+              onClick={() => {
+                if (!isLoading) {
                   setIsModalOpen(false);
                   setAuthError(null);
-                }}
-                className="w-8 h-8 rounded-lg bg-[#14141B] hover:bg-[#1C1C25] border border-white/[0.1] text-[#8A909A] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+                }
+              }}
+              className="fixed inset-0 bg-gradient-to-b from-[#7BBCE6]/92 via-[#C7E4F6]/90 to-[#EDF5FC]/92 backdrop-blur-md"
+            />
 
-            <div className="space-y-2">
-              <h2
-                id="codexbase-login-title"
-                className="text-xl sm:text-2xl font-bold tracking-tight text-white"
-              >
-                Welcome to CodeNapkin
-              </h2>
-              <p className="text-sm leading-relaxed text-[#8A909A]">
-                Sign in with Google to save your track progress, streaks, and snippets.
-              </p>
-            </div>
-
-            {authError && (
-              <div
-                role="alert"
-                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200 leading-relaxed"
-              >
-                {authError}
-              </div>
-            )}
-
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={handleGoogleSignIn}
-              className="w-full min-h-[46px] rounded-xl bg-white hover:bg-[#E4E7EC] disabled:opacity-70 text-[#040406] font-semibold text-sm px-5 py-3 flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-[0_8px_22px_rgba(255,255,255,0.12)]"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Connecting to Google...</span>
-                </>
-              ) : (
-                <>
-                  <GoogleGlyph />
-                  <span>Continue with Google</span>
-                </>
-              )}
-            </button>
-
-            <p className="text-center text-[11px] font-mono text-[#8A909A]">
-              Secured by CodeNapkin Auth
-            </p>
-          </div>
-        </div>
-      )}
+            <LoginShowcase
+              mode="modal"
+              isLoading={isLoading}
+              authError={authError}
+              onGoogleSignIn={handleGoogleSignIn}
+              onClose={() => {
+                if (!isLoading) {
+                  setIsModalOpen(false);
+                  setAuthError(null);
+                }
+              }}
+            />
+          </div>,
+          document.body
+        )}
     </>
   );
 }

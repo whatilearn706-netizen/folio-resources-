@@ -240,6 +240,7 @@ export function OwlScrollPath({
   const stopPillRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const ghostCutoutRefs = useRef<Array<SVGEllipseElement | null>>([]);
   const activeCutoutRefs = useRef<Array<SVGEllipseElement | null>>([]);
+  const leafRefs = useRef<Array<SVGGElement | null>>([]);
   const uid = useId().replace(/:/g, '');
   const maskId = `cn-scroll-dash-mask-${uid}`;
   const ghostMaskId = `cn-scroll-ghost-mask-${uid}`;
@@ -393,6 +394,10 @@ export function OwlScrollPath({
           if (gc) gc.style.opacity = '1';
           if (ac) ac.style.opacity = '1';
         }
+        for (let i = 0; i < leafRefs.current.length; i++) {
+          const lf = leafRefs.current[i];
+          if (lf) lf.style.opacity = '1';
+        }
         if (lastAwayRef.current !== false) {
           lastAwayRef.current = false;
           onOwlAwayChange(false);
@@ -464,6 +469,10 @@ export function OwlScrollPath({
           if (gc) gc.style.opacity = '1';
           if (ac) ac.style.opacity = '1';
         }
+        for (let i = 0; i < leafRefs.current.length; i++) {
+          const lf = leafRefs.current[i];
+          if (lf) lf.style.opacity = '1';
+        }
         if (lastAwayRef.current !== false) {
           lastAwayRef.current = false;
           onOwlAwayChange(false);
@@ -495,7 +504,7 @@ export function OwlScrollPath({
         return smoothstep(sl - 420, sl - 170, pathLen);
       };
 
-      const shouldLogoBeO = !(atTopOfHero && !isHeroOwlSlideRef.current);
+      const shouldLogoBeO = !atTopOfHero || isHeroOwlSlideRef.current;
       if (shouldLogoBeO !== lastAwayRef.current) {
         lastAwayRef.current = shouldLogoBeO;
         onOwlAwayChange(shouldLogoBeO);
@@ -527,6 +536,10 @@ export function OwlScrollPath({
           if (ct) ct.style.opacity = '0';
           if (gc) gc.style.opacity = '0';
           if (ac) ac.style.opacity = '0';
+        }
+        for (let i = 0; i < leafRefs.current.length; i++) {
+          const lf = leafRefs.current[i];
+          if (lf) lf.style.opacity = '0';
         }
         return;
       }
@@ -574,10 +587,16 @@ export function OwlScrollPath({
               return { x: lb.cx, y: lb.cy, size: lb.size };
             })();
 
-        const ctrl = {
-          x: Math.max(startBox.x, pathStartPt.x) + 72,
-          y: (startBox.y + pathStartPt.y) * 0.52,
-        };
+        const ctrl = isHeroOwlSlideRef.current
+          ? {
+              x: Math.max(startBox.x, pathStartPt.x) + 72,
+              y: (startBox.y + pathStartPt.y) * 0.52,
+            }
+          : {
+              // Swoop gracefully down from the header logo "O" across the hero into the Java->C path
+              x: startBox.x + (pathStartPt.x - startBox.x) * 0.34,
+              y: startBox.y + (pathStartPt.y - startBox.y) * 0.72,
+            };
 
         const pt = quadBezier({ x: startBox.x, y: startBox.y }, ctrl, pathStartPt, t);
         cx = pt.x;
@@ -711,12 +730,22 @@ export function OwlScrollPath({
         }
       }
 
+      // Smoothly sprout uncut botanical leaves as the active stitched thread passes each stem
+      for (let i = 0; i < leafRefs.current.length; i++) {
+        const lf = leafRefs.current[i];
+        if (!lf) continue;
+        const leafLen = Number(lf.dataset.t || '0') * totalLen;
+        const lRev = smoothstep(leafLen - 90, leafLen + 50, pathLen);
+        lf.style.opacity = lRev.toFixed(3);
+      }
+
       // Smoothly hide owl during language spotlight so the zoomed logo owns the frame
       const owlOpacity = Math.max(0, 1 - smoothstep(0.06, 0.55, focusAmt));
       actor.style.opacity = owlOpacity.toFixed(3);
       actor.style.width = `${size}px`;
       actor.style.height = `${size}px`;
-      actor.style.zIndex = '9';
+      // Fly above header/hero content when launching from or returning to the logo "O" slot
+      actor.style.zIndex = overall < pStart || overall > pEnd ? '35' : '9';
       // Anchor at owl's talons/branch (~84% down the icon box) so its feet ride directly ON the continuous thread
       const onPath = overall >= pStart && overall <= pEnd;
       const anchorY = onPath ? size * 0.84 : size * 0.5;
@@ -874,18 +903,33 @@ export function OwlScrollPath({
                 strokeDasharray="6 9"
                 strokeLinecap="round"
               />
+            </g>
 
-              {/* Organically placed botanical leaves sprouting along open stretches of the stitched thread */}
+            {/* Uncut organic botanical leaves sprouting outside the 14px line mask, swaying gently from each stem */}
+            <g>
               {placedLeaves.map((leaf, i) => (
                 <g
                   key={i}
-                  transform={`translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.rot.toFixed(1)}) scale(${leaf.scale} ${leaf.side * leaf.scale})`}
+                  ref={(el) => {
+                    leafRefs.current[i] = el;
+                  }}
+                  data-t={leaf.t}
+                  style={{ opacity: 0, transition: 'opacity 320ms ease-out' }}
+                  transform={`translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.rot.toFixed(1)}) scale(${(leaf.scale * 0.5).toFixed(3)} ${(leaf.side * leaf.scale * 0.5).toFixed(3)})`}
                 >
-                  <LeafGlyph
-                    variant={leaf.variant}
-                    fill={leaf.fill}
-                    opacity={leaf.opacity}
-                  />
+                  <g
+                    className="cn-leaf-breeze"
+                    style={{
+                      animationDuration: `${(3.6 + (i % 5) * 0.45).toFixed(2)}s`,
+                      animationDelay: `${(-((i * 0.83) % 4.0)).toFixed(2)}s`,
+                    }}
+                  >
+                    <LeafGlyph
+                      variant={leaf.variant}
+                      fill={leaf.fill}
+                      opacity={leaf.opacity}
+                    />
+                  </g>
                 </g>
               ))}
             </g>
