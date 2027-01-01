@@ -208,10 +208,6 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
           Learn. Sketch. Ship.
         </h1>
 
-        <p className="font-sans text-[17px] sm:text-[21px] font-medium leading-[1.52] text-[#5C3826]/90 max-w-[620px]">
-          Turn 400 scattered playlists into one calm digital notebook. Study chapters, notes, and live code with zero friction.
-        </p>
-
         {/* Side-by-side liquid-glass warm ivory capsule buttons matching EdgeDrop */}
         <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
           <Link
