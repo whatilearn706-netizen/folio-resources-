@@ -240,6 +240,7 @@ export function OwlScrollPath({
   const stopPillRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const ghostCutoutRefs = useRef<Array<SVGEllipseElement | null>>([]);
   const activeCutoutRefs = useRef<Array<SVGEllipseElement | null>>([]);
+  const leafRefs = useRef<Array<SVGGElement | null>>([]);
   const uid = useId().replace(/:/g, '');
   const maskId = `cn-scroll-dash-mask-${uid}`;
   const ghostMaskId = `cn-scroll-ghost-mask-${uid}`;
@@ -393,6 +394,10 @@ export function OwlScrollPath({
           if (gc) gc.style.opacity = '1';
           if (ac) ac.style.opacity = '1';
         }
+        for (let i = 0; i < leafRefs.current.length; i++) {
+          const lf = leafRefs.current[i];
+          if (lf) lf.style.opacity = '1';
+        }
         if (lastAwayRef.current !== false) {
           lastAwayRef.current = false;
           onOwlAwayChange(false);
@@ -464,6 +469,10 @@ export function OwlScrollPath({
           if (gc) gc.style.opacity = '1';
           if (ac) ac.style.opacity = '1';
         }
+        for (let i = 0; i < leafRefs.current.length; i++) {
+          const lf = leafRefs.current[i];
+          if (lf) lf.style.opacity = '1';
+        }
         if (lastAwayRef.current !== false) {
           lastAwayRef.current = false;
           onOwlAwayChange(false);
@@ -527,6 +536,10 @@ export function OwlScrollPath({
           if (ct) ct.style.opacity = '0';
           if (gc) gc.style.opacity = '0';
           if (ac) ac.style.opacity = '0';
+        }
+        for (let i = 0; i < leafRefs.current.length; i++) {
+          const lf = leafRefs.current[i];
+          if (lf) lf.style.opacity = '0';
         }
         return;
       }
@@ -717,6 +730,15 @@ export function OwlScrollPath({
         }
       }
 
+      // Smoothly sprout uncut botanical leaves as the active stitched thread passes each stem
+      for (let i = 0; i < leafRefs.current.length; i++) {
+        const lf = leafRefs.current[i];
+        if (!lf) continue;
+        const leafLen = Number(lf.dataset.t || '0') * totalLen;
+        const lRev = smoothstep(leafLen - 90, leafLen + 50, pathLen);
+        lf.style.opacity = lRev.toFixed(3);
+      }
+
       // Smoothly hide owl during language spotlight so the zoomed logo owns the frame
       const owlOpacity = Math.max(0, 1 - smoothstep(0.06, 0.55, focusAmt));
       actor.style.opacity = owlOpacity.toFixed(3);
@@ -881,18 +903,33 @@ export function OwlScrollPath({
                 strokeDasharray="6 9"
                 strokeLinecap="round"
               />
+            </g>
 
-              {/* Organically placed botanical leaves sprouting along open stretches of the stitched thread */}
+            {/* Uncut organic botanical leaves sprouting outside the 14px line mask, swaying gently from each stem */}
+            <g>
               {placedLeaves.map((leaf, i) => (
                 <g
                   key={i}
+                  ref={(el) => {
+                    leafRefs.current[i] = el;
+                  }}
+                  data-t={leaf.t}
+                  style={{ opacity: 0, transition: 'opacity 320ms ease-out' }}
                   transform={`translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.rot.toFixed(1)}) scale(${leaf.scale} ${leaf.side * leaf.scale})`}
                 >
-                  <LeafGlyph
-                    variant={leaf.variant}
-                    fill={leaf.fill}
-                    opacity={leaf.opacity}
-                  />
+                  <g
+                    className="cn-leaf-breeze"
+                    style={{
+                      animationDuration: `${(5.0 + (i % 5) * 0.65).toFixed(2)}s`,
+                      animationDelay: `${(-((i * 1.13) % 5.5)).toFixed(2)}s`,
+                    }}
+                  >
+                    <LeafGlyph
+                      variant={leaf.variant}
+                      fill={leaf.fill}
+                      opacity={leaf.opacity}
+                    />
+                  </g>
                 </g>
               ))}
             </g>

@@ -794,6 +794,31 @@ body {
   }
 }
 
+@keyframes cn-leaf-breeze {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(3.6deg);
+  }
+  70% {
+    transform: rotate(-2.4deg);
+  }
+}
+
+.cn-leaf-breeze {
+  transform-origin: 0px 0px;
+  animation: cn-leaf-breeze 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cn-leaf-breeze {
+    animation: none !important;
+  }
+}
+
 @keyframes bn-ribbon-drop {
   from {
     transform: translate3d(0, -100%, 0);
