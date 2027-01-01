@@ -53,9 +53,9 @@ const caveat = Caveat({
 });
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://codenapkin.com').replace(/\/$/, '');
-const SITE_TITLE = 'CodeNapkin — Beginner to Mastery Software Engineering';
+const SITE_TITLE = 'CodeNapkin — Learn Coding Free: Notes, Practice & Compiler';
 const SITE_DESCRIPTION =
-  'A practical 3-tier Software Engineering academy (Beginner, Intermediate, Mastery) built so anyone can start from zero and grow to market-ready skills.';
+  'Learn coding from scratch with structured roadmaps, simple notes, curated videos, practice drills & a free online compiler for Python, Java, C++, SQL & Web.';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -71,6 +71,24 @@ export const metadata: Metadata = {
     template: '%s',
   },
   description: SITE_DESCRIPTION,
+  keywords: [
+    'learn coding',
+    'learn programming for beginners',
+    'free online compiler',
+    'coding notes',
+    'coding practice',
+    'programming roadmap',
+    'Python tutorial',
+    'Java tutorial',
+    'C++ tutorial',
+    'C programming',
+    'HTML CSS JavaScript',
+    'React tutorial',
+    'SQL tutorial',
+    'MySQL',
+    'Excel',
+    'CodeNapkin',
+  ],
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },

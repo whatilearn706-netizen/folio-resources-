@@ -19,7 +19,7 @@ const jsonLd = {
       alternateName: ['codenapkin.com', 'CodeNapkin Academy'],
       url: `${SITE_URL}/`,
       description:
-        'A practical 3-tier Software Engineering academy (Beginner, Intermediate, Mastery) built so anyone can start from zero and grow to market-ready skills.',
+        'Learn coding from scratch with structured roadmaps, simple notes, curated videos, practice drills & a free online compiler for Python, Java, C++, SQL & Web.',
     },
     {
       '@type': 'Organization',
