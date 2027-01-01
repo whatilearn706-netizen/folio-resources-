@@ -4,11 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
-  ChevronUp,
-  Code2,
   FileText,
   Folder,
-  LogIn,
   PenTool,
   Play,
   Terminal,
@@ -226,43 +223,6 @@ export function SiteFooter() {
         <p className="font-mono text-[12.5px] leading-[1.7] text-[#4E5A64] max-w-[430px]">
           a calm digital notebook for learning code from scratch — chapters, notes, practice, and live code under one roof.
         </p>
-
-        {/* 3 tiny tactile rounded-square icon buttons */}
-        <div className="pt-6 flex items-center justify-center gap-3">
-          <Link
-            href="/beginner"
-            title="Beginner Studio"
-            aria-label="Open Beginner Studio"
-            className="w-10 h-10 rounded-[10px] bg-[#EFECE6] hover:bg-[#1D2B3A] border border-[#1D2B3A]/14 text-[#1D2B3A] hover:text-white flex items-center justify-center transition-colors"
-          >
-            <BookOpen className="w-4 h-4" />
-          </Link>
-          <Link
-            href="/beginner?lang=java&section=compiler"
-            title="Live Compiler"
-            aria-label="Open Live Compiler"
-            className="w-10 h-10 rounded-[10px] bg-[#EFECE6] hover:bg-[#1D2B3A] border border-[#1D2B3A]/14 text-[#1D2B3A] hover:text-white flex items-center justify-center transition-colors"
-          >
-            <Code2 className="w-4 h-4" />
-          </Link>
-          <Link
-            href="/login"
-            title="Login"
-            aria-label="Login"
-            className="w-10 h-10 rounded-[10px] bg-[#EFECE6] hover:bg-[#1D2B3A] border border-[#1D2B3A]/14 text-[#1D2B3A] hover:text-white flex items-center justify-center transition-colors"
-          >
-            <LogIn className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleBackToTop}
-          aria-label="Back to top"
-          className="pt-4 text-[#6E777F] hover:text-[#1D2B3A] transition-colors cursor-pointer"
-        >
-          <ChevronUp className="w-4 h-4" />
-        </button>
       </div>
 
       {/* Subtle bottom baseline strip */}
