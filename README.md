@@ -1,18 +1,20 @@
 # CodeNapkin — Built by Kollabrix
 
-A calm, distraction-free software engineering academy taking beginners from zero to market-ready skills across **11 core tracks** (`Java`, `Python`, `HTML`, `CSS`, `JavaScript`, `SQL`, `MySQL`, `Excel`, `React`, `C++`, and `C`).
+A calm, distraction-free software engineering academy taking beginners from zero to real coding skills across **11 core tracks** (`Java`, `Python`, `HTML`, `CSS`, `JavaScript`, `SQL`, `MySQL`, `Excel`, `React`, `C++`, and `C`).
 
-Live at **https://codenapkin.vercel.app/**
+Live at **https://codenapkin.com**  
+Staging (auto-deployed from `dev`): **https://dev.codenapkin.com**
 
 ## Architecture
 
 - **Framework:** Next.js 14 (App Router) + TypeScript + Tailwind CSS
-- **Typography:** `Playfair Display`, `Plus Jakarta Sans`, `Space Grotesk`, `JetBrains Mono`, `IBM Plex Mono`
-- **Motion:** Shared GPU-accelerated easing tokens in `src/lib/motion.ts` (`cubic-bezier(0.22, 1, 0.36, 1)`) with `prefers-reduced-motion` support
-- **Auth & Persistence:** Supabase free-tier OAuth (**Google**, **GitHub**, **Discord** via PKCE `/auth/callback`) with `localStorage` fallback for guest learners
-- **Dual Atmosphere:**
-  - **`/` (Homepage):** Dark obsidian (`#040406` + `#161617` spotlight) with Three-Tier Roadmap, 11 Core Tracks filterable index, 6-step Study Flow preview, and scroll-triggered `FooterDoorReveal` curtain
-  - **`/beginner` (Learning Studio):** Vintage notebook framed in `3.5px` Deep Umber (`#411E04`), Oxblood Burgundy (`#6B2323`) foundation headings, unified top pill bar (`Chapters`, `Videos`, `Notes`, `Practice`, `Compiler`), `Dashboard / Planner`, and carved liquid-notch bottom dock with macOS-style magnification
+- **Hosting & Database:** Self-hosted VPS + SQLite (`better-sqlite3`) — no Vercel, no Supabase
+- **Authentication:** Direct Google OAuth (`/api/auth/google`) with secure SQLite sessions
+- **Key Routes:**
+  - **`/` (Homepage):** Warm paper desk hero, scroll-guided 11-track owl journey, studio pillars (`Chapters`, `Videos`, `Notes`, `Practice`, `Compiler`), Rewards (`Napkin Streak`, `Napkin Coin`, `Napkin Themes`, `NappedOwl`), and `Why We?` comparison
+  - **`/beginner` (Learning Studio):** Chapters, videos, notes, practice drills, and browser-based live compiler
+  - **`/dashboard`:** Learner overview, weekly study planner, saved snippets, and themes
+  - **`/login`:** Clean Google sign-in experience
 
 ## Local Development
 
@@ -22,23 +24,17 @@ npm install
 npm run dev
 ```
 
-Visit `http://localhost:3000`. Guest mode works out of the box even without Supabase credentials.
-
-## Database Setup (Supabase)
-
-1. Enable **Google**, **GitHub**, and/or **Discord** under **Authentication → Providers** in Supabase.
-2. Add your redirect URL: `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback` for local dev).
-3. Review and execute `supabase/migrations/20261227_codenapkin_schema.sql` in the Supabase SQL Editor to create `user_progress`, `user_snippets`, and `user_planner` with strict RLS policies (`auth.uid() = user_id`).
+Visit `http://localhost:3000`. Configure the variable names listed in `.env.example` (never commit `.env.local` or secrets).
 
 ## Verification & Deployment
 
 ```bash
 npm run typecheck
 npm run build
-vercel --prod --yes
 ```
 
-Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and optional `GOOGLE_SITE_VERIFICATION` in your Vercel project environment variables.
+- Work on the **`dev`** branch. Every `git push origin dev` automatically deploys to **https://dev.codenapkin.com**.
+- When changes are verified on staging, open a Pull Request (**`dev → main`**) for review and merge. Merging to `main` deploys to **https://codenapkin.com**.
 
 ---
 
