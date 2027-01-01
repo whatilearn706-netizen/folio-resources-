@@ -78,7 +78,9 @@ export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journe
       {/* TOP-LEFT PROP: Tilted warm butter-yellow sticky note (75% intensity) */}
       <div
         aria-hidden="true"
-        className="hidden md:flex flex-col justify-between pointer-events-none absolute left-6 lg:left-14 top-12 lg:top-16 w-[132px] lg:w-[152px] h-[126px] lg:h-[144px] -rotate-[9deg] bg-gradient-to-br from-[#F9EBAE] via-[#F5E498] to-[#EBD67F] p-4 shadow-[0_18px_28px_-14px_rgba(74,48,26,0.32),0_3px_6px_rgba(74,48,26,0.12)] border border-[#DFC45B]/42 select-none"
+        className={`hidden md:flex flex-col justify-between absolute left-6 lg:left-14 top-12 lg:top-16 w-[132px] lg:w-[152px] h-[126px] lg:h-[144px] bn-desk-note-l bg-gradient-to-br from-[#F9EBAE] via-[#F5E498] to-[#EBD67F] p-4 shadow-[0_18px_28px_-14px_rgba(74,48,26,0.32),0_3px_6px_rgba(74,48,26,0.12)] hover:shadow-[0_26px_38px_-14px_rgba(74,48,26,0.42),0_6px_12px_rgba(74,48,26,0.14)] hover:scale-[1.04] border border-[#DFC45B]/42 select-none cursor-default transition-[opacity,box-shadow,scale] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mounted ? 'opacity-100' : 'opacity-0'
+        }`}
       >
         <p
           style={{ fontFamily: 'var(--font-hand), cursive' }}
@@ -102,7 +104,9 @@ export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journe
       {/* TOP-RIGHT PROP: Tilted soft sky-blue sticky note (75% intensity) */}
       <div
         aria-hidden="true"
-        className="hidden md:flex flex-col justify-between pointer-events-none absolute right-6 lg:right-16 top-12 lg:top-16 w-[134px] lg:w-[154px] h-[126px] lg:h-[144px] rotate-[8deg] bg-gradient-to-br from-[#D6EAFA] via-[#C5E1F5] to-[#AED1EC] p-4 shadow-[0_18px_28px_-14px_rgba(52,78,108,0.29),0_3px_6px_rgba(52,78,108,0.12)] border border-[#8CBCE0]/42 select-none"
+        className={`hidden md:flex flex-col justify-between absolute right-6 lg:right-16 top-12 lg:top-16 w-[134px] lg:w-[154px] h-[126px] lg:h-[144px] bn-desk-note-r bg-gradient-to-br from-[#D6EAFA] via-[#C5E1F5] to-[#AED1EC] p-4 shadow-[0_18px_28px_-14px_rgba(52,78,108,0.29),0_3px_6px_rgba(52,78,108,0.12)] hover:shadow-[0_26px_38px_-14px_rgba(52,78,108,0.38),0_6px_12px_rgba(52,78,108,0.14)] hover:scale-[1.04] border border-[#8CBCE0]/42 select-none cursor-default transition-[opacity,box-shadow,scale] duration-500 delay-100 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mounted ? 'opacity-100' : 'opacity-0'
+        }`}
       >
         <p
           style={{ fontFamily: 'var(--font-hand), cursive' }}
@@ -126,7 +130,9 @@ export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journe
       {/* BOTTOM-LEFT PROP: Open ruled spiral notebook spread */}
       <div
         aria-hidden="true"
-        className="hidden lg:flex pointer-events-none absolute -left-8 -bottom-10 w-[330px] h-[200px] -rotate-[12deg] rounded-[10px] bg-[#FBF8F1] border border-[#D9CEB8] shadow-[0_24px_44px_-16px_rgba(74,48,26,0.36)] overflow-hidden select-none"
+        className={`hidden lg:flex absolute -left-8 -bottom-10 w-[330px] h-[200px] bn-desk-notebook rounded-[10px] bg-[#FBF8F1] border border-[#D9CEB8] shadow-[0_24px_44px_-16px_rgba(74,48,26,0.36)] hover:shadow-[0_30px_52px_-16px_rgba(74,48,26,0.44)] hover:scale-[1.02] overflow-hidden select-none cursor-default transition-[opacity,box-shadow,scale] duration-700 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mounted ? 'opacity-100' : 'opacity-0'
+        }`}
       >
         {/* Left faint ruled page */}
         <div
@@ -160,26 +166,25 @@ export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journe
         </div>
       </div>
 
-      {/* BOTTOM-RIGHT PROP: Taped mini "Hello, World!" index card / terminal snippet */}
-      <Link
-        href="/beginner?lang=python&section=compiler"
-        aria-label="Open live compiler and run Hello, World!"
-        className="group hidden md:block absolute right-7 lg:right-14 bottom-7 lg:bottom-10 z-20 rotate-[4deg] hover:rotate-[1deg] hover:-translate-y-0.5 transition-all duration-300"
+      {/* BOTTOM-RIGHT PROP: Taped mini "Hello, World!" index card (decorative, non-redirecting) */}
+      <div
+        aria-hidden="true"
+        className={`group hidden md:block absolute right-7 lg:right-14 bottom-7 lg:bottom-10 z-20 bn-desk-card select-none cursor-default transition-[opacity,scale] duration-700 delay-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] ${
+          mounted ? 'opacity-100' : 'opacity-0'
+        }`}
       >
         {/* Subtle translucent masking tape strip at top center */}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-[2deg] w-14 h-5 bg-[#EDE4CC]/85 border border-[#D4C7A6]/50 shadow-[0_2px_4px_rgba(74,48,26,0.08)] backdrop-blur-[1px]"
         />
-        <div className="w-[218px] bg-[#FFFCF6] border border-[#DFD5C2] rounded-[4px] shadow-[0_18px_32px_-16px_rgba(74,48,26,0.34),0_3px_8px_rgba(74,48,26,0.08)] overflow-hidden">
+        <div className="w-[218px] bg-[#FFFCF6] border border-[#DFD5C2] rounded-[4px] shadow-[0_18px_32px_-16px_rgba(74,48,26,0.34),0_3px_8px_rgba(74,48,26,0.08)] group-hover:shadow-[0_24px_38px_-16px_rgba(74,48,26,0.42),0_5px_12px_rgba(74,48,26,0.1)] transition-shadow duration-300 overflow-hidden">
           <div className="px-3.5 py-2 border-b border-[#E8DFCE] bg-[#F6F0E4]/80 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.12em] text-[#6E6254]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4E8568]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#4E8568] animate-pulse" />
               <span>main.py</span>
             </span>
-            <span className="text-[#845E21] group-hover:translate-x-0.5 transition-transform">
-              Run →
-            </span>
+            <span className="text-[#845E21]">Output</span>
           </div>
           <div className="px-3.5 py-3 font-mono text-[11px] leading-[1.55] text-[#2E241E]">
             <div>
@@ -192,7 +197,7 @@ export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journe
             </div>
           </div>
         </div>
-      </Link>
+      </div>
 
       {/* CENTER HERO COPY & LIQUID-GLASS CAPSULE CTAs */}
       <div

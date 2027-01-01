@@ -718,6 +718,82 @@ body {
   }
 }
 
+@keyframes bn-desk-note-l {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-9deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(-7.5deg);
+  }
+}
+
+@keyframes bn-desk-note-r {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(8deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(6.4deg);
+  }
+}
+
+@keyframes bn-desk-notebook {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-12deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(-11deg);
+  }
+}
+
+@keyframes bn-desk-card {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(4deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(2.8deg);
+  }
+}
+
+.bn-desk-note-l {
+  animation: bn-desk-note-l 6.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bn-desk-note-r {
+  animation: bn-desk-note-r 7.1s ease-in-out -1.4s infinite;
+  will-change: transform;
+}
+
+.bn-desk-notebook {
+  animation: bn-desk-notebook 8.2s ease-in-out -0.8s infinite;
+  will-change: transform;
+}
+
+.bn-desk-card {
+  animation: bn-desk-card 6.8s ease-in-out -2.2s infinite;
+  will-change: transform;
+}
+
+.bn-desk-note-l:hover,
+.bn-desk-note-r:hover,
+.bn-desk-notebook:hover,
+.bn-desk-card:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bn-desk-note-l,
+  .bn-desk-note-r,
+  .bn-desk-notebook,
+  .bn-desk-card {
+    animation: none !important;
+  }
+}
+
 @keyframes bn-ribbon-drop {
   from {
     transform: translate3d(0, -100%, 0);
