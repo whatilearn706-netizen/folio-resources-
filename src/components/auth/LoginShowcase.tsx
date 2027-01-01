@@ -275,10 +275,14 @@ export function LoginShowcase({
       <div className="md:col-span-6 flex flex-col justify-center gap-8 px-6 py-10 sm:px-10 sm:py-12 bg-white">
         <div className="flex items-center justify-center">
           <div className="flex flex-col items-center">
-            <BrandMark className="h-9 sm:h-10 w-auto shrink-0" />
-            <span className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#7A848C]">
-              Built by Kollabrix
-            </span>
+            <BrandMark className="h-10 sm:h-12 w-auto shrink-0" />
+            <div className="-mt-0.5 flex items-center gap-2.5">
+              <span aria-hidden="true" className="w-4 h-px bg-[#1D2B3A]/18" />
+              <span className="font-mono text-[9px] font-medium uppercase tracking-[0.22em] text-[#7A848C] whitespace-nowrap">
+                Built by <span className="font-semibold text-[#1D2B3A]">Kollabrix</span>
+              </span>
+              <span aria-hidden="true" className="w-4 h-px bg-[#1D2B3A]/18" />
+            </div>
           </div>
         </div>
 

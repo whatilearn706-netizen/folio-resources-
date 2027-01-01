@@ -196,27 +196,32 @@ export function SiteFooter() {
 
       {/* CENTER SIGNATURE STACK (faithful to Jackie Hu reference) */}
       <div className="relative z-10 flex-1 w-full max-w-[540px] mx-auto px-6 pt-20 sm:pt-24 pb-10 flex flex-col items-center justify-center text-center space-y-5">
-        <Link
-          href="/"
-          title="CodeNapkin Home"
-          className="inline-block hover:opacity-85 transition-opacity"
-        >
-          <span
-            style={{ fontFamily: 'var(--font-hand), cursive' }}
-            className="text-[58px] sm:text-[68px] font-bold leading-none tracking-[-0.01em] text-[#1D2B3A]"
+        <div className="flex flex-col items-center gap-1.5">
+          <Link
+            href="/"
+            title="CodeNapkin Home"
+            className="inline-block hover:opacity-85 transition-opacity"
           >
-            CodeNapkin
-          </span>
-        </Link>
+            <span
+              style={{ fontFamily: 'var(--font-hand), cursive' }}
+              className="text-[58px] sm:text-[68px] font-bold leading-none tracking-[-0.01em] text-[#1D2B3A]"
+            >
+              CodeNapkin
+            </span>
+          </Link>
 
-        <div className="space-y-1 font-mono">
-          <p className="text-[12px] font-semibold tracking-[0.04em] text-[#1D2B3A]">
-            Software Engineering Academy
-          </p>
-          <p className="text-[10.5px] uppercase tracking-[0.16em] text-[#6E777F]">
-            Built by Kollabrix
-          </p>
+          <div className="flex items-center gap-2.5">
+            <span aria-hidden="true" className="w-5 h-px bg-[#1D2B3A]/20" />
+            <span className="font-mono text-[9.5px] font-medium uppercase tracking-[0.22em] text-[#6E777F] whitespace-nowrap">
+              Built by <span className="font-semibold text-[#1D2B3A]">Kollabrix</span>
+            </span>
+            <span aria-hidden="true" className="w-5 h-px bg-[#1D2B3A]/20" />
+          </div>
         </div>
+
+        <p className="font-mono text-[12px] font-semibold tracking-[0.04em] text-[#1D2B3A]">
+          Software Engineering Academy
+        </p>
 
         <p className="font-mono text-[12.5px] leading-[1.7] text-[#4E5A64] max-w-[430px]">
           a calm digital notebook for learning code from scratch — chapters, notes, practice, and live code under one roof.
