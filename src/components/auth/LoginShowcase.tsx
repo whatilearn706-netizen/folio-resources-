@@ -60,7 +60,6 @@ export function LoginShowcase({
 
   const [isBlinking, setIsBlinking] = useState(false);
   const [isCtaHovered, setIsCtaHovered] = useState(false);
-  const [isGreeting, setIsGreeting] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   // Respect prefers-reduced-motion
@@ -70,12 +69,6 @@ export function LoginShowcase({
     const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  // Gentle greeting wave / bounce settles after entrance
-  useEffect(() => {
-    const t = window.setTimeout(() => setIsGreeting(false), 1600);
-    return () => window.clearTimeout(t);
   }, []);
 
   // Natural blinking loop (every ~3.2s)
@@ -201,32 +194,16 @@ export function LoginShowcase({
           className="pointer-events-none absolute -bottom-20 -right-16 w-[85%] h-36 rounded-[50%] bg-gradient-to-t from-[#496730] to-[#74954D]/90"
         />
 
-        {/* Subtle bottom scrim so bold white typography stays ultra-legible */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/45 via-black/15 to-transparent"
-        />
-
-        {/* Tiny floating status chip echoing the friendly playful tone */}
-        <div className="relative z-10 flex items-center gap-2 self-start rounded-full bg-white/80 backdrop-blur-sm border border-white/90 px-3 py-1 shadow-sm">
-          <span className="w-2 h-2 rounded-full bg-[#344E4C]" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#1D2B3A]">
-            {isCtaHovered ? 'Ready when you are!' : isGreeting ? 'Hey there, builder!' : 'CodeNapkin Studio'}
-          </span>
-        </div>
-
         {/* Center Interactive Owl Mascot */}
-        <div className="relative z-10 flex-1 flex items-center justify-center -mb-6 sm:-mb-8 pt-2">
+        <div className="relative z-10 flex-1 flex items-center justify-center pt-4">
           <div
             ref={mascotRef}
             className={`relative w-[220px] h-[220px] sm:w-[270px] sm:h-[270px] will-change-transform transition-transform duration-150 ease-out ${
               isCtaHovered && !reducedMotion
                 ? 'scale-[1.06]'
-                : isGreeting && !reducedMotion
-                  ? 'cn-owl-greet'
-                  : !reducedMotion
-                    ? 'cn-owl-idle'
-                    : ''
+                : !reducedMotion
+                  ? 'cn-owl-idle'
+                  : ''
             }`}
           >
             {/* Soft ground contact shadow */}
@@ -292,20 +269,10 @@ export function LoginShowcase({
             </div>
           </div>
         </div>
-
-        {/* Bottom-left bold stacked white display copy matching reference */}
-        <div className="relative z-20 pointer-events-none">
-          <p className="font-sans font-extrabold uppercase text-[28px] sm:text-[34px] leading-[0.94] tracking-[-0.03em] text-white drop-shadow-[0_4px_14px_rgba(0,0,0,0.28)]">
-            EXPLORE.
-          </p>
-          <p className="font-sans font-extrabold uppercase text-[28px] sm:text-[34px] leading-[0.94] tracking-[-0.03em] text-white drop-shadow-[0_4px_14px_rgba(0,0,0,0.28)]">
-            LEARN. GROW.
-          </p>
-        </div>
       </div>
 
       {/* RIGHT: Crisp Clean Light Login Surface */}
-      <div className="md:col-span-6 flex flex-col justify-between px-6 py-8 sm:px-10 sm:py-10 bg-white">
+      <div className="md:col-span-6 flex flex-col justify-center gap-8 px-6 py-10 sm:px-10 sm:py-12 bg-white">
         <div className="flex items-center justify-center">
           <div className="flex flex-col items-center">
             <BrandMark className="h-9 sm:h-10 w-auto shrink-0" />
@@ -315,7 +282,7 @@ export function LoginShowcase({
           </div>
         </div>
 
-        <div className="w-full max-w-[330px] mx-auto my-8 space-y-6 text-center">
+        <div className="w-full max-w-[330px] mx-auto space-y-6 text-center">
           <div className="space-y-2">
             <h2
               id="codexbase-login-title"
@@ -381,15 +348,7 @@ export function LoginShowcase({
               </Link>
             )}
           </div>
-
-          <p className="text-[11px] font-mono tracking-[0.04em] text-[#9CA3AF]">
-            Zero-friction free login · No password needed
-          </p>
         </div>
-
-        <p className="text-center text-[11px] font-mono text-[#9CA3AF]">
-          Secured by CodeNapkin Auth
-        </p>
       </div>
 
       {/* Scoped keyframes for cloud drift, greeting wave, and modal entrance */}
