@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { ArrowRight, Check, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { ElasticThread } from '@/components/home/ElasticThread';
 
 interface ComparisonRow {
@@ -268,26 +267,13 @@ export function WhyDifferentSection() {
       className="relative w-full bg-[#FFFDF6] border-t border-[#1D2B3A]/14 text-[#1D2B3A] overflow-x-clip"
     >
       <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 py-16 sm:py-20 lg:py-24">
-        {/* Editorial Header */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-end pb-10 sm:pb-12">
-          <div className="md:col-span-8 space-y-4">
-            <div className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#6E777F]">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#B48536]" />
-              <span>Why We Are Different</span>
-            </div>
-
-            <h2 className="font-sans font-extrabold uppercase text-[32px] sm:text-[42px] lg:text-[48px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A]">
-              CodeNapkin
-              <span className="text-[#845E21]"> vs. </span>
-              Everyone Else
-            </h2>
-          </div>
-
-          <div className="md:col-span-4 md:flex md:justify-end">
-            <p className="font-sans text-[14.5px] sm:text-[15.5px] leading-[1.55] text-[#4E5A64] max-w-[340px]">
-              Everything you normally juggle across ten tabs — organised into one calm, connected studio.
-            </p>
-          </div>
+        {/* Minimal Editorial Headline */}
+        <div className="pb-10 sm:pb-12">
+          <h2 className="font-sans font-extrabold uppercase text-[32px] sm:text-[42px] lg:text-[48px] leading-[0.98] tracking-[-0.035em] text-[#1D2B3A]">
+            Everyone
+            <span className="text-[#845E21]"> vs. </span>
+            CodeNapkin
+          </h2>
         </div>
 
         {/* Scroll-zoomed comparison display frame */}
@@ -406,21 +392,6 @@ export function WhyDifferentSection() {
             maxDeflection={18}
             className="z-10"
           />
-        </div>
-
-        {/* Quiet closing strip */}
-        <div className="pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6E777F]">
-            10 differences · <span className="text-[#1D2B3A] font-semibold">1 calm workspace</span>
-          </p>
-
-          <Link
-            href="/beginner"
-            className="group self-start sm:self-auto inline-flex items-center gap-2.5 bg-[#1D2B3A] hover:bg-[#344E4C] text-[#FFFDF6] px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors"
-          >
-            <span>Start Learning Calmly</span>
-            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Link>
         </div>
       </div>
     </section>
