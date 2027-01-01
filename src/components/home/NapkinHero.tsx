@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Code2 } from 'lucide-react';
-import { BrandMark } from '@/components/BrandMark';
 
 interface NapkinHeroProps {
   heroOwlHidden: boolean;
@@ -19,7 +18,7 @@ interface NapkinHeroProps {
  *  - Perimeter desk props (yellow & blue sticky notes, open spiral notebook,
  *    perched CodeNapkin owl wired cleanly to #bn-hero-owl-slot for OwlScrollPath)
  */
-export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
+export function NapkinHero({ heroOwlHidden: _heroOwlHidden, journeyDone: _journeyDone }: NapkinHeroProps) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -161,39 +160,39 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
         </div>
       </div>
 
-      {/* BOTTOM-RIGHT PROP: Perched CodeNapkin Owl beside subtle track card (connects seamlessly to OwlScrollPath) */}
-      <div className="hidden md:flex items-center gap-3 absolute right-6 lg:right-12 bottom-6 lg:bottom-8 z-20">
-        {!journeyDone && (
-          <div
-            id="bn-hero-owl-slot"
-            className={`pointer-events-none select-none transition-opacity duration-200 bn-float ${
-              heroOwlHidden ? 'opacity-0' : 'opacity-100'
-            }`}
-          >
-            <BrandMark
-              variant="icon"
-              className="w-[88px] h-[88px] lg:w-[104px] lg:h-[104px] drop-shadow-[0_14px_20px_rgba(74,48,26,0.22)]"
-            />
+      {/* BOTTOM-RIGHT PROP: Taped mini "Hello, World!" index card / terminal snippet */}
+      <Link
+        href="/beginner?lang=python&section=compiler"
+        aria-label="Open live compiler and run Hello, World!"
+        className="group hidden md:block absolute right-7 lg:right-14 bottom-7 lg:bottom-10 z-20 rotate-[4deg] hover:rotate-[1deg] hover:-translate-y-0.5 transition-all duration-300"
+      >
+        {/* Subtle translucent masking tape strip at top center */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-[2deg] w-14 h-5 bg-[#EDE4CC]/85 border border-[#D4C7A6]/50 shadow-[0_2px_4px_rgba(74,48,26,0.08)] backdrop-blur-[1px]"
+        />
+        <div className="w-[218px] bg-[#FFFCF6] border border-[#DFD5C2] rounded-[4px] shadow-[0_18px_32px_-16px_rgba(74,48,26,0.34),0_3px_8px_rgba(74,48,26,0.08)] overflow-hidden">
+          <div className="px-3.5 py-2 border-b border-[#E8DFCE] bg-[#F6F0E4]/80 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.12em] text-[#6E6254]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#4E8568]" />
+              <span>main.py</span>
+            </span>
+            <span className="text-[#845E21] group-hover:translate-x-0.5 transition-transform">
+              Run →
+            </span>
           </div>
-        )}
-        <Link
-          href="/beginner"
-          className="group flex items-center gap-3 rounded-[16px] bg-[#FBF7EF]/95 backdrop-blur-sm border border-[#EADFCB] px-4 py-3 shadow-[0_16px_34px_-14px_rgba(74,48,26,0.28)] hover:border-[#8C5E14]/45 transition-all"
-        >
-          <div className="w-10 h-10 rounded-[10px] bg-[#2E241E] text-[#FBF7EF] flex items-center justify-center shrink-0">
-            <Code2 className="w-5 h-5" />
+          <div className="px-3.5 py-3 font-mono text-[11px] leading-[1.55] text-[#2E241E]">
+            <div>
+              <span className="text-[#344E4C] font-semibold">print</span>
+              <span>(&quot;Hello, World!&quot;)</span>
+            </div>
+            <div className="mt-1.5 pt-1.5 border-t border-dashed border-[#DFD5C2] text-[10px] text-[#4E8568] flex items-center gap-1">
+              <span>›</span>
+              <span className="font-semibold">Hello, World!</span>
+            </div>
           </div>
-          <div className="leading-tight">
-            <p className="text-[13px] font-semibold text-[#1A1412] flex items-center gap-1">
-              <span>Digital Notebook</span>
-              <ArrowRight className="w-3 h-3 text-[#845E21] transition-transform duration-200 group-hover:translate-x-0.5" />
-            </p>
-            <p className="text-[11px] text-[#5C3826]/80 mt-0.5">
-              Chapters · Notes · Compiler
-            </p>
-          </div>
-        </Link>
-      </div>
+        </div>
+      </Link>
 
       {/* CENTER HERO COPY & LIQUID-GLASS CAPSULE CTAs */}
       <div
@@ -207,6 +206,10 @@ export function NapkinHero({ heroOwlHidden, journeyDone }: NapkinHeroProps) {
         >
           Learn. Sketch. Ship.
         </h1>
+
+        <p className="font-sans text-[17px] sm:text-[21px] font-medium leading-[1.52] text-[#5C3826]/90 max-w-[600px]">
+          Less tab-hopping. More actually understanding code.
+        </p>
 
         {/* Side-by-side liquid-glass warm ivory capsule buttons matching EdgeDrop */}
         <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
